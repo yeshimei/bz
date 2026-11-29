@@ -1,7 +1,95 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-27",
+  "updatedAt": "2026-11-29",
   "changelog": [
+  {
+    "version": "1.7.3",
+    "date": "2026-11-29",
+    "added": [
+      {
+        "domain": {
+          "zh": "搜索范围",
+          "en": "Search scope"
+        },
+        "text": {
+          "zh": "书架搜索可以只搜某个分类或指定几本书，选过的范围会记住。",
+          "en": "Shelf search can be limited to one category or a few chosen books, and the chosen scope is remembered."
+        }
+      },
+      {
+        "domain": {
+          "zh": "跳到百分比",
+          "en": "Jump to percent"
+        },
+        "text": {
+          "zh": "重排格式没有可靠页码，点状态栏页码或 ⋮ 菜单按百分比跳转。",
+          "en": "Reflowable formats have no reliable page numbers, so tap the page number in the status bar or the ⋮ menu to jump by percentage."
+        }
+      },
+      {
+        "domain": {
+          "zh": "读完确认",
+          "en": "Finish confirmation"
+        },
+        "text": {
+          "zh": "翻到末页再往后才弹结束界面，确认后才记读完，跳过不算。",
+          "en": "Turning past the last page now opens the end screen; the finish time is only written after you confirm, and skipping does not count."
+        }
+      },
+      {
+        "domain": {
+          "zh": "阅读记录",
+          "en": "Reading history"
+        },
+        "text": {
+          "zh": "书籍详情按轮次记下每次从哪天开始、哪天读完、读了多久。",
+          "en": "Book details now list each readthrough — when it started, when it finished, and how long it took."
+        }
+      }
+    ],
+    "improved": [
+      {
+        "domain": {
+          "zh": "扫描书",
+          "en": "Scanned PDFs"
+        },
+        "text": {
+          "zh": "扫描版 PDF 打开时不再爆内存、卡死，大书也能正常翻。",
+          "en": "Scanned PDFs no longer run out of memory or freeze when opened; large books page normally."
+        }
+      },
+      {
+        "domain": {
+          "zh": "双页翻页",
+          "en": "Spread paging"
+        },
+        "text": {
+          "zh": "个别 PDF 双页并排翻页时左页不再突然变成白屏。",
+          "en": "In some PDFs, turning pages in a two-page spread no longer makes the left page go blank."
+        }
+      },
+      {
+        "domain": {
+          "zh": "双页间距",
+          "en": "Spread gap"
+        },
+        "text": {
+          "zh": "个别 PDF 双页并排按每页内容贴合，混合页尺寸不再空出大半页。",
+          "en": "In some PDFs, two-page spreads now fit each page’s content, so mixed page sizes no longer leave half the screen empty."
+        }
+      },
+      {
+        "domain": {
+          "zh": "页面居中",
+          "en": "Page centring"
+        },
+        "text": {
+          "zh": "个别 PDF 单页与双页缩放后按正文区域居中，不再偏一边。",
+          "en": "In some PDFs, single pages and spreads are now centred on the text area after zooming instead of sitting off to one side."
+        }
+      }
+    ]
+  },
   {
     "version": "1.7.2",
     "date": "2026-11-27",
