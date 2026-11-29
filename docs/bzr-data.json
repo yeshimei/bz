@@ -724,6 +724,56 @@
       ]
     }
   ],
+  "billChangelog": [
+    {
+      "version": "0.0.1",
+      "date": "2026-11-29",
+      "added": [
+        {
+          "domain": { "zh": "导入账单", "en": "Import" },
+          "text": {
+            "zh": "支付宝、微信、银行流水、美团京东等平台导出的文件都能直接拖进来，一次可以选多个。",
+            "en": "Drop in exports from Alipay, WeChat, bank statements, Meituan, JD and more — several files at once."
+          }
+        },
+        {
+          "domain": { "zh": "查重", "en": "Deduplication" },
+          "text": {
+            "zh": "同一笔账导两次只会留下一笔；重复的行在入库前就被认出来，不会污染账本。",
+            "en": "Importing the same statement twice keeps one copy: duplicates are caught before anything is written."
+          }
+        },
+        {
+          "domain": { "zh": "三档审核", "en": "Three-way review" },
+          "text": {
+            "zh": "每笔账只有采纳、合并、丢弃三种去处，AI 只给建议，点确认之前一个字都不写库。",
+            "en": "Every row is accepted, merged or dropped; AI only suggests, and nothing is written until you confirm."
+          }
+        },
+        {
+          "domain": { "zh": "账单与统计", "en": "Ledger and stats" },
+          "text": {
+            "zh": "按日 / 月 / 年翻账，分类占比、月度对比、商户排行都在本地算，不上传。",
+            "en": "Browse by day, month or year; category share, month-over-month and merchant ranking are all computed locally."
+          }
+        },
+        {
+          "domain": { "zh": "导出与备份", "en": "Export and backup" },
+          "text": {
+            "zh": "账本可导出 Markdown / JSON / CSV，也能打包成 zip 备份，换机时一键恢复。",
+            "en": "Export as Markdown, JSON or CSV, back up to a zip, and restore in one step on a new machine."
+          }
+        },
+        {
+          "domain": { "zh": "AI 可选", "en": "Optional AI" },
+          "text": {
+            "zh": "认商户、读截图、回答账本问题都用自己填的 OpenAI 兼容接口；不开也全都能用，只是少了建议。",
+            "en": "Merchant recognition, screenshot reading and ledger questions use your own OpenAI-compatible endpoint — and everything still works without it."
+          }
+        }
+      ]
+    }
+  ],
   "roadmap": [
     {
       "theme": "书架与阅读",
@@ -1155,6 +1205,7 @@
       "key": "feature",
       "items": [
         { "id": "fb-20261129-qqg-01", "source": "qq-group", "plugin": "bz-reader", "summary": "划词工具条可自定义顺序与显隐", "title": "划词工具条自定义", "desc": "群友希望自己排划词条那几个按钮，并想把「复习」换成「AI」。设置里加了顺序与三态（条上 / ⋯ / 关闭）：桌面可拖动或箭头排序；手机两态（条上 / 关闭）、固定露前三颗，桌面与手机各存一份。", "href": "", "reply": "", "replyDigest": "", "verify": "实现：设置 → 外观 → 划词工具条，桌面三态 + 拖动 / 箭头排序；手机两态（条上 / 关闭）与箭头同一行，固定露前三颗、其余进 ⋯；桌面与手机各存一份 prefs。真机桌面 + 手机验证通过。", "state": "doing", "submittedAt": "2026-11-29 14:23", "doneAt": "", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "7d90131e", "commitDate": "2026-11-29 16:35" },
+        { "id": "fb-20261129-qqg-02", "source": "qq-group", "plugin": "bz-reader", "summary": "选中文字松手即划线（桌面端开关）", "title": "选中自动划线", "desc": "2026-11-29 在群里 @ 作者，问能不能加「选中自动划线」。作者回复可以后续跟进，会在设置面板增加一个开关、默认为关。后来定成只做桌面端：鼠标拖选、松手那一刻就落线，工具条同时弹出；移动端不提供——选中之后还要拖两端手柄扩选，没有明确的终点。", "href": "", "nick": "时间的朋友", "reply": "可以后续跟进，会在设置面板增加一个开关，默认为关。", "replyDigest": "作者采纳：设置面板加开关、默认关。", "verify": "已实现并合并（d6bc44a7）：「设置 · 标注」加「选中自动划线」，默认关；桌面端鼠标拖选松手即按当前笔色落线，工具条同步切成「已划线」、可直接改色；关掉后行为与原来一致。真机桌面与移动端验证通过（移动端设置里不出现这一行）。PDF 的文字划词与框选接了同一条上报路径，测试环境未复现。", "state": "doing", "submittedAt": "2026-11-29", "doneAt": "", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "d6bc44a7", "commitDate": "2026-11-29 19:26" },
         { "id": "fb-20261128-qqg-01", "source": "qq-group", "plugin": "bz", "domain": "剪藏本", "summary": "AI 书摘改名可关闭，保留剪藏原标题", "title": "AI 标题改名可关闭", "desc": "QQ 群用户「Panda」2026-11-28 10:30 反馈：用 AI 自动书摘时，生成的书摘标题会把剪藏文章原本的标题替换掉，而且每次重跑标题还会变。作者先建议在设置里关闭，用户说明关掉就不能用 AI 书摘，随后问能否加个开关，作者回复可以。", "href": "", "nick": "Panda", "reply": "那这个能不能加个开关呢 → 可以", "replyDigest": "群主同意加开关：默认行为不变，用户可以自己选保留原标题。", "verify": "已实现：剪藏本设置「自动摘要」组新增「AI 标题改名」，默认开（与原来一致）；关掉后只补摘要与标签，不生成标题、不改文件名，剪藏时的原文件名原样保留。真机桌面与移动端验证通过。尚未发版，状态进行中。", "state": "doing", "submittedAt": "2026-11-28 10:30", "doneAt": "", "rejectedAt": "", "commitRepo": "bz", "commitId": "6c4bb8ad", "commitDate": "2026-11-28 11:42" },
         { "id": "fb-20261128-qqc-01", "source": "qq-channel", "plugin": "bz-reader", "summary": "PDF 阅读支持暗色模式并可调节明暗", "title": "PDF 阅读支持暗色模式", "desc": "QQ 频道「功能建议」板块一位用户 2026-11-28 09:10 提出，希望 PDF 阅读支持暗色模式，并能像 PDF toggle dark mode 插件那样自己调节明暗程度。", "href": "", "reply": "采纳", "replyDigest": "频道主采纳。", "verify": "现状：PDF 页面按原样渲染，深色模式只把页框底色压暗，页面内容不做反色或亮度调整，也没有明暗强度设置。", "state": "accepted", "submittedAt": "2026-11-28 09:10", "doneAt": "", "rejectedAt": "", "commitRepo": "", "commitId": "", "commitDate": "" },
         { "id": "fb-20261127-qqg-04", "source": "qq-group", "plugin": "bz-reader", "summary": "读完改为确认制并支持写读后感", "title": "读完改为确认制并支持读后感", "desc": "2026-11-27 01:37 提出，滑到最后一页时不自动视为已读完，希望加一个确认弹窗，确认后才算读完，顺带能写读后感。", "href": "", "nick": "小透明", "reply": "09:32「翻到最后一页再往后翻时才会弹出结束阅读等界面，但是只有用户点击确认才会真的已读完」", "replyDigest": "群主答复改成翻到最后一页再往后翻才弹结束界面，用户确认后才算读完。", "verify": "已实现：滑到最后一页不再自动算读完，要再往后翻一次才弹结束界面；点保存才写读完时间，跳过不算读完。读后感输入放开成多行。剪藏本不弹。尚未发版，状态进行中。", "state": "done", "submittedAt": "2026-11-27 01:37", "doneAt": "2026-11-29", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "734ed49d", "commitDate": "2026-11-27 17:03", "releaseVersion": "1.7.3" },
