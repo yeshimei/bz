@@ -873,7 +873,7 @@ export function secondBrainSettingsSchema(): SettingsSchema {
             name: '额外检索目录',
             desc: '额外纳入检索的笔记文件夹',
             help:
-              '三个盒子（文献、卡片、主题）之外的额外检索范围，可填多个，用英文逗号分隔，按 vault 内相对路径解析。留空就是只检索三个盒子。' +
+              '三个盒子（文献、卡片、主题）之外的额外检索范围，可填多个，用英文逗号分隔，按 vault 内相对路径解析。留空就是只额外检索三个盒子（bz-reader 的划线想法镜像目录始终在检索范围里，不用填）。' +
               '加进来的目录在下一轮增量索引时进库，不需要重建整个索引；把目录摘掉也不会立刻清掉它已经建好的向量。',
             binding: pathsOf('secondBrainAllowPaths'),
             pickerTitle: '选择额外检索目录',

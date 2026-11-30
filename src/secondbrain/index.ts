@@ -49,7 +49,7 @@ let mobile: MobilePanel | null = null;
 let linkAgent: LinkAgent | null = null;
 let linkWatcher: LinkAgentWatcher | null = null;
 
-let unsubVault: (() => void) | null = null;
+let unsubVault: Array<() => void> | null = null;
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** 幂等初始化（2026-09-12 起：启动即自动加载 —— 原 secondBrainEnabled 懒加载开关退役，
@@ -87,15 +87,20 @@ export function ensureSecondBrain(app: App): void {
       console.warn('[secondbrain] 初始化失败', e);
     }
   })();
-  // 后台自动更新：vault modify 后 5s 防抖静默刷新（索引就绪才生效——首次向量化不抢跑）
-  unsubVault = onDomainEvent('vault:md-modified', () => {
+  // 后台自动更新：vault 的 md 新增 / 改动后 5s 防抖静默刷新（索引就绪才生效——首次向量化不抢跑）
+  // 2026-11-30：新建也要听（只改 modify 时，bz-reader 刚写出来的划线镜像要等开面板/重启才进库）
+  const scheduleRefresh = (): void => {
     if (!store?.isIndexReady()) return;
     if (refreshTimer) clearTimeout(refreshTimer);
     refreshTimer = setTimeout(() => {
       // 后台静默刷新：失败仅告警，不产生 unhandled rejection
       store?.refresh().catch((e) => console.warn('[secondbrain] 后台刷新失败', e));
     }, 5000);
-  });
+  };
+  unsubVault = [
+    onDomainEvent('vault:md-created', scheduleRefresh),
+    onDomainEvent('vault:md-modified', scheduleRefresh),
+  ];
   // ticket 111：自动关联——linkAgentEnabled=false 时无任何监听与写入
   try {
     if ((tryGetSettings() as any).linkAgentEnabled !== false) {
@@ -135,7 +140,7 @@ export function unloadSecondBrain(): void {
     clearTimeout(refreshTimer);
     refreshTimer = null;
   }
-  unsubVault?.();
+  for (const off of unsubVault ?? []) off();
   unsubVault = null;
   panel?.destroy();
   panel = null;

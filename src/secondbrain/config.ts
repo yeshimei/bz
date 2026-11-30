@@ -5,8 +5,10 @@
  * - ticket 120 数据整合：JSON 全部并入 secondbrain.json（STORE_PATH），向量二进制改名 secondbrain.vec
  *   （VEC_PATH）；原 secondbrain_meta.json 语义并入 store-file 的 meta 段，不再单独文件。
  * - META_PATH/VEC_PATH 废弃设置键不再兜底：storagePath 为唯一目录口径（ADR-0009 延续）。
- * - ADR-0141 §3：ALLOW_PATHS = 三个盒子（无条件）∪ 白名单额外目录——白名单键从
- *   「唯一语料来源」降级为「三盒之外还要纳入检索的目录」（ticket 116 的「空 = 什么也不录」作废）。
+ * - ADR-0141 §3：ALLOW_PATHS = 三个盒子（无条件）∪ bz-reader 知识库镜像目录 ∪ 白名单额外目录——
+ *   白名单键从「唯一语料来源」降级为「三盒之外还要纳入检索的目录」（ticket 116 的「空 = 什么也不录」作废）。
+ *   2026-11-30 加了第二个恒含项 `bz-reader/kb`（READER_KB_DIR，bz-reader 的划线想法镜像），
+ *   两插件约定；白名单键本身仍只描述「额外目录」，界面上不出现这个镜像目录。
  */
 import { tryGetSettings } from '../core/settings-provider';
 import { isQwen3Embedding8b } from '../core/ai-models';
@@ -33,16 +35,29 @@ export const SEARCH_DEBOUNCE_DELAY = 300;
 export const CURSOR_POLL_INTERVAL_MS = 500;
 
 /**
- * 索引目录解析（ADR-0141 §3）：三盒恒含 + 白名单额外目录。
+ * bz-reader 的知识库镜像目录（2026-11-30，随 bz-reader 的「划线与想法同步
+ * 进知识库」开关一起上线）。
+ *
+ * 这是**两插件之间的约定**：bz-reader 往这里写每本书的划线想法
+ * （`data/kb-sync.ts` 的 KB_SYNC_DIR），bz 把它当检索范围的一部分。
+ * 改目录名要两边一起改，否则写出来的东西永远搜不到——所以写死在这里、
+ * 不走任何用户配置。
+ */
+export const READER_KB_DIR = 'bz-reader/kb';
+
+/**
+ * 索引目录解析（ADR-0141 §3）：三盒恒含 + bz-reader 镜像目录 + 白名单额外目录。
  * 解析口径 = core `parseDirList`（逗号目录串的唯一解析器）；值里的三盒条目在此剔除（幂等）——
  * 三盒已无条件纳入，留着只会被当成「额外目录」误导（settings.ts 的 onload 迁移会把它们从盘上清掉，
- * 这里再兜一层防手改）。
+ * 这里再兜一层防手改）。白名单里手写过镜像目录也剔除，免得同一目录进两次。
  */
 export function resolveAllowPaths(rawAllowPaths: unknown): string[] {
   const boxes = getKnowledgeBoxes();
   const dirs = boxDirs(boxes);
-  const extra = parseDirList(rawAllowPaths).filter((p) => !isBoxDir(p, boxes) && !dirs.includes(p));
-  return [...dirs, ...extra];
+  const extra = parseDirList(rawAllowPaths).filter(
+    (p) => !isBoxDir(p, boxes) && !dirs.includes(p) && p !== READER_KB_DIR,
+  );
+  return [...dirs, READER_KB_DIR, ...extra];
 }
 
 
