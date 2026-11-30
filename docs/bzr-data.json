@@ -642,6 +642,22 @@
   ],
   "reviewChangelog": [
     {
+      "version": "1.0.4",
+      "date": "2026-12-01",
+      "added": [
+        {
+          "domain": { "zh": "挖空卡", "en": "Cloze cards" },
+          "text": { "zh": "新增「遮掩」形式，整句照看、空位盖灰块点开揭开，可与填空随时切换。", "en": "Added a veiled style: the whole sentence stays visible and blanks are covered until you tap to reveal. Switch between typing and veiling anytime." }
+        }
+      ],
+      "improved": [
+        {
+          "domain": { "zh": "换方式", "en": "Switching modes" },
+          "text": { "zh": "切换复习方式直接用卡上旧题面，不再等 AI 重新生成。", "en": "Switching review modes reuses the prompt already on the card instead of waiting for AI to regenerate it." }
+        }
+      ]
+    },
+    {
       "version": "1.0.3",
       "date": "2026-11-25",
       "improved": [
