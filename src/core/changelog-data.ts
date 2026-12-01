@@ -63,6 +63,24 @@ export function releaseEntryCount(release: ChangelogRelease): number {
  */
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    version: '1.44.9',
+    date: '2026-12-02',
+    // 条目与 docs/note-v1.44.9.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）
+    added: [
+      { domain: '首页', text: '新增「记账本」。' },
+      { domain: '首页', text: '新增「读书」。' },
+      { domain: '剪藏本', text: '自动摘要可以关掉 AI 标题改名，剪藏的原文件名不再被换掉。', qq: 'https://pd.qq.com/s/ccfj31f75e' },
+    ],
+    fixed: [
+      { domain: '设置', text: '从 Obsidian 设置页点进 bz 设置面板，移动端的输入框不再失效。', qq: 'https://pd.qq.com/s/Nefq0b1f1r' },
+      { domain: '剪藏本', text: '删掉的资讯条目不会再被下一轮抓取拉回来。', qq: 'https://pd.qq.com/s/N5yi39b0dr' },
+    ],
+    improved: [
+      { domain: '首页', text: '首页「复习」改为指向独立的 bz review 插件。' },
+      { domain: '知识盒', text: '检索范围自动带上 bz reader 的划线想法镜像目录，不用再手动加。' },
+    ],
+  },
+  {
     version: '1.44.8',
     date: '2026-11-24',
     // 条目与 docs/note-v1.44.8.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）

@@ -8522,6 +8522,24 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
    （2026-09-11 用户要求：去掉行尾 hover 的 `→`（bz-home-ego 已退役），灰字贴右） */
 .bz-home-ect { margin-left: auto; font-size: var(--bz-font-caption); color: var(--h-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* ---- 未安装的外部插件入口（记账本，2026-12-01）：整行灰化但仍可点 ----
+   灰到什么程度：图标先去色，整行再降透明度——用户一眼看出「这条还没生效」，
+   但图标与名字仍认得出是哪个入口。仍可点（点击出安装小窗），故不设 pointer-events:none。
+   hover 只把透明度回一点，不恢复原色：它表示「可以点去装」，不是「现在就能用」。 */
+.bz-home-panel .bz-home-erow--dim { opacity: .45; }
+.bz-home-panel .bz-home-erow--dim .bz-home-eic { filter: grayscale(1); }
+.bz-home-panel .bz-home-erow--dim .bz-home-ect { color: var(--h-dim); }
+.bz-home-panel .bz-home-m-tile--dim { opacity: .45; }
+.bz-home-panel .bz-home-m-tile--dim .bz-home-eic { filter: grayscale(1); }
+@media (hover: hover) {
+  .bz-home-panel .bz-home-erow--dim:hover { opacity: .72; }
+  .bz-home-panel .bz-home-m-tile--dim:hover { opacity: .72; }
+}
+/* 灰化行的灰字是「未安装 · 点击安装」，比计数长：窄屏（≤768px 单列）给名字让位 */
+@media (max-width: 768px) {
+  .bz-home-panel .bz-home-m-tile--dim .bz-home-ect { font-size: 12px; }
+}
+
 /* ---- 拖拽排序已撤：入口顺序/显隐统一在「设置 → 首页入口」弹窗里打理（2026-09-10 用户拍板） ---- */
 
 /* ---- 时间线（原型 .flow/.ev） ---- */
@@ -8798,6 +8816,81 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
 /* reduced-motion 兜底（评审期停用）：系统 RM 不再拦 CSS 动画——评审要看到完整动效，
    正式版拍板后按「放缓不减义」恢复为降速版而非全停。 */
 /* @media (prefers-reduced-motion: reduce) { ... } */
+
+/* ==================== 外部插件安装小窗（bz-home-ext-modal，2026-12-01） ====================
+   记账本 / 复习两条外部入口共用一扇窗。挂在 body 的 uiModal 上，不在 .bz-home-panel
+   作用域里，所以自己带一套局部 token（配色与首页面板同源，浅色纸感 / 暗色各一份），
+   不依赖宿主临时改主题。
+   强调色由「域色」派生：JS 只把 shared.ts 的 DOMAIN_DOT 域色写成 `--hx-accent-base`
+   （单源），明暗两套换算留在这里——加第三个外部插件也不会漏配色，JS 里不出现颜色字面量。 */
+.bz-overlay-popup.bz-home-ext-modal {
+  --hx-ink: #17150f;
+  --hx-dim: #8b8778;
+  --hx-line: #e5e2d6;
+}
+.theme-dark .bz-overlay-popup.bz-home-ext-modal {
+  --hx-ink: #ece9df;
+  --hx-dim: #8f8b7c;
+  --hx-line: #3a382f;
+}
+
+.bz-home-ext {
+  /* 兜底 = 记账本绿：JS 没注入时也不会掉成透明 */
+  --hx-accent: var(--hx-accent-base, #5f7f57);
+  display: flex; flex-direction: column; gap: 12px; color: var(--hx-ink);
+}
+/* 深纸底上压中等明度的品牌色会发闷：暗色往白里兑 28%（记账本绿落到原来的 #7fa077 附近） */
+.theme-dark .bz-home-ext {
+  --hx-accent: color-mix(in srgb, var(--hx-accent-base, #5f7f57) 72%, white);
+}
+.bz-home-ext-hero { display: flex; align-items: center; gap: 10px; }
+.bz-home-ext-ic {
+  width: 42px; height: 42px; border-radius: 12px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--hx-accent) 12%, transparent); color: var(--hx-accent);
+}
+.bz-home-ext-ic .bz-ic { width: 22px; height: 22px; }
+.bz-home-ext-meta { min-width: 0; }
+.bz-home-ext-title { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.bz-home-ext-sub { font-size: 12px; color: var(--hx-dim); margin-top: 2px; }
+.bz-home-ext-desc { margin: 0; font-size: 13px; line-height: 1.75; }
+.bz-home-ext-note { margin: 0; font-size: 12px; color: var(--hx-dim); line-height: 1.65; }
+.bz-home-ext-stage {
+  font-size: 12px; line-height: 1.5; color: var(--hx-accent);
+  padding: 8px 10px; border-radius: 8px;
+  background: color-mix(in srgb, var(--hx-accent) 8%, transparent);
+}
+.bz-home-ext-stage.is-warn { color: #b07716; background: rgba(217, 138, 31, 0.1); }
+.bz-home-ext-stage.is-bad { color: #c74a2c; background: rgba(199, 74, 44, 0.1); }
+.bz-home-ext-actions { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.bz-home-ext-spacer { flex: 1; }
+/* 特异性 `.bz-home-ext button.bz-home-ext-*`（0,2,1）：core/reset.css 用
+   `button:not(.clickable-icon)`（0,1,1）把 color / background / border / padding 全 unset，
+   单类选择器（0,1,0）压不住——真机上表现是「按钮只剩文字，彩底和描边都没了」。 */
+.bz-home-ext button.bz-home-ext-repo,
+.bz-home-ext button.bz-home-ext-later,
+.bz-home-ext button.bz-home-ext-install {
+  font-family: inherit; font-size: 12.5px; line-height: 1.2;
+  border-radius: 8px; padding: 7px 12px; cursor: pointer;
+  transition: background var(--bz-dur-fast, .16s) ease, border-color var(--bz-dur-fast, .16s) ease;
+}
+.bz-home-ext button.bz-home-ext-repo,
+.bz-home-ext button.bz-home-ext-later {
+  border: 1px solid var(--hx-line); background: none; color: var(--hx-dim);
+}
+.bz-home-ext button.bz-home-ext-install {
+  border: 1px solid transparent; background: var(--hx-accent); color: #fff;
+  padding: 7px 14px;
+}
+@media (hover: hover) {
+  .bz-home-ext button.bz-home-ext-repo:hover,
+  .bz-home-ext button.bz-home-ext-later:hover { border-color: var(--hx-dim); color: var(--hx-ink); }
+  .bz-home-ext button.bz-home-ext-install:hover { filter: brightness(1.06); }
+}
+.bz-home-ext button.bz-home-ext-repo:disabled,
+.bz-home-ext button.bz-home-ext-later:disabled,
+.bz-home-ext button.bz-home-ext-install:disabled { opacity: .55; cursor: default; filter: none; }
+
 /* ==================== 待办域样式（src/todo/styles.css） ==================== */
 /* 基线（按钮/图标钮/chip/输入/弹窗/空态/平铺选择/面板壳/头行/侧栏/主头行/工具行/搜索/
    移动横滑条）全部消费组件库（src/core/ui/components.css 的 .bz-* 类与 --bz-* token）；
