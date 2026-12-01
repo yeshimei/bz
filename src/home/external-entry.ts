@@ -24,6 +24,7 @@ import { notice } from '../core/notice';
 import { disarmHomeReturn } from '../core/home-return';
 import {
   BILL_SPEC,
+  READER_SPEC,
   REVIEW_SPEC,
   enableCompanionPlugin,
   isPluginHealthy,
@@ -38,6 +39,7 @@ import { DOMAINS, DOMAIN_MAP, entryCaption } from './shared';
 export const EXTERNAL_SPECS: Readonly<Record<string, PluginSpec>> = {
   bill: BILL_SPEC,
   review: REVIEW_SPEC,
+  reader: READER_SPEC,
 };
 
 /** 首页入口等待对方命令注册的上限：刚启用时 commands 表要等 onload 跑完 */

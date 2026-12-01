@@ -229,6 +229,9 @@ describe('buildDots / riverCountText（入口行彩点与计数文案）', () =>
     expect(riverCountText('review', d)).toBe('9 张在册');
     expect(riverCountText('cinema', d)).toBe('想看 25 · 在看 4');
     expect(riverCountText('bookshelf', d)).toBe('在读 9 · 读完 151');
+    // 读书（2026-12-01 用户要求「副标题和书架保持一致」）：与书库同一句，同一个书架的两种说法
+    expect(riverCountText('reader', d)).toBe('在读 9 · 读完 151');
+    expect(riverCountText('reader', emptyRiver())).toBe('在读 0 · 读完 0');
     expect(riverCountText('clipping', d)).toBe('未读 55 篇');
     expect(riverCountText('favorites', d)).toBe('48 条');
     expect(riverCountText('belongings', d)).toBe('登记 65 件');

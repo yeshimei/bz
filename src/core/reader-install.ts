@@ -76,12 +76,16 @@ export interface PluginSpec {
   autoInstall?: boolean;
 }
 
-/** bz reader：阅读器本体 */
+/** bz reader：阅读器本体（首页「读书」入口背后的插件） */
 export const READER_SPEC: PluginSpec = {
   id: 'bz-reader',
   name: 'bz reader',
   repoSlug: 'yeshimei/bz-reader',
   giteeSlug: 'ntbl/bz-reader',
+  // 没装时不随启动链静默安装：首页「读书」入口与记账本 / 复习同一套体验——
+  // 未装 = 灰化 + 点击弹安装小窗（见 PluginSpec.autoInstall）。
+  // 引导页首装队列不受影响，新机器照样一次配齐。
+  autoInstall: false,
 };
 
 /**
@@ -306,17 +310,21 @@ export async function readPluginInstall(app: unknown, spec: PluginSpec): Promise
     }
   }
 
-  let dirExists = false;
+  // `null` = 没查成（adapter 还没就绪 / 抛错）：这时**不拿它覆盖内存清单的判断**。
+  // 首次打开首页时的误判就出在这：bz-reader 明明装着，adapter.exists 抛错 →
+  // installed 被改写成 false → 「读书」入口先灰一下，重开首页才对。
+  let dirExists: boolean | null = null;
   if (!fileOk && adapter?.exists) {
     try {
       dirExists = await adapter.exists(dir);
     } catch {
-      dirExists = false;
+      dirExists = null;
     }
   }
   // **磁盘是唯一真值**：Obsidian 的内存清单可能还留着「目录已经被删掉」的旧记录
   // （2026-11-05 测试库实测），不查目录就会把「没装」报成「安装不完整」。
-  if (adapter?.exists) installed = fileOk || dirExists;
+  // 但只在查成（true / false）时才覆盖——查不成时宁可信内存清单，也别把装好的说成没装。
+  if (dirExists !== null) installed = fileOk || dirExists;
 
   return {
     id: spec.id,
@@ -324,8 +332,11 @@ export async function readPluginInstall(app: unknown, spec: PluginSpec): Promise
     installed,
     version,
     enabled: isPluginEnabled(app, spec),
-    // 目录在却读不出 manifest：半装、写坏、或目录里躺着别人（展示上仍按「未安装」算）
-    broken: !fileOk && installed,
+    // 目录在却读不出 manifest：半装、写坏、或目录里躺着别人（展示上仍按「未安装」算）。
+    // **但内存清单里有它的记录时不算坏**：首帧 IO 没就绪也会读不出 manifest，那一下报「未安装」
+    // 会让首页入口先灰一下（2026-12-01 真机实测：读书入口首次打开灰、重开才好）。
+    // 有记录 = Obsidian 确认加载过这个插件，信它；下次读盘成功会自愈成真实版本。
+    broken: !fileOk && installed && !record,
   };
 }
 

@@ -62,6 +62,24 @@ export const DOMAINS: HomeDomain[] = [
   // 备忘录（memo 域，ADR-0092/0117）：2026-09-10 用户拍板补入首页入口（此前只在命令面板可达）
   { id: 'memo', commandId: 'bz-memo-open', name: '备忘录', sub: '随手记与待办', icon: iconOf('memo') },
   { id: 'cinema', commandId: 'bz-cinema-open', name: '影院', sub: '影视想看与在看', icon: iconOf('cinema') },
+  // 读书（2026-12-01 用户要求）：独立插件 bz reader 的入口，不是 bz 的域。
+  // 名字叫「读书」不与 bz 自己的「书库」撞；副题与书库同口径（在读 N · 读完 M，
+  // 见下面 riverCountText 的 reader 分支）——同一个书架，一个管收、一个管读。
+  // 没装时整行灰化、点击弹安装小窗（home/external-entry.ts）；commandId 是**对方插件**的命令。
+  {
+    id: 'reader',
+    commandId: 'bz-reader:open',
+    name: '读书',
+    sub: 'EPUB / PDF · 划线 · 听书',
+    icon: iconOf('reader'),
+    external: {
+      dimHint: '未安装 · 点击安装',
+      sub: 'bz reader · 阅读器 · 独立插件',
+      // GitHub About 中文原文（https://github.com/yeshimei/bz-reader，2026-12-01 对过）
+      desc: '把 Obsidian 变成一个能读书的地方。桌面端 + 移动端、多格式（包括 PDF，漫画），'
+        + '多语言、AI 锚定追问 / 全书问答 / 语义搜索 / 知识库、离线听书、双链，统计，数据全部本地。',
+    },
+  },
   // 复习（2026-12-01 用户要求）：原先指向 bz 自己的复习计划域，现改为独立插件 bz review 的
   // 入口，与记账本同一套「没装变灰 → 点击安装 → 装完自动打开」的流程（home/external-entry）。
   // 名字从「复习计划」改成「复习」（用户点名），副题沿用原来的计数口径。
@@ -134,6 +152,9 @@ export const DOMAIN_DOT: Record<string, string> = {
   diary: '#e67341',
   memo: '#e8590c',
   cinema: '#e6951d',
+  // 读书（bz reader 品牌棕，取自其 README 的 BZ READER 徽章色；与书库的蓝分开：
+  // 蓝=我收的书，棕=我在读的书）
+  reader: '#8a6a3a',
   review: '#7c5cd6',
   pomodoro: '#e5534b',
   favorites: '#f0b429',
@@ -823,6 +844,10 @@ export function riverCountText(id: string, data: RiverData): string | null {
     case 'cinema':
       return `想看 ${c.cinemaWant} · 在看 ${c.cinemaWatching}`;
     case 'bookshelf':
+      return `在读 ${c.bookshelfReading} · 读完 ${c.bookshelfFinished}`;
+    // 读书（2026-12-01 用户要求「副标题和书架保持一致」）：与上面 bookshelf 同一句——
+    // 两个入口指向同一个书架，只是一个管收（书库）、一个管读（bz reader），数字不该有两套口径
+    case 'reader':
       return `在读 ${c.bookshelfReading} · 读完 ${c.bookshelfFinished}`;
     case 'clipping':
       return `未读 ${c.clippingUnread} 篇`;

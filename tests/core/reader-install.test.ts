@@ -25,6 +25,7 @@ import {
   READER_GITEE_SLUG,
   READER_PLUGIN_ID,
   READER_REPO_SLUG,
+  READER_SPEC,
 } from '../../src/core/reader-install';
 import { setSettingsProvider } from '../../src/core/settings-provider';
 
@@ -133,6 +134,22 @@ describe('本机状态：读磁盘与 Obsidian 清单', () => {
     expect(state.installed).toBe(true); // 目录在
     expect(state.broken).toBe(true);
     expect(readerStateText(state)).toBe('未安装');
+  });
+
+  it('adapter 还没就绪（exists 抛错）→ 不把装好的说成没装（信内存清单，不算半装）', async () => {
+    // 2026-12-01 真机实测：首次打开首页时 adapter 还没就绪，目录查不成、manifest 读不出，
+    // installed/broken 都被改写成「未安装」，首页「读书」入口先灰一下、重开才好。
+    // 有内存清单记录时信它；只有「目录在、清单里没记录」（别人躺进来的目录）才算半装。
+    const { app } = appOf(new MockVault(), {
+      manifests: { 'bz-reader': { dir: PLUGIN_DIR, version: '0.2.0' } },
+    });
+    app.vault.adapter.exists = vi.fn(async () => {
+      throw new Error('adapter not ready');
+    });
+    const state = await readReaderInstall(app);
+    expect(state.installed).toBe(true);
+    expect(state.broken).toBe(false);
+    expect(readerStateText(state)).toBe('已安装 0.2.0 · 未启用');
   });
 });
 
@@ -352,6 +369,24 @@ describe('autoUpdateReaderPlugin：跟 bz 的自动更新开关走', () => {
     ]);
     await expect(autoUpdateReaderPlugin(app)).resolves.toBe(true);
     expect(vault.files.get(`${PLUGIN_DIR}/main.js`)).toBe(MAIN_JS);
+  });
+});
+
+/**
+ * bz reader 从 2026-12-01 起也是首页「读书」入口背后的插件，与记账本 / 复习同一套例外：
+ * 没装就静默装掉的话，「灰化 → 点击安装」这条路永远走不到（三家的 `autoInstall` 都是 false）。
+ * 引导页首装队列不受影响，仍然会把它装上。
+ */
+describe('bz reader：没装时不随启动链自动安装（首页灰化入口要留着）', () => {
+  it('spec 上是 autoInstall: false', () => {
+    expect(READER_SPEC.autoInstall).toBe(false);
+  });
+
+  it('开关开着 + 没装 → false，且一个请求都不发', async () => {
+    setSettingsProvider(() => ({ autoUpdate: true }) as any);
+    const { app } = appOf(new MockVault());
+    await expect(autoUpdatePlugin(app, READER_SPEC)).resolves.toBe(false);
+    expect(requestUrl).not.toHaveBeenCalled();
   });
 });
 

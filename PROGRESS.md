@@ -2,6 +2,27 @@
 
 > 进度同步总表（AGENTS.md）。每票一节，状态：计划中 → 进行中 → 门禁 → 已交付。
 
+## Issue 574 — 首页「读书」入口：指向 bz reader，副题与书库同口径
+
+**状态：进行中**（2026-12-01，复用 issue 573 的外部入口机制；只部署测试库）
+
+- [x] `DOMAINS` 加 `reader`（名字「读书」、图标 `book-open-text`、品牌棕 `#8a6a3a`），声明在影院与复习之间：
+      老用户的 home.json 经 `applyOrder` 的「声明位前驱」落到复习之前
+- [x] 副题与书库同口径：`riverCountText` 的 `reader` 分支复用 `bookshelf` 那句「在读 N · 读完 M」，
+      采集层不动（同一个书架，一个管收、一个管读）；首屏壳期回落域副题
+- [x] `EXTERNAL_SPECS` 加 `reader: READER_SPEC`：灰化 / 小窗直装 / 装完自动打开 / 禁用先启用全套复用
+- [x] `READER_SPEC.autoInstall` 改成 false（与记账本 / 复习同口径）：没装时启动链不静默装，
+      「灰化 → 点击安装」那条路才留得住；引导页首装队列不变
+- [x] 读书小窗的描述改回 bz reader 的 GitHub About 中文原文（原先写的是意译版）
+- [x] 测试：`riverCountText('reader')` 同句断言、`externalDimmedIds` 三条入口各算各的、
+      UI 用例加 reader 一例、`iconOf()` 基线 19 → 20
+- [x] 门禁：712 文件 / 10537 用例全绿 + `tsc --noEmit` 干净
+- [x] 真机：桌面 + 移动各一套（读书在影院与复习之间、副题「在读 0 · 读完 0」与书库同句），
+      并卸载 bz reader 复验「灰行 → 小窗 → 真实下载 → 自动打开 → 回首页不灰」，
+      报告 `D:\Obsidian\bz-private\verify-issue-574\report.md`
+- [x] 顺带修 `readPluginInstall` 首帧误判（adapter 未就绪时把「装着」判成「未装 + 半装」，
+      外部入口先灰一下）——读书是必装项，这条最明显
+
 ## Issue 573 — 首页「复习计划」换成 bz review 插件入口，改名「复习」（ADR-0304）
 
 **状态：进行中**（2026-12-01，worktree `bz-review-entry`，基于 `feat/bill-entry`；只部署测试库）

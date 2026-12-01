@@ -33,6 +33,8 @@ interface EntryCase {
 const CASES: EntryCase[] = [
   { id: 'bill', plugin: 'bz-bill', cmd: 'bz-bill:open-home', sub: '收支 · 分类 · 分析' },
   { id: 'review', plugin: 'bz-review', cmd: 'bz-review:review-open', sub: '到期卡片队列' },
+  // 读书（2026-12-01）：首屏壳阶段还没有书库计数，入口行右侧回落域副题
+  { id: 'reader', plugin: 'bz-reader', cmd: 'bz-reader:open', sub: 'EPUB / PDF · 划线 · 听书' },
 ];
 
 interface FakeApp extends Record<string, unknown> {
