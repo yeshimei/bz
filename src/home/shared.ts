@@ -37,6 +37,13 @@ export interface HomeDomain {
   sub: string;
   /** lucide 图标名（Obsidian setIcon 已注册名） */
   icon: string;
+  /**
+   * 这一条入口背后是**另一个插件**（不是 bz 自己的域，2026-12-01）。
+   *
+   * 纯层只放静态描述：`dimHint` = 未安装时入口行右侧替换副题的灰字。
+   * 装没装由 home/bill-entry.ts 异步查磁盘，本层不碰 IO。
+   */
+  external?: { dimHint: string };
 }
 
 export const DOMAINS: HomeDomain[] = [
@@ -47,6 +54,18 @@ export const DOMAINS: HomeDomain[] = [
   { id: 'review', commandId: 'bz-review-open', name: '复习计划', sub: '到期卡片队列', icon: iconOf('review') },
   { id: 'pomodoro', commandId: 'bz-pomodoro-open', name: '番茄钟', sub: '专注计时', icon: iconOf('pomodoro') },
   { id: 'favorites', commandId: 'bz-favorites-open', name: '收藏本', sub: '收藏条目', icon: iconOf('favorites') },
+  // 记账本（2026-12-01 用户要求）：独立插件 bz bill 的入口，不是 bz 的域。
+  // 声明在收藏本之后 —— 同属「记录本」类，与后面的内容域（剪藏/脸谱/知识盒）分开。
+  // 没装时整行灰化、点击弹安装小窗（home/bill-entry.ts）；commandId 是**对方插件**的命令，
+  // 已装且启用时由 openDomain 直接执行，不走 bz 自己的命令表。
+  {
+    id: 'bill',
+    commandId: 'bz-bill:open-home',
+    name: '记账本',
+    sub: '收支 · 分类 · 分析',
+    icon: iconOf('bill'),
+    external: { dimHint: '未安装 · 点击安装' },
+  },
   { id: 'clipping', commandId: 'bz-clipbook-open', name: '剪藏本', sub: '未读流与剪藏', icon: iconOf('clipping') },
   // 脸谱（people 域，issue 435/ADR-0191；issue 449 D 补首页入口）：聊天记录里的人物画像，
   // 与剪藏本同属「外部内容进库」域（网页剪藏 / 微信聊天导入），声明序紧随其后；
@@ -82,6 +101,8 @@ export const DOMAIN_DOT: Record<string, string> = {
   review: '#7c5cd6',
   pomodoro: '#e5534b',
   favorites: '#f0b429',
+  // 记账本（bz bill 品牌绿，取自其 README 的 PLATFORM 徽章色；与归物本的绿分开用）
+  bill: '#5f7f57',
   clipping: '#2f9e5f',
   knowledge: '#c2559d',
   bookshelf: '#3d7bd6',
@@ -789,5 +810,22 @@ export function riverCountText(id: string, data: RiverData): string | null {
     default:
       return null; // attach/encrypt/vault/smartcat/settings/wall 走域副题
   }
+}
+
+/**
+ * 入口行 / 瓦片右侧那一格灰字（2026-12-01 收口，唯一口径）。
+ *
+ * 四个消费方：入口行渲染、移动瓦片渲染、慢数据就地补画、外部入口灰化补丁。
+ * 此前每处各写一遍 `riverCountText(...) ?? d.sub`，加灰化时每一处都得跟一遍——
+ * 收在这里，改一次全绿。
+ *
+ * `dim` = 该入口背后是外部插件且本机没装好（见 home/bill-entry 的判据）：
+ * 灰字换成该域自己的 `dimHint`（「未安装 · 点击安装」），别让灰行右侧还挂着副题让人猜。
+ * `data` 为 null（首屏壳还没采到计数）时回落域副题，与 pending 口径一致。
+ */
+export function entryCaption(d: HomeDomain, data: RiverData | null, dim: boolean): string {
+  if (dim && d.external) return d.external.dimHint;
+  if (data) return riverCountText(d.id, data) ?? d.sub;
+  return d.sub;
 }
 

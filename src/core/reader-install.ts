@@ -7,13 +7,13 @@
  *
  * 2026-11-22 起从「只管 bz reader」扩成「管一组同构插件」：bz reader 与
  * bz review 共用这一整套（读状态 / 拉 Release / 写三件套 / 启用 / 自动更新），
- * 每个插件只是一份 PluginSpec。下第三个同构插件时按 COMPANION_SPECS 加一行即可，
- * 安装链路不用再复制一遍。
+ * 每个插件只是一份 PluginSpec。第三个（bz bill，2026-12-01）就是按这条约定
+ * 加一行进来的——安装链路一行没复制。
  *
  * 为什么自己装而不是丢一条 obsidian://show-plugin（2026-11-05 用户拍板）：
  * 引导页的目标是「一台干净机器走完就能用」。市场详情页只能把用户送到页面，
  * 「安装 → 启用」还得点两下，而且详情页在旧版 Obsidian 上可能打不开；直装才是
- * 一键。市场里那一份照旧存在（两个插件都已上架），用户以后想从市场更新也行——
+ * 一键。市场里那一份照旧存在（三个插件都已上架），用户以后想从市场更新也行——
  * 两边装的是同一批 Release 资产。
  *
  * ---------- 版本从哪来 ----------
@@ -51,7 +51,7 @@ import { isMobileEnv } from './mobile';
  * 一个配套插件的全部静态信息。
  *
  * 只放「同一套安装链路需要的差异」：id 决定目录与启用、两个 slug 决定 Release 地址。
- * 不塞任何行为回调——两个插件的装法一致，差异不该扩散到代码路径里。
+ * 不塞任何行为回调——三个插件的装法一致，差异（含 autoInstall 这类单点策略）不该扩散到代码路径里。
  */
 export interface PluginSpec {
   /** Obsidian 插件 id（= 社区目录键 = 其 manifest.id） */
@@ -62,6 +62,14 @@ export interface PluginSpec {
   repoSlug: string;
   /** 码云镜像（备用通道；scripts/push-gitee.mjs 往这里发同 tag 的 Release） */
   giteeSlug: string;
+  /**
+   * 启动链的自动更新，遇到「没装」时要不要顺手装上（缺省 true）。
+   *
+   * bz bill 设 false（2026-12-01）：首页「记账本」入口的整个交互建立在「没装 = 灰化 +
+   * 点击安装」上——启动时静默装掉，用户永远不会看见那条灰行，也就没有「点一下装上」这条路。
+   * reader / review 保持 true（缺省），它们本来就是首装队列的一部分。
+   */
+  autoInstall?: boolean;
 }
 
 /** bz reader：阅读器本体 */
@@ -81,10 +89,28 @@ export const REVIEW_SPEC: PluginSpec = {
 };
 
 /**
- * 顺序有含义：review 依赖 reader（卡片来源是 reader 的划线），
- * 装的时候必须 reader 先落地，「全部更新」也按这个顺序跑。
+ * bz bill：记账本（2026-12-01 接入）。
+ *
+ * 与前两个不同，它**不是 bz 的功能依赖**：不装 bz 一切照用，装了也只是多一扇门
+ * （首页「记账本」入口点击直达）。所以它在 COMPANION_SPECS 里排最后——顺序表达的是
+ * 「装的时候先落谁」，reader → review 有真实依赖（review 的卡来自 reader 的划线），
+ * bill 谁也不等。首页入口的灰化/安装编排在 home/bill-entry.ts，用同一份 spec。
  */
-export const COMPANION_SPECS: readonly PluginSpec[] = [READER_SPEC, REVIEW_SPEC];
+export const BILL_SPEC: PluginSpec = {
+  id: 'bz-bill',
+  name: 'bz bill',
+  repoSlug: 'yeshimei/bz-bill',
+  giteeSlug: 'ntbl/bz-bill',
+  // 没装时不随启动链静默安装：首页入口要留着「灰化 → 点击安装」这条路（见 PluginSpec.autoInstall）
+  autoInstall: false,
+};
+
+/**
+ * 顺序有含义：review 依赖 reader（卡片来源是 reader 的划线），
+ * 装的时候必须 reader 先落地，「全部更新」也按这个顺序跑；
+ * bill 独立，排在最后，不参与任何人的前置。
+ */
+export const COMPANION_SPECS: readonly PluginSpec[] = [READER_SPEC, REVIEW_SPEC, BILL_SPEC];
 
 /** 兼容旧名（外部还有大量调用点按这几个名字取） */
 export const READER_PLUGIN_ID = READER_SPEC.id;
@@ -358,6 +384,11 @@ export function readReviewInstall(app: unknown): Promise<PluginInstallState> {
   return readPluginInstall(app, REVIEW_SPEC);
 }
 
+/** 读 bz bill 的本机状态（首页「记账本」入口靠它决定灰不灰） */
+export function readBillInstall(app: unknown): Promise<PluginInstallState> {
+  return readPluginInstall(app, BILL_SPEC);
+}
+
 /** bz reader 装好且可用 */
 export function isReaderHealthy(state: PluginInstallState): boolean {
   return isPluginHealthy(state);
@@ -600,6 +631,16 @@ async function enablePlugin(app: unknown, spec: PluginSpec): Promise<boolean> {
 /* ==================== 安装 ==================== */
 
 /**
+ * 只做「启用」这一步（不重下三件套）。
+ *
+ * 首页「记账本」入口点击时用：用户已经装了 bz bill，只是禁用着——重下一遍 0.8 MB
+ * 只为改一个开关是浪费，直接走软加载。返回是否真的启用了。
+ */
+export function enableCompanionPlugin(app: unknown, spec: PluginSpec): Promise<boolean> {
+  return enablePlugin(app, spec);
+}
+
+/**
  * 装 / 更新一个配套插件。
  *
  * 顺序：拿最新版 → 下载两件套 → 校验内容 → 写 main.js / styles.css / manifest.json
@@ -608,7 +649,7 @@ async function enablePlugin(app: unknown, spec: PluginSpec): Promise<boolean> {
  * 单飞（2026-11-06）：向导、设置面板、启动自动更新三处入口各有各的 busy，彼此不知道；
  * 两路同时写同一批 `.bz-tmp` / 三件套会互相覆盖，最后核对报「安装后版本对不上」。
  * 后到的调用复用同一趟（拿同一个结果），不重复下载、不交错写盘。
- * 2026-11-22 起按插件 id 分开单飞：两个插件互不影响，一个在跑不该把另一个也挂住。
+ * 2026-11-22 起按插件 id 分开单飞：各插件互不影响，一个在跑不该把另一个也挂住。
  * 代价：复用者自己的 `onStage` 收不到进度（它的界面停在「安装中…」直到完成）——比写坏好。
  */
 const installInFlight = new Map<string, Promise<PluginInstallResult>>();
@@ -679,9 +720,17 @@ export function installReviewPlugin(
   return installPlugin(app, REVIEW_SPEC, hooks);
 }
 
+/** bz bill 装 / 更新（首页安装小窗用） */
+export function installBillPlugin(
+  app: unknown,
+  hooks: PluginInstallHooks = {},
+): Promise<PluginInstallResult> {
+  return installPlugin(app, BILL_SPEC, hooks);
+}
+
 /**
  * 启动链的自动更新（2026-11-05 用户要求：「也随着自动更新和插件更新一起更新」）。
- * 2026-11-22 起按插件分派：两个插件各自更各自的。
+ * 2026-11-22 起按插件分派：各插件各自更各自的。
  *
  * 只有 `autoUpdate` 打开 + 桌面端才动手（与 core/auto-assets 同一口径：关着时一个字节都不下）。
  * 已是最新 → 返回 false，不白下一次 0.8 MB。调用方（main.ts）负责静默失败。
@@ -690,6 +739,8 @@ export async function autoUpdatePlugin(app: unknown, spec: PluginSpec): Promise<
   if (tryGetSettings()?.autoUpdate !== true) return false;
   if (isMobileEnv()) return false;
   const state = await readPluginInstall(app, spec);
+  // 没装的不自动装（bill）：那条「没装 = 灰化 + 点击安装」的路不能被启动链悄悄走掉
+  if (spec.autoInstall === false && !isPluginHealthy(state)) return false;
   const release = await fetchLatestPluginRelease(spec);
   if (state.installed && !state.broken && compareVersions(release.version, state.version) <= 0) {
     return false;
@@ -704,9 +755,9 @@ export function autoUpdateReaderPlugin(app: unknown): Promise<boolean> {
 }
 
 /**
- * 一组配套插件依次自动更新（按 COMPANION_SPECS 顺序：reader 在前，review 在后）。
+ * 一组配套插件依次自动更新（按 COMPANION_SPECS 顺序：reader → review → bill）。
  *
- * 串行而不是并发：两个插件各要下 ~0.7 MB，并发在慢网下互相拖慢；
+ * 串行而不是并发：三个插件各要下 ~0.7 MB，并发在慢网下互相拖慢；
  * 顺序也保证「reader 先就位，review 再装」。单个失败不阻断后面的，
  * 返回真正更新了的那几个 id。
  */

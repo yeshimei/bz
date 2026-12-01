@@ -36,9 +36,13 @@ import { armHomeReturn, disarmHomeReturn, notifyActionDone } from '../core/home-
 import { H } from './state';
 import { DOMAIN_MAP } from './domains';
 import {
+  dimmedFromCache, isBillEntryDim, launchBill, readBillEntryState, refreshBillDim,
+} from './bill-entry';
+import { openBillInstallModal } from './bill-modal';
+import {
   DOMAIN_MENU, pomodoroMenuAction,
-  DEFAULT_TIMELINE_FILTER, timelineRangeDays, riverCountText, buildDots, dotOf,
-  type TimelineFilter,
+  DEFAULT_TIMELINE_FILTER, timelineRangeDays, riverCountText, buildDots, dotOf, entryCaption,
+  type TimelineFilter, type HomeDomain,
 } from './shared';
 import type { PomodoroPhase } from '../core/pomodoro-phase';
 import { isFocusingPhase } from '../core/pomodoro-phase';
@@ -214,6 +218,8 @@ export function createOverlay(app: any): void {
   // 打开即入焦 + Tab 圈闭（呈报#13 F3+H3 全域范式，core trapPanelFocus 单源）
   trapPanelFocus(overlay);
   mountPanelResize(overlay); // 桌面拖拽缩放 + 尺寸记忆（ADR-0084/0094）
+  // 外部插件入口（记账本）装没装：异步核对后补丁灰化，不阻塞首帧
+  void refreshBillDim(app, overlay);
   scheduleRefresh();
 }
 
@@ -371,6 +377,8 @@ export function showOverlay(): void {
   restoreScroll(overlay);
   motionPanelIn(overlay, true);
   mountPanelResize(overlay); // 复用显重挂（closeOverlay 隐藏时已摘，此处句柄恒空，幂等由 mount 自守）
+  // 隐藏期间可能在设置 / 引导里装上了记账本：重开时重新核对一次灰化
+  if (H.appRef) void refreshBillDim(H.appRef, overlay);
   scheduleRefresh(); // 重开：数据没变就只显不重排，变了才回源（域事件 / 跨天 / 5 分钟兜底）
   // 隐藏期间慢数据到达时量不到尺寸（display:none 下 0×0），河面 SVG 没画成；显示后补一次。
   // 幂等：已经画过的（.has-river）不再动；数据没变的快路重开正是靠这一步补回来。
@@ -464,10 +472,39 @@ function armReturnIfEnabled(app: any): void {
 function openDomain(id: string, app: any): void {
   const d = DOMAIN_MAP.get(id);
   if (!d) return;
+  // 外部插件入口（2026-12-01）：不走 bz 命令表——没装先弹说明/安装窗，装了直接开对方面板
+  if (d.external) {
+    void openExternalEntry(app, d);
+    return;
+  }
   closeOverlay(); // 先关（顺带 disarm 上一次会话），再按开关重新上膛
   armReturnIfEnabled(app);
   runCommand(d.commandId, app, `「${d.name}」暂时不可用`);
 }
+
+/**
+ * 外部插件入口（首页「记账本」）的分流：
+ *  - 没装好 → 弹说明 / 安装小窗，**首页留在原地**（关掉小窗能接着看首页）；
+ *  - 装了 → 关首页，直接开对方主面板（装了但禁用着由 launchBill 先启用）。
+ * 读盘是异步的（几毫秒）：这段时间首页照常显示，不会出现「面板先消失再弹窗」。
+ */
+async function openExternalEntry(app: any, d: HomeDomain): Promise<void> {
+  const state = await readBillEntryState(app, { fresh: true });
+  if (isBillEntryDim(state)) {
+    openBillInstallModal(app, {
+      state,
+      // 装好后：关首页让位（对方是整页面板），并把入口灰化复位——下次打开首页已是正常色
+      onInstalled: () => {
+        closeOverlay();
+        void refreshBillDim(app, H.currentOverlay);
+      },
+    });
+    return;
+  }
+  closeOverlay();
+  await launchBill(app, { state, commandId: d.commandId });
+}
+
 
 /** 直达命令（菜单快捷动作/入口打开共用）：FakeApp 等无 commands 环境降级为通知，不崩。
  *  异步失败不再静默（func P3-2）：命令 Promise reject 时原样 void 丢弃 = 用户面对
@@ -691,11 +728,11 @@ function renderAll(): void {
       const shell = H.riverShell;
       H.shellOrderJson = JSON.stringify(H.order);
       week.innerHTML = weekHtml(shell.week.slice(0, cfg.rangeDays), shell.today.dateStr, shell.today.dateStr);
-      entries.innerHTML = entriesHtml(shell, H.order.desk, H.order.hiddenDesk);
+      entries.innerHTML = entriesHtml(shell, H.order.desk, H.order.hiddenDesk, dimmedFromCache());
       flow.innerHTML = loadingFlowHtml();
       next.innerHTML = cfg.next ? loadingNextHtml() : '';
       next.style.display = cfg.next ? '' : 'none';
-      tiles.innerHTML = tilesHtml(shell, H.order.mob, H.order.hiddenMob);
+      tiles.innerHTML = tilesHtml(shell, H.order.mob, H.order.hiddenMob, dimmedFromCache());
       mountIcons(week);
       mountIcons(entries);
       mountIcons(next);
@@ -730,7 +767,7 @@ function renderAll(): void {
   // 周历只画范围窗口内的格子（today 档就一格「今」——范围设置本身在管「能翻到多远」）
   if (week) week.innerHTML = weekHtml(river.week.slice(0, cfg.rangeDays), today, view ?? today);
   const next = overlay.querySelector('[data-home-next]') as HTMLElement;
-  entries.innerHTML = entriesHtml(river, H.order.desk, H.order.hiddenDesk);
+  entries.innerHTML = entriesHtml(river, H.order.desk, H.order.hiddenDesk, dimmedFromCache());
   flow.innerHTML = flowHtml(river, view ?? today, cfg.flow);
   next.innerHTML = nextHtml(river, cfg.next);
   // 预告卡关掉 → 第三栏整块收掉：桌面 grid 显式三轨道不随空 item 塌缩（display:none 只对
@@ -739,7 +776,7 @@ function renderAll(): void {
   next.style.display = nextOff ? 'none' : '';
   preGrid?.classList.toggle('bz-home-grid--no-next', nextOff);
   const tiles = overlay.querySelector('[data-home-tiles]') as HTMLElement;
-  tiles.innerHTML = tilesHtml(river, H.order.mob, H.order.hiddenMob);
+  tiles.innerHTML = tilesHtml(river, H.order.mob, H.order.hiddenMob, dimmedFromCache());
   mountIcons(week);
   mountIcons(entries);
   mountIcons(flow);
@@ -762,7 +799,10 @@ function renderAll(): void {
  */
 function patchRowEl(el: HTMLElement, data: RiverData, dots: ReturnType<typeof buildDots>): void {
   const id = el.dataset.homeGo || '';
-  const text = riverCountText(id, data) ?? DOMAIN_MAP.get(id)?.sub;
+  const d = DOMAIN_MAP.get(id);
+  // 灰化中的外部入口（记账本没装）：慢数据补画不能把「未安装 · 点击安装」冲回副题
+  const dim = el.classList.contains('bz-home-erow--dim') || el.classList.contains('bz-home-m-tile--dim');
+  const text = d ? entryCaption(d, data, dim) : riverCountText(id, data);
   const slot = el.querySelector('.bz-home-ect');
   if (slot && text) slot.textContent = text;
   const dot = el.querySelector('.bz-home-dot');

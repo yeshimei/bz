@@ -25,6 +25,9 @@ export const DOMAIN_ICONS: Readonly<Record<string, string>> = {
   home: 'layout-grid',
   memo: 'check-square',
   belongings: 'package',
+  // 记账本（2026-12-01）：首页入口指向独立插件 bz bill，不是 bz 自己的域。
+  // 用「钱包」而不是「收据」：入口代表「账本」这件事，收据只是单据。
+  bill: 'wallet',
   clipping: 'scissors',
   favorites: 'star',
   people: 'drama',

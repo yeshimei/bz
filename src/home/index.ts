@@ -7,6 +7,7 @@ import { disarmHomeReturn } from '../core/home-return';
 import { H, resetHomeState } from './state';
 import { prewarmRiver, resetRiverCache } from './river-cache';
 import { invalidateHomeOrder, loadHomeOrder } from './order';
+import { resetBillEntryCache } from './bill-entry';
 import { createOverlay, showOverlay, closeOverlay, registerEscapeHandler, unregisterEscapeHandler, unmountPanelResize } from './ui';
 
 let initialized = false;
@@ -57,6 +58,8 @@ export function unloadHome(): void {
   invalidateHomeOrder(); // 顺序缓存同批作废（换库 / 重新启用都该重新读）
   // 卸载 = 本次会话全部作废：摘掉「关闭功能后回首页」的等待，防插件已经卸载还重建首页
   disarmHomeReturn();
+  // 记账本装没装的缓存同批作废：重新启用插件后应当重新读盘，不拿上一会话的结论
+  resetBillEntryCache();
   unregisterEscapeHandler();
   unmountPanelResize(); // 缩放句柄随卸载摘除：模块级句柄不随 DOM 移除自清，漏摘会让重开后的新面板被「已挂」误判跳过
   if (H.currentOverlay) {

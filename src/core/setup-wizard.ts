@@ -55,6 +55,7 @@ import {
   readPluginInstall,
   readReaderInstall,
   readReviewInstall,
+  BILL_SPEC,
   READER_SPEC,
   REVIEW_SPEC,
   readerActionOf,
@@ -76,7 +77,7 @@ const NODE_SIZE_HINT = 36.4 * 1024 * 1024;
 const MANIFEST_TIMEOUT_MS = 12000;
 
 /** 下载项的种类（决定 ③ 屏怎么分组、排序） */
-export type SetupKind = 'node' | 'reader' | 'review' | 'bundle' | 'doc' | 'skins';
+export type SetupKind = 'node' | 'reader' | 'review' | 'bill' | 'bundle' | 'doc' | 'skins';
 
 /** 一个可下载项 */
 export interface SetupItem {
@@ -108,7 +109,7 @@ export function sizeText(bytes: number | null): string {
 export function buildSetupTasks(
   app: unknown,
   manifest: DownloadManifest | null,
-  opts: { nodeMissing: boolean; readerMissing?: boolean; reviewMissing?: boolean },
+  opts: { nodeMissing: boolean; readerMissing?: boolean; reviewMissing?: boolean; billMissing?: boolean },
 ): SetupItem[] {
   const mk = (i: Omit<SetupItem, 'ready'>): SetupItem => ({ ...i, ready: false });
   const items: SetupItem[] = [];
@@ -167,6 +168,26 @@ export function buildSetupTasks(
         size: 900 * 1024,
         run: async (report) => {
           const r = await installReviewPlugin(app, { onStage: (stage) => report?.(stage) });
+          if (!r.enabled) throw new Error('已装好，但没能自动启用：到「设置 → 第三方插件」里启用');
+        },
+      }),
+    );
+  }
+
+  // bz bill（记账本，2026-12-01 用户拍板进首装队列）：第三个配套插件。
+  // **它不依赖 bz 的任何数据**，纯粹是作者的另一款插件；进队列的理由一致——
+  // 首页那条「记账本」入口没装时是灰的，首装顺手装上，点进去就能用。
+  // 排最后：谁也不等谁，但 reader → review 有真实依赖，bill 不插到它们中间。
+  if (opts.billMissing) {
+    items.push(
+      mk({
+        id: 'bill',
+        kind: 'bill',
+        label: 'bz bill',
+        desc: '记账本 · AI 分类',
+        size: 1024 * 1024,
+        run: async (report) => {
+          const r = await installPlugin(app, BILL_SPEC, { onStage: (stage) => report?.(stage) });
           if (!r.enabled) throw new Error('已装好，但没能自动启用：到「设置 → 第三方插件」里启用');
         },
       }),
@@ -249,6 +270,9 @@ async function isReady(
   if (kind === 'review') {
     return isPluginHealthy(await readReviewInstall(app));
   }
+  if (kind === 'bill') {
+    return isPluginHealthy(await readPluginInstall(app, BILL_SPEC));
+  }
   if (!manifest) return false;
   if (kind === 'skins') {
     const st = await skinStatus(app, manifest);
@@ -264,7 +288,7 @@ async function isReady(
 export async function planSetupItems(
   app: unknown,
   manifest: DownloadManifest | null,
-  opts: { nodeMissing: boolean; readerMissing?: boolean; reviewMissing?: boolean },
+  opts: { nodeMissing: boolean; readerMissing?: boolean; reviewMissing?: boolean; billMissing?: boolean },
 ): Promise<SetupItem[]> {
   const items = buildSetupTasks(app, manifest, opts);
   const out: SetupItem[] = [];
@@ -622,16 +646,18 @@ async function stageProbe(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void
   ui.body.appendChild(env.group);
   for (const r of envRows) paint(addRow(r.key, env.card), r.ok, r.value);
 
-  // bz reader / bz review：本机状态立刻显示，最新版异步查（GitHub 主 → 码云备），不阻塞这一屏。
+  // bz reader / bz review / bz bill：本机状态立刻显示，最新版异步查（GitHub 主 → 码云备），不阻塞这一屏。
   // 两条通道都不通时静默——按钮照常可点，点安装时再把具体原因给人看。
   const readerGroup = setupGroup('Obsidian 插件');
   ui.body.appendChild(readerGroup.group);
   const readerHandle = mountPluginRow(ctx, readerGroup.card, READER_SPEC);
   const reviewHandle = mountPluginRow(ctx, readerGroup.card, REVIEW_SPEC);
+  const billHandle = mountPluginRow(ctx, readerGroup.card, BILL_SPEC);
   if (probe?.github || probe?.gitee) {
     const handles: Array<[PluginSpec, ReaderRowHandle]> = [
       [READER_SPEC, readerHandle],
       [REVIEW_SPEC, reviewHandle],
+      [BILL_SPEC, billHandle],
     ];
     for (const [spec, handle] of handles) {
       void fetchLatestPluginRelease(spec)
@@ -803,14 +829,16 @@ async function beginInstall(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<vo
     st.manifest = fetched.manifest;
   }
   const nodeMissing = probeNodeRuntime(ctx.app, { fresh: true }).kind === 'none';
-  // bz reader / bz review 不进在线资源清单（它们是另外两个插件），单独问一次磁盘
+  // bz reader / bz review / bz bill 不进在线资源清单（它们是另外三个插件），单独问一次磁盘
   const readerState = await readReaderInstall(ctx.app);
   const readerMissing = !isReaderHealthy(readerState);
   const reviewMissing = !isPluginHealthy(await readReviewInstall(ctx.app));
+  const billMissing = !isPluginHealthy(await readPluginInstall(ctx.app, BILL_SPEC));
   const items = await planSetupItems(ctx.app, st.manifest ?? null, {
     nodeMissing,
     readerMissing,
     reviewMissing,
+    billMissing,
   });
   const tasks = selectedTasks(items, defaultSelection(items));
   if (!tasks.length) {
@@ -1033,7 +1061,7 @@ async function stageInstall(ctx: WizardCtx, st: WizardState, ui: Ui, tasks: Setu
   }
   await stageDone(ctx, st, ui);
   if (st.failed.length) {
-    notice(`首次准备完成，但有 ${st.failed.length} 项失败：${st.failed.join('、')}。可在「设置 → 通用 → 在线资源」里重试`, 'warning');
+    notice(`首次准备完成，但有 ${st.failed.length} 项失败：${st.failed.join('、')}。可在「设置 → 通用」的「插件 / 在线资源」里重试`, 'warning');
   } else {
     notice('首次准备完成，环境与工具已就绪', 'success');
   }

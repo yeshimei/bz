@@ -9,6 +9,7 @@
  *
  * 2026-11-22 用户要求把 bz review 也纳进来：一组两个插件（reader → review），
  * 每行一套独立的版本号与按钮状态，行序固定（review 依赖 reader）。
+ * 2026-12-01 再加第三个 bz bill（记账本）：排最后，与前两个无依赖。
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { requestUrl } from 'obsidian';
@@ -27,6 +28,7 @@ import { MockVault } from '../mock-vault';
 
 const PLUGIN_DIR = '.obsidian/plugins/bz-reader';
 const REVIEW_DIR = '.obsidian/plugins/bz-review';
+const BILL_DIR = '.obsidian/plugins/bz-bill';
 
 const MANIFEST = JSON.stringify({
   id: 'bz-reader',
@@ -40,18 +42,26 @@ const REVIEW_MANIFEST = JSON.stringify({
   version: '1.0.2',
   minAppVersion: '1.8.7',
 });
+const BILL_MANIFEST = JSON.stringify({
+  id: 'bz-bill',
+  name: 'bz bill',
+  version: '1.0.1',
+  minAppVersion: '1.8.7',
+});
 const MAIN_JS = 'console.log("bz reader");\n' + 'x'.repeat(2000);
 const STYLES = '.bz-reader{color:red}\n' + 'x'.repeat(200);
 
 const ok = (text: string) => ({ status: 200, text });
 const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 
-/** bz review 默认装好且已是最新：多数用例只关心 reader 那一行，别让 review 干扰「全部更新」 */
+/** bz review / bz bill 默认装好且已是最新：多数用例只关心 reader 那一行，别让它们干扰「全部更新」 */
 const REVIEW_INSTALLED = JSON.stringify({ id: 'bz-review', version: '1.0.2' });
+const BILL_INSTALLED = JSON.stringify({ id: 'bz-bill', version: '1.0.1' });
 
 function newVault(): MockVault {
   const vault = new MockVault();
   vault.files.set(`${REVIEW_DIR}/manifest.json`, REVIEW_INSTALLED);
+  vault.files.set(`${BILL_DIR}/manifest.json`, BILL_INSTALLED);
   setApp({ vault, workspace: {} } as any);
   return vault;
 }
@@ -68,15 +78,17 @@ function route(rules: Array<[string, string | Error]>): void {
   }) as never);
 }
 
-/** 两个插件各自的最新版清单（needle 精确到插件名，避免互相串台） */
+/** 三个插件各自的最新版清单（needle 精确到插件名，避免互相串台） */
 function routeBoth(
   reader: string | Error,
   extra: Array<[string, string | Error]> = [],
   review: string | Error = REVIEW_MANIFEST,
+  bill: string | Error = BILL_MANIFEST,
 ): void {
   route([
     ['/bz-reader/releases/latest/download/manifest.json', reader],
     ['/bz-review/releases/latest/download/manifest.json', review],
+    ['/bz-bill/releases/latest/download/manifest.json', bill],
     ...extra,
   ]);
 }
@@ -114,18 +126,19 @@ const shownBtns = (el: HTMLElement, i: number): HTMLButtonElement[] =>
   rowBtns(el, i).filter((b) => b.style.display !== 'none');
 
 describe('组形状', () => {
-  it('组名「插件」、图标 puzzle；组首「全部更新」，下面 reader 与 review 各一行', async () => {
+  it('组名「插件」、图标 puzzle；组首「全部更新」，下面 reader / review / bill 各一行', async () => {
     newVault();
     routeBoth(MANIFEST);
     const { el, group } = await renderGroup();
     expect(group.name).toBe(PLUGIN_GROUP_NAME);
     expect(group.icon).toBe('puzzle');
-    expect(group.rows).toHaveLength(3);
+    expect(group.rows).toHaveLength(4);
     expect(group.rows[0].type).toBe('button');
     expect((group.rows[0] as { name: string }).name).toBe('全部更新');
     expect(group.rows[1].type).toBe('info');
     expect(rowName(el, 1)).toBe('bz reader');
     expect(rowName(el, 2)).toBe('bz review');
+    expect(rowName(el, 3)).toBe('bz bill');
   });
 
   it('未安装 → 行右侧两个按钮：GitHub（带图标）+ 安装', async () => {
@@ -200,7 +213,7 @@ describe('版本号与按钮文字', () => {
     expect(rowBtns(el, 0)[0].disabled).toBe(false);
   });
 
-  it('两个都是最新 → 「全部更新」禁用（没有可做的）', async () => {
+  it('三个都是最新 → 「全部更新」禁用（没有可做的）', async () => {
     const vault = newVault();
     vault.files.set(`${PLUGIN_DIR}/manifest.json`, JSON.stringify({ id: 'bz-reader', version: '0.2.0' }));
     routeBoth(MANIFEST);
@@ -252,6 +265,36 @@ describe('bz review 那一行', () => {
   });
 });
 
+describe('bz bill 那一行', () => {
+  it('已装 bill → 自己的版本号，不串到 reader / review 行', async () => {
+    newVault();
+    routeBoth(MANIFEST);
+    const { el } = await renderGroup();
+    await vi.waitFor(() => expect(rowDesc(el, 3)).toBe('已安装 1.0.1'));
+    expect(rowDesc(el, 1)).toBe('未安装');
+    expect(rowDesc(el, 2)).toBe('已安装 1.0.2');
+  });
+
+  it('bill 未装 → 自己一枚安装钮', async () => {
+    const vault = newVault();
+    vault.files.delete(`${BILL_DIR}/manifest.json`);
+    routeBoth(MANIFEST);
+    const { el } = await renderGroup();
+    expect(shownBtns(el, 3).map((b) => b.textContent)).toEqual(['GitHub', '安装']);
+  });
+
+  it('bill 有新版 → 只在那行露「更新」', async () => {
+    const vault = newVault();
+    vault.files.set(`${PLUGIN_DIR}/manifest.json`, JSON.stringify({ id: 'bz-reader', version: '0.2.0' }));
+    const newer = JSON.stringify({ id: 'bz-bill', name: 'bz bill', version: '1.0.2' });
+    routeBoth(MANIFEST, [], REVIEW_MANIFEST, newer);
+    const { el } = await renderGroup();
+    await vi.waitFor(() => expect(rowDesc(el, 3)).toBe('已安装 1.0.1 · 新版 1.0.2'));
+    expect(shownBtns(el, 3).map((b) => b.textContent)).toEqual(['GitHub', '更新']);
+    expect(rowDesc(el, 2)).toBe('已安装 1.0.2');
+  });
+});
+
 describe('点「安装」真的装', () => {
   it('未安装 → 点安装：下载三件套、写盘、装完收起安装钮', async () => {
     const vault = newVault();
@@ -288,11 +331,13 @@ describe('pluginDescOf', () => {
     expect(pluginDescOf({ ...base, broken: true }, '0.2.1')).toBe('未安装');
   });
 
-  it('插件目录里现在是 reader + review，顺序固定', () => {
-    expect(PLUGIN_ENTRIES.map((e) => e.id)).toEqual(['bz-reader', 'bz-review']);
+  it('插件目录里现在是 reader + review + bill，顺序固定', () => {
+    // 2026-12-01 加 bz bill（记账本）：排最后，与前两个没有依赖关系
+    expect(PLUGIN_ENTRIES.map((e) => e.id)).toEqual(['bz-reader', 'bz-review', 'bz-bill']);
     expect(PLUGIN_ENTRIES.map((e) => e.repoUrl)).toEqual([
       'https://github.com/yeshimei/bz-reader',
       'https://github.com/yeshimei/bz-review',
+      'https://github.com/yeshimei/bz-bill',
     ]);
   });
 });

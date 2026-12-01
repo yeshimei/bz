@@ -10,7 +10,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { requestUrl } from 'obsidian';
 import { MockVault } from '../mock-vault';
 import {
+  autoUpdatePlugin,
   autoUpdateReaderPlugin,
+  BILL_SPEC,
   fetchLatestReaderRelease,
   installReaderPlugin,
   isReaderEnabled,
@@ -349,5 +351,34 @@ describe('autoUpdateReaderPlugin：跟 bz 的自动更新开关走', () => {
     ]);
     await expect(autoUpdateReaderPlugin(app)).resolves.toBe(true);
     expect(vault.files.get(`${PLUGIN_DIR}/main.js`)).toBe(MAIN_JS);
+  });
+});
+
+/**
+ * bz bill 的启动链例外（2026-12-01 自审补）：首页「记账本」入口的交互建立在
+ * 「没装 = 灰化 + 点击安装」上，启动时静默装掉就等于把那条路抹了。
+ */
+describe('bz bill：没装时不随启动链自动安装（首页灰化入口要留着）', () => {
+  const BILL_DIR = '.obsidian/plugins/bz-bill';
+
+  it('开关开着 + 没装 → false，且一个请求都不发', async () => {
+    setSettingsProvider(() => ({ autoUpdate: true }) as any);
+    const { app } = appOf(new MockVault());
+    await expect(autoUpdatePlugin(app, BILL_SPEC)).resolves.toBe(false);
+    expect(requestUrl).not.toHaveBeenCalled();
+  });
+
+  it('装了就照常更（有新版 → true）', async () => {
+    setSettingsProvider(() => ({ autoUpdate: true }) as any);
+    const vault = new MockVault();
+    vault.files.set(`${BILL_DIR}/manifest.json`, JSON.stringify({ id: 'bz-bill', version: '1.0.0' }));
+    const { app } = appOf(vault);
+    route([
+      ['/releases/latest/download/manifest.json', JSON.stringify({ id: 'bz-bill', version: '1.0.1' })],
+      ['github.com/yeshimei/bz-bill/releases/latest/download/main.js', MAIN_JS],
+      ['github.com/yeshimei/bz-bill/releases/latest/download/styles.css', STYLES],
+    ]);
+    await expect(autoUpdatePlugin(app, BILL_SPEC)).resolves.toBe(true);
+    expect(vault.files.get(`${BILL_DIR}/main.js`)).toBe(MAIN_JS);
   });
 });

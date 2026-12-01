@@ -20,9 +20,10 @@ import { setApp } from '../../src/core/app';
 import { setSettingsProvider } from '../../src/core/settings-provider';
 import { DEFAULT_SETTINGS } from '../../src/settings';
 import { mountHomeEntryEditor } from '../../src/home/entry-editor';
+import { DOMAINS } from '../../src/home/shared';
 
-/** 可拖行数（可见域 = DOMAINS 全长，本测试不隐藏任何域） */
-const N = 17; // issue 368 补游戏架磁贴；issue 449 D 补脸谱磁贴；ADR-0235 补工具坞磁贴
+/** 可拖行数（可见域 = DOMAINS 全长，本测试不隐藏任何域）：随域清单自动跟，不再逐次改常数 */
+const N = DOMAINS.length;
 
 function makeHost(): HTMLElement {
   const host = document.createElement('div');

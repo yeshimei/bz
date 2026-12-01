@@ -95,6 +95,25 @@ describe('首次准备：补齐队列', () => {
     expect(ids).not.toContain('reader');
   });
 
+  it('bz bill 进队列（2026-12-01 拍板：像 reader / review 一样），排在 review 之后', () => {
+    const tasks = buildSetupTasks({}, null, {
+      nodeMissing: false,
+      readerMissing: true,
+      reviewMissing: true,
+      billMissing: true,
+    });
+    expect(tasks.map((t) => t.id)).toEqual(['reader', 'review', 'bill']);
+    const bill = tasks.find((t) => t.id === 'bill')!;
+    expect(bill.kind).toBe('bill');
+    expect(bill.label).toBe('bz bill');
+    expect(bill.size).toBeGreaterThan(0);
+  });
+
+  it('已装 bz bill → 不进队列', () => {
+    const ids = buildSetupTasks({}, manifest, { nodeMissing: false, billMissing: false }).map((t) => t.id);
+    expect(ids).not.toContain('bill');
+  });
+
   it('清单拉不到 → 只剩 Node 任务（不静默当成「没有要下的」）', () => {
     const tasks = buildSetupTasks({}, null, { nodeMissing: true });
     expect(tasks.map((t) => t.id)).toEqual(['node']);

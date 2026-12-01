@@ -5,7 +5,7 @@
  */
 import {
   esc, iconSpan, DOMAIN_MAP, domainColor, visibleDomains,
-  buildDots, buildNotes, buildPreviews, dotOf, riverCountText,
+  buildDots, buildNotes, buildPreviews, dotOf, riverCountText, entryCaption,
   DEFAULT_TIMELINE_FILTER, eventVisible,
   type RiverData, type RiverWeekDay, type TimelineFilter,
 } from '../../shared';
@@ -99,15 +99,25 @@ export function weekHtml(week: RiverWeekDay[], todayDateStr: string, selDate: st
  * 2026-09-11 用户要求：**去掉行尾 hover 出现的 `→`**（`bz-home-ego` 已退役）——
  * 它排在灰字之后，等于把灰字顶离了右缘；删掉后灰字（`bz-home-ect`，margin-left:auto）
  * 自然成为行内最后一项、贴右缘。
+ *
+ * `dimmed`（2026-12-01）：背后是外部插件、且本机没装好的域 id 集合——整行加灰化类，
+ * 灰字换成该域自己的 `dimHint`（「未安装 · 点击安装」），别让灰行右侧还挂着副题让人猜。
+ * 纯层只吃这个集合，装没装由 home/ui.ts 查盘后传进来（本层不碰 IO）。
  */
-export function entriesHtml(data: RiverData, order?: readonly string[], hidden?: readonly string[]): string {
+export function entriesHtml(
+  data: RiverData,
+  order?: readonly string[],
+  hidden?: readonly string[],
+  dimmed?: ReadonlySet<string>,
+): string {
   const dotsMap = buildDots(data);
   return visibleDomains(order, hidden).map((d) => {
     // 首屏壳（pending）还没采到任何痕迹：彩点留「未定」不落色，别把「还没采」画成「今天没动静」。
     // 慢数据到位后 ui.patchRowEl 会用真彩点换掉（与 tilesHtml 同一条规则）。
     const dot = data.pending ? 'pending' : dotOf(dotsMap, d.id);
-    const ct = riverCountText(d.id, data) ?? d.sub;
-    return '<div role="button" tabindex="0" class="bz-home-erow" data-home-go="' + d.id + '">'
+    const dim = dimmed?.has(d.id) === true;
+    const ct = entryCaption(d, data, dim);
+    return '<div role="button" tabindex="0" class="bz-home-erow' + (dim ? ' bz-home-erow--dim' : '') + '" data-home-go="' + d.id + '">'
       + '<span class="bz-home-dot bz-home-dot--' + dot + '"></span>'
       + '<span class="bz-home-eic" style="color:' + domainColor(d.id) + '">' + iconSpan(d.icon) + '</span>'
       + '<span class="bz-home-enm">' + esc(d.name) + '</span>'
@@ -197,14 +207,21 @@ export function nextHtml(data: RiverData, enabled = true): string {
 /* ---------- 移动端全部域单列瓦片（桌面隐藏；单列顺序 时间线 → 预告 → 瓦片） ----------
  * order = 移动端持久化顺序、hidden = 隐藏域（与桌面各排各的） */
 
-export function tilesHtml(data: RiverData, order?: readonly string[], hidden?: readonly string[]): string {
+export function tilesHtml(
+  data: RiverData,
+  order?: readonly string[],
+  hidden?: readonly string[],
+  dimmed?: ReadonlySet<string>,
+): string {
   const dotsMap = buildDots(data);
   return '<div class="bz-home-m-tiles">'
     + visibleDomains(order, hidden).map((d) => {
         // 首屏壳（pending）同 entriesHtml：彩点不落色，等慢数据到位再由 ui.patchRowEl 换真彩点
         const dot = data.pending ? 'pending' : dotOf(dotsMap, d.id);
-        const ct = riverCountText(d.id, data) ?? d.sub;
-        return '<div role="button" tabindex="0" class="bz-home-m-tile" data-home-go="' + d.id + '">'
+        // 未装的外部插件（2026-12-01）：与桌面入口行同一口径——灰化 + 灰字换安装提示
+        const dim = dimmed?.has(d.id) === true;
+        const ct = entryCaption(d, data, dim);
+        return '<div role="button" tabindex="0" class="bz-home-m-tile' + (dim ? ' bz-home-m-tile--dim' : '') + '" data-home-go="' + d.id + '">'
           + '<span class="bz-home-dot bz-home-dot--' + dot + '"></span>'
           + '<span class="bz-home-eic" style="color:' + domainColor(d.id) + '">' + iconSpan(d.icon) + '</span>'
           + '<span class="bz-home-enm">' + esc(d.name) + '</span>'

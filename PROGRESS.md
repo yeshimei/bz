@@ -2,6 +2,25 @@
 
 > 进度同步总表（AGENTS.md）。每票一节，状态：计划中 → 进行中 → 门禁 → 已交付。
 
+## Issue 572 — 首页「记账本」入口：直装独立插件 bz bill，未装灰化 + 小窗安装（ADR-0303）
+
+**状态：进行中**（2026-12-01，worktree `bz-wt-bill-entry`；门禁与真机待走，只部署测试库）
+
+- [x] `COMPANION_SPECS` 加 `BILL_SPEC`（reader → review → bill）：设置「插件」组、引导页检测屏、
+      ③ 首装队列、启动自动更新四条线共用一份，安装链路零复制；`autoInstall: false` 让启动链只更不装
+      （没装时保留「灰化 → 点击安装」那条路）
+- [x] `DOMAINS` 加 `bill`（收藏本之后、`external{pluginId, dimHint}`），图标 `wallet`、品牌绿 `#5f7f57`
+- [x] 未装 / 半装 → 入口行与移动瓦片灰化（`--dim`）+ 灰字「未安装 · 点击安装」；
+      装了但禁用 → 不灰，点击先启用
+- [x] 点击未装 → 本域小窗（`uiModal` 皮肤 `bz-home-bill-modal`）：GitHub About 中文描述、
+      「已上架社区市场」说明、GitHub 入口 + 稍后；主按钮直装三件套 → 自动启用 → 执行
+      `bz-bill:open-home` 打开主面板；失败原地显示原因并可重试
+- [x] 状态读盘 5 秒缓存 + 点击恒 fresh；首帧按缓存同步渲染、异步核对后就地补丁
+- [x] 门禁：`test-affected --since master`（711 文件 / 10510 用例）+ `tsc --noEmit` 全绿
+- [x] 真机：独立实例桌面 + 移动各一套（灰行 → 小窗 → 失败红条 → 装好不灰 → 点击直达），
+      报告 `D:\Obsidian\bz-private\verify-issue-572\report.md`
+- [ ] 上线前：给 bz-bill 的码云仓补 Release（备用通道现在恒 404）
+
 ## Issue 494 — 在线资源机制四改：清单驱动行集合 + 组级全部更新 + doc 版本区间 + 条目体积（ADR-0207）
 
 **状态：已交付**（2026-09-27，用户采纳 `review-online-resources.md` 第 1–5 条）

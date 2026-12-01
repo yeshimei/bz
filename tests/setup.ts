@@ -44,6 +44,22 @@ if (typeof (globalThis as Record<string, unknown>).CryptoKey === 'undefined') {
 }
 
 /**
+ * jsdom 里补齐 Obsidian 的 `HTMLElement.findAll` 扩展。
+ *
+ * 社区目录扫描禁止 `querySelectorAll`（Obsidian 标弃用，推荐 `findAll`），生产环境由
+ * Obsidian 在 `HTMLElement.prototype` 上提供；jsdom 没有，测试里遇到就走原生兜底，
+ * 语义与 Obsidian 的实现一致（返回 Element 数组而不是 NodeList）。
+ */
+if (typeof HTMLElement !== 'undefined' && typeof (HTMLElement.prototype as { findAll?: unknown }).findAll !== 'function') {
+  (HTMLElement.prototype as unknown as { findAll: (selector: string) => HTMLElement[] }).findAll = function (
+    this: HTMLElement,
+    selector: string,
+  ): HTMLElement[] {
+    return Array.from(this.querySelectorAll(selector)) as HTMLElement[];
+  };
+}
+
+/**
  * 测试统一降低 PBKDF2 迭代数（100000 → 1000）。
  *
  * 保险库/密码本/脸谱/日记加密的每个用例都在真跑 PBKDF2 + AES-GCM——链路留真，只调强度参数：

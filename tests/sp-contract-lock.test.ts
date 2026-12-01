@@ -23,7 +23,7 @@ const COUNT_BASELINE: Record<string, number> = {
   // 2026-10-28：最前新增「关于」组 —— 版本 info 行 +「自动更新」toggle +「环境自检」/「反馈」
   // 两个 button 行（button 行不计）+「赞赏」info 行 → +3；基线 8
   // 2026-11-09：「关于」组「自动更新」toggle 整行隐藏（-1；后台强制开，见 main.ts onload）→ 基线 7
-  global: 8, // 2026-11-22：「插件」组新增 bz review info 行（+1，与 reader 同构，组首「全部更新」button 行不计）；2026-11-05：「插件」组 bz reader info 行（+1）；「关于」组「自动更新」toggle 整行隐藏（-1；后台强制开，见 main.ts onload）→ 基线 7
+  global: 9, // 2026-12-01：「插件」组新增 bz bill info 行（+1，与 reader / review 同构）；2026-11-22：bz review info 行（+1）；2026-11-05：bz reader info 行（+1）；「关于」组「自动更新」toggle 整行隐藏（-1；后台强制开，见 main.ts onload）
   ai: 20, // 2026-10-26：「外部工具」组三行迁入（+3）与语音转写组「模型目录」text 行（+1）；2026-09-29 issue 518 / ADR-0222：「LLM 校对」toggle（+1）；issue 444 基线 15（「转写引擎」下拉 +1；「Whisper 档位」visibleWhen 门控不计）；issue 431 基线 14
   diary: 9, // 2026-11-06：「显示」组新增「收录影院」「收录书库」两个 toggle（+2，默认开）；2026-11：新增「存储」格式卡 custom 行（+1）与「分类」清单 custom 行（+1）；目录组隐藏信件行（-1）→ 净 +1。2026-10-25 ADR-0258：「显示」组「每次翻开多少则」number 行（+1）
   memo: 11,
