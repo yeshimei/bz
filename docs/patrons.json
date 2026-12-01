@@ -3,6 +3,7 @@
   "updatedAt": "2026-12-01",
   "patrons": [
     { "name": "E", "amount": "patron", "date": "2026-12-01" },
+    { "name": "E", "amount": "patron", "date": "2026-11-30" },
     { "name": "雅涵君", "amount": "patron", "date": "2026-11-28" },
     { "name": "南瓜", "amount": "patron", "date": "2026-11-28" },
     { "name": "lain", "amount": "patron", "date": "2026-11-28" },
