@@ -40,10 +40,21 @@ export interface HomeDomain {
   /**
    * 这一条入口背后是**另一个插件**（不是 bz 自己的域，2026-12-01）。
    *
-   * 纯层只放静态描述：`dimHint` = 未安装时入口行右侧替换副题的灰字。
-   * 装没装由 home/bill-entry.ts 异步查磁盘，本层不碰 IO。
+   * 勾了这一条 = 走「没装变灰 → 点击弹安装小窗 → 装完自动打开」那条路径，
+   * 命令 id 必须是**对方插件**的（不是 bz-<域>-*）。
+   *
+   * 纯层只放静态描述：装没装由 home/external-entry.ts 异步查磁盘，本层不碰 IO。
+   * `sub` / `desc` 只给安装小窗用（入口行右侧用的仍是 `dimHint` 与上方的 `sub`）：
+   * 三句话跟着入口一起声明，加一条外部入口就只在 DOMAINS 与 EXTERNAL_SPECS 各加一行。
    */
-  external?: { dimHint: string };
+  external?: {
+    /** 未安装时入口行 / 瓦片右侧替换计数的那句灰字 */
+    dimHint: string;
+    /** 安装小窗的副题：它是什么插件 */
+    sub: string;
+    /** 安装小窗的正文：GitHub 仓库 About 的中文原文（照英文 manifest 翻会丢作者的调子） */
+    desc: string;
+  };
 }
 
 export const DOMAINS: HomeDomain[] = [
@@ -51,12 +62,31 @@ export const DOMAINS: HomeDomain[] = [
   // 备忘录（memo 域，ADR-0092/0117）：2026-09-10 用户拍板补入首页入口（此前只在命令面板可达）
   { id: 'memo', commandId: 'bz-memo-open', name: '备忘录', sub: '随手记与待办', icon: iconOf('memo') },
   { id: 'cinema', commandId: 'bz-cinema-open', name: '影院', sub: '影视想看与在看', icon: iconOf('cinema') },
-  { id: 'review', commandId: 'bz-review-open', name: '复习计划', sub: '到期卡片队列', icon: iconOf('review') },
+  // 复习（2026-12-01 用户要求）：原先指向 bz 自己的复习计划域，现改为独立插件 bz review 的
+  // 入口，与记账本同一套「没装变灰 → 点击安装 → 装完自动打开」的流程（home/external-entry）。
+  // 名字从「复习计划」改成「复习」（用户点名），副题沿用原来的计数口径。
+  // 复习数据在 bz review 自己的目录（库根 bz-review/storage，它刻意不与 bz 共用）：
+  // 入口行右侧的「N 张 · 逾期 M」、逾期彩点、时间线痕迹都经 core/review-source 读它那份。
+  {
+    id: 'review',
+    commandId: 'bz-review:review-open',
+    name: '复习',
+    sub: '到期卡片队列',
+    icon: iconOf('review'),
+    external: {
+      dimHint: '未安装 · 点击安装',
+      sub: 'bz review · AI 制卡与间隔重复 · 独立插件',
+      // GitHub About 中文原文（https://github.com/yeshimei/bz-review）
+      desc: 'bz review 把制卡、整卡交给 AI，让你专注阅读与复习。'
+        + '内置 FSRS 间隔重复算法，依据记忆稳定性动态排期，并按你的复习记录自适应拟合参数。'
+        + '用更少的复习次数，记得更牢。',
+    },
+  },
   { id: 'pomodoro', commandId: 'bz-pomodoro-open', name: '番茄钟', sub: '专注计时', icon: iconOf('pomodoro') },
   { id: 'favorites', commandId: 'bz-favorites-open', name: '收藏本', sub: '收藏条目', icon: iconOf('favorites') },
   // 记账本（2026-12-01 用户要求）：独立插件 bz bill 的入口，不是 bz 的域。
   // 声明在收藏本之后 —— 同属「记录本」类，与后面的内容域（剪藏/脸谱/知识盒）分开。
-  // 没装时整行灰化、点击弹安装小窗（home/bill-entry.ts）；commandId 是**对方插件**的命令，
+  // 没装时整行灰化、点击弹安装小窗（home/external-entry.ts）；commandId 是**对方插件**的命令，
   // 已装且启用时由 openDomain 直接执行，不走 bz 自己的命令表。
   {
     id: 'bill',
@@ -64,7 +94,13 @@ export const DOMAINS: HomeDomain[] = [
     name: '记账本',
     sub: '收支 · 分类 · 分析',
     icon: iconOf('bill'),
-    external: { dimHint: '未安装 · 点击安装' },
+    external: {
+      dimHint: '未安装 · 点击安装',
+      sub: 'bz bill · AI 记账本 · 独立插件',
+      // GitHub About 中文原文（https://github.com/yeshimei/bz-bill）
+      desc: 'AI 记账本，更快、更准，更懂你。认商户、标注分歧、给建议、截图速记，'
+        + '收支、分类、订阅与异常全掌握。',
+    },
   },
   { id: 'clipping', commandId: 'bz-clipbook-open', name: '剪藏本', sub: '未读流与剪藏', icon: iconOf('clipping') },
   // 脸谱（people 域，issue 435/ADR-0191；issue 449 D 补首页入口）：聊天记录里的人物画像，
@@ -295,11 +331,9 @@ const DOMAIN_MENU_RAW: Record<string, DomainMenuAction[]> = {
     // 从「想看」池随机抽一部并直接开详情（抽不动脑子时的入口）
     { label: '随机抽一部', commandId: 'bz-cinema-random-pick', icon: 'shuffle' },
   ],
-  review: [
-    { label: '开始复习', commandId: 'bz-review-start', icon: 'play' },
-    { label: '加入复习计划', commandId: 'bz-review-add', icon: 'plus' },
-    { label: '复习计划分析报告', commandId: 'bz-review-report', icon: 'bar-chart-3' },
-  ],
+  // 复习（2026-12-01 起外部入口）：原先挂过「开始复习 / 加入复习计划 / 复习计划分析报告」三条
+  // bz 自己的命令；入口改成独立插件后这三条会打开**另一套**面板，与首页入口指向的地方不一致，
+  // 故整条移除（记账本同样不挂菜单）。需要这些动作时从命令面板或 bz review 自己的界面进。
   // 番茄钟：**相位敏感的单个动作**（见 pomodoroMenuAction）——静态项只是 idle 兜底，
   // 挂菜单时整条按实时相位替换（文案/命令/图标），四相位互斥、一次只出一条。
   pomodoro: [
@@ -383,8 +417,9 @@ export function settingsMenuAction(id: string): DomainMenuAction {
   };
 }
 
-/** 消费表 = DOMAIN_MENU_RAW 每域动作 + 末尾统一「设置」直达（15 域全追加）；
- *  settings/attach 本就不在 RAW 表内 = 维持不挂浮层，形状契约测试锁死。 */
+/** 消费表 = DOMAIN_MENU_RAW 每域动作 + 末尾统一「设置」直达（14 域全追加）；
+ *  settings/attach 本就不在 RAW 表内 = 维持不挂浮层，形状契约测试锁死。
+ *  review 2026-12-01 起是外部插件入口（bz review），也不再挂 bz 自己的快捷动作。 */
 export const DOMAIN_MENU: Record<string, DomainMenuAction[]> = Object.fromEntries(
   Object.entries(DOMAIN_MENU_RAW).map(([id, actions]) => [id, [...actions, settingsMenuAction(id)]]),
 );
@@ -723,7 +758,7 @@ export function buildPreviews(data: RiverData): RiverPreview[] {
   const s = data.streak;
   const out: RiverPreview[] = [];
   if (c.reviewDueTomorrow > 0) {
-    out.push({ h: `复习将到期 ${c.reviewDueTomorrow} 张`, b: '按 SRS 间隔推算，明天到期。今晚顺手过一遍队列，明天正好清干净。', go: 'review', goLabel: '去复习计划 →' });
+    out.push({ h: `复习将到期 ${c.reviewDueTomorrow} 张`, b: '按 SRS 间隔推算，明天到期。今晚顺手过一遍队列，明天正好清干净。', go: 'review', goLabel: '去复习 →' });
   } else if (c.reviewOverdue > 0) {
     out.push({ h: `还有 ${c.reviewOverdue} 张逾期卡`, b: '逾期是唯一会随时间变贵的债。约 4 分钟一张，还掉最划算。', go: 'review', goLabel: '去还卡 →' });
   } else {
@@ -819,7 +854,7 @@ export function riverCountText(id: string, data: RiverData): string | null {
  * 此前每处各写一遍 `riverCountText(...) ?? d.sub`，加灰化时每一处都得跟一遍——
  * 收在这里，改一次全绿。
  *
- * `dim` = 该入口背后是外部插件且本机没装好（见 home/bill-entry 的判据）：
+ * `dim` = 该入口背后是外部插件且本机没装好（见 home/external-entry 的判据）：
  * 灰字换成该域自己的 `dimHint`（「未安装 · 点击安装」），别让灰行右侧还挂着副题让人猜。
  * `data` 为 null（首屏壳还没采到计数）时回落域副题，与 pending 口径一致。
  */

@@ -33,3 +33,7 @@ bz bill（AI 记账本）是作者的另一款独立插件，已上架 Obsidian 
 - **为什么小窗装完要关首页**：小窗是叠在首页遮罩上的，对方的 `open-home` 是整页面板；不让位就执行命令，新面板会落在遮罩后面，用户看到的是「什么都没发生」。
 - **为什么没装时不让启动链顺手装**：`autoInstall: false` 只给 bill——灰化入口的全部意义是「点它才会装」，启动静默装掉后这条交互永远不出现；reader / review 保持自动装（它们是 bz 的功能依赖，用户预期首装就齐）。
 - **对小窗文案的来源**：GitHub About 是中文原文，`manifest.description` 是英文——照英文翻会丢掉作者定的调子，故直接取 About 中文。
+
+## 后续（2026-12-01，ADR-0304）
+
+首页当天又来了第二条外部入口（「复习」= bz review），这套机制随之泛化：`home/bill-entry.ts` / `home/bill-modal.ts` 合并成 `home/external-entry.ts` / `home/external-modal.ts`（按域 id 查 `EXTERNAL_SPECS`、一张 `COPY` 表管各入口文案，标题与图标取 `DOMAINS`、强调色取域色），皮肤类 `bz-home-bill-modal` 改名 `bz-home-ext-modal`。本文正文保留当时的分工，读实现请以 ADR-0304 为准。

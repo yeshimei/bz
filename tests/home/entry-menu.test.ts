@@ -169,7 +169,9 @@ describe('DOMAIN_MENU 形状', () => {
 describe('DOMAIN_MENU 设置直达（2026-09-21 拍板，issues 388）', () => {
   it('每个有菜单的域末尾统一追加一条「设置」，直达本域设置页', () => {
     const ids = Object.keys(DOMAIN_MENU);
-    expect(ids.length).toBe(15); // 15 个有快捷动作的域全追加（issue 449 D 起 people 入表）；settings/attach 本就不在表内
+    // 14 个有快捷动作的域全追加（issue 449 D 起 people 入表；review 2026-12-01 起是
+    // bz review 的外部入口，不再挂 bz 自己的快捷动作）；settings/attach 本就不在表内
+    expect(ids.length).toBe(14);
     for (const id of ids) {
       const last = DOMAIN_MENU[id][DOMAIN_MENU[id].length - 1];
       expect(last.label, id).toBe('设置'); // 末位恒为设置项（域动作在前）

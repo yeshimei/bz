@@ -2,6 +2,30 @@
 
 > 进度同步总表（AGENTS.md）。每票一节，状态：计划中 → 进行中 → 门禁 → 已交付。
 
+## Issue 573 — 首页「复习计划」换成 bz review 插件入口，改名「复习」（ADR-0304）
+
+**状态：进行中**（2026-12-01，worktree `bz-review-entry`，基于 `feat/bill-entry`；只部署测试库）
+
+- [x] 外部入口机制泛化：`home/external-entry.ts` 用 `EXTERNAL_SPECS`（域 id → PluginSpec）登记，
+      状态缓存从单例改 `Map`，灰化集合 / 异步补丁 / 打开命令都按域 id 走；加第三个入口只需
+      `DOMAINS` 与 `EXTERNAL_SPECS` 各加一行
+- [x] 一扇窗服务两条入口：`home/external-modal.ts` 用 `COPY` 表放各自副题与 GitHub About 原文，
+      标题与图标取自 DOMAINS、强调色取自域色（暗色提亮 28%），账单类文案不再硬编码 bill
+- [x] `DOMAINS.review` 换绑：`commandId` = `bz-review:review-open`，加 `external.dimHint`，
+      名字「复习」、副题「到期卡片队列」不变；预览卡「去复习计划 →」改「去复习 →」
+- [x] `DOMAIN_MENU_RAW.review` 三条整条移除（入口已指向另一套面板，菜单会让同一入口通向两处）：
+      `DOMAIN_MENU` 15 域 → 14 域
+- [x] 数据来源跟着入口走：新增 `core/review-source`（读 bz review 的 `data.json` → `storagePath`
+      → 它的 `review.json`；没装回落 bz 自己的工作副本），计数、逾期彩点、时间线痕迹三处一起换
+      来源；顺手修正 `bookshelf/review-usage` 里过期的缺省目录常量（bz review 的缺省是库根
+      `bz-review/storage`，不是 `CONFIG/STORAGE`）
+- [x] `REVIEW_SPEC` 加 `autoInstall: false`（与 bill 同口径，留住「灰化 → 点击安装」）；引导页
+      首装队列（reader → review → bill）不变；删掉无调用方的 `readBillInstall` / `installBillPlugin`
+- [x] 门禁：`test-affected --since master` + `tsc --noEmit`
+- [ ] 真机：独立实例（灰行 → 小窗 → 装好不灰 → 点击直达，桌面 + 移动各一套）
+      + 补测「已装直开」「装了但禁用」
+- [ ] bz 自己的复习域（`src/review/`）整体退役 —— 不在本次范围
+
 ## Issue 572 — 首页「记账本」入口：直装独立插件 bz bill，未装灰化 + 小窗安装（ADR-0303）
 
 **状态：进行中**（2026-12-01，worktree `bz-wt-bill-entry`；门禁与真机待走，只部署测试库）

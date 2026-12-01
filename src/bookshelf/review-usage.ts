@@ -16,14 +16,12 @@
 import type { App } from 'obsidian';
 import { REVIEW_SPEC, pluginDirOf, readReviewInstall } from '../core/reader-install';
 import { diskReadText } from '../core/storage';
+import { bzReviewStorageDirOf } from '../core/review-source';
 import type { PluginRuntimeState, ReviewSnapshot } from '../core/usage/types';
 import { reviewLicenseIdOf, reviewRevokedFlags, reviewTierOf } from './reader-tier';
 import type { RevokedFlags } from './reader-tier';
 
 const DAY_MS = 86_400_000;
-
-/** bz-review core/storage-path 的缺省存储目录 */
-const DEFAULT_STORAGE_DIR = 'CONFIG/STORAGE';
 
 /** 读一个 vault 相对路径的 JSON；读不到 / 解析失败一律 null（探测不该抛）。
  *  读盘走 core/storage 的问盘助手（ADR-0289）：路径可能是点前缀目录，vault 索引会漏。 */
@@ -35,17 +33,6 @@ async function readJson(app: App, path: string): Promise<unknown> {
   } catch {
     return null;
   }
-}
-
-/** 存储目录：取 data.json 的 `storagePath`，拒上跳与点目录，坏值回落缺省 */
-function storageDirOf(cfg: unknown): string {
-  const raw = String((cfg as { storagePath?: unknown } | null)?.storagePath || '')
-    .replace(/\\/g, '/')
-    .replace(/^\/+|\/+$/g, '')
-    .trim();
-  const segs = raw.split('/').filter(Boolean);
-  if (!segs.length || segs.some((x) => x === '..' || x.startsWith('.'))) return DEFAULT_STORAGE_DIR;
-  return segs.join('/');
 }
 
 /** review.json 顶层是数组（旧版可能包一层 `{ items: [...] }`），两种都认 */
@@ -91,7 +78,7 @@ export async function probeReviewUsage(app: App): Promise<ReviewSnapshot> {
       } catch {
         tier = 'unknown';
       }
-      const list = itemsOf(await readJson(app, `${storageDirOf(cfg)}/review.json`));
+      const list = itemsOf(await readJson(app, `${bzReviewStorageDirOf(cfg)}/review.json`));
       items = list.length;
       let lastAt = 0;
       for (const it of list) {

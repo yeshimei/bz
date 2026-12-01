@@ -13,6 +13,7 @@ import {
   autoUpdatePlugin,
   autoUpdateReaderPlugin,
   BILL_SPEC,
+  REVIEW_SPEC,
   fetchLatestReaderRelease,
   installReaderPlugin,
   isReaderEnabled,
@@ -380,5 +381,39 @@ describe('bz bill：没装时不随启动链自动安装（首页灰化入口要
     ]);
     await expect(autoUpdatePlugin(app, BILL_SPEC)).resolves.toBe(true);
     expect(vault.files.get(`${BILL_DIR}/main.js`)).toBe(MAIN_JS);
+  });
+});
+
+/**
+ * bz review 从 2026-12-01 起也是首页「复习」入口背后的插件，与 bill 同一套例外：
+ * 没装就静默装掉的话，「灰化 → 点击安装」这条路永远走不到。
+ * 它的 `autoInstall` 值由下面两条锁住（spec 本身没人读，靠行为断言）。
+ */
+describe('bz review：没装时不随启动链自动安装（首页灰化入口要留着）', () => {
+  const REVIEW_DIR = '.obsidian/plugins/bz-review';
+
+  it('spec 上是 autoInstall: false', () => {
+    expect(REVIEW_SPEC.autoInstall).toBe(false);
+  });
+
+  it('开关开着 + 没装 → false，且一个请求都不发', async () => {
+    setSettingsProvider(() => ({ autoUpdate: true }) as any);
+    const { app } = appOf(new MockVault());
+    await expect(autoUpdatePlugin(app, REVIEW_SPEC)).resolves.toBe(false);
+    expect(requestUrl).not.toHaveBeenCalled();
+  });
+
+  it('装了就照常更（有新版 → true）', async () => {
+    setSettingsProvider(() => ({ autoUpdate: true }) as any);
+    const vault = new MockVault();
+    vault.files.set(`${REVIEW_DIR}/manifest.json`, JSON.stringify({ id: 'bz-review', version: '1.0.3' }));
+    const { app } = appOf(vault);
+    route([
+      ['/releases/latest/download/manifest.json', JSON.stringify({ id: 'bz-review', version: '1.0.4' })],
+      ['github.com/yeshimei/bz-review/releases/latest/download/main.js', MAIN_JS],
+      ['github.com/yeshimei/bz-review/releases/latest/download/styles.css', STYLES],
+    ]);
+    await expect(autoUpdatePlugin(app, REVIEW_SPEC)).resolves.toBe(true);
+    expect(vault.files.get(`${REVIEW_DIR}/main.js`)).toBe(MAIN_JS);
   });
 });

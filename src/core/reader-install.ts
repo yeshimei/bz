@@ -65,9 +65,13 @@ export interface PluginSpec {
   /**
    * 启动链的自动更新，遇到「没装」时要不要顺手装上（缺省 true）。
    *
-   * bz bill 设 false（2026-12-01）：首页「记账本」入口的整个交互建立在「没装 = 灰化 +
-   * 点击安装」上——启动时静默装掉，用户永远不会看见那条灰行，也就没有「点一下装上」这条路。
-   * reader / review 保持 true（缺省），它们本来就是首装队列的一部分。
+   * bz bill 与 bz review 设 false（2026-12-01）：首页上它们都是**外部插件入口**——
+   * 整条交互建立在「没装 = 灰化 + 点击安装」上，启动时静默装掉，用户永远不会看见
+   * 那条灰行，也就没有「点一下装上」这条路。reader 保持 true（缺省）：它是首装队列
+   * 的第一项，也是 bz 自己的功能依赖。
+   *
+   * 只关掉「启动链的静默补装」，不影响引导页队列：setup-wizard 按 missing 自己排，
+   * 新机器首装照样一次配齐。
    */
   autoInstall?: boolean;
 }
@@ -80,12 +84,19 @@ export const READER_SPEC: PluginSpec = {
   giteeSlug: 'ntbl/bz-reader',
 };
 
-/** bz review：复习卡（从 bz reader 的划线做卡，所以顺序上跟在 reader 后面） */
+/**
+ * bz review：复习卡（从 bz reader 的划线做卡，所以顺序上跟在 reader 后面）。
+ *
+ * 2026-12-01 起它也是首页「复习」入口背后的插件（那条入口此前指向 bz 自己的复习计划域），
+ * 与 bill 一样设 autoInstall: false：灰化入口要留着「点击安装」这条路。
+ */
 export const REVIEW_SPEC: PluginSpec = {
   id: 'bz-review',
   name: 'bz review',
   repoSlug: 'yeshimei/bz-review',
   giteeSlug: 'ntbl/bz-review',
+  // 没装时不随启动链静默安装（见 PluginSpec.autoInstall）
+  autoInstall: false,
 };
 
 /**
@@ -94,7 +105,7 @@ export const REVIEW_SPEC: PluginSpec = {
  * 与前两个不同，它**不是 bz 的功能依赖**：不装 bz 一切照用，装了也只是多一扇门
  * （首页「记账本」入口点击直达）。所以它在 COMPANION_SPECS 里排最后——顺序表达的是
  * 「装的时候先落谁」，reader → review 有真实依赖（review 的卡来自 reader 的划线），
- * bill 谁也不等。首页入口的灰化/安装编排在 home/bill-entry.ts，用同一份 spec。
+ * bill 谁也不等。首页入口的灰化/安装编排在 home/external-entry.ts，用同一份 spec。
  */
 export const BILL_SPEC: PluginSpec = {
   id: 'bz-bill',
@@ -382,11 +393,6 @@ export function readReaderInstall(app: unknown): Promise<PluginInstallState> {
 /** 读 bz review 的本机状态 */
 export function readReviewInstall(app: unknown): Promise<PluginInstallState> {
   return readPluginInstall(app, REVIEW_SPEC);
-}
-
-/** 读 bz bill 的本机状态（首页「记账本」入口靠它决定灰不灰） */
-export function readBillInstall(app: unknown): Promise<PluginInstallState> {
-  return readPluginInstall(app, BILL_SPEC);
 }
 
 /** bz reader 装好且可用 */
@@ -718,14 +724,6 @@ export function installReviewPlugin(
   hooks: PluginInstallHooks = {},
 ): Promise<PluginInstallResult> {
   return installPlugin(app, REVIEW_SPEC, hooks);
-}
-
-/** bz bill 装 / 更新（首页安装小窗用） */
-export function installBillPlugin(
-  app: unknown,
-  hooks: PluginInstallHooks = {},
-): Promise<PluginInstallResult> {
-  return installPlugin(app, BILL_SPEC, hooks);
 }
 
 /**

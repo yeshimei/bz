@@ -36,9 +36,9 @@ import { armHomeReturn, disarmHomeReturn, notifyActionDone } from '../core/home-
 import { H } from './state';
 import { DOMAIN_MAP } from './domains';
 import {
-  dimmedFromCache, isBillEntryDim, launchBill, readBillEntryState, refreshBillDim,
-} from './bill-entry';
-import { openBillInstallModal } from './bill-modal';
+  dimmedFromCache, isExternalEntryDim, launchExternal, readExternalState, refreshExternalDim,
+} from './external-entry';
+import { openExternalInstallModal } from './external-modal';
 import {
   DOMAIN_MENU, pomodoroMenuAction,
   DEFAULT_TIMELINE_FILTER, timelineRangeDays, riverCountText, buildDots, dotOf, entryCaption,
@@ -219,7 +219,7 @@ export function createOverlay(app: any): void {
   trapPanelFocus(overlay);
   mountPanelResize(overlay); // 桌面拖拽缩放 + 尺寸记忆（ADR-0084/0094）
   // 外部插件入口（记账本）装没装：异步核对后补丁灰化，不阻塞首帧
-  void refreshBillDim(app, overlay);
+  void refreshExternalDim(app, overlay);
   scheduleRefresh();
 }
 
@@ -378,7 +378,7 @@ export function showOverlay(): void {
   motionPanelIn(overlay, true);
   mountPanelResize(overlay); // 复用显重挂（closeOverlay 隐藏时已摘，此处句柄恒空，幂等由 mount 自守）
   // 隐藏期间可能在设置 / 引导里装上了记账本：重开时重新核对一次灰化
-  if (H.appRef) void refreshBillDim(H.appRef, overlay);
+  if (H.appRef) void refreshExternalDim(H.appRef, overlay);
   scheduleRefresh(); // 重开：数据没变就只显不重排，变了才回源（域事件 / 跨天 / 5 分钟兜底）
   // 隐藏期间慢数据到达时量不到尺寸（display:none 下 0×0），河面 SVG 没画成；显示后补一次。
   // 幂等：已经画过的（.has-river）不再动；数据没变的快路重开正是靠这一步补回来。
@@ -474,7 +474,10 @@ function openDomain(id: string, app: any): void {
   if (!d) return;
   // 外部插件入口（2026-12-01）：不走 bz 命令表——没装先弹说明/安装窗，装了直接开对方面板
   if (d.external) {
-    void openExternalEntry(app, d);
+    // 读盘是异步的：失败在这里兜成人话，别留一条未处理的 rejection
+    void openExternalEntry(app, d).catch((e) => {
+      notice(`打开「${d.name}」失败：${String((e as Error)?.message || e)}`, 'error');
+    });
     return;
   }
   closeOverlay(); // 先关（顺带 disarm 上一次会话），再按开关重新上膛
@@ -483,26 +486,27 @@ function openDomain(id: string, app: any): void {
 }
 
 /**
- * 外部插件入口（首页「记账本」）的分流：
+ * 外部插件入口（首页「记账本」「复习」）的分流：
  *  - 没装好 → 弹说明 / 安装小窗，**首页留在原地**（关掉小窗能接着看首页）；
- *  - 装了 → 关首页，直接开对方主面板（装了但禁用着由 launchBill 先启用）。
+ *  - 装了 → 关首页，直接开对方主面板（装了但禁用着由 launchExternal 先启用）。
  * 读盘是异步的（几毫秒）：这段时间首页照常显示，不会出现「面板先消失再弹窗」。
  */
 async function openExternalEntry(app: any, d: HomeDomain): Promise<void> {
-  const state = await readBillEntryState(app, { fresh: true });
-  if (isBillEntryDim(state)) {
-    openBillInstallModal(app, {
+  const state = await readExternalState(app, d.id, { fresh: true });
+  if (isExternalEntryDim(state)) {
+    openExternalInstallModal(app, {
+      id: d.id,
       state,
       // 装好后：关首页让位（对方是整页面板），并把入口灰化复位——下次打开首页已是正常色
       onInstalled: () => {
         closeOverlay();
-        void refreshBillDim(app, H.currentOverlay);
+        void refreshExternalDim(app, H.currentOverlay);
       },
     });
     return;
   }
   closeOverlay();
-  await launchBill(app, { state, commandId: d.commandId });
+  await launchExternal(app, d.id, { state, commandId: d.commandId });
 }
 
 

@@ -21,6 +21,7 @@ import { storageFile } from '../core/storage';
 import { localDayKey } from '../core/utils';
 import { pad2 } from '../core/ui/str';
 import { settingDir, readJsonIfExists } from '../recap/aggregate';
+import { readReviewItems } from '../core/review-source';
 import { diaryDayDateFromPath, diaryDayFormats, diaryMetaFromEntryPath } from '../core/diary-format';
 import { DIARY_DIRECTORY } from '../diary/config';
 import { parseLegacyDayFile } from '../diary/legacy';
@@ -399,10 +400,11 @@ async function collectKnowledge(ctx: Ctx): Promise<void> {
   }
 }
 
-/** 复习计划：加入 + 当天复习汇总（一轮三十条不能一行一条） */
+/** 复习：加入 + 当天复习汇总（一轮三十条不能一行一条）。
+ *  数据来源按「bz review 插件在不在」分两条，见 core/review-source（2026-12-01 换绑后
+ *  首页入口指向 bz review，它的条目落在自己的存储目录，不再是 bz 的 review.json）。 */
 async function collectReview(ctx: Ctx): Promise<void> {
-  const json = await readStorageJson(ctx.app, 'review.json');
-  const items = pickArray(json, ['items']);
+  const items = await readReviewItems(ctx.app);
   const perDay = new Map<string, { ts: number; count: number }>();
   for (const it of items) {
     const added = parseWhen(it.reviewStart);

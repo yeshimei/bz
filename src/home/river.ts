@@ -31,6 +31,7 @@ import { storageFile, diskPathExists, diskPathStat } from '../core/storage';
 import { diaryDateFromEntryPath } from '../core/diary-format';
 import { reviewApp } from '../review/app';
 import type { ReviewItem } from '../review/data';
+import { readBzReviewItems, reviewStatsOf } from '../core/review-source';
 import { parseMovieFile } from '../cinema/data';
 import { STATUS_WANT, STATUS_WATCHING } from '../cinema/constants';
 import { scanMarkdownBooks, loadEpubItems } from '../bookshelf/data';
@@ -76,8 +77,19 @@ function toRiverDay(dateStr: string, summary: RecapSummary, events: TimelineEven
 
 /* ---------- 计数采集（各源独立容错） ---------- */
 
-/** 复习：总数 / 逾期 / 明天到期（口径同 snapshot reviewApp.loadItems） */
+/** 复习：总数 / 逾期 / 明天到期（口径同 snapshot reviewApp.loadItems）。
+ *  2026-12-01 起首页「复习」入口指向 bz review 插件，它的数据落在自己的存储目录
+ *  （库根 `bz-review/storage`，与 bz 的 CONFIG/STORAGE 刻意分开）：装了就读它那份，
+ *  没装才回落 bz 自己的工作副本（见 core/review-source 的注释）。 */
 async function collectReviewCounts(app: App, now: number, c: RiverCounts): Promise<void> {
+  const remote = await readBzReviewItems(app);
+  if (remote) {
+    const s = reviewStatsOf(remote, now);
+    c.reviewTotal = s.total;
+    c.reviewOverdue = s.overdue;
+    c.reviewDueTomorrow = s.dueTomorrow;
+    return;
+  }
   const filePath = storageFile('review.json');
   if (!(await diskPathExists(app, filePath))) return;
   reviewApp.ensure(app);

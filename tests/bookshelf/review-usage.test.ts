@@ -9,6 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { probeReviewUsage } from '../../src/bookshelf/review-usage';
+import { BZ_REVIEW_DEFAULT_DIR } from '../../src/core/review-source';
 import { MockVault, mockAppWithVault } from '../mock-vault';
 
 const PLUGIN_DIR = '.obsidian/plugins/bz-review';
@@ -31,7 +32,7 @@ function appWith(data: unknown, reviewJson?: unknown) {
   vault.files.set(`${PLUGIN_DIR}/manifest.json`, JSON.stringify({ id: 'bz-review', version: '1.0.2' }));
   if (data !== undefined) vault.files.set(`${PLUGIN_DIR}/data.json`, JSON.stringify(data));
   if (reviewJson !== undefined) {
-    const dir = String((data as { storagePath?: string } | null)?.storagePath || 'CONFIG/STORAGE');
+    const dir = String((data as { storagePath?: string } | null)?.storagePath || BZ_REVIEW_DEFAULT_DIR);
     vault.files.set(
       `${dir}/review.json`,
       typeof reviewJson === 'string' ? reviewJson : JSON.stringify(reviewJson),
@@ -164,7 +165,7 @@ describe('review-usage · 最近复习与自定义存储目录', () => {
     const vault = new MockVault();
     vault.files.set(`${PLUGIN_DIR}/manifest.json`, JSON.stringify({ id: 'bz-review', version: '1.0.2' }));
     vault.files.set(`${PLUGIN_DIR}/data.json`, JSON.stringify({ storagePath: '../外面' }));
-    vault.files.set('CONFIG/STORAGE/review.json', JSON.stringify([{ id: 'a' }]));
+    vault.files.set(`${BZ_REVIEW_DEFAULT_DIR}/review.json`, JSON.stringify([{ id: 'a' }]));
     const app = mockAppWithVault(vault) as any;
     app.plugins = {
       manifests: { 'bz-review': { dir: PLUGIN_DIR, version: '1.0.2' } },
