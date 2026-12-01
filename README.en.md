@@ -19,6 +19,7 @@
 <p align="center">
   <a href="https://github.com/yeshimei/bz-reader"><img src="https://img.shields.io/badge/BZ%20READER-multi--format%20reader-8a6a3a?style=flat-square" alt="BZ Reader: multi-format reader"></a>
   <a href="https://github.com/yeshimei/bz-review"><img src="https://img.shields.io/badge/BZ%20REVIEW-review-5f7f57?style=flat-square" alt="BZ Review: review"></a>
+  <a href="https://github.com/yeshimei/bz-bill"><img src="https://img.shields.io/badge/BZ%20BILL-bookkeeping-5f7f57?style=flat-square" alt="BZ Bill: bookkeeping"></a>
 </p>
 
 <p align="center">
@@ -150,6 +151,7 @@ To upgrade, overwrite the extracted files and restart. You can also use BRAT: in
 
 - [bz Reader](https://github.com/yeshimei/bz-reader) — Turn your vault into a reading app: desktop and mobile, multiple formats (including PDF and comics), multilingual, AI follow-ups / whole-book Q&A / semantic search / knowledge base, offline audiobooks, backlinks, reading stats — all kept locally.
 - [bz Review](https://github.com/yeshimei/bz-review) — Turns notes and highlights into review cards with AI, then schedules them with FSRS-7 spaced repetition. Focus on reading and reviewing; memory stability drives the schedule, and the parameters fit your own history.
+- [bz Bill](https://github.com/yeshimei/bz-bill) — An AI ledger, faster, sharper and more in tune with you. Multi-platform statements with automatic dedupe, review and categorisation, merchant recognition, flagged disagreements, screenshot capture, multi-dimensional stats and AI advice.
 
 ## Offline assets
 
