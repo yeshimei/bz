@@ -14,7 +14,7 @@ Obsidian 插件。域 = `src/<域>/`，`core` 是共享层。中文输出。
 4. 命令 ID 用 `bz-<域>-<动作>`，通知正文不带 emoji，新语义查 `src/core/notice.ts` 的 ICONS。
 5. 新增弹窗必须用本域 `styles.css` 给 `uiModal`/`openFlowDialog` 传皮肤类穿皮，并复用本域已有弹窗体。
 6. 遮罩之上不得再压可点铺满层，否则点遮罩关闭失效；应设 `pointer-events: none` 或把该层纳入命中判据。
-7. 改动走仓库外 worktree 并从最新 master 分叉，worktree 内不构建；日常 main.js 只直出测试库（`E:/Obsidian/bz`），主库与仓库根的 main.js 只在发版时落。
+7. 改动走 `D:\Obsidian\worktrees\bz-<主题>`（**不许建在 `D:\Obsidian` 根下**，见 `_shared/plugin-dev-rules.md` 第 1 节）并从最新 master 分叉，worktree 内不构建；日常 main.js 只直出测试库（`E:/Obsidian/bz`），主库与仓库根的 main.js 只在发版时落。
 8. 存储路径的存在性/读取/mtime 一律走 `core/storage` 的问盘助手（`diskPathExists` / `diskReadText` / `diskPathStat`），不得用 `vault.getAbstractFileByPath` 探测——缺省数据目录是点前缀路径，vault 索引恒空（ADR-0289）。
 
 ## 开发工作流（测试库直出，ADR-0276）
@@ -60,6 +60,9 @@ Obsidian 插件。域 = `src/<域>/`，`core` 是共享层。中文输出。
 
 
 ## 去哪儿查
+
+**激活码统一放 E 盘，不进任何插件仓库**：`E:\Obsidian\激活码台账\`（已签发码）、`E:\Obsidian\插件私钥备份\`（私钥）。bz 主仓没有激活码体系，只读取 reader / review 的码做统计，不放码也不放私钥。
+
 | 要什么 | 去哪 |
 |---|---|
 | 某域数据落在哪 | 该域 `data.ts` 的路径 / 键常量（缺省数据根 `<插件目录>/storage/`，ADR-0270；`CONFIG/STORAGE/` 是老库的落位，不是缺省） |
@@ -74,7 +77,7 @@ Obsidian 插件。域 = `src/<域>/`，`core` 是共享层。中文输出。
 | 分发仓库怎么重建（已退役，仅手动） | `scripts/push-assets.mjs`（保留份数 / 压平阈值）· ADR-0269 |
 | 资源地址、通道顺序 | `src/core/remote-base.ts`（唯一事实源；别在别处再写一份 slug 或域名）· ADR-0269 |
 | 支持者名单（加人 / 改名 / 删除） | `docs/patrons.json`（唯一源，格式见 `docs/patrons.md`）· `node scripts/patron-add.mjs` · skill `bz-reward`。**不再改代码、不再发版**：两个插件都在运行期读它 |
-| 用户反馈（截图 → 出清单 → 点单 → 修代码 → 真机测试 → 直接合并 → 五步闭环 → 自动回复） | `D:\Obsidian\skills\bz-reader-feedback-roadmap\references\feedback-workflow.md`（完整执行步骤、字段模板、bz / bz-reader 归属判定、QQ 群回复流程都在那里，本文不展开）。**先改代码合并，再走闭环；发帖和回复免确认；门禁 / 真机一过直接合并。QQ 好友 / QQ 频道 / QQ 群统一回 QQ 群，回复只走 `qq-send.ps1` 脚本。** |
+| 用户反馈（截图 → 出清单 → 点单 → 修代码 → 真机测试 → 直接合并 → 五步闭环 → 出群回复文本） | `D:\Obsidian\skills\bz-reader-feedback-roadmap\references\feedback-workflow.md`（完整执行步骤、字段模板、bz / bz-reader 归属判定、QQ 群回复流程都在那里，本文不展开）。**先改代码合并，再走闭环；发帖免确认；门禁 / 真机一过直接合并。QQ 好友 / QQ 频道 / QQ 群统一回 QQ 群，群回复不自动发——脚本只出文本、由作者自己发，agent 不调发送路径。** |
 | 发版后反馈联动（更新日志带 QQ 帖子/Issue 链接 → 帖子改已完成 → 关 issue） | skill `bz-release` 第 5 节「反馈角标 + 发版后回写」+ `feedback-workflow.md` 第 5.5 节。**发版全部完成后才做**，没发不许提前改状态 |
 
 本文与代码冲突时以代码为准，并顺手改这里。历史注释里的「铁律 N」是旧编号，按内容找，别按号找。
