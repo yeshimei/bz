@@ -13,9 +13,9 @@
 // 该块的笔记一律跳过（不猜、不动别的东西）。
 //
 // 用法：
-//   node scripts/migrate-clip-summary-card.mjs --vault "E:/Obsidian/叫我包仔"
+//   node scripts/migrate-clip-summary-card.mjs --vault "D:/ob/叫我包仔"
 //       干跑：只列清单（哪些会改、哪些缺摘要跳过），不写盘
-//   node scripts/migrate-clip-summary-card.mjs --vault "E:/Obsidian/叫我包仔" --apply
+//   node scripts/migrate-clip-summary-card.mjs --vault "D:/ob/叫我包仔" --apply
 //       落盘：先备份到 <vault>/.bz-migrate-backup/<时间戳>/，再逐个改写
 //   --dir "归档/网页剪藏"   手动指定剪藏目录（缺省从插件 data.json 的 articleDirectory 读）
 //

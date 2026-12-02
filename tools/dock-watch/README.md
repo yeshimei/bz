@@ -50,7 +50,7 @@ powershell -ExecutionPolicy Bypass -File tools/dock-watch/install.ps1
 挑错了就带上参数重跑，覆盖安装是幂等的：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/dock-watch/install.ps1 -Vault "E:\Obsidian\叫我包仔"
+powershell -ExecutionPolicy Bypass -File tools/dock-watch/install.ps1 -Vault "D:\ob\叫我包仔"
 ```
 
 装完在 Obsidian 里确认一次：**设置 → 工具坞 → 关掉 Obsidian 也让自动任务跑**（开关），

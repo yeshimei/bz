@@ -21,7 +21,7 @@ Obsidian 插件。域 = `src/<域>/`，`core` 是共享层。中文输出。
 
 改 UI 的快速循环，走**测试库** `E:/Obsidian/bz`（笔记库名就是 `bz`，数据笔记可随便造）：
 
-- **日常只落测试库**：日常构建必须显式 `BZ_VAULT_DIR="E:/Obsidian/bz/.obsidian/plugins/bz"`；这个变量缺省是主库 `E:/Obsidian/叫我包仔`，漏写就把半成品推进主库了——构建前先确认。
+- **日常只落测试库**：日常构建必须显式 `BZ_VAULT_DIR="E:/Obsidian/bz/.obsidian/plugins/bz"`；这个变量缺省是主库 `D:/ob/叫我包仔`，漏写就把半成品推进主库了——构建前先确认。
 - **发版才落主库与仓库根**：发版构建不带 `BZ_VAULT_DIR`（落主库），`node esbuild.config.mjs production` 再把 `main.js` 复制到仓库根；日常构建的 main.js 不进主库、也不进仓库根（根 `styles.css` 是聚合产物，构建时总会更新）。
 - `BZ_VAULT_DIR="E:/Obsidian/bz/.obsidian/plugins/bz" node esbuild.config.mjs` —— watch 常驻，改动自动重出 main.js/styles.css 到测试库。
 - `node scripts/dev-restart.mjs --vault bz` —— 一次性构建 + 把 styles.css 同步成测试库 snippet（`bz-dev.css`，CSS 改动免重启）+ 重启 Obsidian 直开测试库。`--no-build` 跳过构建；`--vault <名>` 换目标库。

@@ -15,7 +15,7 @@ const prod = mode === "production";
 // BZ_VAULT_DIR 可覆盖落点（开发时指向测试库，如 E:/Obsidian/测试/.obsidian/plugins/bz），
 // 缺省仍是主库 —— 发布七步依赖这个缺省值，别改。
 const VAULT_PLUGIN_DIR =
-  process.env.BZ_VAULT_DIR || "E:/Obsidian/叫我包仔/.obsidian/plugins/bz";
+  process.env.BZ_VAULT_DIR || "D:/ob/叫我包仔/.obsidian/plugins/bz";
 // 发布版 main.js 同步到仓库根目录（git 跟踪，README「手动安装」/ GitHub Release 以此为准）
 const RELEASE_MAIN = path.join(process.cwd(), "main.js");
 

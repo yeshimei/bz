@@ -20,7 +20,7 @@ const vaultName = vIdx >= 0 ? args[vIdx + 1] : path.basename(process.env.BZ_TEST
 const VAULT = `E:/Obsidian/${vaultName}`;
 const PLUGIN = `${VAULT}/.obsidian/plugins/bz`;
 const SNAP_ROOT = `${VAULT}/.obsidian/bz-snapshots`;
-const MAIN_VAULT = process.env.BZ_MAIN_VAULT || 'E:/Obsidian/叫我包仔';
+const MAIN_VAULT = process.env.BZ_MAIN_VAULT || 'D:/ob/叫我包仔';
 const MAIN_PLUGIN = `${MAIN_VAULT}/.obsidian/plugins/bz`;
 const keep = 5;
 

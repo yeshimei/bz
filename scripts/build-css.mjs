@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // 与主构建一致的产物目录（esbuild.config.mjs 硬编码约定）
-const PLUGIN_DIR = "E:/Obsidian/叫我包仔/.obsidian/plugins/bz";
+const PLUGIN_DIR = "D:/ob/叫我包仔/.obsidian/plugins/bz";
 
 // 聚合顺序清单（勿随意调整；新增域样式文件时在对应位置插入）
 const SOURCES = [

@@ -26,7 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 
-const DEFAULT_VAULT = 'E:/Obsidian/叫我包仔';
+const DEFAULT_VAULT = 'D:/ob/叫我包仔';
 const DIARY_DIR = '我的/日记';
 const MEMORY_FILE = 'CONFIG/STORAGE/smartcat-memory.json';
 

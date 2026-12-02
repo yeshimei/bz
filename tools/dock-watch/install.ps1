@@ -12,7 +12,7 @@
 
 用法（PowerShell 里跑，不需要管理员）：
   powershell -ExecutionPolicy Bypass -File install.ps1
-  powershell -ExecutionPolicy Bypass -File install.ps1 -Vault "E:\Obsidian\叫我包仔"
+  powershell -ExecutionPolicy Bypass -File install.ps1 -Vault "D:\ob\叫我包仔"
   powershell -ExecutionPolicy Bypass -File install.ps1 -IntervalSeconds 60 -NoStart
 
 不给 -Vault 时会从 Obsidian 自己的 vault 列表（`%APPDATA%\obsidian\obsidian.json`）里挑最近打开的那个，
