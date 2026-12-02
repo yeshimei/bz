@@ -6,10 +6,11 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  MEMO_ICONS, iconSpan, sceneDot, sceneLabel, sceneLeadHtml,
+  MEMO_ICONS, iconSpan, sceneColor, sceneLabel, sceneLeadHtml,
   mainCountHtml, navBtnHtml, mobChipHtml, panelShellHtml,
   metaTagsHtml, cardHtml, checkHtml, sectionLabelHtml, doneBarHtml, doneMoreHtml,
 } from '../../src/memo/render';
+import { autoSceneColor } from '../../src/memo/scene-style';
 import type { MemoItem } from '../../src/memo/types';
 
 const item = (extra: Partial<MemoItem> = {}): MemoItem => ({
@@ -25,12 +26,16 @@ describe('memo render 纯层（markup 口径冻结）', () => {
     expect(MEMO_ICONS.brand).toBe('list-checks');
   });
 
-  it('sceneDot：六场景语义色 + 未知灰兜底', () => {
-    expect(sceneDot('代码')).toBe('#4c82c8');
-    expect(sceneDot('不存在')).toBe('#8b8f9a');
+  it('sceneColor：内置六场景固定色；自定义场景按名字自动分色（票 575 / issue #3）', () => {
+    expect(sceneColor('代码')).toBe('#4c82c8');
+    expect(sceneColor('健身')).toBe(autoSceneColor('健身'));
+    expect(sceneColor('健身')).toBe(sceneColor('健身')); // 同名稳定
+    expect(sceneColor('健身')).not.toBe('#8b8f9a'); // 不再一律灰点
   });
 
-  it('sceneLabel：剥首 emoji；sceneLeadHtml 三槽（伪场景图标/emoji/彩圆）', () => {
+  it('sceneColor：自定义色覆盖内置固定色；sceneLeadHtml 三槽 + 自定义图标槽', () => {
+    expect(sceneColor('工作', { 工作: { color: '#111111' } })).toBe('#111111');
+    expect(sceneColor('工作')).toBe('#b25757');
     expect(sceneLabel('🏠 家')).toBe('家');
     expect(sceneLabel('工作')).toBe('工作');
     // 伪场景（全部）→ 图标槽
@@ -39,6 +44,12 @@ describe('memo render 纯层（markup 口径冻结）', () => {
     expect(sceneLeadHtml({ scene: '🏠 家', dot: '' }, 'bz-rail-dot')).toContain('bz-rail-emoji');
     // 用户场景 → 彩圆槽（场景色走 --bz-rail-tint）
     expect(sceneLeadHtml({ scene: '工作', dot: '#b25757' }, 'bz-rail-dot')).toContain('--bz-rail-tint:#b25757');
+    // 自定义图标 → 图标槽（染色变量挂槽上；图标优先于首 emoji）
+    const ic = sceneLeadHtml({ scene: '健身', dot: '#d1603d', icon: 'dumbbell' }, 'bz-rail-dot');
+    expect(ic).toContain('bz-memo-scene-lead');
+    expect(ic).toContain('data-lucide="dumbbell"');
+    expect(ic).toContain('--bz-memo-scene-tint:#d1603d');
+    expect(sceneLeadHtml({ scene: '🏠 家', dot: '#8a9a4e', icon: 'house' }, 'bz-rail-dot')).toContain('data-lucide="house"');
   });
 
   it('mainCountHtml：双计数包 .bz-memo-cnt-num（皮肤染色钩子）', () => {

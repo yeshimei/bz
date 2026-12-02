@@ -18,8 +18,9 @@
  *   - 行内勾选完成（300ms 防抖 + emitDomainEvent('memo', completed) 行为流）
  *   - 编辑/新建弹窗 = uiModal（无关闭按钮，点遮罩/ESC 关；无滚动条）
  *   - 场景/优先级平铺选择 = 组件库 .bz-choice（选中 = 品牌色，非黑底）
- *   - 添加场景弹窗：输入场景名 → 写入 memoScenarios 设置并即时生效
- *   - 场景项右键/长按 = 管理菜单（在设置中编辑直达 / 重命名批量改条目 / 删除迁入默认场景）
+ *   - 添加场景弹窗：输入场景名 → 写入 memoScenarios 设置并即时生效；可选颜色与内置图标
+ *     （票 575 / issue #3：颜色 12 色板、图标 48 枚精选，不选则按名字自动分色）
+ *   - 场景项右键/长按 = 管理菜单（设置外观 / 在设置中编辑直达 / 重命名批量改条目 / 删除迁入默认场景）
  *   - 条目右键/长按「专注这个」= 开始一个归属到该备忘录的专注番茄（pomodoro 域动态 import）
  *   - 伪场景：今日 = 只看今天（今日/逾期未完成 + 今天完成）；重要 = 跨场景聚合 star 条目
  *   - 删除接撤销（core notifyUndo，条目插回原位）；composer 保存 toast 挂「补全」直开编辑器
@@ -41,7 +42,7 @@ import { topifyZ } from '../core/dom';
 import { isMobileEnv } from '../core/mobile';
 import { getSettings, saveSettings, tryGetSettings, panelSizePersist } from '../core/settings-provider';
 import { isRemoteSkinReady } from '../core/skin-pack';
-import { uiModal, uiIcon, uiChoice, uiSelect, uiSegmented, uiBtn, uiBtnRow, uiResizable, uiEmpty, mountIcons, uiSuggest } from '../core/ui';
+import { uiModal, uiIcon, uiIconSpan, uiChoice, uiSelect, uiSegmented, uiBtn, uiBtnRow, uiResizable, uiEmpty, mountIcons, uiSuggest } from '../core/ui';
 import { syncSlidePills, type BzSlidePillTarget } from '../core/ui/slide-pill';
 import { measureFlip, playFlip, safeAnimate } from '../core/ui/flip';
 import { bindFormSubmit } from '../core/ui/modal';
@@ -56,10 +57,11 @@ import {
 import { MemoData, DEFAULT_SCENARIOS } from './data';
 import { getDueStatus, formatDueText } from './due';
 import {
-  MEMO_ICONS as ICON, iconSpan, sceneDot, sceneLabel, mainCountHtml,
+  MEMO_ICONS as ICON, iconSpan, sceneColor, sceneLabel, mainCountHtml,
   navBtnHtml, mobChipHtml, mobAddSceneChipHtml, panelShellHtml, metaTagsHtml,
   cardHtml as renderCard, checkHtml, sectionLabelHtml, doneBarHtml, doneMoreHtml, type MetaDue,
 } from './render';
+import { SCENE_ICONS, SCENE_PALETTE, isHexColor, serializeSceneStyles, type SceneStyle } from './scene-style';
 import type { MemoItem } from './types';
 import { M } from './state';
 
@@ -890,13 +892,19 @@ function renderMainHead(items: MemoItem[]): void {
   countEl.innerHTML = mainCountHtml(items.length, undone);
 }
 
-/** 场景选项归一（桌面 nav / 移动 chips 共用）；dot 仅用户场景携带（伪场景走 SCENE_PSEUDO_ICONS 图标） */
-function sceneOptions(): { scene: string; dot: string }[] {
+/** 场景选项归一（桌面 nav / 移动 chips 共用）；dot 恒有值（票 575：自定义色 > 内置固定 >
+ *  按名字自动），icon 仅用户配过的场景携带（伪场景走 SCENE_PSEUDO_ICONS 图标）；
+ *  custom = 显式配过颜色（带 emoji 的场景靠它让色点压过 emoji，颜色才看得见） */
+function sceneOptions(): { scene: string; dot: string; icon?: string; custom?: boolean }[] {
+  const styles = MemoData.getSceneStyles();
   return [
     { scene: '全部', dot: '' },
     { scene: '今日', dot: '' },
     { scene: '重要', dot: '' },
-    ...MemoData.getScenarios().map((s) => ({ scene: s, dot: sceneDot(s) })),
+    ...MemoData.getScenarios().map((s) => {
+      const style = styles[s];
+      return { scene: s, dot: sceneColor(s, styles), icon: style?.icon, custom: !!style?.color };
+    }),
   ];
 }
 
@@ -2205,11 +2213,157 @@ function uiIconBtnClear(): HTMLButtonElement {
   return b;
 }
 
+// ---------- 场景外观（票 575 / GitHub issue #3：颜色 + 内置图标） ----------
+
+/** 场景外观编辑器（添加弹窗与「设置外观」共用）：返回容器 + 取值句柄。
+ *  颜色 = 内置 12 色板 + 「自动」（按名字哈希，不选即自动）；图标 = 48 枚精选网格，
+ *  再点已选中项即取消。值里只带选中项，空对象 = 回默认外观。 */
+function buildSceneStylePicker(initial?: SceneStyle): { el: HTMLElement; value: () => SceneStyle } {
+  const wrap = document.createElement('div');
+  wrap.className = 'bz-memo-style-fields';
+  // 手改设置里的任意合法 hex 不在 12 色板上：原样带进初值并补一枚临时色点，
+  // 打开弹窗直接保存不会被静默降级（票 575 自审修复）
+  let color = initial?.color && isHexColor(initial.color) ? initial.color : '';
+  let icon = initial?.icon && SCENE_ICONS.includes(initial.icon) ? initial.icon : '';
+  const colors = color && !SCENE_PALETTE.includes(color) ? [color, ...SCENE_PALETTE] : [...SCENE_PALETTE];
+
+  const colorRow = document.createElement('div');
+  colorRow.className = 'bz-memo-style-row';
+  const colorLabel = document.createElement('span');
+  colorLabel.className = 'bz-memo-style-label';
+  colorLabel.textContent = '颜色';
+  const colorNote = document.createElement('span');
+  colorNote.className = 'bz-memo-style-note';
+  colorNote.textContent = '不选则按名字自动配';
+  colorLabel.appendChild(colorNote);
+  const swatches = document.createElement('div');
+  swatches.className = 'bz-memo-style-colors';
+  const swBtns: HTMLButtonElement[] = [];
+  const autoBtn = document.createElement('button');
+  autoBtn.type = 'button';
+  autoBtn.className = 'bz-memo-style-sw bz-memo-style-auto';
+  autoBtn.title = '按名字自动配';
+  autoBtn.setAttribute('aria-label', '按名字自动配');
+  const syncColors = (): void => {
+    swBtns.forEach((b) => {
+      const on = b.dataset.color === color;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    autoBtn.classList.toggle('is-on', !color);
+    autoBtn.setAttribute('aria-pressed', String(!color));
+  };
+  colors.forEach((hex) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bz-memo-style-sw';
+    b.style.setProperty('--bz-memo-sw', hex); // 数据语义色经变量注入，视觉规则在域 styles.css
+    b.dataset.color = hex;
+    b.title = hex;
+    b.setAttribute('aria-label', `颜色 ${hex}`);
+    b.addEventListener('click', () => {
+      color = color === hex ? '' : hex;
+      syncColors();
+    });
+    swBtns.push(b);
+    swatches.appendChild(b);
+  });
+  autoBtn.addEventListener('click', () => {
+    color = '';
+    syncColors();
+  });
+  swatches.appendChild(autoBtn);
+  syncColors();
+  colorRow.append(colorLabel, swatches);
+
+  const iconRow = document.createElement('div');
+  iconRow.className = 'bz-memo-style-row';
+  const iconLabel = document.createElement('span');
+  iconLabel.className = 'bz-memo-style-label';
+  iconLabel.textContent = '图标';
+  const iconNote = document.createElement('span');
+  iconNote.className = 'bz-memo-style-note';
+  iconNote.textContent = '可不选';
+  iconLabel.appendChild(iconNote);
+  const grid = document.createElement('div');
+  grid.className = 'bz-memo-style-icons';
+  const icBtns: HTMLButtonElement[] = [];
+  const syncIcons = (): void => {
+    icBtns.forEach((b) => {
+      const on = b.dataset.icon === icon;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  };
+  SCENE_ICONS.forEach((name) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bz-memo-style-ic';
+    b.dataset.icon = name;
+    b.title = name;
+    b.setAttribute('aria-label', `图标 ${name}`);
+    b.appendChild(uiIconSpan(name));
+    b.addEventListener('click', () => {
+      icon = icon === name ? '' : name;
+      syncIcons();
+    });
+    icBtns.push(b);
+    grid.appendChild(b);
+  });
+  syncIcons();
+  iconRow.append(iconLabel, grid);
+
+  wrap.append(colorRow, iconRow);
+  return {
+    el: wrap,
+    value: () => {
+      const out: SceneStyle = {};
+      if (color) out.color = color;
+      if (icon) out.icon = icon;
+      return out;
+    },
+  };
+}
+
+/** 写场景外观（空外观 = 删键回默认；场景串与样式一次落盘由 persistSceneStyles 收口） */
+function saveSceneStyle(scene: string, style: SceneStyle, okMsg: string, onSaved?: () => void): Promise<void> {
+  return persistSceneStyles((styles) => {
+    if (style.color || style.icon) styles[scene] = style;
+    else delete styles[scene];
+  }, okMsg, onSaved);
+}
+
+/** 场景外观浮层（桌面右键 / 移动长按「设置外观」；内置六场景同样可改——票 575 拍板） */
+function openSceneStyleDialog(scene: string): void {
+  const wrap = document.createElement('div');
+  wrap.className = 'bz-memo-sceneform';
+  const title = document.createElement('div');
+  title.className = 'bz-memo-form-title';
+  title.textContent = `设置外观 · ${sceneLabel(scene)}`;
+  const picker = buildSceneStylePicker(MemoData.getSceneStyles()[scene]);
+  const saveBtn = uiBtn({ label: '保存', tone: 'primary' });
+  const cancelBtn = uiBtn({ label: '取消' });
+  const row = uiBtnRow([cancelBtn, saveBtn]);
+  wrap.append(title, picker.el, row);
+  const { close } = uiModal({ content: wrap, maxWidth: 360, className: skinClass() });
+  saveBtn.addEventListener('click', () => {
+    void (async () => {
+      try {
+        await saveSceneStyle(scene, picker.value(), `已更新「${sceneLabel(scene)}」的外观`, () => close());
+      } catch (e) {
+        notifySaveError(e, '设置场景外观');
+        console.error(e);
+      }
+    })();
+  });
+  cancelBtn.addEventListener('click', () => close());
+}
+
 // ---------- 添加场景弹窗 ----------
 
 function openAddSceneDialog(): void {
   const wrap = document.createElement('div');
-  wrap.className = 'bz-memo-addscene';
+  wrap.className = 'bz-memo-addscene bz-memo-sceneform';
   const title = document.createElement('div');
   title.className = 'bz-memo-form-title';
   title.textContent = '添加场景';
@@ -2218,12 +2372,13 @@ function openAddSceneDialog(): void {
   input.placeholder = '场景名称（如：健身）';
   const hint = document.createElement('div');
   hint.className = 'bz-memo-addscene-hint';
-  hint.textContent = '场景将写入备忘录设置（与设置面板同键）';
+  hint.textContent = '场景与外观写入备忘录设置（与设置面板同键）';
+  const picker = buildSceneStylePicker();
   const saveBtn = uiBtn({ label: '添加', tone: 'primary' });
   const cancelBtn = uiBtn({ label: '取消' });
   const row = uiBtnRow([cancelBtn, saveBtn]);
-  wrap.append(title, input, hint, row);
-  const { close, popup } = uiModal({ content: wrap, maxWidth: 340, className: skinClass() });
+  wrap.append(title, input, hint, picker.el, row);
+  const { close, popup } = uiModal({ content: wrap, maxWidth: 360, className: skinClass() });
   // memo2-arch 新-2 / memo2-ui M3-5 / memo2-func #13：doSave 改 async + try/catch →
   // notifySaveError——此前 void saveSettings().then 无 catch，落盘 reject 时 unhandled
   // rejection、场景未生效、弹窗不关像「点了没反应」；失败不关弹窗草稿保留（E20 同哲学）
@@ -2235,13 +2390,11 @@ function openAddSceneDialog(): void {
     if (scenes.includes(name)) { notice('场景已存在'); return; }
     void (async () => {
       try {
-        const settings = getSettings();
-        settings.memoScenarios = [...scenes, name].join(',');
-        await saveSettings();
-        MemoData.init(getSettings());
-        notice(`已添加场景「${name}」`, 'success');
-        close();
-        await refresh();
+        getSettings().memoScenarios = [...scenes, name].join(',');
+        await persistSceneStyles((styles) => {
+          const style = picker.value();
+          if (style.color || style.icon) styles[name] = style;
+        }, `已添加场景「${name}」`, () => close());
       } catch (e) {
         notifySaveError(e, '添加场景');
         console.error(e);
@@ -2259,9 +2412,11 @@ function openAddSceneDialog(): void {
 
 // ---------- 场景管理（左栏场景项右键菜单 / 移动长按抽屉） ----------
 
-/** 场景项动作集（伪场景不挂，见 attachSceneActions；默认场景禁重命名/删除——issue 200 拍板） */
+/** 场景项动作集（伪场景不挂，见 attachSceneActions；默认场景禁重命名/删除——issue 200 拍板，
+ *  但外观可改：票 575 起「设置外观」对内置六场景同样开放） */
 function buildSceneActions(scene: string): ItemAction[] {
   const actions: ItemAction[] = [
+    { icon: ICON.palette, label: '设置外观', title: '设置场景颜色与图标', onClick: () => openSceneStyleDialog(scene) },
     { icon: ICON.settings, label: '在设置中编辑', title: '打开设置面板编辑场景列表', onClick: () => openMemoInSettings() },
   ];
   if (DEFAULT_SCENARIOS.includes(scene)) return actions;
@@ -2281,14 +2436,35 @@ function openMemoInSettings(): void {
   void import('../settings-panel').then((m) => m.openSettingsPanel(app, 'memo'));
 }
 
-/** 场景列表写回设置串（与旧 memo 共用 memoScenarios 键）→ 重建数据层 → 刷新 */
-function commitScenarios(next: string[], okMsg: string): Promise<void> {
-  getSettings().memoScenarios = next.join(',');
+/** 场景外观落盘单源（票 575）：改一份拷贝 → 写设置串 → 重建数据层 → 通知 → 刷新。
+ *  添加场景 / 「设置外观」/ 场景改名删除三处共用，避免各写一遍 saveSettings 链；
+ *  onSaved 在落盘成功后、刷新前调（弹窗先关再刷列表，与旧「先 close 再 refresh」一致）。 */
+function persistSceneStyles(
+  mutate: (styles: Record<string, SceneStyle>) => void,
+  okMsg: string,
+  onSaved?: () => void,
+): Promise<void> {
+  const styles = { ...MemoData.getSceneStyles() };
+  mutate(styles);
+  getSettings().memoSceneStyles = serializeSceneStyles(styles);
   return saveSettings().then(async () => {
     MemoData.init(getSettings());
+    onSaved?.();
     notice(okMsg, 'success');
     await refresh();
   });
+}
+
+/** 场景列表写回设置串（与旧 memo 共用 memoScenarios 键）→ 重建数据层 → 刷新。
+ *  stylePatch 同时改场景外观（票 575）：改名搬键 / 删除清键与场景串一次落盘，
+ *  两段非原子时宁可样式先随旧名留着，也不让新名丢外观（失败分支由调用方补偿条目）。 */
+function commitScenarios(
+  next: string[],
+  okMsg: string,
+  stylePatch?: (styles: Record<string, SceneStyle>) => void,
+): Promise<void> {
+  getSettings().memoScenarios = next.join(',');
+  return persistSceneStyles((styles) => stylePatch?.(styles), okMsg);
 }
 
 /** 场景重命名浮层：批量改条目 scene 字段 + 更新设置串（默认场景拒改，issue 200 拍板） */
@@ -2323,7 +2499,12 @@ function openRenameSceneDialog(scene: string): void {
       try {
         moved = await MemoData.updateSceneBulk(scene, name); // 批量改条目 scene 字段（同源 memo.json）
         if (moved === 0 && count > 0) throw new Error('场景迁移未生效');
-        await commitScenarios(scenes.map((s) => (s === scene ? name : s)), `已重命名为「${name}」`);
+        await commitScenarios(scenes.map((s) => (s === scene ? name : s)), `已重命名为「${name}」`, (styles) => {
+          if (styles[scene]) {
+            styles[name] = styles[scene];
+            delete styles[scene];
+          }
+        });
         if (M.activeScene === scene) M.activeScene = name;
         renderAll();
         close();
@@ -2370,7 +2551,7 @@ async function deleteSceneConfirm(scene: string): Promise<void> {
   let moved = 0;
   try {
     moved = count > 0 ? await MemoData.updateSceneBulk(scene, target) : 0;
-    await commitScenarios(others, `已删除场景「${scene}」`);
+    await commitScenarios(others, `已删除场景「${scene}」`, (styles) => { delete styles[scene]; });
     if (M.activeScene === scene) M.activeScene = '全部';
     renderAll();
   } catch (e) {

@@ -160,6 +160,9 @@ export default interface BzSettings {
   memoLayout: string;
   /** 🏷️ 场景列表（逗号分隔，空则内置默认：剪藏,工作,学习,生活,代码,公开课） */
   memoScenarios: string;
+  /** 🎨 场景外观（JSON 字符串：场景名 → {color, icon}；票 575 / GitHub issue #3）。
+   *  与 memoScenarios 分离存放：旧键是逗号串且与旧 memo 并存共享，塞后缀会污染兼容面。 */
+  memoSceneStyles: string;
   /** 🔀 默认排序方式：priority（紧急优先）/ due（仅到期）/ created（创建时间） */
   memoSortMode: string;
   /** 📁 默认显示归档：打开面板时显示已归档条目 */
@@ -1112,6 +1115,7 @@ export const DEFAULT_SETTINGS: BzSettings = {
   autoPopupOnStart: true,
   openNoteReminder: true,
   memoScenarios: '',
+  memoSceneStyles: '{}',
   memoSortMode: 'priority',
   memoShowArchivedByDefault: false,
   memoDefaultPriority: 'minor',

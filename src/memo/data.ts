@@ -1,7 +1,7 @@
 /**
  * 备忘录（memo）域数据层：memo.json 读写（与旧 memo 域共用同一数据文件）
  * 自 memo/data.ts 迁移（对象单例 DataManager 语义逐字保留）：jsonStore 读写、
- * 字段归一补齐、条目 CRUD、场景解析、公开课笔记检索。
+ * 字段归一补齐、条目 CRUD、场景解析、场景外观（颜色/图标，票 575）、公开课笔记检索。
  * 纯数据层（无 DOM）；UI 层经 state/refresh 回调刷新。
  */
 import moment from 'moment';
@@ -10,6 +10,7 @@ import { getApp } from '../core/app';
 import { generateId, extractUrlAndDisplay, isUnderFolder } from '../core/utils';
 import { backupOriginal, enqueueFileTask, storageFile } from '../core/storage';
 import { notify } from '../core/notice';
+import { parseSceneStyles, pruneSceneStyles, type SceneStyle } from './scene-style';
 import type { MemoItem } from './types';
 
 export interface MemoSettingsLike {
@@ -17,6 +18,8 @@ export interface MemoSettingsLike {
   storagePath?: string;
   /** 场景列表（逗号分隔，空则内置默认；与旧 memo 共用 memoScenarios 键） */
   memoScenarios?: string;
+  /** 场景外观（JSON 字符串：名字 → {color, icon}；票 575 / issue #3） */
+  memoSceneStyles?: string;
   /** 公开课笔记目录（与 memo 共用 cinemaFolderPath） */
   cinemaFolderPath?: string;
 }
@@ -84,6 +87,8 @@ export function purgeStaleFields<T>(data: T): T {
 export const MemoData = {
   memoFilePath: '',
   scenarios: [] as string[],
+  /** 场景外观（票 575）：按当前场景列表剪枝后的内存视图，渲染/菜单都读这份 */
+  sceneStyles: {} as Record<string, SceneStyle>,
   _store: null as ReturnType<typeof jsonStore> | null,
   cinemaFolderPath: '我的/影视',
   /** 公开课笔记会话级缓存（memo2-efficiency 新-3）：每次开编辑弹窗都全 vault 扫一遍纯空耗，
@@ -96,6 +101,8 @@ export const MemoData = {
     this._store = jsonStore(this.memoFilePath);
     // 场景：设置可编辑（逗号分隔），空则内置默认（与旧 memo 共用 memoScenarios 键）
     this.scenarios = parseScenarios(settings.memoScenarios);
+    // 场景外观：坏 JSON / 非法值静默丢弃；不在当前场景列表里的孤儿键不参与渲染（票 575）
+    this.sceneStyles = pruneSceneStyles(parseSceneStyles(settings.memoSceneStyles), this.scenarios);
     this.cinemaFolderPath = settings.cinemaFolderPath || '我的/影视';
     this._courseNotesCache = null; // 目录设置可能变更，公开课笔记缓存失效
   },
@@ -253,5 +260,10 @@ export const MemoData = {
 
   getScenarios(): string[] {
     return this.scenarios;
+  },
+
+  /** 场景外观（票 575）：返回浅拷贝（调用方随便改，不会污染内存视图） */
+  getSceneStyles(): Record<string, SceneStyle> {
+    return { ...this.sceneStyles };
   },
 };

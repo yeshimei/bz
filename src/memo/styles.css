@@ -85,6 +85,9 @@
 [data-memo-nav] .bz-rail-item:hover { background: transparent; }
 }
 [data-memo-nav] .bz-slide-pill { background: var(--bz-surface-hover); border-radius: 6px; }
+/* 移动场景条底片：选中底由 chip 自身（.bz-mobstrip-chip.is-on 品牌红）承载，
+   底片只透明跟随——默认 surface-hover 实底会整块盖住选中 chip 的文字（真机踩到） */
+[data-memo-mob-scenes] .bz-slide-pill { background: transparent; }
 
 /* ---- 右栏 ---- */
 .bz-memo-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -418,11 +421,54 @@
 .bz-memo-due-row { display: flex; align-items: center; gap: var(--bz-space-sm); }
 .bz-memo-due-row .bz-input { flex: 1; min-width: 0; }
 
-/* ---- 添加场景弹窗（issue 199：此前容器/提示零规则裸排） ---- */
-.bz-memo-addscene { display: flex; flex-direction: column; gap: var(--bz-space-md); margin-top: var(--bz-space-md); }
+/* ---- 添加场景 / 场景外观弹窗（issue 199 起；票 575 两框共用表单布局） ---- */
+.bz-memo-addscene,
+.bz-memo-sceneform { display: flex; flex-direction: column; gap: var(--bz-space-md); margin-top: var(--bz-space-md); }
+/* 只有带颜色/图标控件的两个弹窗需要限高滚动（重命名框内容少，不限） */
+.bz-memo-sceneform { max-height: min(72vh, 560px); overflow-y: auto; }
 .bz-memo-addscene .bz-input { width: 100%; }
-.bz-memo-addscene .bz-btn-row { margin-top: var(--bz-space-xs); }
+.bz-memo-addscene .bz-btn-row,
+.bz-memo-sceneform .bz-btn-row { margin-top: var(--bz-space-xs); }
 .bz-memo-addscene-hint { font-size: var(--bz-font-caption); color: var(--bz-text-3); line-height: 1.5; }
+
+/* ---- 场景外观（票 575 / GitHub issue #3：颜色 + 内置图标） ----
+   行头自定义图标槽：14px 与彩圆/emoji 同宽对齐；染色变量挂外层（mountIcons 只替换
+   内部 <i data-lucide> 占位，外层 style 不丢），选中行随行色反白。 */
+.bz-memo-scene-lead { width: 14px; height: 14px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.bz-memo-scene-lead .bz-ic { width: 14px; height: 14px; color: var(--bz-memo-scene-tint, var(--bz-text-3)); }
+[data-memo-nav] .bz-rail-item.on .bz-memo-scene-lead .bz-ic,
+.bz-mobstrip-chip.is-on .bz-memo-scene-lead .bz-ic { color: inherit; }
+
+/* 外观编辑器（添加场景弹窗与「设置外观」共用） */
+.bz-memo-style-fields { display: flex; flex-direction: column; gap: var(--bz-space-md); }
+.bz-memo-style-row { display: flex; flex-direction: column; gap: 6px; }
+.bz-memo-style-label { display: flex; align-items: baseline; gap: 6px; font-size: var(--bz-font-caption); color: var(--bz-text-2); }
+.bz-memo-style-note { font-size: var(--bz-font-caption); color: var(--bz-text-3); }
+.bz-memo-style-colors { display: flex; flex-wrap: wrap; gap: 7px; }
+.bz-memo-style-sw {
+  width: 22px; height: 22px; flex: none; padding: 0; border: 0; border-radius: 50%;
+  cursor: pointer; outline: 2px solid transparent; outline-offset: 1px;
+}
+/* 色点底色双写（真机踩过）：Obsidian 主题对 button 有更高特异性的 background-color，
+   单写简写会被吃掉；再用 background-image 叠一层实色兜底，任何主题下都可见。 */
+.bz-memo-style-colors .bz-memo-style-sw {
+  background-color: var(--bz-memo-sw, var(--bz-text-3));
+  background-image: linear-gradient(var(--bz-memo-sw, var(--bz-text-3)), var(--bz-memo-sw, var(--bz-text-3)));
+}
+.bz-memo-style-sw.is-on { outline-color: var(--bz-text-1); }
+/* 「自动」= 按名字哈希分色，视觉用色板本身转一圈（装饰环，不参与场景配色单源） */
+.bz-memo-style-colors .bz-memo-style-auto { background-image: conic-gradient(from 0deg, #e67341, #c9a227, #4c9e6c, #3f9e9e, #4c82c8, #8f5fc0, #c96a9a, #e67341); }
+.bz-memo-style-icons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; max-height: 132px; overflow-y: auto; padding: 2px; }
+.bz-memo-style-ic {
+  aspect-ratio: 1; min-height: 28px; display: flex; align-items: center; justify-content: center;
+  padding: 0; border: 1px solid var(--bz-border); border-radius: 6px;
+  background: transparent; color: var(--bz-text-2); cursor: pointer;
+}@media (hover: hover) {
+
+.bz-memo-style-ic:hover { color: var(--bz-text-1); border-color: var(--bz-border-strong); }
+}
+.bz-memo-style-ic.is-on { color: var(--bz-brand); border-color: var(--bz-brand); background: var(--bz-brand-soft); }
+.bz-memo-style-ic .bz-ic { width: 15px; height: 15px; }
 
 /* （issue 266 的「移动端专属头行新建钮」在 issue 268 退役：移动端新建入口归底部
    录入「添加」（打开创建弹窗）与场景条尾部「添加场景」，故此处原有的
@@ -464,6 +510,13 @@
   .bz-memo-sheet-entry .bz-memo-check::after { content: ''; position: absolute; inset: -13px; }
   .bz-memo-card .bz-memo-card-title { font-size: var(--bz-font-emphasis); }
   .bz-memo-composer .bz-input { height: 40px; }
+  /* 场景外观控件触控档（票 575）：色板 26px、图标 7 列 32px；弹窗按可视视口限高
+     （--bz-vvh 随软键盘收缩，见 core/viewport）*/
+  .bz-memo-sceneform { max-height: calc(var(--bz-vvh, 100vh) - 140px); }
+  .bz-memo-style-sw { width: 26px; height: 26px; }
+  .bz-memo-style-icons { grid-template-columns: repeat(7, 1fr); max-height: 150px; }
+  .bz-memo-style-ic { min-height: 32px; }
+  .bz-mobstrip-chip .bz-memo-scene-lead .bz-ic { width: 13px; height: 13px; }
 }
 
 

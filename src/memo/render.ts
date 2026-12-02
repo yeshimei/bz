@@ -5,6 +5,7 @@
  * 时间类（due 状态/文案、相对时间）由调用方计算后以参数注入，本层只拼字符串。
  */
 import { escapeHtml as esc, iconSpan } from '../core/ui/str';
+import { autoSceneColor, SCENE_FIXED_COLORS, type SceneStyle } from './scene-style';
 import type { MemoItem } from './types';
 
 /** 域图标表（lucide 名；渲染后组件库 mountIcons 统一 setIcon） */
@@ -29,18 +30,19 @@ export const MEMO_ICONS = {
 	doneFold: 'chevron-down',
 	sceneAll: 'layers',
 	sceneToday: 'sun',
+	palette: 'palette',
 };
 
 // lucide 占位 HTML 收口 core/ui/str（渲染后组件库 mountIcons 统一 setIcon） 
 export { iconSpan };
 
-/** 场景色点（数据语义色，域内直给；与旧 memo 相近语义） */
-export const SCENE_DOTS: Record<string, string> = {
-	剪藏: '#e67341', 代码: '#4c82c8', 公开课: '#8f5fc0', 学习: '#4c9e6c', 生活: '#c27a48', 工作: '#b25757',
-};
+/** 内置六场景固定色（单源在 scene-style：色板前六枚与它同值同序） */
+export const SCENE_DOTS = SCENE_FIXED_COLORS;
 
-export function sceneDot(scene: string): string {
-	return SCENE_DOTS[scene] || '#8b8f9a';
+/** 场景最终色（票 575 / issue #3）：自定义色 > 内置六场景固定色 > 按名字哈希自动色。
+ *  styles 由 data 层按当前场景列表剪枝后传入（改名/删除的孤儿键不会漏进渲染）。 */
+export function sceneColor(scene: string, styles?: Record<string, SceneStyle>): string {
+	return styles?.[scene]?.color || SCENE_DOTS[scene] || autoSceneColor(scene);
 }
 
 /** 到期状态 → 图标名（meta 标签前缀；状态由调用方 getDueStatus 算好注入） */
@@ -73,13 +75,20 @@ export function sceneLabel(scene: string): string {
 	return scene.replace(LEADING_EMOJI_RE, '');
 }
 
-/** 场景项前导元素 HTML（三槽统一 14px 宽对齐：伪场景图标 / 场景名首 emoji / 场景色点；
- *  dotCls = .bz-rail-dot / .bz-mobstrip-dot 随宿主，彩圆本体尺寸不变居中成槽） */
-export function sceneLeadHtml(o: { scene: string; dot: string }, dotCls: string): string {
+/** 场景项前导元素 HTML（三槽统一 14px 宽对齐：伪场景图标 / 自定义图标 / 场景名首 emoji /
+ *  场景色点；dotCls = .bz-rail-dot / .bz-mobstrip-dot 随宿主，彩圆本体尺寸不变居中成槽）。
+ *  优先级（票 575 拍板 + 自审修复）：伪场景图标 > 自定义图标（按场景色染色）> 首 emoji
+ *  （没显式配色时）> 色点；显式配了颜色的 emoji 场景让色点压过 emoji，否则颜色无处可见。 */
+export function sceneLeadHtml(
+	o: { scene: string; dot: string; icon?: string; custom?: boolean },
+	dotCls: string,
+): string {
 	const pseudo = SCENE_PSEUDO_ICONS[o.scene];
 	if (pseudo) return iconSpan(pseudo.icon, pseudo.cls ?? '');
+	// 自定义图标：外层 span 承载染色变量（mountIcons 只替换内部占位，样式不丢）
+	if (o.icon) return `<span class="bz-memo-scene-lead" style="--bz-memo-scene-tint:${esc(o.dot)}">${iconSpan(o.icon)}</span>`;
 	const emo = o.scene.match(LEADING_EMOJI_RE)?.[1];
-	if (emo) return `<span class="bz-rail-emoji">${esc(emo)}</span>`;
+	if (emo && !o.custom) return `<span class="bz-rail-emoji">${esc(emo)}</span>`;
 	if (!o.dot) return '';
 	return `<span class="${dotCls}" style="--bz-rail-tint:${o.dot}"></span>`;
 }
@@ -91,12 +100,12 @@ export function mainCountHtml(total: number, undone: number): string {
 }
 
 /** 桌面场景 nav 项（.bz-rail-item） */
-export function navBtnHtml(o: { scene: string; dot: string }, active: boolean, count: number): string {
+export function navBtnHtml(o: { scene: string; dot: string; icon?: string; custom?: boolean }, active: boolean, count: number): string {
 	return `<button class="bz-rail-item${active ? ' on' : ''}" data-memo-scene="${esc(o.scene)}">${sceneLeadHtml(o, 'bz-rail-dot')}<span class="bz-rail-name">${esc(sceneLabel(o.scene))}</span><span class="bz-rail-count">${count}</span></button>`;
 }
 
 /** 移动场景 chip（.bz-mobstrip-chip） */
-export function mobChipHtml(o: { scene: string; dot: string }, active: boolean): string {
+export function mobChipHtml(o: { scene: string; dot: string; icon?: string; custom?: boolean }, active: boolean): string {
 	return `<button class="bz-mobstrip-chip${active ? ' is-on' : ''}" data-memo-scene="${esc(o.scene)}">${sceneLeadHtml(o, 'bz-mobstrip-dot')}${esc(sceneLabel(o.scene))}</button>`;
 }
 
