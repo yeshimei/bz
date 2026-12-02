@@ -2,6 +2,7 @@
   "version": 1,
   "updatedAt": "2026-12-02",
   "patrons": [
+    { "name": "匿名", "amount": "patron", "date": "2026-12-02" },
     { "name": "i FLAGELDEGATH", "amount": "patron", "date": "2026-12-02" },
     { "name": "止", "amount": "patron", "date": "2026-12-01" },
     { "name": "E", "amount": "patron", "date": "2026-12-01" },
