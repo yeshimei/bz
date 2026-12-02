@@ -19,7 +19,7 @@
 import { getApp } from '../core/app';
 import { openExternalUrl } from '../core/utils';
 import { REPO_URL } from '../core/about-group';
-import { QQ_GROUP_ICON, QQ_GROUP_NUMBER, openQqGroup, qqJoinOneClick } from '../core/qq-group';
+import { QQ_GROUP_ICON, currentQqGroupNumber, openQqGroup, qqJoinOneClick } from '../core/qq-group';
 import { currentPatrons, onPatronsChange } from '../core/patron-list';
 
 /** 视频教程第 1P（与「关于」组同一集）。分集链接按 about-group 的口径不共享常量：
@@ -59,7 +59,7 @@ export function changelogLinksHtml(): string {
   // 桌面端点下去只复制群号（NT QQ 不认 mqqapi 群卡片，见 core/qq-group 文件头），
   // 悬停提示得跟着说实话——不然用户还以为是「加入」。
   const qqHint =
-    `QQ 交流群 ${QQ_GROUP_NUMBER}` + (qqJoinOneClick() ? '' : ' · 点击复制群号');
+    `QQ 交流群 ${currentQqGroupNumber()}` + (qqJoinOneClick() ? '' : ' · 点击复制群号');
   // 支持者角标：+人数。0 位时不画（别留一个孤零零的「+0」）。
   // 名单是在线拉的（2026-11-11）：先按缓存画，拉到后 bindChangelogLinks 里的
   // 订阅会原地补数字，不重开弹窗。

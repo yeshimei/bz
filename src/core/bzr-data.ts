@@ -136,6 +136,28 @@ export interface BzrLinks {
   support: string;
   /** 购买激活码跳转地址 */
   buy: string;
+  /** QQ 交流群号（线上可换；空 = 用内置号） */
+  qqGroup: string;
+}
+
+/** 公告内容块：文字 / 图片 / 带链接的文字 / 视频 */
+export type BzrAnnouncementBlock =
+  | { type: 'text'; text: BzrL10n }
+  | { type: 'image'; src: string }
+  | { type: 'link'; text: BzrL10n; href: string }
+  | { type: 'video'; href: string };
+
+/** 一条公告；`until` 当天过后不再显示，按 id 只弹一次 */
+export interface BzrAnnouncement {
+  id: string;
+  until?: string;
+  /** 定向插件 id；缺省/空 = 全部插件都显示 */
+  plugins?: string[];
+  /** 大标题；缺省时用通用「公告」 */
+  title?: BzrL10n;
+  /** 标题下的一句摘要 */
+  summary?: BzrL10n;
+  blocks: BzrAnnouncementBlock[];
 }
 
 export interface BzrData {
@@ -147,6 +169,8 @@ export interface BzrData {
   feedback?: BzrFeedbackGroup[];
   stats: BzrStats;
   links: BzrLinks;
+  /** 公告；老数据 / 老缓存没有就是 null */
+  announcement: BzrAnnouncement | null;
 }
 
 /* ── 常量 ─────────────────────────────────────────────────── */
@@ -168,7 +192,7 @@ const FETCH_TIMEOUT_MS = 4000;
    导出给测试用：写缓存那几个用例要按当前版本号拼 doc，别再手写 1。 */
 /* 2026-11-20 升到 5：路线图条目加了插件归属，reader 的不再进 bz；
    旧缓存里的条目没标记会继续显示别人的路线图，必须立刻作废重拉。 */
-export const BZR_CACHE_VERSION = 5;
+export const BZR_CACHE_VERSION = 6;
 const MAX_ITEMS = 200;
 const MAX_TEXT = 400;
 
@@ -400,6 +424,81 @@ function nonneg(raw: unknown): number {
     ? Math.round(raw) : 0;
 }
 
+const QQ_GROUP_FALLBACK = '1130883117';
+
+function safeMediaUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  const s = raw.trim();
+  if (s.length > 2048) return null;
+  try {
+    const u = new URL(s);
+    return u.protocol === 'https:' ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function parseQqGroup(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const s = raw.trim();
+  return /^\d{5,12}$/.test(s) ? s : '';
+}
+
+function announcementBlock(raw: unknown): BzrAnnouncementBlock | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const o = raw as Record<string, unknown>;
+  if (o.type === 'text') {
+    const text = l10n(o.text);
+    return text ? { type: 'text', text } : null;
+  }
+  if (o.type === 'image') {
+    const src = safeMediaUrl(o.src);
+    return src ? { type: 'image', src } : null;
+  }
+  if (o.type === 'link') {
+    const text = l10n(o.text);
+    const href = safeMediaUrl(o.href);
+    return text && href ? { type: 'link', text, href } : null;
+  }
+  if (o.type === 'video') {
+    const href = safeMediaUrl(o.href);
+    return href ? { type: 'video', href } : null;
+  }
+  return null;
+}
+
+export function parseBzrAnnouncement(raw: unknown): BzrAnnouncement | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const o = raw as Record<string, unknown>;
+  const id = typeof o.id === 'string' ? clean(o.id, 60) : '';
+  if (!id) return null;
+  const out: BzrAnnouncement = { id, blocks: [] };
+  if (typeof o.until === 'string' && isIsoDate(o.until)) out.until = o.until;
+  const title = l10n(o.title);
+  if (title) out.title = title;
+  const summary = l10n(o.summary);
+  if (summary) out.summary = summary;
+  if (Array.isArray(o.plugins)) {
+    const ps = o.plugins.filter((x): x is string => typeof x === 'string' && /^[a-z0-9-]{2,30}$/.test(x));
+    if (ps.length) out.plugins = ps.slice(0, 8);
+  }
+  const list = Array.isArray(o.blocks) ? o.blocks : [];
+  for (const it of list) {
+    if (out.blocks.length >= 8) break;
+    const v = announcementBlock(it);
+    if (v) out.blocks.push(v);
+  }
+  return out.blocks.length ? out : null;
+}
+
+export function announcementExpired(a: BzrAnnouncement, now: Date = new Date()): boolean {
+  if (!a.until) return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(a.until);
+  if (!m) return false;
+  const end = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59, 999);
+  return now.getTime() > end.getTime();
+}
+
 /**
  * 整份远端 JSON → 配置；`null` = 这份内容不可用（换源 / 保留旧数据）。
  * 某一块坏只丢那一块里的坏条目；关键块（changelog / roadmap / links）全坏 → null。
@@ -430,6 +529,7 @@ export function parseBzrData(raw: unknown): BzrData | null {
   const links: BzrLinks = {
     support: safeFeedbackUrl(typeof li.support === 'string' ? li.support : '') ?? '',
     buy: safeFeedbackUrl(typeof li.buy === 'string' ? li.buy : '') ?? '',
+    qqGroup: parseQqGroup(li.qqGroup),
   };
   /* 路线图允许为空（作者会清掉演示数据）：只要日志与跳转地址还在，这份数据就可用 */
   if (!changelog.length || !links.support || !links.buy) return null;
@@ -443,6 +543,7 @@ export function parseBzrData(raw: unknown): BzrData | null {
     feedback: feedbackGroups(o.feedback),
     stats: { reward: nonneg(st.reward), pro: nonneg(st.pro), patrons: nonneg(st.patrons) },
     links,
+    announcement: parseBzrAnnouncement(o.announcement),
   };
 }
 
@@ -466,7 +567,9 @@ const BUILTIN: BzrData = {
   links: {
     support: SPONSOR_URL,
     buy: SPONSOR_URL,
+    qqGroup: QQ_GROUP_FALLBACK,
   },
+  announcement: null,
 };
 
 /* ── 内存 / 缓存 / 拉取 ──────────────────────────────────── */
@@ -546,6 +649,19 @@ function notify(): void {
 export function currentBzrData(): BzrData {
   ensureLoaded();
   return memory ?? fallback();
+}
+
+/** 当前 QQ 群号：线上优先，没配 / 没拉到用内置号 */
+export function currentQqGroupNumber(): string {
+  return currentBzrData().links.qqGroup || QQ_GROUP_FALLBACK;
+}
+
+/** 当前没截止的公告；没有或已过期 → null */
+export function currentAnnouncement(now: Date = new Date()): BzrAnnouncement | null {
+  const a = currentBzrData().announcement;
+  if (!a || announcementExpired(a, now)) return null;
+  if (a.plugins?.length && !a.plugins.includes('bz')) return null;
+  return a;
 }
 export function bzrDataStatus(): BzrStatus {
   ensureLoaded();

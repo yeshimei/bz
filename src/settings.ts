@@ -115,6 +115,8 @@ export default interface BzSettings {
    *  老库升级进来的这轮会弹一次（本次升级正是「新版本」）。打开成功才落盘，
    *  离线没弹成的下版启动再试。 */
   changelogSeenVersion: string;
+  /** 看过的公告 id：同 id 只弹一次（线上公告换了 id 才会再弹） */
+  announcementSeenId: string;
   /** 首次引导是否走完（含「以后再说」）：false = 下次启动还会弹（core/setup-wizard）。
    *  跳过的也算走完——不能每次启动都拿同一张清单拦人。 */
   setupDone: boolean;
@@ -1097,6 +1099,7 @@ export const DEFAULT_SETTINGS: BzSettings = {
   autoUpdate: true,
   // 启动版本确认记录（空 = 没记录过）：新版本启动即弹更新日志，见 interface 说明
   changelogSeenVersion: '',
+  announcementSeenId: '',
   // 首次引导没走过（首次启动会弹；走完或被跳过后置 true）
   setupDone: false,
   // 自定义镜像源（空 = 只用官方通道）

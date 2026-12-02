@@ -24,9 +24,11 @@
 import { openExternalUrl } from './utils';
 import { notice } from './notice';
 import { isMobileEnv } from './mobile';
+import { currentQqGroupNumber } from './bzr-data';
 
-/** 包仔用户群（用户 2026-11-02 给号，README / 关于 / 更新提示都用它） */
+/** 内置群号：线上 la 不到 / 没配时用它；对外一律走 currentQqGroupNumber() */
 export const QQ_GROUP_NUMBER = '1130883117';
+export { currentQqGroupNumber };
 
 /** QQ 图标：官方企鹅剪影（Simple Icons 的 `qq` path），颜色吃 currentColor。
  *  2026-11-02 两改：① 换掉自绘的「水滴形企鹅」——那只画歪了，认不出是企鹅；
@@ -40,7 +42,7 @@ export const QQ_GROUP_ICON =
 export function qqGroupUrl(): string {
   return (
     'mqqapi://card/show_pslcard?src_type=internal&version=1' +
-    `&uin=${QQ_GROUP_NUMBER}&card_type=group&source=qrcode`
+    `&uin=${currentQqGroupNumber()}&card_type=group&source=qrcode`
   );
 }
 
@@ -71,9 +73,10 @@ async function writeClipboard(text: string): Promise<boolean> {
  * 「关于」组行尾那颗群号小字、以及下面每次唤起加群，都走这里。
  */
 export async function copyQqNumber(): Promise<boolean> {
-  const ok = await writeClipboard(QQ_GROUP_NUMBER);
+  const id = currentQqGroupNumber();
+  const ok = await writeClipboard(id);
   notice(
-    ok ? `群号 ${QQ_GROUP_NUMBER} 已复制` : `复制失败，群号 ${QQ_GROUP_NUMBER}`,
+    ok ? `群号 ${id} 已复制` : `复制失败，群号 ${id}`,
     ok ? 'success' : 'error'
   );
   return ok;
@@ -111,11 +114,12 @@ export function openQqGroup(app: unknown): void {
 
 /** 桌面端的加群：复制群号 + 一句「去哪粘」，不发任何协议 */
 async function copyQqNumberForManualJoin(): Promise<void> {
-  const ok = await writeClipboard(QQ_GROUP_NUMBER);
+  const id = currentQqGroupNumber();
+  const ok = await writeClipboard(id);
   notice(
     ok
-      ? `群号 ${QQ_GROUP_NUMBER} 已复制 · 到 QQ 里搜群号加入`
-      : `复制失败，请在 QQ 里搜索群号 ${QQ_GROUP_NUMBER}`,
+      ? `群号 ${id} 已复制 · 到 QQ 里搜群号加入`
+      : `复制失败，请在 QQ 里搜索群号 ${id}`,
     ok ? 'success' : 'error'
   );
 }

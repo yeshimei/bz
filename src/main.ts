@@ -22,6 +22,8 @@ import { getReaderAi, type ReaderAiApi } from './core/reader-ai';
 import { setPluginRelDir, vaultBasePathOf } from './core/plugin-path';
 import { compareVersions } from './core/version';
 import { CHANGELOG_RELEASES, pickReleaseFor, releaseEntryCount } from './core/changelog-data';
+import { refreshBzrData } from './core/bzr-data';
+import { maybeShowAnnouncement } from './core/announcement';
 import { scheduleSelfUpdateCheck } from './core/self-update';
 import { applySkinManifest, loadLocalSkinPack } from './core/skin-pack';
 import { refreshManifest } from './core/download-manifest';
@@ -602,6 +604,8 @@ export default class BzPlugin extends Plugin {
       // 升级提示只「上膛」不弹（2026-11-02 用户拍板：第一次打开 bz 任意界面才弹）。
       // 真正的判定与记录在 armChangelogNote / noteBzUsed / showChangelogNote 里。
       this.armChangelogNote();
+      // 在线数据（群号 / 公告）开机拉一次；失败保留缓存，不打扰用户
+      void refreshBzrData();
       // 备忘录提醒后台：启动自动弹出 + 打开笔记提醒（落点=备忘录面板；设置键 autoPopupOnStart/openNoteReminder）。
       // 要弹引导时只跳过「启动自动弹出」——事件监听照挂，引导背后不该先蹦出一个备忘录面板。
       ensureMemoReminders(this.app, { skipStartPopup: needSetup });
@@ -886,9 +890,12 @@ export default class BzPlugin extends Plugin {
    *  只在有待弹版本时生效，且取走即清空（同一次会话内绝不弹第二次）。 */
   private noteBzUsed(): void {
     const version = this.pendingNoteVersion;
-    if (!version) return;
+    if (!version) {
+      void maybeShowAnnouncement();
+      return;
+    }
     this.pendingNoteVersion = null;
-    void this.showChangelogNote(version);
+    void this.showChangelogNote(version).then(() => maybeShowAnnouncement());
   }
 
   /** 命令回调的包装（含小橘域重注册那条路径，三处用法一致） */

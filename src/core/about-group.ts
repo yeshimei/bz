@@ -23,7 +23,7 @@ import { notify } from './notice';
 import { openExternalUrl } from './utils';
 import { REPO_SLUG } from './remote-base';
 import { checkSelfUpdate, selfUpdateState, type SelfUpdateState } from './self-update';
-import { QQ_GROUP_NUMBER, copyQqNumber, openQqGroup, qqJoinOneClick } from './qq-group';
+import { currentQqGroupNumber, copyQqNumber, openQqGroup, qqJoinOneClick } from './qq-group';
 import { openRewardDialog } from './reward-dialog';
 import type { GroupDecl, SettingsRow, SettingsRowContext } from './settings-schema';
 
@@ -103,7 +103,7 @@ export async function aboutGroup(): Promise<GroupDecl> {
     type: 'button',
     name: 'QQ 交流群',
     nameAddon: {
-      text: QQ_GROUP_NUMBER,
+      text: currentQqGroupNumber(),
       title: '点击复制群号',
       onClick: () => void copyQqNumber(),
     },

@@ -1288,7 +1288,7 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 14px var(--bz-space-lg) 20px;
+  padding: 14px var(--bz-space-lg) calc(92px + env(safe-area-inset-bottom, 0px));
   font-size: var(--bz-font-label);
 }
 .bz-sp-mob-page-body .bz-sp-group { box-shadow: none; margin-bottom: 14px; }
