@@ -2,6 +2,7 @@
   "version": 1,
   "updatedAt": "2026-12-03",
   "patrons": [
+    { "name": "20250112UIm", "amount": "patron", "date": "2026-12-03" },
     { "name": "住在地球的外星人", "amount": 8.88, "date": "2026-12-03" },
     { "name": "想去银河系", "amount": "patron", "date": "2026-12-02" },
     { "name": "i FLAGELDEGATH", "amount": "patron", "date": "2026-12-02" },
