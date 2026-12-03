@@ -36,9 +36,11 @@ import { armHomeReturn, disarmHomeReturn, notifyActionDone } from '../core/home-
 import { H } from './state';
 import { DOMAIN_MAP } from './domains';
 import {
-  dimmedFromCache, isExternalEntryDim, launchExternal, readExternalState, refreshExternalDim,
+  dimmedFromCache, externalSpecOf, isExternalEntryDim, launchExternal, readExternalState,
+  refreshExternalDim, resetExternalEntryCache,
 } from './external-entry';
-import { openExternalInstallModal } from './external-modal';
+import { ensurePluginFromLatest } from '../core/reader-install';
+import { markAutoUpdateChecked } from '../core/update-cache';
 import {
   DOMAIN_MENU, pomodoroMenuAction,
   DEFAULT_TIMELINE_FILTER, timelineRangeDays, riverCountText, buildDots, dotOf, entryCaption,
@@ -472,7 +474,7 @@ function armReturnIfEnabled(app: any): void {
 function openDomain(id: string, app: any): void {
   const d = DOMAIN_MAP.get(id);
   if (!d) return;
-  // 外部插件入口（2026-12-01）：不走 bz 命令表——没装先弹说明/安装窗，装了直接开对方面板
+  // 外部插件入口（2026-12-01）：不走 bz 命令表——没装直接装，装了直接开对方面板
   if (d.external) {
     // 读盘是异步的：失败在这里兜成人话，别留一条未处理的 rejection
     void openExternalEntry(app, d).catch((e) => {
@@ -485,28 +487,76 @@ function openDomain(id: string, app: any): void {
   runCommand(d.commandId, app, `「${d.name}」暂时不可用`);
 }
 
+/** 正在安装的入口 id：连点 / 桌面行与移动瓦片同时点，只跑一趟 */
+const externalInstalling = new Set<string>();
+
+/** 安装器给的是长句，入口行右侧只放得下一小段 */
+function installStageText(raw: string): string {
+  if (raw.includes('下载')) return '下载中…';
+  if (raw.includes('写入') || raw.includes('核对')) return '正在安装…';
+  if (raw.includes('启用')) return '正在启用…';
+  if (raw.includes('检查最新版')) return '检查最新版…';
+  return raw;
+}
+
+/** 把安装动效打到该入口的所有节点上（桌面行 + 移动瓦片可能同时在 DOM 里） */
+function markExternalNodes(id: string, phase: 'installing' | 'done' | 'fail', caption?: string): void {
+  const overlay = H.currentOverlay;
+  if (!overlay) return;
+  for (const node of overlay.findAll(`[data-home-go="${id}"]`)) {
+    node.classList.toggle('bz-home-entry--installing', phase === 'installing');
+    node.classList.toggle('bz-home-entry--done', phase === 'done');
+    node.classList.toggle('bz-home-entry--fail', phase === 'fail');
+    node.setAttribute('aria-busy', phase === 'installing' ? 'true' : 'false');
+    const cap = node.querySelector<HTMLElement>('.bz-home-ect');
+    if (!cap) continue;
+    if (phase === 'done') cap.textContent = '已安装';
+    else if (phase === 'fail') cap.textContent = '安装失败 · 点击重试';
+    else if (caption) cap.textContent = caption;
+  }
+}
+
 /**
- * 外部插件入口（首页「记账本」「复习」）的分流：
- *  - 没装好 → 弹说明 / 安装小窗，**首页留在原地**（关掉小窗能接着看首页）；
+ * 外部插件入口（首页「读书」「复习」「记账本」）的分流：
+ *  - 没装好 → **不再弹说明小窗**（2026-12-03 用户拍板），点击就装；
+ *    安装通道与设置面板「插件」组同源（core/reader-install.ensurePluginFromLatest），
+ *    入口行 / 瓦片就地演「转圈 → 下载中 → 已安装」；
  *  - 装了 → 关首页，直接开对方主面板（装了但禁用着由 launchExternal 先启用）。
- * 读盘是异步的（几毫秒）：这段时间首页照常显示，不会出现「面板先消失再弹窗」。
  */
 async function openExternalEntry(app: any, d: HomeDomain): Promise<void> {
   const state = await readExternalState(app, d.id, { fresh: true });
-  if (isExternalEntryDim(state)) {
-    openExternalInstallModal(app, {
-      id: d.id,
-      state,
-      // 装好后：关首页让位（对方是整页面板），并把入口灰化复位——下次打开首页已是正常色
-      onInstalled: () => {
-        closeOverlay();
-        void refreshExternalDim(app, H.currentOverlay);
-      },
-    });
+  if (!isExternalEntryDim(state)) {
+    closeOverlay();
+    await launchExternal(app, d.id, { state, commandId: d.commandId });
     return;
   }
-  closeOverlay();
-  await launchExternal(app, d.id, { state, commandId: d.commandId });
+  const spec = externalSpecOf(d.id);
+  if (!spec) {
+    notice(`「${d.name}」还没有登记安装信息`, 'warning');
+    return;
+  }
+  if (externalInstalling.has(d.id)) return;
+  externalInstalling.add(d.id);
+  markExternalNodes(d.id, 'installing', '准备安装…');
+  try {
+    await ensurePluginFromLatest(app, spec, {
+      onStage: (text) => markExternalNodes(d.id, 'installing', installStageText(text)),
+    });
+    // 手动装的也算一次成功检查：刷新 24 小时时间戳，下次启动不用马上重查
+    markAutoUpdateChecked();
+    resetExternalEntryCache();
+    markExternalNodes(d.id, 'done');
+    // 让「已安装」这一拍演完再关首页；不拖住安装结果
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 460));
+    closeOverlay();
+    await launchExternal(app, d.id, { commandId: d.commandId });
+  } catch (e) {
+    resetExternalEntryCache();
+    markExternalNodes(d.id, 'fail');
+    notice(`「${d.name}」安装失败：${String((e as Error)?.message || e)}`, 'error');
+  } finally {
+    externalInstalling.delete(d.id);
+  }
 }
 
 

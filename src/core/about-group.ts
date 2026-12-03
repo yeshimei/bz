@@ -22,7 +22,8 @@ import { getApp } from './app';
 import { notify } from './notice';
 import { openExternalUrl } from './utils';
 import { REPO_SLUG } from './remote-base';
-import { checkSelfUpdate, selfUpdateState, type SelfUpdateState } from './self-update';
+import { selfUpdateState, type SelfUpdateState } from './self-update';
+import { runUpdatePass } from './update-pass';
 import { currentQqGroupNumber, copyQqNumber, openQqGroup, qqJoinOneClick } from './qq-group';
 import { openRewardDialog } from './reward-dialog';
 import type { GroupDecl, SettingsRow, SettingsRowContext } from './settings-schema';
@@ -163,23 +164,38 @@ export async function runCheckAndUpdate(ctx?: SettingsRowContext): Promise<void>
   // 常驻 + 不确定态进度：至少让人看见「在跑」，而不是一个不动的按钮
   const h = notify('正在检查更新…', { type: 'progress', duration: 0, dedupeKey: 'bz-selfupdate-check' });
   try {
-    const result = await checkSelfUpdate(app, { apply: true, silent: true });
+    // 手动入口：force 绕过 24 小时缓存；本体现查现装，三个配套插件跟着同一趟走
+    const pass = await runUpdatePass(app, {
+      force: true,
+      applySelf: true,
+      silentSelf: true,
+      onStage: (text) => h.setMessage(text),
+    });
     const st = await selfUpdateState(app);
     paintVersionDesc(ctx, st);
-    if (result === 'installed') {
+    if (pass.self === 'failed') throw new Error(pass.selfError || '检查更新失败');
+    const pluginNote = pass.plugins.updated.length ? `；配套插件已更新 ${pass.plugins.updated.length} 个` : '';
+    const pluginFail = pass.plugins.failed.length
+      ? `；${pass.plugins.failed.map((f) => f.name).join('、')} 更新失败`
+      : '';
+    if (pass.self === 'installed') {
       const ver = st.pending || st.onDisk || '';
-      h.setType('success');
-      h.setMessage(ver ? `已更新到 v${ver}：重载插件（或重启 Obsidian）后生效` : '已更新：重载插件后生效');
+      h.setType(pluginFail ? 'warning' : 'success');
+      h.setMessage(
+        ver
+          ? `已更新到 v${ver}：重载插件（或重启 Obsidian）后生效${pluginNote}${pluginFail}`
+          : `已更新：重载插件后生效${pluginNote}${pluginFail}`,
+      );
       return;
     }
-    if (result === 'available') {
+    if (pass.self === 'available') {
       // 只有 apply=false 才会走到这里（面板恒 apply=true），留着是为了口径完整
       h.setType('info');
-      h.setMessage(`发现新版本${st.available?.version ? ` v${st.available.version}` : ''}，请点「检查并更新」安装`);
+      h.setMessage(`发现新版本${st.available?.version ? ` v${st.available.version}` : ''}，请点「检查并更新」安装${pluginNote}${pluginFail}`);
       return;
     }
-    h.setType('success');
-    h.setMessage(st.running ? `已是最新版本 v${st.running}` : '已是最新版本');
+    h.setType(pluginFail ? 'warning' : 'success');
+    h.setMessage(`${st.running ? `已是最新版本 v${st.running}` : '已是最新版本'}${pluginNote}${pluginFail}`);
   } catch (e) {
     const msg = (e as Error)?.message || String(e);
     h.setType('error');

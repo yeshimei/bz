@@ -13,9 +13,10 @@
  *        「有新版 vX」；**不下载、不覆盖**。要不要装由人点「更新」。
  *  - 开：检查到新版直接装（备份旧版 → 覆盖三件套 → 通知重载）。
  *
- * **巡检不节流**（2026-11-01 用户拍板）：每次启动都去查一次。此前是 24 小时内只查一次，
- * 代价是「发了新版，当天重启几次的用户还是看不见」。指针只有几百字节，多查这点流量
- * 远比信息滞后划算。
+ * **函数本身不节流**：`checkSelfUpdate` 调一次查一次，手动入口（面板「检查并更新」）
+ * 永远现查。启动链的 24 小时缓存不在这里，在 core/update-pass 的整趟编排里
+ * （2026-12-03 用户拍板，ADR-0305）——缓存只管「这一拍启动要不要跑」，
+ * 不会让手动操作也拿到旧结果。
  *
  * 三条安全线：
  *  - **覆盖前备份**：旧三件套存 `<插件目录>/downloads/.backup/<旧版本>/`。此前没有回滚，
@@ -48,9 +49,9 @@ import { noteReleaseTag } from './remote-asset';
 
 /**
  * 启动后延迟巡检（躲开 Obsidian 启动高峰）。
- * 不节流（2026-11-01 用户拍板）：每次启动都查，理由见文件头。
+ * 启动链的 24 小时节流在 core/update-pass，不在这里：本模块只管「查一次」。
  */
-const CHECK_DELAY_MS = 15 * 1000;
+export const CHECK_DELAY_MS = 15 * 1000;
 /**
  * 单通道超时（毫秒）。
  *
@@ -690,43 +691,4 @@ export async function checkSelfUpdate(app: unknown, opts: SelfUpdateOptions = {}
   })();
   if (!opts.silent) notice(`bz 已更新到 v${pointer.version}：重载插件（或重启 Obsidian）后生效`, 'success');
   return 'installed';
-}
-
-/**
- * 启动巡检入口：延迟触发、静默失败（自动更新不弹错误脸）。app 未初始化时静默跳过。
- *
- * @param after 自更新**跑完之后**（成功或失败都算完）再执行的启动维护动作。
- *   存在的理由：皮肤包的版本区间校验拿的是 `manifest.json` 的版本号，而本函数会
- *   覆写它——两件事并发会出现「皮肤按旧版本校验通过 → 插件随即更新 → 皮肤当场
- *   变不兼容」（ADR-0199 决策 5）。串行是唯一不会自我打脸的时序。
- *
- * 注意：**开关关着也照跑巡检**（那是「查」，不是「装」）。区别只在 apply——关着时
- * 巡检只把「有新版」记进面板，不动磁盘任何文件。
- *
- * **每次启动都查**（2026-11-01 起不节流）：没有跨会话时间戳，重启一次就是一次真实请求。
- * 同一次会话内重复调用（面板手动「检查并更新」）本来也不该被挡。
- */
-export function scheduleSelfUpdateCheck(
-  getAppFn: () => unknown,
-  isUnloaded: () => boolean,
-  after?: (app: unknown) => unknown,
-): void {
-  window.setTimeout(() => {
-    if (isUnloaded()) return;
-    void (async () => {
-      const app = getAppFn();
-      try {
-        await checkSelfUpdate(app);
-      } catch (e) {
-        console.warn('[bz] 自更新巡检失败（已静默）:', (e as Error)?.message || e);
-      }
-      if (!after) return;
-      if (isUnloaded()) return;
-      try {
-        await after(app);
-      } catch (e) {
-        console.warn('[bz] 启动维护任务失败（已静默）:', (e as Error)?.message || e);
-      }
-    })();
-  }, CHECK_DELAY_MS);
 }

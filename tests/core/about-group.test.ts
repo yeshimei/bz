@@ -152,7 +152,7 @@ describe('QQ 交流群行（2026-11-02）', () => {
 });
 
 describe('点下去立刻有反馈（不是等结果才说话）', () => {
-  it('调用同步段就弹出「正在检查更新…」常驻通知，结束后原地变「已是最新版本」', async () => {
+  it('调用同步段就弹出进度通知（第一句是正在查本体），结束后原地变「已是最新版本」', async () => {
     appWith();
     vi.mocked(requestUrl).mockImplementation((async () => ({
       status: 200,
@@ -161,7 +161,7 @@ describe('点下去立刻有反馈（不是等结果才说话）', () => {
 
     const p = runCheckAndUpdate();
     // 还没 await 就已经有可见提示——这是「点了没反应」的直接解药
-    expect(document.body.textContent).toContain('正在检查更新');
+    expect(document.body.textContent).toContain('检查 bz 本体');
     await p;
     expect(document.body.textContent).toContain('已是最新版本 v1.33.0');
   });

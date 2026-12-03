@@ -40,20 +40,15 @@ export interface HomeDomain {
   /**
    * 这一条入口背后是**另一个插件**（不是 bz 自己的域，2026-12-01）。
    *
-   * 勾了这一条 = 走「没装变灰 → 点击弹安装小窗 → 装完自动打开」那条路径，
+   * 勾了这一条 = 走「没装变灰 → 点击直接安装 → 装完自动打开」那条路径，
    * 命令 id 必须是**对方插件**的（不是 bz-<域>-*）。
    *
    * 纯层只放静态描述：装没装由 home/external-entry.ts 异步查磁盘，本层不碰 IO。
-   * `sub` / `desc` 只给安装小窗用（入口行右侧用的仍是 `dimHint` 与上方的 `sub`）：
-   * 三句话跟着入口一起声明，加一条外部入口就只在 DOMAINS 与 EXTERNAL_SPECS 各加一行。
+   * 灰字跟着入口一起声明，加一条外部入口就只在 DOMAINS 与 EXTERNAL_SPECS 各加一行。
    */
   external?: {
     /** 未安装时入口行 / 瓦片右侧替换计数的那句灰字 */
     dimHint: string;
-    /** 安装小窗的副题：它是什么插件 */
-    sub: string;
-    /** 安装小窗的正文：GitHub 仓库 About 的中文原文（照英文 manifest 翻会丢作者的调子） */
-    desc: string;
   };
 }
 
@@ -65,7 +60,7 @@ export const DOMAINS: HomeDomain[] = [
   // 读书（2026-12-01 用户要求）：独立插件 bz reader 的入口，不是 bz 的域。
   // 名字叫「读书」不与 bz 自己的「书库」撞；副题与书库同口径（在读 N · 读完 M，
   // 见下面 riverCountText 的 reader 分支）——同一个书架，一个管收、一个管读。
-  // 没装时整行灰化、点击弹安装小窗（home/external-entry.ts）；commandId 是**对方插件**的命令。
+  // 没装时整行灰化、点击直接安装（home/external-entry.ts）；commandId 是**对方插件**的命令。
   {
     id: 'reader',
     commandId: 'bz-reader:open',
@@ -74,10 +69,6 @@ export const DOMAINS: HomeDomain[] = [
     icon: iconOf('reader'),
     external: {
       dimHint: '未安装 · 点击安装',
-      sub: 'bz reader · 阅读器 · 独立插件',
-      // GitHub About 中文原文（https://github.com/yeshimei/bz-reader，2026-12-01 对过）
-      desc: '把 Obsidian 变成一个能读书的地方。桌面端 + 移动端、多格式（包括 PDF，漫画），'
-        + '多语言、AI 锚定追问 / 全书问答 / 语义搜索 / 知识库、离线听书、双链，统计，数据全部本地。',
     },
   },
   // 复习（2026-12-01 用户要求）：原先指向 bz 自己的复习计划域，现改为独立插件 bz review 的
@@ -93,18 +84,13 @@ export const DOMAINS: HomeDomain[] = [
     icon: iconOf('review'),
     external: {
       dimHint: '未安装 · 点击安装',
-      sub: 'bz review · AI 制卡与间隔重复 · 独立插件',
-      // GitHub About 中文原文（https://github.com/yeshimei/bz-review）
-      desc: 'bz review 把制卡、整卡交给 AI，让你专注阅读与复习。'
-        + '内置 FSRS 间隔重复算法，依据记忆稳定性动态排期，并按你的复习记录自适应拟合参数。'
-        + '用更少的复习次数，记得更牢。',
     },
   },
   { id: 'pomodoro', commandId: 'bz-pomodoro-open', name: '番茄钟', sub: '专注计时', icon: iconOf('pomodoro') },
   { id: 'favorites', commandId: 'bz-favorites-open', name: '收藏本', sub: '收藏条目', icon: iconOf('favorites') },
   // 记账本（2026-12-01 用户要求）：独立插件 bz bill 的入口，不是 bz 的域。
   // 声明在收藏本之后 —— 同属「记录本」类，与后面的内容域（剪藏/脸谱/知识盒）分开。
-  // 没装时整行灰化、点击弹安装小窗（home/external-entry.ts）；commandId 是**对方插件**的命令，
+  // 没装时整行灰化、点击直接安装（home/external-entry.ts）；commandId 是**对方插件**的命令，
   // 已装且启用时由 openDomain 直接执行，不走 bz 自己的命令表。
   {
     id: 'bill',
@@ -114,10 +100,6 @@ export const DOMAINS: HomeDomain[] = [
     icon: iconOf('bill'),
     external: {
       dimHint: '未安装 · 点击安装',
-      sub: 'bz bill · AI 记账本 · 独立插件',
-      // GitHub About 中文原文（https://github.com/yeshimei/bz-bill）
-      desc: 'AI 记账本，更快、更准，更懂你。认商户、标注分歧、给建议、截图速记，'
-        + '收支、分类、订阅与异常全掌握。',
     },
   },
   { id: 'clipping', commandId: 'bz-clipbook-open', name: '剪藏本', sub: '未读流与剪藏', icon: iconOf('clipping') },

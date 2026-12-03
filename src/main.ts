@@ -24,11 +24,10 @@ import { compareVersions } from './core/version';
 import { CHANGELOG_RELEASES, pickReleaseFor, releaseEntryCount } from './core/changelog-data';
 import { refreshBzrData } from './core/bzr-data';
 import { maybeShowAnnouncement } from './core/announcement';
-import { scheduleSelfUpdateCheck } from './core/self-update';
+import { scheduleUpdatePass } from './core/update-pass';
 import { applySkinManifest, loadLocalSkinPack } from './core/skin-pack';
 import { refreshManifest } from './core/download-manifest';
 import { autoUpdateAssets } from './core/auto-assets';
-import { autoUpdateCompanionPlugins } from './core/reader-install';
 import { setAISettingsProvider, resetAIProviderCache } from './core/ai';
 import { setSettingsProvider, setSettingsSaver, setSettingsPanelOpener } from './core/settings-provider';
 import { bindMobileViewport, unbindMobileViewport } from './core/viewport';
@@ -619,11 +618,14 @@ export default class BzPlugin extends Plugin {
       // 皮肤包本地缓存（ADR-0199）：**不等**下面那 15 秒——先用已下载的皮肤起效，
       // 否则用户上次选的远端皮肤会在每次重启的头十几秒里回落首套（像「皮肤被重置」）
       void loadLocalSkinPack(getApp());
-      // 新版本自更新巡检（每次启动都查、启动 15s 后静默跑；有新版才弹通知，失败不吵）。
+      // 自动更新整趟（2026-12-03，ADR-0305）：bz 本体 + bz reader / review / bill
+      // 最多 24 小时跑一次（本地缓存），桌面端与移动端同口径；手动入口一律现查。
+      // 启动 15s 后静默跑；有新版才弹通知，失败不吵。
       // after = 插件本体之后的在线资源链（ADR-0203）：必须**串在自更新之后**——皮肤版本区间
       // 校验吃 manifest 版本号。顺序：拉清单 → 皮肤下架清理与就绪注入 → 自动更新
       //（日志 → 工具包 → 手册与索引 → 皮肤，见 core/auto-assets）；失败静默等下次启动。
-      scheduleSelfUpdateCheck(getApp, () => this.unloaded, async () => {
+      // 缓存跳过整趟时，这段资源维护仍每启动跑一次（24 小时只管版本检查）。
+      scheduleUpdatePass(getApp, () => this.unloaded, async () => {
         let manifest: Parameters<typeof applySkinManifest>[1] | null = null;
         try {
           const fetched = await refreshManifest(getApp());
@@ -641,14 +643,6 @@ export default class BzPlugin extends Plugin {
           } catch (e) {
             console.warn('[bz] 自动更新在线资源失败（已静默）:', (e as Error)?.message || e);
           }
-        }
-        // 配套插件（bz reader → bz review）跟着同一趟自动更新走（2026-11-05 用户要求）：
-        // 开关关着时内部直接返回。各自走自己的 GitHub Release 链，不依赖上面那份在线资源清单。
-        // 2026-11-22 起两个插件一组：串行、reader 在前（review 的卡片来源是 reader 的划线）。
-        try {
-          await autoUpdateCompanionPlugins(getApp());
-        } catch (e) {
-          console.warn('[bz] 自动更新配套插件失败（已静默）:', (e as Error)?.message || e);
         }
       });
       // 知识盒/剪藏本引用同步无条件常驻（issue 336 / ADR-0149：knowledge.json、clipbook.json

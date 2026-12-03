@@ -33,7 +33,7 @@ import { downloadSkinUpdates, isInVersionRange, readPluginVersion, skinStatus } 
 
 /** 自动更新结果（面板/测试读它；生产只用来决定要不要发通知） */
 export interface AutoAssetResult {
-  /** 本次是否因开关关闭 / 移动端而整段跳过 */
+  /** 本次是否因开关关闭而整段跳过 */
   skipped: boolean;
   /** 实际装好并落盘的条目数 */
   done: number;
@@ -67,8 +67,8 @@ async function runAutoUpdateAssets(
   const empty: AutoAssetResult = { skipped: true, done: 0, failed: 0, pending: 0 };
   if (tryGetSettings()?.autoUpdate !== true) return empty;
   // 移动端没有 Node：工具包（ffmpeg / python / whisper）下下来也 exec 不了，纯占空间。
-  // 在线资源同样按「桌面端功能」对待——移动端不在这里下，用户点开时按需走。
-  if (isMobileEnv()) return empty;
+  // 2026-12-03 用户拍板「桌面端和移动端一致」：文档资源与皮肤照常补，只跳过工具包；
+  // 工具包等用户真正在桌面端用到时再下。
 
   let mf = manifest ?? null;
   if (!mf) {
@@ -120,7 +120,8 @@ async function runAutoUpdateAssets(
   const docs = mf.docs.filter((d) => !version || isInVersionRange(d, version));
 
   const changelog = docs.find((d) => d.kind !== 'bundle' && d.file === CHANGELOG_FILENAME);
-  const bundles = docs.filter((d) => d.kind === 'bundle');
+  // 移动端跳过工具包：下载下来也执行不了，只同步文档与皮肤
+  const bundles = isMobileEnv() ? [] : docs.filter((d) => d.kind === 'bundle');
   const others = docs.filter((d) => d.kind !== 'bundle' && d !== changelog);
 
   if (changelog && docListedInResources(changelog.id)) await syncDoc(changelog);

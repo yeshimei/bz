@@ -43,7 +43,7 @@ import { requestUrl } from 'obsidian';
 import { withTimeout } from './http';
 import { compareVersions, normalizeVersion } from './version';
 import { tryGetSettings } from './settings-provider';
-import { isMobileEnv } from './mobile';
+import { rememberPluginLatest } from './update-cache';
 
 /* ==================== 插件描述 ==================== */
 
@@ -51,7 +51,7 @@ import { isMobileEnv } from './mobile';
  * 一个配套插件的全部静态信息。
  *
  * 只放「同一套安装链路需要的差异」：id 决定目录与启用、两个 slug 决定 Release 地址。
- * 不塞任何行为回调——三个插件的装法一致，差异（含 autoInstall 这类单点策略）不该扩散到代码路径里。
+ * 不塞任何行为回调——三个插件的装法一致，差异不该扩散到代码路径里。
  */
 export interface PluginSpec {
   /** Obsidian 插件 id（= 社区目录键 = 其 manifest.id） */
@@ -62,18 +62,6 @@ export interface PluginSpec {
   repoSlug: string;
   /** 码云镜像（备用通道；scripts/push-gitee.mjs 往这里发同 tag 的 Release） */
   giteeSlug: string;
-  /**
-   * 启动链的自动更新，遇到「没装」时要不要顺手装上（缺省 true）。
-   *
-   * bz bill 与 bz review 设 false（2026-12-01）：首页上它们都是**外部插件入口**——
-   * 整条交互建立在「没装 = 灰化 + 点击安装」上，启动时静默装掉，用户永远不会看见
-   * 那条灰行，也就没有「点一下装上」这条路。reader 保持 true（缺省）：它是首装队列
-   * 的第一项，也是 bz 自己的功能依赖。
-   *
-   * 只关掉「启动链的静默补装」，不影响引导页队列：setup-wizard 按 missing 自己排，
-   * 新机器首装照样一次配齐。
-   */
-  autoInstall?: boolean;
 }
 
 /** bz reader：阅读器本体（首页「读书」入口背后的插件） */
@@ -82,25 +70,18 @@ export const READER_SPEC: PluginSpec = {
   name: 'bz reader',
   repoSlug: 'yeshimei/bz-reader',
   giteeSlug: 'ntbl/bz-reader',
-  // 没装时不随启动链静默安装：首页「读书」入口与记账本 / 复习同一套体验——
-  // 未装 = 灰化 + 点击弹安装小窗（见 PluginSpec.autoInstall）。
-  // 引导页首装队列不受影响，新机器照样一次配齐。
-  autoInstall: false,
 };
 
 /**
  * bz review：复习卡（从 bz reader 的划线做卡，所以顺序上跟在 reader 后面）。
  *
- * 2026-12-01 起它也是首页「复习」入口背后的插件（那条入口此前指向 bz 自己的复习计划域），
- * 与 bill 一样设 autoInstall: false：灰化入口要留着「点击安装」这条路。
+ * 2026-12-01 起它也是首页「复习」入口背后的插件（那条入口此前指向 bz 自己的复习计划域）。
  */
 export const REVIEW_SPEC: PluginSpec = {
   id: 'bz-review',
   name: 'bz review',
   repoSlug: 'yeshimei/bz-review',
   giteeSlug: 'ntbl/bz-review',
-  // 没装时不随启动链静默安装（见 PluginSpec.autoInstall）
-  autoInstall: false,
 };
 
 /**
@@ -116,8 +97,6 @@ export const BILL_SPEC: PluginSpec = {
   name: 'bz bill',
   repoSlug: 'yeshimei/bz-bill',
   giteeSlug: 'ntbl/bz-bill',
-  // 没装时不随启动链静默安装：首页入口要留着「灰化 → 点击安装」这条路（见 PluginSpec.autoInstall）
-  autoInstall: false,
 };
 
 /**
@@ -277,6 +256,17 @@ export function isPluginEnabled(app: unknown, spec: PluginSpec): boolean {
   }
   if (Array.isArray(enabled)) return enabled.includes(spec.id);
   return !!plugins.plugins?.[spec.id];
+}
+
+/**
+ * 插件实例真的在内存里吗（不是「enabled 名单里有个名字」）。
+ *
+ * 2026-12-03 移动端真机：`enablePluginAndSave` 会把 id 写进 enabled 名单就返回，
+ * 但 SAF 下新目录可能还没进 `manifests`，插件并没有被加载——只看 enabled 会误报
+ * 「已启用」，首页装完紧接着执行对方命令就落空。启用后的成功判据必须是这个。
+ */
+function isPluginLoaded(app: unknown, spec: PluginSpec): boolean {
+  return !!pluginsOf(app)?.plugins?.[spec.id];
 }
 
 /**
@@ -618,31 +608,50 @@ async function writeVaultText(app: unknown, path: string, text: string): Promise
 /**
  * 软加载：首次安装时 Obsidian 的内存清单还没有这个目录，不 refresh 就 enable 不到。
  * 任何一步失败都只降级成「已安装，请手动启用」——三件套已经在磁盘上，说成失败反而误导。
+ *
+ * 2026-12-03：返回 true 的判据从「enable 调用没抛错」收紧到「插件实例真的在内存里」。
+ * 移动端 SAF 写完后目录不是立刻对 `loadManifests` 可见，第一轮 enable 可能只把 id
+ * 写进 enabled 名单、并没有加载；隔一拍再刷新清单、再启用一次，避免「装完打不开」。
  */
 async function enablePlugin(app: unknown, spec: PluginSpec): Promise<boolean> {
   const plugins = pluginsOf(app);
   if (!plugins) return false;
-  if (isPluginEnabled(app, spec)) return true;
-  try {
-    if (typeof plugins.loadManifests === 'function') await plugins.loadManifests();
-  } catch (e) {
-    console.warn(`[bz] ${spec.name} 清单刷新失败（继续尝试启用）:`, messageOf(e));
-  }
-  if (isPluginEnabled(app, spec)) return true;
-  try {
-    if (typeof plugins.enablePluginAndSave === 'function') {
-      await plugins.enablePluginAndSave(spec.id);
-      return true;
+  if (isPluginLoaded(app, spec)) return true;
+
+  const refresh = async (): Promise<void> => {
+    try {
+      if (typeof plugins.loadManifests === 'function') await plugins.loadManifests();
+    } catch (e) {
+      console.warn(`[bz] ${spec.name} 清单刷新失败（继续尝试启用）:`, messageOf(e));
     }
-    if (typeof plugins.enablePlugin === 'function') {
-      await plugins.enablePlugin(spec.id);
-      await plugins.saveConfig?.();
-      return true;
+  };
+
+  const enableOnce = async (): Promise<boolean> => {
+    try {
+      if (typeof plugins.enablePluginAndSave === 'function') {
+        await plugins.enablePluginAndSave(spec.id);
+      } else if (typeof plugins.enablePlugin === 'function') {
+        await plugins.enablePlugin(spec.id);
+        await plugins.saveConfig?.();
+      } else {
+        return false;
+      }
+    } catch (e) {
+      console.warn(`[bz] ${spec.name} 自动启用失败（已装好，需手动启用）:`, messageOf(e));
+      return false;
     }
-  } catch (e) {
-    console.warn(`[bz] ${spec.name} 自动启用失败（已装好，需手动启用）:`, messageOf(e));
-  }
-  return false;
+    return isPluginLoaded(app, spec);
+  };
+
+  await refresh();
+  if (isPluginLoaded(app, spec)) return true;
+  if (await enableOnce()) return true;
+
+  // 移动端目录可见性延迟：等一拍重扫清单，再 enable 一次
+  await new Promise((r) => setTimeout(r, 120));
+  await refresh();
+  if (isPluginLoaded(app, spec)) return true;
+  return enableOnce();
 }
 
 /* ==================== 安装 ==================== */
@@ -675,10 +684,11 @@ export function installPlugin(
   app: unknown,
   spec: PluginSpec,
   hooks: PluginInstallHooks = {},
+  release?: PluginRelease,
 ): Promise<PluginInstallResult> {
   const running = installInFlight.get(spec.id);
   if (running) return running;
-  const run: Promise<PluginInstallResult> = installOne(app, spec, hooks).finally(() => {
+  const run: Promise<PluginInstallResult> = installOne(app, spec, hooks, release).finally(() => {
     if (installInFlight.get(spec.id) === run) installInFlight.delete(spec.id);
   });
   installInFlight.set(spec.id, run);
@@ -689,11 +699,16 @@ async function installOne(
   app: unknown,
   spec: PluginSpec,
   hooks: PluginInstallHooks,
+  prefetched?: PluginRelease,
 ): Promise<PluginInstallResult> {
   const stage = (text: string): void => hooks.onStage?.(text);
 
-  stage('获取最新版…');
-  const release = await fetchLatestPluginRelease(spec);
+  let release = prefetched;
+  if (!release) {
+    stage('获取最新版…');
+    release = await fetchLatestPluginRelease(spec);
+  }
+  rememberPluginLatest(spec.id, release.version, release.tag);
 
   stage(`下载 ${release.version}…`);
   const assets = await downloadAssets(spec, release.tag);
@@ -737,25 +752,59 @@ export function installReviewPlugin(
   return installPlugin(app, REVIEW_SPEC, hooks);
 }
 
+/** 查最新版 + 按需安装/更新 的结果：`alreadyLatest` = 本机已经是最新，没有重下三件套 */
+export interface EnsurePluginResult extends PluginInstallResult {
+  alreadyLatest: boolean;
+}
+
+/**
+ * 查最新版 + 按需装/更（2026-12-03）。
+ *
+ * **设置面板与首页外部入口共用这一条安装通道**：同一次最新版查询、同一套
+ * GitHub 主 → 码云备、同一条三件套写入 + 启用，避免两处各写一份而慢慢跑偏。
+ * 返回 `alreadyLatest` 让调用方决定提示文案（首页则直接去启用/打开）。
+ */
+export async function ensurePluginFromLatest(
+  app: unknown,
+  spec: PluginSpec,
+  hooks: PluginInstallHooks = {},
+): Promise<EnsurePluginResult> {
+  hooks.onStage?.('检查最新版…');
+  const state = await readPluginInstall(app, spec);
+  const release = await fetchLatestPluginRelease(spec);
+  rememberPluginLatest(spec.id, release.version, release.tag);
+  if (state.installed && !state.broken && compareVersions(release.version, state.version) <= 0) {
+    return {
+      version: state.version || release.version,
+      dir: pluginDirOf(app, spec),
+      enabled: isPluginEnabled(app, spec),
+      via: release.via,
+      alreadyLatest: true,
+    };
+  }
+  const r = await installPlugin(app, spec, hooks, release);
+  return { ...r, alreadyLatest: false };
+}
+
 /**
  * 启动链的自动更新（2026-11-05 用户要求：「也随着自动更新和插件更新一起更新」）。
- * 2026-11-22 起按插件分派：各插件各自更各自的。
  *
- * 只有 `autoUpdate` 打开 + 桌面端才动手（与 core/auto-assets 同一口径：关着时一个字节都不下）。
- * 已是最新 → 返回 false，不白下一次 0.8 MB。调用方（main.ts）负责静默失败。
+ * 2026-12-03 起三端同口径：
+ *  - 桌面端与移动端都动手（移动端写插件目录本来就走 adapter，只是没有 Node 的原子写）；
+ *  - 没装也装（用户拍板「缺装就装」）——首页灰化入口仍保留，装不上时还能点它重试；
+ *  - 24 小时节流不在这里，在编排层（core/update-pass）：这里只负责「查一次、按需更」，
+ *    手动入口调进来永远现查。
+ *
+ * 已是最新 → 返回 false，不白下一次 0.8 MB。
  */
-export async function autoUpdatePlugin(app: unknown, spec: PluginSpec): Promise<boolean> {
-  if (tryGetSettings()?.autoUpdate !== true) return false;
-  if (isMobileEnv()) return false;
-  const state = await readPluginInstall(app, spec);
-  // 没装的不自动装（bill）：那条「没装 = 灰化 + 点击安装」的路不能被启动链悄悄走掉
-  if (spec.autoInstall === false && !isPluginHealthy(state)) return false;
-  const release = await fetchLatestPluginRelease(spec);
-  if (state.installed && !state.broken && compareVersions(release.version, state.version) <= 0) {
-    return false;
-  }
-  await installPlugin(app, spec);
-  return true;
+export async function autoUpdatePlugin(
+  app: unknown,
+  spec: PluginSpec,
+  opts: { force?: boolean } = {},
+): Promise<boolean> {
+  if (!opts.force && tryGetSettings()?.autoUpdate !== true) return false;
+  const r = await ensurePluginFromLatest(app, spec);
+  return !r.alreadyLatest;
 }
 
 /** bz reader 自动更新（兼容旧名） */
@@ -763,21 +812,38 @@ export function autoUpdateReaderPlugin(app: unknown): Promise<boolean> {
   return autoUpdatePlugin(app, READER_SPEC);
 }
 
+export interface CompanionUpdateFailure {
+  id: string;
+  name: string;
+  message: string;
+}
+
+export interface CompanionUpdateResult {
+  updated: string[];
+  failed: CompanionUpdateFailure[];
+}
+
 /**
  * 一组配套插件依次自动更新（按 COMPANION_SPECS 顺序：reader → review → bill）。
  *
  * 串行而不是并发：三个插件各要下 ~0.7 MB，并发在慢网下互相拖慢；
  * 顺序也保证「reader 先就位，review 再装」。单个失败不阻断后面的，
- * 返回真正更新了的那几个 id。
+ * 返回真正更新了的 id 与失败清单——编排层只有「零失败」才盖 24 小时时间戳。
  */
-export async function autoUpdateCompanionPlugins(app: unknown): Promise<string[]> {
+export async function autoUpdateCompanionPlugins(
+  app: unknown,
+  opts: { force?: boolean } = {},
+): Promise<CompanionUpdateResult> {
   const updated: string[] = [];
+  const failed: CompanionUpdateFailure[] = [];
   for (const spec of COMPANION_SPECS) {
     try {
-      if (await autoUpdatePlugin(app, spec)) updated.push(spec.id);
+      if (await autoUpdatePlugin(app, spec, opts)) updated.push(spec.id);
     } catch (e) {
-      console.warn(`[bz] ${spec.name} 自动更新失败（已跳过）:`, messageOf(e));
+      const message = messageOf(e);
+      failed.push({ id: spec.id, name: spec.name, message });
+      console.warn(`[bz] ${spec.name} 自动更新失败（已跳过）:`, message);
     }
   }
-  return updated;
+  return { updated, failed };
 }

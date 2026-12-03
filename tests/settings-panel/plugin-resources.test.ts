@@ -24,6 +24,7 @@ import {
 import { renderPanelSchema } from '../../src/settings-panel/renderer';
 import { setSettingsProvider } from '../../src/core/settings-provider';
 import { setApp } from '../../src/core/app';
+import { clearUpdateCache, isAutoUpdateDue } from '../../src/core/update-cache';
 import { MockVault } from '../mock-vault';
 
 const PLUGIN_DIR = '.obsidian/plugins/bz-reader';
@@ -98,6 +99,7 @@ beforeEach(() => {
   clearNotices();
   document.body.innerHTML = '';
   resetPluginResourcesState();
+  clearUpdateCache();
   setSettingsProvider(() => ({ autoUpdate: false }) as any);
   vi.mocked(requestUrl).mockReset();
 });
@@ -155,6 +157,34 @@ describe('组形状', () => {
     expect(svg?.querySelector('path')?.getAttribute('d')).toMatch(/^M9 19c-5 1\.5/);
     expect(btns[1].textContent).toBe('安装');
     expect(shownBtns(el, 1).map((b) => b.textContent)).toEqual(['GitHub', '安装']);
+  });
+
+  it('组首描述带「上次自动检查」时间（显式告诉用户 24 小时缓存）', async () => {
+    newVault();
+    routeBoth(MANIFEST);
+    const { el } = await renderGroup();
+    expect(rowDesc(el, 0)).toContain('上次自动检查');
+  });
+});
+
+describe('24 小时缓存：面板显示用缓存，不重复联网（2026-12-03）', () => {
+  it('首次打开联网核对，写入缓存；24 小时内再开面板零请求', async () => {
+    const vault = newVault();
+    vault.files.set(`${PLUGIN_DIR}/manifest.json`, JSON.stringify({ id: 'bz-reader', version: '0.2.0' }));
+    const newer = JSON.stringify({ id: 'bz-reader', name: 'bz Reader', version: '0.2.1' });
+    routeBoth(newer);
+    const first = await renderGroup();
+    await vi.waitFor(() => expect(rowDesc(first.el, 1)).toBe('已安装 0.2.0 · 新版 0.2.1'));
+
+    // 关面板再开：模块级状态清掉，缓存仍在（模拟 Obsidian 重开设置面板）
+    resetPluginResourcesState();
+    vi.mocked(requestUrl).mockClear();
+    vi.mocked(requestUrl).mockImplementation((async () => {
+      throw new Error('缓存命中不该联网');
+    }) as never);
+    const second = await renderGroup();
+    expect(rowDesc(second.el, 1), '最新版直接取缓存').toBe('已安装 0.2.0 · 新版 0.2.1');
+    expect(requestUrl, '第二次打开零请求').not.toHaveBeenCalled();
   });
 });
 
@@ -308,6 +338,8 @@ describe('点「安装」真的装', () => {
     await vi.waitFor(() => expect(rowDesc(el, 1)).toBe('已安装 0.2.0'));
     // 装完就没什么可点的了：行里只剩 GitHub
     await vi.waitFor(() => expect(shownBtns(el, 1).map((b) => b.textContent)).toEqual(['GitHub']));
+    // 手动更新成功 → 顺手刷新 24 小时时间戳（下次启动不用马上重查）
+    expect(isAutoUpdateDue()).toBe(false);
     // 装完有一条通知（文案随是否首次安装/能否自动启用而不同，这里只钉「有反馈」）
     expect(getNoticeMessages().length).toBeGreaterThan(0);
   });

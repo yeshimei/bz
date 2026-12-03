@@ -2,10 +2,11 @@
  * 内容首页「外部插件入口」的状态层（home/external-entry.ts，2026-12-01）
  *
  * 首页左边栏有几条入口背后不是 bz 自己的域，是**另一个独立插件**（都已上架 Obsidian
- * 社区市场）：记账本 = bz bill，复习 = bz review。它们有三条与普通域不同的路径：
+ * 社区市场）：读书 = bz reader，复习 = bz review，记账本 = bz bill。它们有三条与普通域不同的路径：
  *
  *  1. **没装 / 半装**：入口在首页里整体灰掉（渲染层见 layouts/river/render 的
- *     `dimmed` 参数），点击弹一扇说明 + 安装的小窗（./external-modal），不执行任何命令；
+ *     `dimmed` 参数），点击**直接安装**（2026-12-03 用户拍板，不再弹说明小窗），
+ *     行 / 瓦片就地演安装动效，装好自动启用再打开；
  *  2. **装了但禁用着**：不灰（用户装过就是装过），点击先把它启用，再打开主面板；
  *  3. **装了且启用**：直接执行对方插件的命令，与普通域一致。
  *
@@ -17,8 +18,9 @@
  * 按域各带 5 秒缓存：首页一次渲染会问它们两三次（入口行 + 移动瓦片 + 点击前核对），
  * 不缓存就是同一秒里反复读 manifest.json。点击路径一律 `fresh: true`。
  *
- * 安装链路不在这里 —— 走 core/reader-install 的 installPlugin（三件套 + 启用），
- * 与设置面板、引导页是同一套，失败原因原样往弹窗里放。
+ * 安装链路不在这里 —— 走 core/reader-install 的 ensurePluginFromLatest（最新版查询 +
+ * 三件套 + 启用），与设置面板「插件」组、引导页是同一套通道；失败原因走通知，
+ * 入口行回「安装失败 · 点击重试」，下次点击再走同一条通道。
  */
 import { notice } from '../core/notice';
 import { disarmHomeReturn } from '../core/home-return';

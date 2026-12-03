@@ -3,13 +3,14 @@
  *
  * 2026-11-05 用户要求：在「外部工具」上面加一组「插件」，组首「全部更新」，
  * 每个配套插件一行显示版本号，右侧两个按钮 —— GitHub（跳仓库）+ 安装/更新。
- * 「自动更新」开着时，启动链会顺带把它们更到最新（core/reader-install.autoUpdateCompanionPlugins）；
- * 关着时这组只显示「新版 x.y.z」，用户点「更新」才装。
+ * 「自动更新」开着时，启动链会顺带把它们更到最新（core/update-pass 整趟，24 小时缓存）；
+ * 面板打开时先用缓存里的最新版，缓存过期才现查；用户点「更新」永远现查现装。
  *
  * 2026-11-22 用户要求把 bz review 也纳进来：一组里的插件（reader → review），
  * 装 / 更 / 探针全部同构。顺序有意义——review 的卡片来源是 reader 的划线。
  * 2026-12-01 再加 bz bill（记账本）：第三个位置、同一套安装链路；它与前两个没有依赖，
- * 排在最后。首页「记账本」「复习」两条外部入口的灰化/安装窗（home/external-entry）也复用这一份 spec。
+ * 排在最后。首页「读书」「复习」「记账本」三条外部入口的状态/直装（home/external-entry）
+ * 也复用这一份 spec 与同一条 ensurePluginFromLatest 安装通道。
  *
  * 数据只有两个来源：
  *  - 本机：core/reader-install.readPluginInstall（磁盘 manifest + Obsidian 清单，以磁盘为准）；
@@ -24,14 +25,21 @@ import type { GroupDecl, InfoRow, SettingsRow, SettingsRowContext } from '../cor
 import { setRowBtnState } from '../core/settings-btn-state';
 import {
   COMPANION_SPECS,
+  ensurePluginFromLatest,
   fetchLatestPluginRelease,
-  installPlugin,
   isPluginHealthy,
   pluginActionOf,
   readPluginInstall,
   type PluginInstallState,
   type PluginSpec,
 } from '../core/reader-install';
+import {
+  autoUpdateAgoText,
+  cachedPluginLatest,
+  isCachedLatestFresh,
+  markAutoUpdateChecked,
+  rememberPluginLatest,
+} from '../core/update-cache';
 
 /** 组名（DOM 补丁按 data-sp-group 对位；改这里要同步测试） */
 export const PLUGIN_GROUP_NAME = '插件';
@@ -173,7 +181,7 @@ function buildAllRow(): BtnRow {
   return {
     type: 'button',
     name: '全部更新',
-    desc: '把插件更新到最新版',
+    desc: `把插件更新到最新版（上次自动检查：${autoUpdateAgoText()}）`,
     buttonText: '全部更新',
     disabled: !work,
     onClick: (ctx) => void runUpdateAll(ctx),
@@ -205,18 +213,32 @@ export async function pluginResourcesGroup(): Promise<GroupDecl> {
   return { name: PLUGIN_GROUP_NAME, icon: GROUP_ICON, rows: [currentAllRow, ...rows] };
 }
 
-/** 核对所有插件的最新版（唯一刷新通道）：查到/失败都回落 syncRows + DOM 补丁 */
+/**
+ * 核对所有插件的最新版（打开面板 / 后台刷新共用）。
+ *
+ * 2026-12-03 起先吃 24 小时本地缓存：缓存还新鲜就只补行状态，不联网；
+ * 过期或没有记录才现查（查到后写回缓存，供下次打开面板直接用）。
+ * 「更新 / 全部更新」按钮不走这里——手动动作永远现查（updateOnce）。
+ */
 async function refreshLatest(): Promise<void> {
   const token = ++latestToken;
   await Promise.all(
     COMPANION_SPECS.map(async (spec) => {
       const entry = entryOf(spec);
+      const cached = cachedPluginLatest(spec.id);
+      if (cached && isCachedLatestFresh(cached)) {
+        entry.latest = cached.version;
+        entry.checked = true;
+        entry.failed = false;
+        return;
+      }
       try {
         const rel = await fetchLatestPluginRelease(spec);
         if (token !== latestToken) return;
         entry.latest = rel.version;
         entry.checked = true;
         entry.failed = false;
+        rememberPluginLatest(spec.id, rel.version, rel.tag);
       } catch (e) {
         if (token !== latestToken) return;
         entry.checked = true;
@@ -259,6 +281,11 @@ function patchRenderedGroup(): void {
   document.querySelectorAll<HTMLElement>(`[data-sp-group="${PLUGIN_GROUP_NAME}"]`).forEach((card) => {
     const domRows = card.querySelectorAll<HTMLElement>('.bz-sp-group-body > .bz-sp-set-row');
     if (currentAllRow) {
+      const desc = domRows[0]?.querySelector<HTMLElement>('.bz-sp-set-desc');
+      if (desc && currentAllRow.desc && desc.textContent !== currentAllRow.desc) {
+        desc.textContent = currentAllRow.desc;
+        if (desc.dataset.spOrig !== undefined) desc.dataset.spOrig = currentAllRow.desc;
+      }
       const btn = domRows[0]?.querySelector<HTMLButtonElement>('.bz-sp-btn');
       // 动作中的钮（busy 转圈）不接手：别把转圈拍回 idle
       if (btn && !btn.classList.contains('bz-rowbtn--busy')) {
@@ -291,23 +318,24 @@ function patchRenderedGroup(): void {
 }
 
 /**
- * 装 / 更新一个插件。
- * 先现查最新版：已是最新就只给一句提示，不白下一次 0.8 MB。
+ * 装 / 更新一个插件（手动入口，永远现查）。
+ * 与首页外部入口共用 core/reader-install.ensurePluginFromLatest 这条安装通道：
+ * 同一次最新版查询、同一套通道与三件套写入；成功后刷新 24 小时时间戳。
  */
 async function updateOnce(spec: PluginSpec): Promise<void> {
   const app = getApp();
   const entry = entryOf(spec);
   const before = await readPluginInstall(app, spec);
-  const rel = await fetchLatestPluginRelease(spec);
-  entry.latest = rel.version;
+  const r = await ensurePluginFromLatest(app, spec);
+  entry.latest = r.version;
   entry.checked = true;
   entry.failed = false;
-  if (pluginActionOf(before, rel.version) === 'none') {
-    notice(`${spec.name} 已是最新版本（${before.version}）`);
+  markAutoUpdateChecked();
+  if (r.alreadyLatest) {
+    notice(`${spec.name} 已是最新版本（${r.version}）`);
     return;
   }
   const wasInstalled = isPluginHealthy(before);
-  const r = await installPlugin(app, spec);
   notice(
     wasInstalled
       ? `${spec.name} 已更新到 ${r.version}，重启 Obsidian 后生效`

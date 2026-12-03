@@ -15,7 +15,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { requestUrl } from 'obsidian';
+import { Platform, requestUrl } from 'obsidian';
 import { resetObsidianMocks } from '../mock-obsidian-entry';
 import { MockVault } from '../mock-vault';
 import { setSettingsProvider } from '../../src/core/settings-provider';
@@ -175,6 +175,29 @@ describe('autoUpdateAssets：开关与范围', () => {
     expect(r.failed).toBe(0);
     expect(vault.binaryFiles.has(`${PLUGIN}/downloads/tools/demo/cli.js`)).toBe(true);
     expect(vault.files.has(`${PLUGIN}/downloads/tools/demo/.bz-bundle.json`)).toBe(true);
+  });
+
+  it('移动端与桌面端一致：文档照常补，只跳过跑不起来的工具包（2026-12-03）', async () => {
+    const prev = Platform.isMobile;
+    Platform.isMobile = true;
+    try {
+      const vault = new MockVault();
+      setSettingsProvider(() => ({ autoUpdate: true }) as never);
+      const tgz = makeTgz([{ name: 'cli.js', body: 'console.log(1)' }]);
+      const seen = stubRemote(tgz, { 'bz-manual.html': MANUAL });
+
+      const r = await autoUpdateAssets(
+        appOf(vault),
+        manifestWith([bundleEntry(tgz), docEntry('manual', '使用手册', 'bz-manual.html', MANUAL)]),
+      );
+
+      expect(vault.files.get(`${PLUGIN}/downloads/bz-manual.html`), '文档照常下').toBe(MANUAL);
+      expect(vault.binaryFiles.has(`${PLUGIN}/downloads/tools/demo/cli.js`), '工具包跳过').toBe(false);
+      expect(seen.some((u) => u.endsWith('.tar.gz'))).toBe(false);
+      expect(r.done).toBe(1);
+    } finally {
+      Platform.isMobile = prev;
+    }
   });
 
   it('已就绪的不重下：第二次运行零请求（没有节流，靠本地 hash 判断）', async () => {

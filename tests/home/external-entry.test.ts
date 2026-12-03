@@ -54,6 +54,7 @@ function appOf(vault: MockVault, opts: FakeAppOptions = {}): {
 } {
   const enabled = new Set<string>();
   const executed: string[] = [];
+  const loaded: Record<string, unknown> = {};
   const commands: Record<string, unknown> = {};
   for (const id of opts.commands ?? []) commands[id] = { id };
   const app: any = {
@@ -61,10 +62,11 @@ function appOf(vault: MockVault, opts: FakeAppOptions = {}): {
     plugins: {
       manifests: opts.manifests ?? {},
       enabledPlugins: enabled,
-      plugins: {},
+      plugins: loaded,
       loadManifests: vi.fn(async () => {}),
       enablePluginAndSave: vi.fn(async (id: string) => {
         enabled.add(id);
+        loaded[id] = {};
       }),
     },
     commands: {
