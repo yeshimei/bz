@@ -14,7 +14,7 @@
  * 演示数据字段与插件形状不同处取兼容回退（AI 推荐 name/meta、itemKey 回退 new:name、
  * status 中文串经 statusNum 归一——壳 localStorage 旧档与演示字段是串）。
  */
-import { esc, iconSpan } from '../core/ui/str';
+import { esc, iconSpan, localNow } from '../core/ui/str';
 import {
   STATUS_WANT, STATUS_WATCHING, STATUS_WATCHED, DEFAULT_RATING,
   GROUP_ORDER, TYPE_COLORS, getGroupForTag, getStarString, rewatchCount, avgRating, REWATCH_SHELF,
@@ -420,17 +420,50 @@ export function formChoicesHtml(values: string[], cur: string, attr: string): st
     `<button type="button" class="f-choice-btn${v === cur ? ' is-on' : ''}" data-${attr}="${v}"><span class="dot" style="background:${attr === 'f-tag' ? typeColor(getGroupForTag(v) ?? '其他') : ST_COLOR[v] ?? '#888'}"></span>${v}</button>`).join('');
 }
 
+/** 状态日期行标签：三个状态各一条（编辑 / 新增正面共用） */
+export function stDateLabel(stText: string): string {
+  return stText === '想看' ? '想 看 时 间' : stText === '在看' ? '在 看 时 间' : '已 看 时 间';
+}
+
+/** 状态日期戳拆成日期 + 时刻（编辑 / 新增 / 快速标记共用）。
+ *  空 = 新记录，默认当下；只有日期没有时刻的旧档，时刻先显示 00:00——不硬补。 */
+export function splitStDateTime(stamp: string | null): { date: string; time: string } {
+  const now = localNow();
+  const clean = stamp?.trim() ?? '';
+  const raw = (clean || now).replace('T', ' ');
+  return {
+    date: raw.slice(0, 10),
+    time: raw.length >= 16 ? raw.slice(11, 16) : (clean ? '00:00' : now.slice(11, 16)),
+  };
+}
+
+/** 状态日期 + 时刻行（编辑 / 新增正面共用）。 */
+export function statusDateFieldHtml(stText: string, stamp: string | null): string {
+  const now = localNow();
+  const { date: day, time } = splitStDateTime(stamp);
+  return `<div class="f-field j-st-date">
+    <span class="f-label j-st-date-label">${stDateLabel(stText)}</span>
+    <div class="f-date-row">
+      <input type="date" class="f-input j-st-date-date" max="${esc(now.slice(0, 10))}" value="${esc(day)}">
+      <input type="time" class="f-input j-st-date-time" step="60" value="${esc(time)}">
+    </div>
+    <div class="f-date-meta j-st-date-meta"></div>
+    <div class="f-date-err j-st-date-err"></div>
+  </div>`;
+}
+
 /** 添加/编辑表单弹窗内容（保存 / 解析 / 换面等接线留行为层）。
- *  新增态 = **双面卡片**（issue 395）：正面 = 名称 + 状态 +（已看点开）评分/影评 + 解析按钮；
+ *  新增态 = **双面卡片**（issue 395）：正面 = 名称 + 状态 + 状态日期/时刻 +（已看点开）评分/影评 + 解析按钮；
  *  点「解析」拉豆瓣 → 换到背面看全部信息。评分/影评收在正面状态下方（2026-09-21 用户拍板：
  *  点已看就要当场能填，不必等解析换面；背面是豆瓣形制信息，不放记录段）。
  *  编辑态 = 单面到底：已有笔记不必重新解析，全字段直出 + 保存。 */
-export function formModalHtml(opts: { editing: boolean; name: string; typeTag: string; stText: string; rating: number; review: string }): string {
+export function formModalHtml(opts: { editing: boolean; name: string; typeTag: string; stText: string; rating: number; review: string; stDate?: string | null }): string {
   const { editing } = opts;
   const initSt = opts.stText;
   // f-field--name：联想下拉（issue 498 uiSuggest）的定位锚——浮层绝对定位于本字段内，须 relative
   const nameField = `<div class="f-field f-field--name"><span class="f-label">名 称</span><input class="f-input j-name" value="${esc(opts.name)}" placeholder="影视名称"></div>`;
   const stField = `<div class="f-field"><span class="f-label">状 态</span><div class="f-choice j-sts">${formChoicesHtml(['想看', '在看', '已看'], initSt, 'f-st')}</div></div>`;
+  const stDateField = statusDateFieldHtml(initSt, opts.stDate ?? null);
   const ratingField = `<div class="f-field j-rating" style="display:${initSt === '已看' ? '' : 'none'}"><span class="f-label">评 分</span>
       <div class="f-range-row"><input type="range" class="f-range j-range" min="1" max="10" step="0.1" value="${opts.rating}"><span class="f-range-val j-rval">${Number(opts.rating).toFixed(1)}</span><span class="f-stars j-stars" data-lit="${starsLit(opts.rating)}">${starsHtml(opts.rating)}</span></div></div>`;
   const reviewField = `<div class="f-field j-review" style="display:${initSt === '已看' ? '' : 'none'}"><span class="f-label">影 评</span><textarea class="f-input j-review-t" placeholder="写点什么…">${esc(opts.review)}</textarea></div>`;
@@ -439,7 +472,7 @@ export function formModalHtml(opts: { editing: boolean; name: string; typeTag: s
     <div class="cn-modal-title">编辑影视</div>
     ${nameField}
     <div class="f-field"><span class="f-label">类 型</span><div class="f-choice j-tags">${formChoicesHtml(formAllTags(), opts.typeTag, 'f-tag')}</div></div>
-    ${stField}${ratingField}${reviewField}
+    ${stField}${stDateField}${ratingField}${reviewField}
     <div class="dm-actions"><button class="dm-btn gold j-save">保存</button></div>
   </div>`;
   }
@@ -449,7 +482,7 @@ export function formModalHtml(opts: { editing: boolean; name: string; typeTag: s
     <div class="form-flip j-flip">
       <div class="form-face form-face--front">
         <div class="cn-modal-title">添加影视</div>
-        ${nameField}${stField}${ratingField}${reviewField}
+        ${nameField}${stField}${stDateField}${ratingField}${reviewField}
         <div class="dm-actions"><button class="dm-btn gold j-parse"><span class="f-spin"></span><span class="j-parse-text">解析</span></button></div>
       </div>
       <div class="form-face form-face--back">
