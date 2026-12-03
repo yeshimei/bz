@@ -1303,6 +1303,10 @@ describe('G7：快速标记落盘失败回滚', () => {
         (b) => b.textContent?.includes('标记在看')
       )
     );
+    // 快速标记先弹日期确认层（2026-12-04 起不再直接盖当下）：默认值合法，直接保存
+    const dateOk = document.querySelector('.cn-ovl .j-date-ok') as HTMLElement;
+    expect(dateOk, '标记在看应先弹日期确认').toBeTruthy();
+    clickEl(dateOk);
     await vi.waitFor(() => expect(spy).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 0));
     // 旧缺陷：先改内存再落盘、失败不回滚（saveEdit 有回滚此处没有）→ 面板显示与磁盘相反
@@ -3706,5 +3710,145 @@ tags: [电影]
     expect(fm).not.toContain('在看日期');
     rebuildItems(app);
     expect(M.items.find((i) => i.name === '手动已看片')!.watchedDate).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/); // 到秒
+  });
+});
+
+// 2026-12-04：影院「想看 / 在看 / 已看」三态都可自选日期 + 时刻（QQ 群反馈）。
+// 只改选中状态自己的到达日；观影日期仍是排序戳，状态没变就不跟着动。
+describe('状态日期与时刻（影院自选）', () => {
+  beforeEach(() => { resetObsidianMocks(); resetCinemaState(); document.body.innerHTML = ''; });
+  afterEach(() => { closeOverlay(); });
+
+  const fmOf = (vault: MockVault, name: string): string => vault.files.get(`我的/影视/《${name}》.md`) ?? '';
+
+  const openEdit = (root: HTMLElement, name: string): HTMLElement => {
+    clickEl(pcardByName(root, name));
+    clickEl((root.querySelector('.cn-modal') as HTMLElement).querySelector('.j-edit'));
+    return root.querySelector('.cn-modal') as HTMLElement;
+  };
+
+  const setVal = (input: HTMLInputElement, value: string): void => {
+    input.value = value;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  const labelOf = (form: HTMLElement): string =>
+    (form.querySelector('.j-st-date-label')?.textContent ?? '').replace(/\s+/g, '');
+
+  it('三态各记各的日期与时刻，来回切换取值跟着状态走', () => {
+    const { app } = seedVault();
+    createOverlay(app);
+    const item = M.items.find((i) => i.name === '星际穿越')!;
+    item.wantDate = '2024-05-10 09:30:00';
+    item.watchingDate = '2024-05-18 20:00:00';
+    item.watchedDate = '2024-05-20 21:40:00';
+    const root = document.querySelector('[data-cinema-root]') as HTMLElement;
+    const form = openEdit(root, '星际穿越');
+
+    expect(labelOf(form)).toBe('已看时间');
+    expect((form.querySelector('.j-st-date-date') as HTMLInputElement).value).toBe('2024-05-20');
+    expect((form.querySelector('.j-st-date-time') as HTMLInputElement).value).toBe('21:40');
+
+    clickEl(form.querySelector('[data-f-st="想看"]'));
+    expect(labelOf(form)).toBe('想看时间');
+    expect((form.querySelector('.j-st-date-date') as HTMLInputElement).value).toBe('2024-05-10');
+    expect((form.querySelector('.j-st-date-time') as HTMLInputElement).value).toBe('09:30');
+
+    clickEl(form.querySelector('[data-f-st="在看"]'));
+    expect(labelOf(form)).toBe('在看时间');
+    expect((form.querySelector('.j-st-date-date') as HTMLInputElement).value).toBe('2024-05-18');
+    expect((form.querySelector('.j-st-date-time') as HTMLInputElement).value).toBe('20:00');
+
+    clickEl(form.querySelector('[data-f-st="已看"]'));
+    expect(labelOf(form)).toBe('已看时间');
+    expect((form.querySelector('.j-st-date-date') as HTMLInputElement).value).toBe('2024-05-20');
+    expect((form.querySelector('.j-st-date-time') as HTMLInputElement).value).toBe('21:40');
+  });
+
+  it('改已看日期与时刻：写选中状态到秒，观影日期保持原值不动', async () => {
+    const { app, vault } = seedVault();
+    createOverlay(app);
+    const item = M.items.find((i) => i.name === '星际穿越')!;
+    item.watchedDate = '2024-05-20 21:40:00';
+    item.watchDate = '2026-08-01';
+    const root = document.querySelector('[data-cinema-root]') as HTMLElement;
+    const form = openEdit(root, '星际穿越');
+
+    setVal(form.querySelector('.j-st-date-date') as HTMLInputElement, '2024-05-21');
+    setVal(form.querySelector('.j-st-date-time') as HTMLInputElement, '22:05');
+    clickEl(form.querySelector('.j-save'));
+
+    await vi.waitFor(() => expect(fmOf(vault, '星际穿越')).toContain('已看日期: "2024-05-21 22:05:00"'));
+    expect(M.items.find((i) => i.name === '星际穿越')!.watchedDate).toBe('2024-05-21 22:05:00');
+    expect(M.items.find((i) => i.name === '星际穿越')!.watchDate).toBe('2026-08-01');
+    expect(fmOf(vault, '星际穿越')).toMatch(/观影日期: "?2026-08-01"?/);
+  });
+
+  it('老条目只有日期：时刻显示 00:00，改完写成整串', async () => {
+    const { app, vault } = seedVault();
+    createOverlay(app);
+    const item = M.items.find((i) => i.name === '星际穿越')!;
+    item.watchedDate = '2024-05-20';
+    const root = document.querySelector('[data-cinema-root]') as HTMLElement;
+    const form = openEdit(root, '星际穿越');
+
+    expect((form.querySelector('.j-st-date-date') as HTMLInputElement).value).toBe('2024-05-20');
+    expect((form.querySelector('.j-st-date-time') as HTMLInputElement).value).toBe('00:00');
+    setVal(form.querySelector('.j-st-date-time') as HTMLInputElement, '00:01');
+    clickEl(form.querySelector('.j-save'));
+
+    await vi.waitFor(() => expect(fmOf(vault, '星际穿越')).toContain('已看日期: "2024-05-20 00:01:00"'));
+  });
+
+  it('老条目只有日期、没动日期：保存原样保留，不硬补 00:00:00', async () => {
+    const { app, vault } = seedVault();
+    createOverlay(app);
+    const item = M.items.find((i) => i.name === '星际穿越')!;
+    item.watchedDate = '2024-05-20';
+    const root = document.querySelector('[data-cinema-root]') as HTMLElement;
+    const form = openEdit(root, '星际穿越');
+
+    clickEl(form.querySelector('.j-save'));
+    await vi.waitFor(() => expect(fmOf(vault, '星际穿越')).toContain('已看日期: "2024-05-20"'));
+    expect(fmOf(vault, '星际穿越')).not.toContain('2024-05-20 00:00:00');
+  });
+
+  it('未来日期：红字提示并禁用保存，切走状态也不能带着坏值保存', () => {
+    const { app } = seedVault();
+    createOverlay(app);
+    const root = document.querySelector('[data-cinema-root]') as HTMLElement;
+    const form = openEdit(root, '星际穿越');
+
+    setVal(form.querySelector('.j-st-date-date') as HTMLInputElement, '2999-01-01');
+    expect(form.querySelector('.j-st-date-err')?.hasAttribute('hidden')).toBe(false);
+    expect(form.querySelector('.j-st-date-err')?.textContent).toContain('不能晚于今天');
+    expect((form.querySelector('.j-save') as HTMLButtonElement).disabled).toBe(true);
+
+    // 切到想看：当前态合法，保存钮恢复；但已看草稿仍是未来日期，保存必须再拦
+    clickEl(form.querySelector('[data-f-st="想看"]'));
+    expect((form.querySelector('.j-save') as HTMLButtonElement).disabled).toBe(false);
+    clickEl(form.querySelector('.j-save'));
+    expect(hasNotice(/不能晚于今天/)).toBe(true);
+  });
+
+  it('新增表单按当前状态显示日期行，选「已看」后保存按所选日期落已看日期', async () => {
+    const { app, vault } = seedVault();
+    createOverlay(app);
+    const root = document.querySelector('[data-cinema-root]') as HTMLElement;
+    clickEl(root.querySelector('[data-cinema-add]'));
+    let form = root.querySelector('.cn-modal') as HTMLElement;
+    // 默认想看：日期行也在，标签跟着状态走（三态都能改日期/时刻）
+    expect(labelOf(form)).toBe('想看时间');
+    expect(form.querySelector('.j-st-date-date')).toBeTruthy();
+
+    clickEl(form.querySelector('[data-f-st="已看"]'));
+    form = root.querySelector('.cn-modal') as HTMLElement;
+    expect(labelOf(form)).toBe('已看时间');
+    setVal(form.querySelector('.j-st-date-date') as HTMLInputElement, '2026-01-02');
+    (form.querySelector('.j-name') as HTMLInputElement).value = '自选日期新片';
+    clickEl(form.querySelector('.j-save'));
+
+    await vi.waitFor(() => expect(vault.files.has('我的/影视/《自选日期新片》.md')).toBe(true));
+    expect(M.items.find((i) => i.name === '自选日期新片')!.watchedDate).toMatch(/^2026-01-02 \d{2}:\d{2}:\d{2}$/);
   });
 });

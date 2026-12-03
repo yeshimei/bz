@@ -54,7 +54,7 @@ import { readDoubanMineCache, writeDoubanMineCache } from './douban-mine-cache';
 import {
   ICON, statusText, statusNum, itemByKey, doubanSearchUrl, itemKey,
   detailModalHtml, seriesDetailModalHtml, formModalHtml, formBackHtml, rewatchRatingHtml,
-  formTagChipHtml, formStChipHtml, type FormPreviewData,
+  formTagChipHtml, formStChipHtml, statusDateFieldHtml, stDateLabel, splitStDateTime, type FormPreviewData,
   aiPageHtml, sheetHeadHtml, seriesSheetHeadHtml, cardHtml, facePiecesHtml, starsHtml, starsLit, seriesStatus, type AiPageInput,
   midnightDeskHtml, midnightMobHtml, renderMidnightDesk, renderMidnightMob,
   type MidnightRenderInput,
@@ -97,19 +97,120 @@ function openDouban(item: CinemaItem): void {
 const stToken = (n: number): 'want' | 'watching' | 'watched' =>
   n === STATUS_WANT ? 'want' : n === STATUS_WATCHING ? 'watching' : 'watched';
 
+type StDateKey = '想看' | '在看' | '已看';
+const ST_DATE_KEYS: StDateKey[] = ['想看', '在看', '已看'];
+
+/** 状态中文 → 日期草稿键 */
+function stDateKey(stText: string): StDateKey {
+  return stText === '想看' ? '想看' : stText === '在看' ? '在看' : '已看';
+}
+
+/** 条目上某状态已有的日期（完整时刻或旧档的纯日期） */
+function stDateOf(item: CinemaItem, key: StDateKey): string | null {
+  return key === '想看' ? item.wantDate : key === '在看' ? item.watchingDate : item.watchedDate;
+}
+
+/** 状态日期校验（编辑表单 / 快速标记共用）：空、未来日期、今天未来时刻都给人话。 */
+function stDateError(stText: string, day: string, time: string): string {
+  if (!day) return `请选择${stText}日期`;
+  if (!time) return `请选择${stText}时间`;
+  const now = localNow();
+  const today = now.slice(0, 10);
+  if (day > today) return `${stText}日期不能晚于今天`;
+  if (day === today && time > now.slice(11, 16)) return '今天的时间不能晚于现在';
+  return '';
+}
+
+/** 日期草稿：三个状态各一份；orig 用于「原记录 → 改为」和未改动时原样保留。
+ *  touched = 用户真的动过日期/时刻；没动过且没有原值的，保存那刻取当下（而不是打开表单那刻）。 */
+interface StDateDraft { date: string; time: string; orig: string | null; touched: boolean }
+
+function stDateDraftOf(orig: string | null): StDateDraft {
+  const { date, time } = splitStDateTime(orig);
+  return { date, time, orig, touched: false };
+}
+
+/** 落盘值：没动过 → 原值原样保留（旧档纯日期不被硬补时间）；没原值 → 保存那刻；
+ *  动过 → 用户选的日期 + 时刻（秒补 00，展示侧统一到分钟）。 */
+function stDateStamp(d: StDateDraft): string {
+  if (!d.touched && d.orig) return d.orig;
+  if (!d.touched && !d.orig) return localNow();
+  return `${d.date} ${d.time}:00`;
+}
+
+/** 只有动过且和原值不同才提示「原记录 → 改为」 */
+function stDateMeta(d: StDateDraft): string {
+  if (!d.touched || !d.orig) return '';
+  const orig = d.orig.replace('T', ' ').slice(0, 16);
+  const cur = `${d.date} ${d.time}`;
+  return orig === cur ? '' : `原记录 ${orig} → 改为 ${cur}`;
+}
+
+/** 快速「标记在看」的日期弹层：返回完整时刻；取消 / ESC / 点遮罩 → null。 */
+function promptStDate(sec: HTMLElement, stText: string, initial: string | null, title: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    const init = splitStDateTime(initial);
+    let day = init.date;
+    let time = init.time;
+    let settled = false;
+    const settle = (v: string | null): void => { if (settled) return; settled = true; resolve(v); };
+    const { el, close } = ovl(sec, `<div class="cn-modal">
+      <div class="cn-modal-title">${esc(title)}</div>
+      ${statusDateFieldHtml(stText, initial)}
+      <div class="dm-actions"><button type="button" class="dm-btn j-date-cancel">取消</button><button type="button" class="dm-btn gold j-date-ok">保存</button></div>
+    </div>`);
+    const dateInput = el.querySelector<HTMLInputElement>('.j-st-date-date');
+    const timeInput = el.querySelector<HTMLInputElement>('.j-st-date-time');
+    const errEl = el.querySelector<HTMLElement>('.j-st-date-err');
+    const okBtn = el.querySelector<HTMLButtonElement>('.j-date-ok');
+    const sync = (): void => {
+      const err = stDateError(stText, day, time);
+      if (errEl) errEl.textContent = err;
+      if (okBtn) okBtn.disabled = !!err;
+    };
+    dateInput?.addEventListener('change', () => { day = dateInput.value; sync(); });
+    timeInput?.addEventListener('input', () => { time = timeInput.value; sync(); });
+    timeInput?.addEventListener('change', () => { time = timeInput.value; sync(); });
+    el.querySelector('.j-date-cancel')?.addEventListener('click', () => { settle(null); close(); });
+    okBtn?.addEventListener('click', () => {
+      const err = stDateError(stText, day, time);
+      if (err) { sync(); return; }
+      settle(`${day} ${time}:00`);
+      close();
+    });
+    // ESC / 点遮罩走 ovl 的 close：节点摘除即结算 null（promptRewatchRating 同款出口）
+    const host = el.parentNode;
+    if (host && typeof MutationObserver === 'function') {
+      const mo = new MutationObserver(() => { if (el.isConnected) return; mo.disconnect(); settle(null); });
+      mo.observe(host, { childList: true });
+    } else {
+      const poll = window.setInterval(() => { if (el.isConnected) return; window.clearInterval(poll); settle(null); }, 250);
+    }
+    sync();
+    if (!isMobileEnv()) dateInput?.focus();
+  });
+}
+
+/** 快速「标记在看」：先让用户确认日期/时刻（默认沿用旧值或当下），取消即不落盘 */
+async function markWatching(sec: HTMLElement, item: CinemaItem, app: App): Promise<void> {
+  const when = await promptStDate(sec, '在看', item.watchingDate ?? localNow(), '标记在看');
+  if (!when) return;
+  await markStatus(item, '在看', app, when);
+}
+
 /** 快速标记状态（菜单/抽屉「标记在看」）：状态流转 + 刷新观影日期 + 域事件补发。
  *  「标记已看」已改走编辑窗（评分影评由用户在表单输入，saveEdit 落盘时补发同款域事件）；
  *  两态的日期分工见状态切点：到已看盖「已看日期」，观影日期只管排序（两者同值）。 */
-async function markStatus(item: CinemaItem, target: '在看' | '已看', app: App): Promise<void> {
+async function markStatus(item: CinemaItem, target: '在看' | '已看', app: App, when: string = localNow()): Promise<void> {
   const fromSt = stToken(item.status);
   const prevRating = item.rating && item.rating > 0 ? item.rating : null;
   // G7：先记快照，落盘失败回滚内存（saveEdit 同法）——否则面板显示与磁盘相反
   const prev = { status: item.status, rating: item.rating, watchDate: item.watchDate, watchingDate: item.watchingDate, watchedDate: item.watchedDate };
   item.status = target === '已看' ? STATUS_WATCHED : STATUS_WATCHING;
   if (target === '在看') {
-    item.watchingDate = localNow(); // 状态日期（到分钟；展示侧统一 slice(0,10) 取日期）
+    item.watchingDate = when; // 用户确认过的状态日期（到分钟；展示侧统一 slice(0,10) 取日期）
   } else if (!item.watchedDate) {
-    item.watchedDate = localNow(); // 到已看才盖「已看日期」；只增不删
+    item.watchedDate = when; // 到已看才盖「已看日期」；只增不删
   }
   // 评分不再参与状态编码（2026-09-30 拍板）：流转不动评分——已看没分就是没分，分值只由用户在表单给
   item.watchDate = localNow();
@@ -1364,7 +1465,7 @@ function openNoteFile(it: CinemaItem, app: App): void {
 function itemActions(it: CinemaItem, sec: HTMLElement, app: App, opts: { inSeries?: boolean } = {}): MenuAct[] {
   const out: MenuAct[] = [{ icon: ICON.eye, label: '打开详情', run: () => openDetail(sec, it, app) }];
   if (it.status !== STATUS_WATCHING && it.status !== STATUS_WATCHED) {
-    out.push({ icon: ICON.play, label: '标记在看', run: () => void markStatus(it, '在看', app) });
+    out.push({ icon: ICON.play, label: '标记在看', run: () => void markWatching(sec, it, app) });
   }
   if (it.status !== STATUS_WATCHED) {
     // 标记已看不直改状态/评分：改走编辑窗预选「已看」，评分影评由用户确认后保存（memo item-1789105594322）
@@ -2605,16 +2706,25 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
   const editing = !!item;
   const initTag = item ? item.typeTag : '电影';
   const initSt = presetSt ?? (item ? statusText(item.status) : '想看');
+  const initStKey = stDateKey(initSt);
   const ratingVal = formInitRating(item);
   const { el, close } = ovl(sec, formModalHtml({
     editing, name: item ? item.name : '', typeTag: initTag, stText: initSt,
     rating: ratingVal, review: item ? item.review ?? '' : '',
+    stDate: item ? stDateOf(item, initStKey) : null,
   }));
   mountIcons(el);
   // 新增态是双面卡片：遮罩层多留上下留白并允许滚动（垂直居中由 .cn-modal--flip 的 margin:auto 负责，
   // 两种居中手段并存是为了背面比视口高时仍能从头滚起——见 styles.css 那段注释）
   if (!editing) el.classList.add('cn-ovl--flip');
   const cur = { tag: initTag, st: initSt };
+  /** 三个状态各自一份日期草稿：切状态换标签、带出旧值；改一个状态不影响另两个 */
+  const dateDrafts: Record<StDateKey, StDateDraft> = {
+    '想看': stDateDraftOf(item ? item.wantDate : null),
+    '在看': stDateDraftOf(item ? item.watchingDate : null),
+    '已看': stDateDraftOf(item ? item.watchedDate : null),
+  };
+  let dateInvalid = '';
 
   // 表单阶段（issue 395）：新增 = 双面卡片「正面（名称+状态）→ 解析 → 背面（全部信息）→ 保存」；
   // 编辑 = 单面到底（已有笔记不必重解析）。
@@ -2650,7 +2760,7 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
     // 背面「保存」与编辑态「保存」是同一个按钮：重名同样锁死（issue 394 的行为不能因双面改造丢掉）。
     // 解析中与分类判定中都锁住（2026-09-21）：分类未落定就保存，可能把那时的占位/默认值当结果用。
     if (saveBtn) {
-      saveBtn.disabled = dup || phase === 'parsing' || classifying;
+      saveBtn.disabled = dup || phase === 'parsing' || classifying || !!dateInvalid;
       saveBtn.textContent = dup ? DUP_NAME_HINT : '保存';
     }
     // 解析中：全部分类 chip 的边框走流光（2026-09-21 用户点名）
@@ -2662,12 +2772,42 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
     el.querySelectorAll<HTMLElement>('[data-f-tag]').forEach((b) => b.classList.toggle('is-on', b.dataset.fTag === cur.tag));
   };
 
+  /** 日期行刷新（单源）：标签跟着状态走、值从对应草稿取、只提示「原记录 → 改为」。
+   *  没原值且没动过的状态，每次进入先默认当下——打开表单到切状态之间隔了几分钟也不会停在旧时刻。 */
+  const syncDateField = (): void => {
+    const d = dateDrafts[stDateKey(cur.st)];
+    if (!d.orig && !d.touched) {
+      const now = localNow();
+      d.date = now.slice(0, 10);
+      d.time = now.slice(11, 16);
+    }
+    el.querySelectorAll<HTMLElement>('.j-st-date-label').forEach((x) => { x.textContent = stDateLabel(cur.st); });
+    el.querySelectorAll<HTMLInputElement>('.j-st-date-date').forEach((x) => { if (x.value !== d.date) x.value = d.date; });
+    el.querySelectorAll<HTMLInputElement>('.j-st-date-time').forEach((x) => { if (x.value !== d.time) x.value = d.time; });
+    const meta = stDateMeta(d);
+    el.querySelectorAll<HTMLElement>('.j-st-date-meta').forEach((x) => { x.textContent = meta; });
+    dateInvalid = stDateError(cur.st, d.date, d.time);
+    el.querySelectorAll<HTMLElement>('.j-st-date-err').forEach((x) => { x.textContent = dateInvalid; });
+  };
+
+  /** 三态草稿里第一个不合法的日期（保存/解析前统一拦）。
+   *  只看当前态不够：在已看填了未来日期、切回想看再保存，会把看不到的坏值一起写下去。 */
+  const firstDateError = (): string => {
+    for (const key of ST_DATE_KEYS) {
+      const d = dateDrafts[key];
+      const err = stDateError(key, d.date, d.time);
+      if (err) return err;
+    }
+    return '';
+  };
+
   /** 状态 chip 选中态 + 「我的记录」段显隐（正反两面都有状态 chip，用 querySelectorAll 全覆盖） */
   const applyStOn = (): void => {
     el.querySelectorAll<HTMLElement>('[data-f-st]').forEach((b) => b.classList.toggle('is-on', b.dataset.fSt === cur.st));
     const show = cur.st === '已看';
     el.querySelectorAll<HTMLElement>('.j-rating').forEach((x) => { x.style.display = show ? '' : 'none'; });
     el.querySelectorAll<HTMLElement>('.j-review').forEach((x) => { x.style.display = show ? '' : 'none'; });
+    syncDateField();
   };
 
   /** 换到背面（新增态只有单向：正面 → 解析 → 背面；2026-09-21 去掉「返回」后没有反向路径）。
@@ -2789,6 +2929,10 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
     const name = nameInput?.value.trim() ?? '';
     if (!name) { notice('请输入名称', 'warning'); return; }
     if (hasIllegalNameChar(name)) { notice(`${ILLEGAL_NAME_HINT}，请修改`, 'error'); return; }
+    // 新增态一旦翻到背面就回不来：日期不合法先拦在正面，别让用户带着未来日期翻过去
+    syncDateField();
+    const dErr = firstDateError();
+    if (dErr) { notice(dErr, 'warning'); return; }
     phase = 'parsing';
     refreshFormState();
     // 名称索引命中的精确 sid → 解析直取 ApiZero 跳过按名搜索（issue 498）；
@@ -2858,7 +3002,7 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
       typeTag: cur.tag, stText: cur.st, classifying,
       rating: watched ? Number(el.querySelector<HTMLInputElement>('.j-range')?.value ?? 0) : 0,
       review: watched ? el.querySelector<HTMLTextAreaElement>('.j-review-t')?.value ?? '' : '',
-      watchDate: watched ? watchDateOf() : '',
+      watchDate: watched ? `${dateDrafts['已看'].date} ${dateDrafts['已看'].time}` : '',
     });
     applyTagOn();
     applyStOn();
@@ -2935,8 +3079,29 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
     pickedSid = null; // 手输任何改动都使索引携带的 sid 失效（回填后的名称是精确的，改动就不是了）
     refreshFormState();
   });
-  refreshFormState();
+  // 日期/时刻：三个状态共用同一份草稿，改哪一面都写回当前状态
+  el.querySelectorAll<HTMLInputElement>('.j-st-date-date').forEach((input) => {
+    input.addEventListener('change', () => {
+      const d = dateDrafts[stDateKey(cur.st)];
+      d.date = input.value;
+      d.touched = true;
+      syncDateField();
+      refreshFormState();
+    });
+  });
+  el.querySelectorAll<HTMLInputElement>('.j-st-date-time').forEach((input) => {
+    const onTime = (): void => {
+      const d = dateDrafts[stDateKey(cur.st)];
+      d.time = input.value;
+      d.touched = true;
+      syncDateField();
+      refreshFormState();
+    };
+    input.addEventListener('input', onTime);
+    input.addEventListener('change', onTime);
+  });
   applyStOn();
+  refreshFormState();
   // 分类/状态走事件委托（绑 el，不绑具体按钮）：背面是 innerHTML 动态生成的，逐个绑定必然漏一半；
   // 两面共用同一份 cur，点哪一面都同步（issue 395）
   el.addEventListener('click', (e) => {
@@ -2965,6 +3130,7 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
       cur.st = stBtn.dataset.fSt ?? cur.st;
       closePickLists();
       updateBadges();
+      refreshFormState();
     }
   });
   // 表单 Enter 提交（深审批A P3-13）：core bindFormSubmit——名称框纯 Enter 直存，
@@ -2983,7 +3149,32 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
     const name = (el.querySelector('.j-name') as HTMLInputElement).value.trim();
     if (!name) { notice('请输入名称', 'warning'); return; }
     if (isDuplicateName(name, item?.name)) { notice(DUP_NAME_HINT_FULL, 'warning'); return; }
+    // 日期是保存的前置条件：未来日期 / 空值一律不落盘（按钮已置灰，这里再挡键盘 Enter）
+    syncDateField();
+    const stKey = stDateKey(cur.st);
+    const dateDraft = dateDrafts[stKey];
+    const dErr = firstDateError();
+    if (dErr) { refreshFormState(); notice(dErr, 'warning'); return; }
     const date = watchDateOf();
+    /** 某个状态该落什么：没动过的老值原样保留（只有日期的旧档不硬补 00:00:00）；
+     *  动过 / 原本没有值才按当前草稿合成。 */
+    const dateOut = (key: StDateKey): string | null => {
+      const d = dateDrafts[key];
+      // 非当前状态、原本没有值也没动过：这次不给它凭空造一个日期
+      if (key !== stKey && !d.orig && !d.touched) return null;
+      return stDateStamp(d);
+    };
+    const dates = editing
+      ? {
+        want: dateOut('想看'),
+        watching: dateOut('在看'),
+        watched: dateOut('已看'),
+      }
+      : {
+        want: stKey === '想看' ? stDateStamp(dateDraft) : null,
+        watching: stKey === '在看' ? stDateStamp(dateDraft) : null,
+        watched: stKey === '已看' ? stDateStamp(dateDraft) : null,
+      };
     // 评分编码退役（2026-09-30 拍板，兼容推断 2026-10-03 移除）：状态走独立键落盘，评分只在「已看」态有真值
     // （想看/在看给 null，不会再被兜底成编码值弹回）。
     // 评分/影评在正面状态下方（2026-09-21 用户拍板）——编辑/新增两态同一个框，querySelector 直取。
@@ -2997,14 +3188,14 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
     const reviewBox = el.querySelector<HTMLTextAreaElement>('.j-review-t');
     const review = reviewBox ? reviewBox.value.trim() : (editing && item ? item.review ?? '' : '');
     if (editing && item) {
-      void saveEdit(item, { name, tag: cur.tag, st: cur.st, rating, date, review }, app, { el, close });
+      void saveEdit(item, { name, tag: cur.tag, st: cur.st, rating, date, review, dates }, app, { el, close });
     } else {
-      void saveNew({ name, tag: cur.tag, st: cur.st, rating, date, review, douban: parsed, posterRel: previewPosterRel }, app, { el, close });
+      void saveNew({ name, tag: cur.tag, st: cur.st, rating, date, review, dates, douban: parsed, posterRel: previewPosterRel }, app, { el, close });
     }
   });
 }
 
-interface FormPayload { name: string; tag: string; st: string; rating: number | null; date: string; review: string; /** 解析阶段拿到的豆瓣字段（issue 395）：建档时一并写入，省掉落盘后重抓 */ douban?: DoubanQuery | null;
+interface FormPayload { name: string; tag: string; st: string; rating: number | null; date: string; review: string; /** 三个状态各自选定的日期（YYYY-MM-DD HH:mm:ss；null = 该状态没有值/不写） */ dates?: { want: string | null; watching: string | null; watched: string | null }; /** 解析阶段拿到的豆瓣字段（issue 395）：建档时一并写入，省掉落盘后重抓 */ douban?: DoubanQuery | null;
   /** 解析期预览海报已落库的路径（issue 406 追加）：保存不再重复下载 */
   posterRel?: string | null }
 
@@ -3023,7 +3214,9 @@ async function saveNew(p: FormPayload, app: App, form: FormHandle): Promise<void
   const group = getGroupForTag(p.tag) ?? '其他';
   const st = statusNum(p.st);
   const today = localNow(); // 完整时刻：状态日期要能按分钟进时间线
-  const it: CinemaItem = { file: null, name: p.name, typeTag: p.tag, group, status: st, rating: p.rating, watchDate: p.date, wantDate: st === STATUS_WANT ? today : null, watchingDate: st === STATUS_WATCHING ? today : null, watchedDate: st === STATUS_WATCHED ? today : null, rewatches: [], lists: [], shelvedOnly: false, review: p.review, poster: null, genre: null, director: null, actors: null, region: null, year: null, releaseDate: null, doubanRating: null, doubanUrl: null, synopsis: null, duration: null, seasonText: null, hotComment: null, mergeInto: null };
+  const stKey = st === STATUS_WANT ? '想看' : st === STATUS_WATCHING ? '在看' : '已看';
+  const statusDate = (stKey === '想看' ? p.dates?.want : stKey === '在看' ? p.dates?.watching : p.dates?.watched) ?? today;
+  const it: CinemaItem = { file: null, name: p.name, typeTag: p.tag, group, status: st, rating: p.rating, watchDate: p.date, wantDate: st === STATUS_WANT ? statusDate : null, watchingDate: st === STATUS_WATCHING ? statusDate : null, watchedDate: st === STATUS_WATCHED ? statusDate : null, rewatches: [], lists: [], shelvedOnly: false, review: p.review, poster: null, genre: null, director: null, actors: null, region: null, year: null, releaseDate: null, doubanRating: null, doubanUrl: null, synopsis: null, duration: null, seasonText: null, hotComment: null, mergeInto: null };
   try {
     if (app.vault.getAbstractFileByPath(`${M.folderPath}/《${p.name}》.md`)) {
       notice(DUP_NAME_HINT_FULL, 'warning');
@@ -3073,9 +3266,14 @@ async function saveEdit(item: CinemaItem, p: FormPayload, app: App, form: FormHa
   }
   item.name = p.name; item.typeTag = p.tag; item.group = group;
   item.status = st; item.rating = p.rating; item.watchDate = p.date; item.review = p.review;
-  // 状态日期（想看日期/在看日期/已看日期）：状态真变了才盖今天的章，原地编辑沿用原有
-  //（观影日期判据同款口径）。已看日期只增不删：已看→在看→再切回已看，记的仍是第一次到已看那天
-  if (st !== prev.status) {
+  // 状态日期（想看日期/在看日期/已看日期）：表单已经把三个状态各自的日期/时刻带回来。
+  // 写非空值；空 = 这次没有该状态的值（不是清空）——已看日期只增不删、旧日期切走再切回仍保留。
+  // p.dates 缺省（旧调用）才走原「状态真变了盖今天」的兜底。
+  if (p.dates) {
+    if (p.dates.want) item.wantDate = p.dates.want;
+    if (p.dates.watching) item.watchingDate = p.dates.watching;
+    if (p.dates.watched) item.watchedDate = p.dates.watched;
+  } else if (st !== prev.status) {
     if (st === STATUS_WANT) item.wantDate = localNow();
     else if (st === STATUS_WATCHING) item.watchingDate = localNow();
     else if (!item.watchedDate) item.watchedDate = localNow();
