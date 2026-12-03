@@ -746,6 +746,44 @@
   ],
   "reviewChangelog": [
     {
+      "version": "1.1.1",
+      "date": "2026-12-03",
+      "added": [
+        {
+          "domain": {
+            "zh": "新版 Anki",
+            "en": "Modern Anki"
+          },
+          "text": {
+            "zh": "支持新版 Anki 导出的 .apkg / .colpkg，牌组、媒体、遮罩和复习进度都能带进来。",
+            "en": "Import .apkg / .colpkg files exported by modern Anki, including decks, media, masks and review progress."
+          }
+        }
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "导入入口",
+            "en": "Import entry"
+          },
+          "text": {
+            "zh": "设置页把 Anki 整包导入收进独立分组，导入说明和状态集中在一处。",
+            "en": "Anki package import now lives in its own settings group, with its description and status in one place."
+          }
+        },
+        {
+          "domain": {
+            "zh": "手机队列",
+            "en": "Mobile queue"
+          },
+          "text": {
+            "zh": "去掉队列底部的累计/连续统计，滚动区自己留出安全距离，最后一张卡不再被导航栏挡住。",
+            "en": "Removed the cumulative and streak counters from the queue footer; the scroll area now keeps its own safe gap, so the last card is no longer hidden behind the nav bar."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.1.0",
       "date": "2026-12-03",
       "added": [
