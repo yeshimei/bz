@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-03",
   "changelog": [
   {
     "version": "1.7.4",
@@ -765,6 +765,80 @@
     }
   ],
   "reviewChangelog": [
+    {
+      "version": "1.0.5",
+      "date": "2026-12-03",
+      "added": [
+        {
+          "domain": { "zh": "管理页", "en": "Manager" },
+          "text": { "zh": "管理页分「牌组 / 卡牌」两种布局，状态、类型、牌组、标签都能叠着筛。", "en": "The manager now offers Deck and Card layouts, with status, type, deck and tag filters that stack." }
+        },
+        {
+          "domain": { "zh": "批量处理", "en": "Bulk actions" },
+          "text": { "zh": "多选后能一次推 7 天、加标签、挂起或移出，不用一张张点。", "en": "Select several items to postpone them 7 days, add tags, suspend or remove them in one go." }
+        },
+        {
+          "domain": { "zh": "卡片详情", "en": "Card details" },
+          "text": { "zh": "点开居中看正反面、记忆状态、最近复习与归属，常用动作都在底部。", "en": "A centered details view shows front and back, memory state, recent reviews and source, with common actions along the bottom." }
+        },
+        {
+          "domain": { "zh": "Anki 整包", "en": "Anki packages" },
+          "text": { "zh": "支持 .apkg / .colpkg 导入，可挑牌组、带媒体、还原遮罩与复习进度。", "en": "Import .apkg / .colpkg packages with deck selection, media, restored masks and review progress." }
+        },
+        {
+          "domain": { "zh": "三种卡型", "en": "Three card types" },
+          "text": { "zh": "创建页分文字、媒体、图片遮挡，后两种不经 AI 直接入库。", "en": "The create page splits into text, media and image occlusion; the latter two skip AI and save directly." }
+        },
+        {
+          "domain": { "zh": "统计分页", "en": "Statistics pages" },
+          "text": { "zh": "概览、时间、记忆、内容、成就分成五页，记住上次停留的那页。", "en": "Overview, time, memory, content and achievements are now five separate pages that remember where you left off." }
+        },
+        {
+          "domain": { "zh": "设置折叠", "en": "Settings groups" },
+          "text": { "zh": "设置页改成折叠组，组头显示当前值与项数，默认收起。", "en": "Settings now use collapsible groups, with the current value and item count on each header and everything folded by default." }
+        }
+      ],
+      "improved": [
+        {
+          "domain": { "zh": "顶栏", "en": "Top bar" },
+          "text": { "zh": "三个页签带图标、改用 Reader 同款下划线，统计收进更多菜单，窄屏也不挤。", "en": "The three tabs now carry icons and the same underline as Reader; statistics moved into the More menu, so narrow screens stay uncluttered." }
+        },
+        {
+          "domain": { "zh": "长列表", "en": "Long lists" },
+          "text": { "zh": "一批只画 60 条，滚到底自动续上，上万张卡也不卡。", "en": "Lists render 60 items at a time and load more as you scroll, so even 10,000 cards stay smooth." }
+        },
+        {
+          "domain": { "zh": "手机端", "en": "Mobile" },
+          "text": { "zh": "统一字号与底部让位，导航栏和评级条不再互相压。", "en": "A unified type scale and bottom spacing keep the nav bar and rating bar from overlapping." }
+        },
+        {
+          "domain": { "zh": "制卡面板", "en": "Card composer" },
+          "text": { "zh": "去掉 2000 字上限与计数器，主按钮与选中态统一强调色。", "en": "Removed the 2,000-character limit and counter; primary buttons and selected states now use the accent color." }
+        },
+        {
+          "domain": { "zh": "卡片底部", "en": "Card footer" },
+          "text": { "zh": "撤掉「回到原文」按钮，底部不再多一行，出处仍能在详情里看。", "en": "Removed the Back to source button, so the footer is one line shorter; the source is still shown in the details." }
+        }
+      ],
+      "fixed": [
+        {
+          "domain": { "zh": "图片遮挡", "en": "Image occlusion" },
+          "text": { "zh": "复习时点一块露一块，创建时色块能拖能缩放；手机上长图能正常滑。", "en": "Reveals one block at a time while reviewing, blocks can be dragged and resized when creating, and long images scroll properly on mobile." }
+        },
+        {
+          "domain": { "zh": "撤销评级", "en": "Undo rating" },
+          "text": { "zh": "按卡片 ID 找回，笔记改名后也能撤销回原排期。", "en": "Undo now finds the card by ID, so renaming the note no longer breaks it." }
+        },
+        {
+          "domain": { "zh": "文件树", "en": "File tree" },
+          "text": { "zh": "五种状态色改走主题变量，亮色与暗色下都能看清。", "en": "Status colors now use theme tokens and stay readable in both light and dark themes." }
+        },
+        {
+          "domain": { "zh": "定时刷新", "en": "Polling" },
+          "text": { "zh": "60 秒轮询先看文件有没有变，没变不再全量读盘。", "en": "The 60-second check now reuses the snapshot when the file has not changed instead of reading everything again." }
+        }
+      ]
+    },
     {
       "version": "1.0.4",
       "date": "2026-12-01",
