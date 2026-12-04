@@ -2,7 +2,6 @@
   "version": 1,
   "updatedAt": "2026-12-05",
   "patrons": [
-    { "name": "JJ", "amount": "patron", "date": "2026-12-05" },
     { "name": "泽康", "amount": "patron", "date": "2026-12-04" },
     { "name": "bz-fans", "amount": "patron", "date": "2026-12-03" },
     { "name": "simon", "amount": "patron", "date": "2026-12-03" },
@@ -14,7 +13,7 @@
     { "name": "E", "amount": "patron", "date": "2026-12-01" },
     { "name": "匿名", "amount": "patron", "date": "2026-11-30" },
     { "name": "小透明", "amount": "patron", "date": "2026-11-30" },
-    { "name": "莲花生", "amount": "patron", "date": "2026-11-28" },
+    { "name": "莲花生", "amount": "patron", "date": "2026-11-28", "customName": "JJ" },
     { "name": "雅涵君", "amount": "patron", "date": "2026-11-28" },
     { "name": "南瓜", "amount": "patron", "date": "2026-11-28" },
     { "name": "lain", "amount": "patron", "date": "2026-11-28" },
