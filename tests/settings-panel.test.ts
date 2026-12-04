@@ -402,6 +402,8 @@ describe('设置面板（settings-panel）', () => {
       expect(biliCtrl.firstElementChild!.classList.contains('bz-sp-btn')).toBe(true);
       // ApiZero Key 行无行内按钮
       expect(apizero!.querySelector('.bz-sp-btn')).toBeNull();
+      // 桌面端不加移动端「粘贴」钮（Cmd+V 可用，不占位置）
+      expect(douban!.querySelector('.bz-sp-btn')).toBeNull();
       // 点「从 CLI 导入」→ 写入绑定并回填输入框显示（动作回填经 displaySetters 程序化写值，不置脏）
       (biliCtrl.querySelector('.bz-sp-btn') as HTMLElement).click();
       await tick();
@@ -410,6 +412,51 @@ describe('设置面板（settings-panel）', () => {
     } finally {
       ui.cleanup();
       delete (window as unknown as { require?: unknown }).require;
+    }
+  });
+
+  it('移动端：AI 凭据行加「粘贴」钮——位于输入框左侧，点按读剪贴板填入并落盘', async () => {
+    mobileFlag = true;
+    const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const readText = vi.fn().mockResolvedValue('dbcl2=abc123; bid=xyz');
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { readText },
+    });
+    const ui = new SettingsPanelUI();
+    try {
+      ui.open();
+      const popup = document.getElementById('bz-settings-panel-popup')!;
+      const aiItem = [...popup.querySelectorAll<HTMLElement>('.bz-sp-mob-item')].find(
+        (el) => el.textContent?.includes('AI')
+      )!;
+      aiItem.click();
+      await waitGroups(popup, 3);
+      const rowOf = (name: string) =>
+        [...popup.querySelectorAll<HTMLElement>('.bz-sp-set-row')].find(
+          (r) => r.querySelector('.bz-sp-set-name')?.textContent === name
+        );
+      const douban = rowOf('豆瓣 Cookie')!;
+      // 普通密钥行不占位置（paste 开关只在凭据类行打开）
+      const deepseek = rowOf('DeepSeek 密钥');
+      expect(deepseek).toBeTruthy();
+      expect(deepseek!.querySelector('.bz-sp-paste'), '普通密钥行不加粘贴钮').toBeNull();
+      const ctrl = douban.querySelector('.bz-sp-set-ctrl')!;
+      const paste = ctrl.querySelector<HTMLElement>('.bz-sp-paste')!;
+      expect(paste.textContent).toBe('粘贴');
+      // 行内按钮在输入框左侧（与桌面「从 CLI 导入」同口径）；secret 包紧随其后
+      expect(ctrl.firstElementChild).toBe(paste);
+      expect(paste.nextElementSibling?.classList.contains('bz-sp-secret')).toBe(true);
+      paste.click();
+      await vi.advanceTimersByTimeAsync(900);
+      const input = douban.querySelector('.bz-sp-secret-input') as HTMLInputElement;
+      expect(readText).toHaveBeenCalledTimes(1);
+      expect(input.value).toBe('dbcl2=abc123; bid=xyz');
+      expect(panelState.cinemaDoubanCookie).toBe('dbcl2=abc123; bid=xyz');
+    } finally {
+      ui.cleanup();
+      if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard);
+      else delete (navigator as unknown as { clipboard?: unknown }).clipboard;
     }
   });
 

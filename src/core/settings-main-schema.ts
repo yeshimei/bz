@@ -747,9 +747,10 @@ function credentialGroupRows(): SettingsRow[] {
       desc: '视频录入解析清晰度用的凭据',
       help:
         '录入 B 站视频时解析可用清晰度的登录凭据；没有它只回落固定清晰度列表。值可从浏览器登录后的请求头复制。' +
-        '桌面端有「从 CLI 导入」，读本机 ~/.bilibili-cookies.json 填进来；移动端没有这个按钮，因为读不到本机文件。',
+        '桌面端有「从 CLI 导入」，读本机 ~/.bilibili-cookies.json 填进来；移动端没有这个按钮（读不到本机文件），但可用行内「粘贴」从系统剪贴板填入。',
       binding: { key: 'bilibiliCookie' },
       placeholder: '粘贴从浏览器复制的 Cookie',
+      paste: true,
       actions: isDesktopShell() ? [{ text: '从 CLI 导入', onClick: () => importCliBilibiliCookie() }] : [],
     },
     {
@@ -758,9 +759,10 @@ function credentialGroupRows(): SettingsRow[] {
       desc: '抓取豆瓣字段与导入片单的登录凭据',
       help:
         '影院抓取的主要凭据：搜索、条目详情、演职员、从豆瓣导入我的标记（想看 / 在看 / 看过）都会带上它。带上登录态后过风控的成功率明显更高，批量导入几百部时差别尤其大。' +
-        '从浏览器登录豆瓣后复制请求头里的 Cookie 粘进来即可；不填也能跑，只是被拦的概率更高。拦截会由队列聚合通知与表单提示报出来，不会静默失败。',
+        '从浏览器登录豆瓣后复制请求头里的 Cookie 粘进来即可；不填也能跑，只是被拦的概率更高。拦截会由队列聚合通知与表单提示报出来，不会静默失败。手机端点行内「粘贴」可直接从剪贴板填入。',
       binding: { key: 'cinemaDoubanCookie' },
       placeholder: '粘贴从浏览器复制的 Cookie',
+      paste: true,
     },
     {
       type: 'secret',
@@ -771,6 +773,7 @@ function credentialGroupRows(): SettingsRow[] {
         '只有想额外拿「热门短评」这一项时才需要填（它是 ApiZero 独有的字段）。该服务免费额度按天算，配了也只在这一项上受益，不会拿它当主通道。',
       binding: { key: 'cinemaApizeroKey' },
       placeholder: '粘贴密钥',
+      paste: true,
     },
   ];
 }

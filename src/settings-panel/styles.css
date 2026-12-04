@@ -875,6 +875,13 @@
     flex: 1;
     min-width: 0;
   }
+  /* 凭据行的「粘贴」钮在移动端两排（2026-12-04）：secret 包一层 input+eye，需要自己吃满余宽，
+     否则内层 input 的 flex:1 只能在内容宽里分，整行仍被按钮挤窄。只认 .bz-sp-paste，
+     不牵动「测试」这类普通行内按钮的密钥行。 */
+  .bz-sp-set-row:has(.bz-sp-set-ctrl .bz-sp-secret):has(.bz-sp-set-ctrl .bz-sp-paste) > .bz-sp-set-ctrl .bz-sp-secret {
+    flex: 1;
+    min-width: 0;
+  }
 }
 /* ── 目录行折行（2026-11-08 用户报：设置面板「额外检索目录」选了 8 个目录后，标题与说明被挤成
       一字一行的竖排、胶囊一路冲出分组卡右缘被裁掉）──

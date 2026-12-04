@@ -27,6 +27,7 @@ import type { RowBinding, SettingsSchema, SettingsRow, SettingsSnapshot, Setting
 import { setIcon } from 'obsidian';
 import { notice, notifySaveError } from '../core/notice';
 import { escManager } from '../core/esc-manager';
+import { isMobileEnv } from '../core/mobile';
 // markup 单源（ADR-0104/0105）：行/组/控件结构串全出自渲染纯层，本文件只留行为绑定
 import * as R from './render';
 import { mountIcons, uiSetlist, uiChip, uiBtn, attachHelpTip } from '../core/ui';
@@ -184,6 +185,40 @@ function makeSecretInput(opts: {
     return reveal;
   });
   return holder.firstElementChild as HTMLDivElement;
+}
+
+/** 移动端密钥行「粘贴」钮（2026-12-04，反馈：iPhone 密码框禁用第三方键盘 + 长按不弹粘贴菜单）：
+ *  行内按钮放在输入框左侧（与 actions 同口径），点按读系统剪贴板填入并派发 input 走既有防抖落盘；
+ *  手机端的「输入框 + 行内按钮」两排规则由 styles.css 的 :has 选择器接管，输入框独占下一行。 */
+function mountSecretPaste(ctrlEl: HTMLElement, input: HTMLInputElement): void {
+  const holder = document.createElement('div');
+  holder.innerHTML = R.rowBtnHtml('粘贴', false, R.iconSpan('clipboard-paste'));
+  const btn = holder.firstElementChild as HTMLElement;
+  btn.classList.add('bz-sp-paste');
+  mountIcons(btn);
+  btn.addEventListener('click', () => {
+    void (async () => {
+      if (!navigator.clipboard?.readText) {
+        notice('当前环境不支持读取剪贴板', 'warning');
+        return;
+      }
+      let text = '';
+      try {
+        text = (await navigator.clipboard.readText()).trim();
+      } catch {
+        notice('读不到剪贴板，请允许粘贴权限', 'error');
+        return;
+      }
+      if (!text) {
+        notice('剪贴板里没有文字', 'warning');
+        return;
+      }
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true })); // 走 bindTextCommit 既有防抖落盘
+      notice('已粘贴', 'success');
+    })();
+  });
+  ctrlEl.appendChild(btn);
 }
 
 /* ==================== 路径行（共享 chips + 选择按钮） ==================== */
@@ -475,6 +510,9 @@ function renderRow(
       // 行内附加按钮（text 行同口径，渲染于输入框左侧）：B站 Cookie 那种「从 CLI 导入」不再
       // 只能挂在多行行上——密钥行也能带动作
       mountTextActions(ctrlEl, input.querySelector('.bz-sp-secret-input') as HTMLInputElement, acc, sec.actions, ctx, refresh);
+      // 移动端补「粘贴」（桌面 Cmd+V 可用，不占位置）：仅凭据类行开启 paste；行内按钮在
+      // 输入框左侧，手机上触发行两排
+      if (sec.paste && isMobileEnv()) mountSecretPaste(ctrlEl, input.querySelector('.bz-sp-secret-input') as HTMLInputElement);
       ctrlEl.appendChild(input);
       // refreshKey 联动（text 行同口径）：任意行变更后重读显示值写回输入框（不落盘）
       regRefreshDisplay(regRefresh, sec.refreshKey, input.querySelector('.bz-sp-secret-input') as HTMLInputElement);

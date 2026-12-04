@@ -182,6 +182,9 @@ export interface SecretRow extends RowBase, TextualCommit {
   onChange?: (value: string, ctx: SettingsRowContext) => void;
   /** 行内附加按钮（渲染于输入框左侧，与 text 行同口径） */
   actions?: RowAction[];
+  /** 移动端行内「粘贴」钮（2026-12-04：iOS 密码框禁用第三方键盘且长按不弹粘贴菜单；
+   *  仅凭据类行开启，普通密钥行不占位置——桌面端 Cmd+V 可用，本钮只在移动端渲染） */
+  paste?: boolean;
 }
 
 export interface NumberRow extends RowBase, TextualCommit {
