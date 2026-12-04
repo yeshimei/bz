@@ -12,7 +12,7 @@ const mode = process.argv[2] === "production" ? "production" : process.argv[2] =
 const prod = mode === "production";
 
 // 构建产物直接输出到 vault 的插件目录（安装即用）。
-// BZ_VAULT_DIR 可覆盖落点（开发时指向测试库，如 E:/Obsidian/测试/.obsidian/plugins/bz），
+// BZ_VAULT_DIR 可覆盖落点（开发时指向测试库，如 D:/ob/bz/.obsidian/plugins/bz），
 // 缺省仍是主库 —— 发布七步依赖这个缺省值，别改。
 const VAULT_PLUGIN_DIR =
   process.env.BZ_VAULT_DIR || "D:/ob/叫我包仔/.obsidian/plugins/bz";

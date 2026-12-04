@@ -5,9 +5,9 @@
  * 用法：
  *   node scripts/dev-restart.mjs                 # 构建 + 同步 + 重启（默认目标 = 测试库）
  *   node scripts/dev-restart.mjs --no-build      # 跳过构建（只同步 + 重启）
- *   node scripts/dev-restart.mjs --vault <名>    # 换目标库（E:/Obsidian/<名>）
+ *   node scripts/dev-restart.mjs --vault <名>    # 换目标库（D:/ob/<名>）
  *
- * 环境变量：BZ_TEST_VAULT（缺省 E:/Obsidian/bz）
+ * 环境变量：BZ_TEST_VAULT（缺省 D:/ob/bz）
  *
  * CSS 免重启原理：styles.css 拷成 <vault>/.obsidian/snippets/bz-dev.css 并在
  * appearance.json 里启用——Obsidian 实时监听 snippets 目录，存盘即生效。
@@ -20,7 +20,7 @@ const args = process.argv.slice(2);
 const noBuild = args.includes('--no-build');
 const vIdx = args.indexOf('--vault');
 const vaultName = vIdx >= 0 ? args[vIdx + 1] : path.basename(process.env.BZ_TEST_VAULT || 'bz');
-const VAULT = `E:/Obsidian/${vaultName}`;
+const VAULT = `D:/ob/${vaultName}`;
 const PLUGIN_DIR = `${VAULT}/.obsidian/plugins/bz`;
 const SNIPPETS = `${VAULT}/.obsidian/snippets`;
 
