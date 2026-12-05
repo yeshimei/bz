@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-05",
   "changelog": [
   {
     "version": "1.7.4",
@@ -745,6 +745,118 @@
     }
   ],
   "reviewChangelog": [
+    {
+      "version": "1.2.0",
+      "date": "2026-12-05",
+      "added": [
+        {
+          "domain": {
+            "zh": "按来源更新",
+            "en": "Update from source"
+          },
+          "text": {
+            "zh": "抽认卡、挖空、做题、媒体四种卡都能按原文重出，媒体文件会复制进复习目录。",
+            "en": "Flashcards, cloze, quiz and media cards can all be regenerated from their source; media files are copied into the review folder."
+          }
+        }
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "自动加入",
+            "en": "Auto-add"
+          },
+          "text": {
+            "zh": "设置里可以添加监控文件夹，新笔记按「自动加入 / 先问我 / 只提醒」处理，已有笔记能一起收编；文件夹改名后可以重新指过去，监控不再静默失效。",
+            "en": "Add watched folders in Settings; new notes follow Auto-add / Ask me / Notify only, and existing notes can be taken in at the same time. If a folder is renamed, point the watch at it again — monitoring no longer fails silently."
+          }
+        },
+        {
+          "domain": {
+            "zh": "图片遮挡",
+            "en": "Image occlusion"
+          },
+          "text": {
+            "zh": "创建时直接在图上拖出遮挡框，八个方向都能调，带参考线与尺寸；右侧显示当前块，可以跳块、写提示或删除。",
+            "en": "Draw the occlusion box right on the image while creating, resize it from all eight handles with guides and a size readout; the right panel shows the current block, where you can jump, add a hint or delete it."
+          }
+        },
+        {
+          "domain": {
+            "zh": "牌组与标签",
+            "en": "Decks and tags"
+          },
+          "text": {
+            "zh": "改成左右双栏，左边搜索、新建和勾选，右边看这张卡的归属与保存后的变化，一屏里完成。",
+            "en": "Now a two-pane dialog: search, create and select on the left; see the card's current deck and what saving will change on the right — all on one screen."
+          }
+        },
+        {
+          "domain": {
+            "zh": "编辑卡片",
+            "en": "Edit card"
+          },
+          "text": {
+            "zh": "编辑时可以直接换一种复习方式，同一方式沿用原题面，换方式才按新方式重出；排期与复习历史不动。",
+            "en": "While editing you can switch to another review method; the same method keeps the existing prompt, a new method regenerates it. Schedule and review history stay untouched."
+          }
+        },
+        {
+          "domain": {
+            "zh": "编辑关闭",
+            "en": "Edit close"
+          },
+          "text": {
+            "zh": "编辑卡有改动时关闭会二次确认，不再一下点掉。",
+            "en": "Closing an edited card with changes now asks for confirmation instead of discarding them."
+          }
+        },
+        {
+          "domain": {
+            "zh": "手机抽屉",
+            "en": "Mobile sheet"
+          },
+          "text": {
+            "zh": "设置、管理器、牌组等弹窗统一成底部抽屉，抓手能下拉关闭，键盘弹出时输入框不再被挡。",
+            "en": "Settings, manager and deck dialogs share one bottom sheet with a drag handle to dismiss; the keyboard no longer covers the input."
+          }
+        },
+        {
+          "domain": {
+            "zh": "Anki 导入",
+            "en": "Anki import"
+          },
+          "text": {
+            "zh": "后缀不对时按文件内容识别；牌组列表单独滚动、底栏固定，长牌组里改设置不再回顶。",
+            "en": "Files are sniffed by content when the extension is unreliable; the deck list scrolls on its own with a fixed footer, so changing settings in a long deck no longer jumps to the top."
+          }
+        },
+        {
+          "domain": {
+            "zh": "反向卡",
+            "en": "Reverse card"
+          },
+          "text": {
+            "zh": "多一个「让 AI 改写正反面」开关，默认关；AI 没接上就按机械对调生成，并明确提示。",
+            "en": "A new “Let AI rewrite both sides” toggle, off by default; if AI is unavailable it falls back to a plain swap and says so."
+          },
+          "qq": "https://pd.qq.com/s/dcl8qss9nf"
+        }
+      ],
+      "fixed": [
+        {
+          "domain": {
+            "zh": "挖空卡",
+            "en": "Cloze card"
+          },
+          "text": {
+            "zh": "对答案列出全部空位，答对打勾、答错打叉；设置里多一个「标点符号过滤」开关（默认关），漏打句号逗号不再算错；空位随内容伸缩，长答案不再被截断。",
+            "en": "Answer review now lists every blank, with a tick for correct and a cross for wrong; a new Punctuation filter setting (off by default) stops a missing period or comma from counting as wrong; blank width follows the content, so long answers are no longer cut off."
+          },
+          "qq": "https://pd.qq.com/s/bg5y0r8wi1"
+        }
+      ]
+    },
     {
       "version": "1.1.1",
       "date": "2026-12-03",
