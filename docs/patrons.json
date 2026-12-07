@@ -2,6 +2,7 @@
   "version": 1,
   "updatedAt": "2026-12-07",
   "patrons": [
+    { "name": "love of wisdom", "amount": "patron", "date": "2026-12-07" },
     { "name": "floraLin", "amount": "patron", "date": "2026-12-07" },
     { "name": "辰阳", "amount": "patron", "date": "2026-12-07" },
     { "name": "awdsn", "amount": "patron", "date": "2026-12-06" },
