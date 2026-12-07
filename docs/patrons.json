@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-07",
   "patrons": [
+    { "name": "辰阳", "amount": "patron", "date": "2026-12-07" },
     { "name": "泽康", "amount": "patron", "date": "2026-12-04" },
     { "name": "bz-fans", "amount": "patron", "date": "2026-12-03" },
     { "name": "simon", "amount": "patron", "date": "2026-12-03" },
