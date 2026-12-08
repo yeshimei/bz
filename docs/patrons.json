@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-08",
   "patrons": [
+    { "name": "离 紫陌", "amount": "patron", "date": "2026-12-08" },
     { "name": "love of wisdom", "amount": "patron", "date": "2026-12-07" },
     { "name": "floraLin", "amount": "patron", "date": "2026-12-07" },
     { "name": "辰阳", "amount": "patron", "date": "2026-12-07" },
