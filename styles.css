@@ -18173,6 +18173,13 @@ canvas { display: block; }
     flex: 1;
     min-width: 0;
   }
+  /* 凭据行的「粘贴」钮在移动端两排（2026-12-04）：secret 包一层 input+eye，需要自己吃满余宽，
+     否则内层 input 的 flex:1 只能在内容宽里分，整行仍被按钮挤窄。只认 .bz-sp-paste，
+     不牵动「测试」这类普通行内按钮的密钥行。 */
+  .bz-sp-set-row:has(.bz-sp-set-ctrl .bz-sp-secret):has(.bz-sp-set-ctrl .bz-sp-paste) > .bz-sp-set-ctrl .bz-sp-secret {
+    flex: 1;
+    min-width: 0;
+  }
 }
 /* ── 目录行折行（2026-11-08 用户报：设置面板「额外检索目录」选了 8 个目录后，标题与说明被挤成
       一字一行的竖排、胶囊一路冲出分组卡右缘被裁掉）──
@@ -21036,6 +21043,32 @@ canvas { display: block; }
 .bz-cinema--midnight .f-input.is-dup{border-color:var(--bz-danger)}
 .bz-cinema--midnight .f-input.is-dup:focus{border-color:var(--bz-danger);box-shadow:0 0 0 2px #e5534b22}
 .bz-cinema--midnight textarea.f-input{min-height:64px;resize:vertical;line-height:1.7}
+/* 状态日期 + 时刻（编辑 / 新增正面共用）：日期吃掉余宽、时刻定宽，窄屏也不换行 */
+.bz-cinema--midnight .f-date-row{display:flex;align-items:center;gap:8px}
+.bz-cinema--midnight .f-date-row .f-input{min-width:0}
+.bz-cinema--midnight .f-date-row .j-st-date-date{flex:1 1 150px}
+.bz-cinema--midnight .f-date-row .j-st-date-time{flex:0 0 96px}
+/* 真机宿主给裸 date/time input 套白盒（input[type='date'] 的 (0,1,1) 压过单类）——
+   双类提权把午夜场纸面/暗场钉住；图标回原生右端，暗场反色 */
+.bz-cinema--midnight input.f-input.f-input[type="date"],
+.bz-cinema--midnight input.f-input.f-input[type="time"]{
+  background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--bz-radius-sm);
+  font-family:inherit;font-size:12.5px;padding:7px 11px;height:auto;min-height:0;box-shadow:none;
+}
+.bz-cinema--midnight input.f-input.f-input[type="date"]:focus,
+.bz-cinema--midnight input.f-input.f-input[type="time"]:focus{border-color:var(--gold);box-shadow:0 0 0 2px #c9992f22}
+.bz-cinema--midnight input.f-input.f-input[type="date"]::-webkit-calendar-picker-indicator,
+.bz-cinema--midnight input.f-input.f-input[type="time"]::-webkit-calendar-picker-indicator{
+  position:static;left:auto;right:auto;opacity:.72;cursor:pointer;
+}
+.theme-dark .bz-cinema--midnight input.f-input.f-input[type="date"],
+.theme-dark .bz-cinema--midnight input.f-input.f-input[type="time"]{color-scheme:dark}
+.theme-dark .bz-cinema--midnight input.f-input.f-input[type="date"]::-webkit-calendar-picker-indicator,
+.theme-dark .bz-cinema--midnight input.f-input.f-input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(.82)}
+.bz-cinema--midnight .f-date-meta{font-size:10.5px;line-height:1.55;color:var(--ink-3);margin-top:5px}
+.bz-cinema--midnight .f-date-meta:empty{display:none}
+.bz-cinema--midnight .f-date-err{font-size:10.5px;line-height:1.55;color:var(--bz-danger);margin-top:4px}
+.bz-cinema--midnight .f-date-err:empty{display:none}
 .bz-cinema--midnight .f-choice{display:flex;flex-wrap:wrap;gap:6px}
 .bz-cinema--midnight .f-choice-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:none;border-radius:99px;padding:5px var(--bz-space-md);font-size:11.5px;color:var(--ink-2);cursor:pointer;font-family:inherit}
 .bz-cinema--midnight .f-choice-btn .dot{width:6px;height:6px;border-radius:50%}

@@ -88,9 +88,9 @@ const STAT_ICON_SHIELD =
 
 /** 统计卡：打赏 + 赞助人（去掉 bz-reader 的高级用户那颗）
  *  数字固定写死、不读在线 stats（2026-11-19 用户要求）：随版本发版冻结，
- *  每次发版由发版流程更新这两个常量。当前 = v1.44.9（打赏 6 / 赞助人 28）。 */
-const PIN_REWARD = 6;
-const PIN_PATRONS = 28;
+ *  每次发版由发版流程更新这两个常量。当前 = v1.44.10（打赏 7 / 赞助人 41）。 */
+const PIN_REWARD = 7;
+const PIN_PATRONS = 41;
 function statsHtml(_data: BzrData | null): string {
   const reward = PIN_REWARD.toLocaleString();
   const patrons = PIN_PATRONS.toLocaleString();

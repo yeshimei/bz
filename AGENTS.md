@@ -1,5 +1,7 @@
 # bz —— 干活约定
 
+> 通用开发与**安全保密**规矩见 `D:\Obsidian\skills\_shared\plugin-dev-rules.md` 第 7 节。
+
 Obsidian 插件。域 = `src/<域>/`，`core` 是共享层。中文输出。
 
 ## 动手之前：先读，再说，等回话

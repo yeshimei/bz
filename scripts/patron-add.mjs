@@ -18,6 +18,7 @@
  *   --amount <金额|patron>  必填；数字 = 微信赞赏码收到的元数，patron = 赞助商店那条路
  *   --date <YYYY-MM-DD> 省略取今天
  *   --message <留言>    可省略；最长 120 字，换行压成空格
+ *   --custom-name <名字> 可省略；他定制专属激活码时指定的署名（≠ 微信/QQ 查到的昵称）
  *   --remove            改成删一条（按 --name 精确匹配，同名多条再给 --date），不用 --amount
  *   --no-push           只提交，不推送
  *   --dry-run           只打印将写入的那条，不改文件、不提交
@@ -82,6 +83,7 @@ function entryLine(p) {
     `"amount": ${JSON.stringify(p.amount)}`,
     `"date": ${JSON.stringify(p.date)}`,
   ];
+  if (p.customName) parts.push(`"customName": ${JSON.stringify(p.customName)}`);
   if (p.message) parts.push(`"message": ${JSON.stringify(p.message)}`);
   return `    { ${parts.join(', ')} }`;
 }
@@ -168,9 +170,14 @@ const date = dateRaw.replace(/\//g, '-');
 if (!validDate(date)) die(`--date 不是合法日期：${dateRaw}`);
 
 const message = cleanText(value('--message'), MAX_MESSAGE);
+/* 定制名：他自己起的、写进专属激活码署名里的那个名字（≠ 查到的微信/QQ 昵称）。
+   同一个人可以既有 nickname（名单显示用）又有 customName（码上写的那串），
+   两个名字性质不同，别揉进一个字段。 */
+const customName = cleanText(value('--custom-name'), MAX_NAME);
 
 const doc = readDoc();
 const entry = { name, amount, date };
+if (customName) entry.customName = customName;
 if (message) entry.message = message;
 
 // 插到「第一条不比它新」的前面：时间倒序，同一天新记的排最前

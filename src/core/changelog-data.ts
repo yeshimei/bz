@@ -63,17 +63,29 @@ export function releaseEntryCount(release: ChangelogRelease): number {
  */
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    version: '1.44.10',
+    date: '2026-12-08',
+    // 条目与 docs/note-v1.44.10.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）
+    added: [
+      { domain: '备忘录', text: '自定义场景可以选颜色和内置图标，场景按名字自动分色，一眼就能分清。', issue: 3 },
+      { domain: '影院', text: '标记「在看」「已看」时可以自选日期和时刻，未来的时间会被拦下。', qq: 'https://pd.qq.com/s/dfia0cxu0c', qqLabel: '交流群反馈' },
+    ],
+    fixed: [
+      { domain: '设置', text: 'iPhone 上设置面板的凭据输入框可以直接点「粘贴」，不用再长按等菜单。', qq: 'https://pd.qq.com/s/bfqcnadoxd', qqLabel: 'QQ 频道反馈' },
+    ],
+  },
+  {
     version: '1.44.9',
     date: '2026-12-02',
     // 条目与 docs/note-v1.44.9.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）
     added: [
       { domain: '首页', text: '新增「记账本」。' },
       { domain: '首页', text: '新增「读书」。' },
-      { domain: '剪藏本', text: '自动摘要可以关掉 AI 标题改名，剪藏的原文件名不再被换掉。', qq: 'https://pd.qq.com/s/ccfj31f75e' },
+      { domain: '剪藏本', text: '自动摘要可以关掉 AI 标题改名，剪藏的原文件名不再被换掉。', qq: 'https://pd.qq.com/s/ccfj31f75e', qqLabel: '交流群反馈' },
     ],
     fixed: [
-      { domain: '设置', text: '从 Obsidian 设置页点进 bz 设置面板，移动端的输入框不再失效。', qq: 'https://pd.qq.com/s/Nefq0b1f1r' },
-      { domain: '剪藏本', text: '删掉的资讯条目不会再被下一轮抓取拉回来。', qq: 'https://pd.qq.com/s/N5yi39b0dr' },
+      { domain: '设置', text: '从 Obsidian 设置页点进 bz 设置面板，移动端的输入框不再失效。', qq: 'https://pd.qq.com/s/Nefq0b1f1r', qqLabel: '交流群反馈' },
+      { domain: '剪藏本', text: '删掉的资讯条目不会再被下一轮抓取拉回来。', qq: 'https://pd.qq.com/s/N5yi39b0dr', qqLabel: '交流群反馈' },
     ],
     improved: [
       { domain: '首页', text: '首页「复习」改为指向独立的 bz review 插件。' },

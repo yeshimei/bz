@@ -315,7 +315,10 @@ const NOTE_SEC_MAP = {
  *  其余一律回落「QQ 频道」——链接文字不放任意文本进去。 */
 const NOTE_LINK_RE = /\s*\[([^\]]+)\]\(([^)]+)\)\s*$/;
 /** 角标可用的来源文字（2026-11-23 用户要求：地址仍指频道帖，标题写真实来源） */
-const QQ_LABELS = ['QQ 频道', 'QQ 交流群', 'QQ 好友', 'B 站私信', 'B 站评论区'];
+const QQ_LABELS = [
+  'QQ 频道', 'QQ 交流群', 'QQ 好友', 'B 站私信', 'B 站评论区',
+  '交流群反馈', 'QQ 频道反馈', 'QQ 好友反馈', 'B 站私信反馈', 'B 站评论区反馈',
+];
 const DEFAULT_QQ_LABEL = 'QQ 频道';
 function stripNoteLinks(raw) {
   let text = String(raw || '').trim();
