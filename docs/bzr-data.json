@@ -1537,6 +1537,108 @@
           }
         }
       ]
+    },
+    {
+      "theme": "入口与停靠",
+      "color": "#6E56CF",
+      "order": 8,
+      "items": [
+        {
+          "plugin": "home",
+          "title": "11 种形态全部落地：浮窗、左右栏、标签页、底栏、灵动岛、贴边、图标区、状态栏、页眉",
+          "state": "done",
+          "src": "builtin",
+          "fb": {
+            "kind": "qq",
+            "label": "0.0.8",
+            "href": ""
+          }
+        },
+        {
+          "plugin": "home",
+          "title": "多副本：每份副本独立保存形态、入口显隐与浮窗位置",
+          "state": "done",
+          "src": "builtin",
+          "fb": {
+            "kind": "qq",
+            "label": "0.0.8",
+            "href": ""
+          }
+        },
+        {
+          "plugin": "home",
+          "title": "入口分组：把长清单一键折叠成几段",
+          "state": "doing",
+          "src": "builtin",
+          "fb": {
+            "kind": "qq",
+            "label": "探索",
+            "href": ""
+          }
+        },
+        {
+          "plugin": "home",
+          "title": "面板内快捷搜索：只按名字过滤之外，也能搜命令和文件",
+          "state": "plan",
+          "src": "builtin",
+          "fb": {
+            "kind": "qq",
+            "label": "探索",
+            "href": ""
+          }
+        }
+      ]
+    },
+    {
+      "theme": "更新与反馈",
+      "color": "#0f9d8a",
+      "order": 9,
+      "items": [
+        {
+          "plugin": "home",
+          "title": "启动后台查一次新版本，有更新在面板顶部提示，可忽略这一版",
+          "state": "done",
+          "src": "builtin",
+          "fb": {
+            "kind": "qq",
+            "label": "0.1.1",
+            "href": ""
+          }
+        },
+        {
+          "plugin": "home",
+          "title": "关于、更新日志、路线图、支持者名单都收进设置页，不再另外弹窗",
+          "state": "done",
+          "src": "builtin",
+          "fb": {
+            "kind": "qq",
+            "label": "0.1.1",
+            "href": ""
+          }
+        },
+        {
+          "plugin": "home",
+          "title": "中英双语界面，跟随 Obsidian 语言，也可以手动选",
+          "state": "done",
+          "src": "builtin",
+          "fb": {
+            "kind": "qq",
+            "label": "0.1.1",
+            "href": ""
+          }
+        },
+        {
+          "plugin": "home",
+          "title": "新插件发布时在入口面板里提醒一次",
+          "state": "done",
+          "src": "builtin",
+          "fb": {
+            "kind": "qq",
+            "label": "探索",
+            "href": ""
+          }
+        }
+      ]
     }
   ],
   "feedback": [
