@@ -69,14 +69,21 @@ export interface RoadmapTheme {
   items: RoadmapItem[];
 }
 
-/** 反馈来源：六条渠道，一一对应 skill 的判源口径（B 站评论与私信分开） */
+/** 反馈来源：内置渠道只是「有固定中文名」的那几条；2026-12-10 起来源不再设限，
+ *  任意小写短代号都收，渠道照 skill 的判源口径（B 站评论与私信分开）。
+ *  `(string & {})` 保住内置值的补全，同时允许以后新增渠道不改代码。 */
 export type FeedbackSource =
   | 'github-issue'
   | 'qq-group'
   | 'qq-channel'
   | 'qq-friend'
   | 'bili-comment'
-  | 'bili-dm';
+  | 'bili-dm'
+  | 'xhs-comment'
+  | (string & {});
+
+/** 来源代号：小写字母 / 数字 / 连字符，1–20 位，首尾不能是连字符 */
+const FEEDBACK_SOURCE_RE = /^[a-z0-9](?:[a-z0-9-]{0,18}[a-z0-9])?$/;
 
 /** 反馈五态：采纳 / 否决 / 不成立 / 已完成 / 进行中 */
 export type FeedbackState = 'accepted' | 'rejected' | 'invalid' | 'done' | 'doing';
@@ -85,6 +92,8 @@ export type FeedbackState = 'accepted' | 'rejected' | 'invalid' | 'done' | 'doin
 export interface BzrFeedback {
   id: string;
   source: FeedbackSource;
+  /** 非内置渠道的显示名（如「抖音评论区」）；内置渠道优先用代码里的固定文案 */
+  sourceLabel?: string;
   summary: string;
   title: string;
   desc: string;
@@ -275,13 +284,15 @@ function feedback(raw: unknown): RoadmapFeedback | null {
   return { kind: o.kind, label: clean(o.label, 40), href, ...(n ? { n } : {}) };
 }
 
-const FEEDBACK_SOURCES = new Set<FeedbackSource>([
-  'github-issue', 'qq-group', 'qq-channel', 'qq-friend', 'bili-comment', 'bili-dm',
-]);
 const FEEDBACK_STATES = new Set<FeedbackState>([
   'accepted', 'rejected', 'invalid', 'done', 'doing',
 ]);
 const FEEDBACK_KEYS = ['bug', 'feature'] as const;
+
+/** 来源只校验形状，不查白名单：以后新增渠道只写数据，不用改插件 */
+function isFeedbackSource(raw: unknown): raw is FeedbackSource {
+  return typeof raw === 'string' && FEEDBACK_SOURCE_RE.test(raw);
+}
 
 /** state 显式值优先；老数据没 state 时按 doneAt / rejectedAt 推导 */
 function feedbackState(o: Record<string, unknown>, doneAt: string, rejectedAt: string): FeedbackState {
@@ -315,7 +326,7 @@ function feedbackEntry(raw: unknown): BzrFeedback | null {
   if (!raw || typeof raw !== 'object') return null;
   const o = raw as Record<string, unknown>;
   if (typeof o.id !== 'string' || !clean(o.id, 60)) return null;
-  if (typeof o.source !== 'string' || !FEEDBACK_SOURCES.has(o.source as FeedbackSource)) return null;
+  if (!isFeedbackSource(o.source)) return null;
   if (typeof o.summary !== 'string' || !clean(o.summary)) return null;
   if (typeof o.title !== 'string' || !clean(o.title)) return null;
   const submittedAt = typeof o.submittedAt === 'string' && isFeedbackDate(o.submittedAt) ? o.submittedAt : '';
@@ -324,7 +335,8 @@ function feedbackEntry(raw: unknown): BzrFeedback | null {
   const rejectedAt = typeof o.rejectedAt === 'string' && isFeedbackDate(o.rejectedAt) ? o.rejectedAt : '';
   return {
     id: clean(o.id, 60),
-    source: o.source as FeedbackSource,
+    source: o.source,
+    sourceLabel: typeof o.sourceLabel === 'string' ? clean(o.sourceLabel, 20) : '',
     summary: clean(o.summary, 80),
     title: clean(o.title, MAX_TEXT),
     desc: typeof o.desc === 'string' ? clean(o.desc, MAX_TEXT) : '',
