@@ -1,11 +1,17 @@
 /* ==================== 番茄钟域样式（src/pomodoro/styles.css） ==================== */
 /* ==================== 番茄钟状态栏（pomodoro，ticket 60 收敛：原注入样式，逐字搬运） ==================== */
-    .pomodoro-statusbar { display: inline-flex; align-items: center; gap: var(--bz-space-xs); cursor: pointer; padding: 2px var(--bz-space-xs); border-radius: var(--radius-s, var(--bz-radius-xs)); transition: background-color var(--bz-dur-fast) ease, opacity var(--bz-dur-fast) ease; }@media (hover: hover) {
+    /* 对齐口径（2026-12-10 反馈「番茄钟图标在状态栏没对齐」）：padding 让回宿主
+       .status-bar-item，自身不再额外撑 8px；空闲态文本是空的，empty 时整块收起
+       不占 gap，图标就落在与 Obsidian 原生状态栏图标同一个 24px 格子里。 */
+    .pomodoro-statusbar { display: inline-flex; align-items: center; gap: var(--bz-space-xs); cursor: pointer; padding: 0; border-radius: var(--radius-s, var(--bz-radius-xs)); transition: background-color var(--bz-dur-fast) ease, opacity var(--bz-dur-fast) ease; }@media (hover: hover) {
 
     .pomodoro-statusbar:hover { background: var(--background-modifier-hover); color: var(--text-normal); } /* 悬停/可点反馈，对齐组件库交互基线 */
     .pomodoro-statusbar-idle:hover { opacity: 0.75; }
 } /* 空闲灰态悬停抬亮 */
     .pomodoro-statusbar .pomodoro-statusbar-icon { display: inline-flex; align-items: center; }
+    /* 图标尺寸不覆盖：.status-bar-item 的 .svg-icon 吃宿主 --icon-size（桌面 16 / 触屏档随平台），
+       与旁边原生状态栏图标同档；这里只管容器居中，钉死数值反而会在移动端/主题下不同步。 */
+    .pomodoro-statusbar .pomodoro-statusbar-text:empty { display: none; }
     .pomodoro-statusbar-idle { opacity: 0.45; }
     /* x6：暂停态与空闲态视觉区分（暂停显示「已暂停」标签；醒目标识，非空闲灰态） */
     .pomodoro-statusbar-paused { opacity: 1; color: var(--text-warning, var(--text-normal)); }

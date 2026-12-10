@@ -145,20 +145,30 @@
    V6（2026-09-11）：**桌面端时间线整体降一档字号**（正文 14.5→13.5、时间戳 12.5→11、
    点评 12.5→11.5、域徽 10.5→10），行距 11px→9px、圆点 top 20→17 随字号重锚；
    移动端字号由 @container 块另行覆盖（那套本来就更大），不受影响。 */
-.bz-home-flow { min-height: 0; overflow-y: auto; background: var(--h-card); border: 1px solid var(--h-line); border-radius: var(--bz-radius-md); padding: 6px 14px var(--bz-space-sm) 10px; }
+/* overflow-x:hidden 是兜底：条目里出现不可断的长串（英文书名 / 路径）时宁可折行，
+   也别横向撑出卡片被圆角切掉（2026-12-10 用户反馈「来源文字被挤住，超出卡片就切掉了」）。
+   注意**不能**在这里开 container-type：面板本身是容器，移动档 @container (max-width:768px)
+   一旦看到这个更近的容器，就会把「三栏里的窄列」误判成手机版（字号整档变 1.5 倍）。 */
+.bz-home-flow { min-height: 0; overflow-x: hidden; overflow-y: auto; background: var(--h-card); border: 1px solid var(--h-line); border-radius: var(--bz-radius-md); padding: 6px 14px var(--bz-space-sm) 10px; }
 .bz-home-timeline { position: relative; }
 .bz-home-timeline::before { content: ""; position: absolute; left: 9px; top: 14px; bottom: 10px; border-left: 2px dashed var(--h-line); }
-.bz-home-ev { display: flex; gap: var(--bz-space-lg); position: relative; padding: 9px 0 9px var(--bz-space-xl); }
+/* 时刻列与左侧轨道缩进按列宽自适应（clamp 的百分比相对 .bz-home-flow）：
+   234px 窄列里不再被 42px 时刻列 + 24px 缩进 + 16px gap 吃掉一半正文宽度。 */
+.bz-home-ev { display: flex; gap: clamp(10px, 4%, var(--bz-space-lg)); position: relative; padding: 9px 0 9px clamp(22px, 9%, var(--bz-space-xl)); }
 .bz-home-ev::before { content: ""; position: absolute; left: 6px; top: 17px; width: 8px; height: 8px; border-radius: 50%; background: var(--h-ok); box-shadow: 0 0 0 2.5px var(--h-card), 0 0 0 3.5px var(--h-line); } /* 圆心 10px = 虚线中线（left 9 + 1），白环+描边压住虚线（V4） */
 .bz-home-ev--warn::before { background: var(--h-amber); }
-.bz-home-ev-tm { font-family: var(--h-mono); font-size: 11px; color: var(--h-dim); width: 42px; flex: none; padding-top: 2px; }
+/* padding-top 5px 不是装饰：11px 等宽数字的字形在 1.6 行框里偏上约 3px，
+   只给 2px 时「00:00」会比轨道圆点/正文首行高一截（2026-12-10 用户指出「没对齐」）；
+   5px 让数字中线落到圆点圆心（top 17 + 4）与正文首行中线。
+   下限 34px：Cascadia Code 11px 的「00:00」约 33px，32px 会溢出 1px 到 gap。 */
+.bz-home-ev-tm { font-family: var(--h-mono); font-size: 11px; color: var(--h-dim); width: clamp(34px, 11%, 42px); flex: none; padding-top: 5px; }
 .bz-home-ev-bd { flex: 1; min-width: 0; }
-.bz-home-ev-tx { font-size: 13.5px; line-height: 1.6; }
+.bz-home-ev-tx { font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
 .bz-home-ev-dm { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: #fff; padding: 1px var(--bz-space-sm); border-radius: var(--bz-radius-sm); margin-right: var(--bz-space-sm); vertical-align: 1.5px; }
 .bz-home-ev-dm .bz-ic { width: 10px; height: 10px; }
-.bz-home-ev-note { margin-top: 5px; font-size: 11.5px; color: var(--h-ai); line-height: 1.55; }
+.bz-home-ev-note { margin-top: 5px; font-size: 11.5px; color: var(--h-ai); line-height: 1.55; overflow-wrap: anywhere; }
 .bz-home-ev-note::before { content: "✦ "; }
-.bz-home-flow-empty { padding: 24px 6px; font-size: 12.5px; color: var(--h-dim); line-height: 2; }
+.bz-home-flow-empty { padding: 24px 6px 24px 16px; font-size: 12.5px; color: var(--h-dim); line-height: 1.85; overflow-wrap: anywhere; }
 .bz-home-flow-empty b { color: var(--h-ink); }
 /* 失败位（func P3-1 三态之「失败」）：警示色与「加载/空」可区分，行级体量（不满列红卡） */
 .bz-home-flow-empty--fail { color: var(--h-red); }
@@ -235,7 +245,8 @@
   .bz-home-panel .bz-home-wk { width: 34px; font-size: 17.1px; }
   .bz-home-panel .bz-home-wk i { height: 26px; }
   .bz-home-sec-t { font-size: 16.5px; }
-  .bz-home-ev-tm { font-size: 18px; width: 58px; }
+  /* 移动档时刻字号 18px：5px 是按 11px 字形校的，这里要按 18px 重算（字形中线对齐圆点 top 17+4） */
+  .bz-home-ev-tm { font-size: 18px; width: 58px; padding-top: 2px; }
   .bz-home-ev-tx { font-size: 21.75px; }
   .bz-home-ev-dm { font-size: 15.75px; padding: 2px 10px; margin-right: 10px; }
   .bz-home-ev-note { font-size: 18px; }
