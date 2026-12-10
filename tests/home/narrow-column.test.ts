@@ -32,8 +32,8 @@ describe('时间线窄列排版（2026-12-10 反馈）', () => {
 
   it('空态样式：左缩进让开轨道虚线、行高收到 1.8 档、长串可断', () => {
     const css = repoCss();
-    // 左缩进是本次关键值（6px → 16px）：文字要离开 left:9px 的虚线轨道
-    expect(/\.bz-home-flow-empty \{[^}]*padding: 24px 6px 24px 16px/.test(css)).toBe(true);
+    // 左缩进是本次关键值（6 → 16 → 32px，作者看真机后要求加倍）：文字要离开 left:9px 的虚线轨道
+    expect(/\.bz-home-flow-empty \{[^}]*padding: 24px 12px 24px 32px/.test(css)).toBe(true);
     expect(/\.bz-home-flow-empty \{[^}]*line-height: 1\.85/.test(css)).toBe(true);
     expect(/\.bz-home-flow-empty \{[^}]*overflow-wrap: anywhere/.test(css)).toBe(true);
   });
