@@ -79,6 +79,11 @@ describe('首页时间线设置（issue 287）', () => {
     expect(DEFAULT_SETTINGS.homeTimelineRange).toBe('week');
   });
 
+  it('DEFAULT_SETTINGS：关闭动效默认关（动效保留，老用户升级观感不变）', async () => {
+    const { DEFAULT_SETTINGS } = await import('../../src/settings');
+    expect(DEFAULT_SETTINGS.homeDisableMotion).toBe(false);
+  });
+
   it('「已跳过」回归第四类（issue 305 / ADR-0132）：开关默认关、打开才显示', () => {
     expect(Object.keys(DEFAULT_TIMELINE_FILTER).sort()).toEqual(['notes', 'produce', 'progress', 'skipped']);
     expect(DEFAULT_TIMELINE_FILTER.skipped).toBe(false);

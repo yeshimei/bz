@@ -54,6 +54,7 @@ import { makeRiverShell } from './river-shell';
 import { loadHomeOrder, cachedHomeOrder } from './order';
 import {
   motionDaySwitch, motionPanelIn, motionPanelOut, motionRendered, motionWeekPop, repaintRiverSurface,
+  setHomeMotionDisabled,
 } from './motion';
 import {
   headDateText, panelFrameHtml, loadingEntriesHtml, loadingFlowHtml, loadingNextHtml, flowFailedHtml,
@@ -67,7 +68,7 @@ import {
  * 用户在设置面板里改完立刻再开首页就该生效，缓存一层就多一个不同步的机会。
  * 键缺失/类型不符一律回落默认值（旧 data.json 没有这些键，不能让首页崩）。
  */
-function readHomeSettings(): { filter: TimelineFilter; flow: FlowOpts; rangeDays: number; defaultDay: string; next: boolean } {
+function readHomeSettings(): { filter: TimelineFilter; flow: FlowOpts; rangeDays: number; defaultDay: string; next: boolean; motion: boolean } {
   const s = tryGetSettings() as Record<string, unknown>;
   const bool = (v: unknown, def: boolean): boolean => (typeof v === 'boolean' ? v : def);
   const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
@@ -94,6 +95,8 @@ function readHomeSettings(): { filter: TimelineFilter; flow: FlowOpts; rangeDays
     rangeDays: timelineRangeDays(range),
     defaultDay: str(s.homeDefaultDay) ?? 'today',
     next: bool(s.homeNextCards, true),
+    // 关闭动效默认关：键缺失/旧库 false → 保留现有观感；打开才停
+    motion: !bool(s.homeDisableMotion, false),
   };
 }
 
@@ -194,6 +197,8 @@ export function unmountPanelResize(): void {
 }
 
 export function createOverlay(app: any): void {
+  const homeSettings = readHomeSettings();
+  setHomeMotionDisabled(!homeSettings.motion); // 首开前先落总闸，renderAll 里的编排才认
   const overlay = document.createElement('div');
   overlay.className = 'bz-panel-overlay bz-home-overlay';
   overlay.innerHTML = panelFrameHtml();
@@ -374,6 +379,7 @@ export function showOverlay(): void {
   const overlay = H.currentOverlay;
   if (!overlay || H.overlayVisible) return;
   overlay.style.display = '';
+  setHomeMotionDisabled(!readHomeSettings().motion); // 重开现读：设置里改完关掉再开即生效
   topifyZ(overlay);
   H.overlayVisible = true;
   restoreScroll(overlay);

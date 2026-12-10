@@ -354,6 +354,9 @@ export default interface BzSettings {
   /** 🎨 内容首页外观占位（issue 246 同范式）：布局=活动河单卡，主题=米白单卡 */
   homeLayout: string;
   homeSkin: string;
+  /** 🎨 关闭首页动效（2026-12-10 小红书反馈：浮动效果看着晕）：默认关=保留动效，
+   *  打开后入场、视差、卡片倾斜与河道流动一起停，下次打开首页生效 */
+  homeDisableMotion: boolean;
   // ===== 首页时间线（issue 287，2026-09-11 用户点名六项；issue 288 拆组 + 去「已跳过」）=====
   /** 时间线字号档：compact 紧凑 / normal 标准 / loose 宽松（域 UI 在 .bz-home-panel 上挂 data-tl-size） */
   homeTimelineSize: string;
@@ -1324,6 +1327,8 @@ export const DEFAULT_SETTINGS: BzSettings = {
   encryptSkinTheme: 'steel',
   homeLayout: 'default',
   homeSkin: 'cream',
+  // 关闭首页动效默认关 = 老用户升级后观感不变，觉得晕的人自己打开
+  homeDisableMotion: false,
   // 首页时间线（issue 287/288）：默认 = 标准字号 / **本周**（能往回翻整周，用户 2026-09-11 拍板）/
   // 三类中前三类开 / 默认今天 / 显示时刻 / 预告卡开
   homeTimelineSize: 'normal',

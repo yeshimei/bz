@@ -562,10 +562,12 @@ export default class BzPlugin extends Plugin {
     // 附件搬移：文件右键菜单入口（md 笔记 →「搬移此笔记附件」，与命令同链路）
     ensureAttachFileMenu(this);
 
-    // ribbon 主入口：备忘录 + 日记本（diary = ADR-0115 回忆墙升格，命令直挂不启动即 init）
-    // 不走命令表，所以「用过 bz」的信号在这两处单独打（工具坞那颗在下面的状态栏回调里）
+    // ribbon 主入口：备忘录 + 日记本 + 内容首页（diary = ADR-0115 回忆墙升格，命令直挂不启动即 init）
+    // 不走命令表，所以「用过 bz」的信号在这几处单独打（工具坞那颗在下面的状态栏回调里）
+    // 2026-12-10：用户点名在功能区补一颗内容首页——排在原有两颗之后，不动既有主入口顺序
     this.addRibbonIcon('check-square', '备忘录', this.withNoteHook(() => openMemoPanel(this.app), 'bz-memo-open'));
     this.addRibbonIcon('notebook-pen', '日记本', this.withNoteHook(() => openDiary(getApp()), 'bz-diary-open'));
+    this.addRibbonIcon(DOMAIN_ICONS.home, '内容首页', this.withNoteHook(() => openHome(getApp()), 'bz-home-open'));
 
     // 番茄钟状态栏（ticket 29：常驻倒计时，点击打开弹窗）
     mountPomodoroStatusBar(this.addStatusBarItem(), this.app);

@@ -22,8 +22,46 @@ const E = {
 } as const;
 const STAG = 30;
 
-/** 评审模拟 RM（?rm=1）：直达终态。系统 RM 不拦演出（评审期口径，见文件头）。 */
+/** 用户设置的总闸（首页设置 → 外观 → 关闭动效）：关掉后所有编排直达终态。
+ *  与 ?rm=1 同一条 reduced() 判据，各出口不必各记一份。 */
+let motionDisabledByUser = false;
+
+/** 首页每次打开时按设置刷新总闸（默认 false = 保留动效） */
+export function setHomeMotionDisabled(disabled: boolean): void {
+  motionDisabledByUser = disabled;
+  if (typeof document === 'undefined') return;
+  if (!disabled) {
+    // 从「关」拨回「开」：重开时 render 可能走缓存快路、不重跑编排，这里把预告卡倾斜补挂回去
+    const panel = document.querySelector<HTMLElement>('.bz-home-panel');
+    if (panel) bindNextTilt(panel.querySelector<HTMLElement>('[data-home-next]'), panel.clientWidth <= 768);
+    return;
+  }
+  cancelPending(); // 已排队的入场/揭出立刻作废，避免关掉后还从半空里冒出来
+  for (const overlay of [...parallax.keys()]) stopParallax(overlay);
+  for (const [canvas, sparks] of [...sparkPools.entries()]) {
+    sparks.length = 0;
+    if (!sparks.length) sparkPools.delete(canvas);
+  }
+  // 已经挂上的卡片倾斜与光泽层一并安静下来（设置页开着、首页在下面时也立即停）
+  // 监听与数据集保留：重开恢复时只补视觉层，不重复挂 pointermove
+  document.querySelectorAll<HTMLElement>('.bz-home-panel .bz-hm-tilt').forEach((card) => {
+    card.classList.remove('bz-hm-tilt');
+    card.style.transform = '';
+    const glare = card.querySelector<HTMLElement>(':scope > .bz-hm-glare');
+    if (glare) glare.style.opacity = '0';
+  });
+  // 入场中被打断的彩点 / 周历弹跳也一并落回稳态，别停在半截动画上
+  document.querySelectorAll<HTMLElement>('.bz-home-panel .bz-hm-ign')
+    .forEach((el) => el.classList.remove('bz-hm-ign'));
+  document.querySelectorAll<HTMLElement>('.bz-home-panel .bz-hm-wkpop')
+    .forEach((el) => el.classList.remove('bz-hm-wkpop'));
+  document.querySelectorAll<HTMLElement>('.bz-home-panel .bz-hm-rv-base.bz-hm-flowing')
+    .forEach((base) => base.classList.remove('bz-hm-flowing'));
+}
+
+/** 评审模拟 RM（?rm=1）或用户关掉动效：直达终态。 */
 function reduced(): boolean {
+  if (motionDisabledByUser) return true;
   try { return typeof location !== 'undefined' && location.search.includes('rm=1'); }
   catch { return false; }
 }
@@ -84,6 +122,7 @@ function cancelAnimsBy(el: HTMLElement, ids: string[]): void {
 export function motionPanelIn(overlay: HTMLElement, reopen: boolean): void {
   const panel = overlay.querySelector<HTMLElement>('.bz-home-panel');
   if (!panel) return;
+  overlay.style.opacity = ''; // 关动效时退场走 waapi 终态，会把 opacity:0 钉在遮罩内联上
   panel.style.opacity = ''; panel.style.transform = ''; panel.style.filter = ''; // 清 RM 内联残留
   // 撤退场残留：上次退场的 fill:forwards 会把 opacity:0 钉在动画层（内联样式清不掉）——
   // 不撤则「关→再开」入场播完自移除后，面板重新落回钉住的透明（整屏不可见但可点）
@@ -143,7 +182,8 @@ export function motionRendered(overlay: HTMLElement, boot: boolean): void {
   bindNextTilt(next, narrow);
   if (!boot) {
     // 后台刷新（keepHome 落地等）：整屏不闪；河道静默补挂（innerHTML 重建会冲掉注入件）
-    if (flow) { const tl = flow.querySelector<HTMLElement>('.bz-home-timeline'); if (tl) ensureRiver(tl, false); }
+    // 关掉动效时不注入河道，留住 render 自带的静态虚线，避免一截实线一截空档
+    if (flow && !reduced()) { const tl = flow.querySelector<HTMLElement>('.bz-home-timeline'); if (tl) ensureRiver(tl, false); }
     return;
   }
   if (reduced()) return; // 评审模拟 RM：内容已由 render 直接落终态，零编排
@@ -471,7 +511,13 @@ function stopParallax(overlay: HTMLElement): void {
 /* ================= 明天预告卡：3D 倾斜 + 光泽（桌面） ================= */
 
 function bindTilt(card: HTMLElement): void {
-  if (card.dataset.hmTilt) return;
+  if (card.dataset.hmTilt) {
+    // 已绑过（关闭动效时只摘了视觉层）：别再挂一套监听，只把倾斜层补回来
+    card.classList.add('bz-hm-tilt');
+    const glare = card.querySelector<HTMLElement>(':scope > .bz-hm-glare');
+    if (glare) glare.style.opacity = '';
+    return;
+  }
   card.dataset.hmTilt = '1';
   card.classList.add('bz-hm-tilt');
   let rx = 0, ry = 0, trx = 0, tryy = 0, raf = 0;
@@ -479,6 +525,7 @@ function bindTilt(card: HTMLElement): void {
   glare.className = 'bz-hm-glare';
   card.appendChild(glare);
   const loop = (): void => {
+    if (reduced()) { card.style.transform = ''; raf = 0; return; } // 关掉动效：旧监听/旧帧一律落回平面
     rx += (trx - rx) * .14; ry += (tryy - ry) * .14;
     card.style.transform = (Math.abs(rx) > .02 || Math.abs(ry) > .02)
       ? `perspective(620px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)` : '';
@@ -486,6 +533,7 @@ function bindTilt(card: HTMLElement): void {
     else raf = 0;
   };
   card.addEventListener('pointermove', (e) => {
+    if (reduced()) return;
     const r = card.getBoundingClientRect();
     const mx = (e.clientX - r.left) / r.width - .5, my = (e.clientY - r.top) / r.height - .5;
     trx = -my * 4.5; tryy = mx * 5;
@@ -493,7 +541,10 @@ function bindTilt(card: HTMLElement): void {
     glare.style.setProperty('--gy', `${(my * 100 + 50).toFixed(1)}%`);
     if (!raf) raf = requestAnimationFrame(loop);
   });
-  card.addEventListener('pointerleave', () => { trx = 0; tryy = 0; if (!raf) raf = requestAnimationFrame(loop); });
+  card.addEventListener('pointerleave', () => {
+    if (reduced()) { card.style.transform = ''; return; }
+    trx = 0; tryy = 0; if (!raf) raf = requestAnimationFrame(loop);
+  });
 }
 
 /**
@@ -502,6 +553,7 @@ function bindTilt(card: HTMLElement): void {
  * 快路（引用相同 → 不重建），这层描线就永远缺着。显示后补一次，幂等：已画过的不再动。
  */
 export function repaintRiverSurface(overlay: HTMLElement): void {
+  if (reduced()) return; // 关闭动效：保留 render 自带的静态虚线
   const flow = overlay.querySelector<HTMLElement>('[data-home-flow]');
   const tl = flow?.querySelector<HTMLElement>('.bz-home-timeline');
   if (tl && !tl.classList.contains('has-river')) ensureRiver(tl, false);

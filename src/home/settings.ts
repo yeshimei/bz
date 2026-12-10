@@ -31,6 +31,12 @@ export function homeSettingsSchema(): SettingsSchema {
         rows: [
           { type: 'choiceCards', name: '面板布局', binding: { key: 'homeLayout' }, options: [{ value: 'default', label: '活动河', prevClass: 'bz-sp-prev-panel' }] },
           { type: 'choiceCards', name: '面板主题', binding: { key: 'homeSkin' }, layoutKey: 'homeLayout', options: [{ value: 'cream', label: '米白', layout: 'default', prevClass: 'bz-sp-prev-cream' }] },
+          {
+            type: 'toggle',
+            name: '关闭动效',
+            desc: '打开后停止入场与视差及卡片倾斜，下次打开首页生效',
+            binding: { key: 'homeDisableMotion' },
+          },
         ],
       },
       {

@@ -206,6 +206,14 @@ describe('bz 骨架冒烟', () => {
     });
   });
 
+  it('功能区第三颗「内容首页」已注册：图标与内容首页命令同源', async () => {
+    const plugin = await createPlugin(makeMockApp());
+
+    expect(plugin.ribbonIcons.map((i: any) => i.title)).toEqual(['备忘录', '日记本', '内容首页']);
+    expect(plugin.ribbonIcons[2].icon).toBe('layout-grid');
+    expect(typeof plugin.ribbonIcons[2].callback).toBe('function');
+  });
+
   it('命令名统一（f3/f7/t1/t2，id 不动）与重复图标去重（f7）', async () => {
     await createPlugin(makeMockApp());
     const byId = (id: string) => registeredCommands.find((c: any) => c.id === id)!;
