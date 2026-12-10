@@ -20,6 +20,7 @@ import { tryGetSettings, getSettings, saveSettings, panelSizePersist } from '../
 import { openFlowDialog } from '../core/flow-dialog';
 import type { SettingsSchema } from '../core/settings-schema';
 import { DOMAIN_ICONS } from '../core/domain-icons';
+import { REVIEW_DOMAIN_RETIRED } from '../core/retired-domains';
 import { renderPanelSchema, closeAllSelectMenus, refreshGroupCounts } from './renderer';
 import { notice, notifyActionError, notifySaveError } from '../core/notice';
 import { getApp } from '../core/app';
@@ -187,8 +188,10 @@ const schemaLoaders: Record<string, () => Promise<SettingsSchema>> = {
 
 /** 域清单（图标 = core/domain-icons 单一事实源，与命令面板/内容首页同源——enh-sweep-a 收敛；
  *  描述只写功能语义，不带「新域/ADR」开发黑话；徽标运行时动态计算，见 badgeOf）。
- *  导出供回归测试断言（图标映射一致性/历史重复图标错开）。 */
-export const DOMAINS: DomainDef[] = [
+ *  导出供回归测试断言（图标映射一致性/历史重复图标错开）。
+ *  2026-12-11：复习计划整套由独立插件 bz review 接管——开关在 core/retired-domains，
+ *  关着时从本清单滤掉（设置页与导航一并撤下）；review 条目的 schemaLoader / 设置 schema 原样保留。 */
+const ALL_DOMAINS: DomainDef[] = [
   // 通用含通知组（2026-09-27 issue 479：通知页退役并回，撤销 2026-09-12 拆分）
   { id: 'global', name: '通用', icon: DOMAIN_ICONS.global, desc: '面板外观、通知与存储路径等跨域偏好', schemaLoader: schemaLoaders.general },
   // 2026-10-26：外部工具组（Python/ffmpeg/ffprobe）收进本页，描述补上「与外部工具」——
@@ -208,6 +211,7 @@ export const DOMAINS: DomainDef[] = [
   { id: 'bookshelf', name: '书库', icon: DOMAIN_ICONS.bookshelf, desc: '藏书封面墙、读书笔记与阅读报告', schemaLoader: schemaLoaders.bookshelf },
   // 游戏库（2026-09-17）：声明在书库之后（与首页入口同序：影院 → 书库 → 游戏库）
   { id: 'gameshelf', name: '游戏库', icon: DOMAIN_ICONS.gameshelf, desc: 'Steam 游戏库同步与统计', schemaLoader: schemaLoaders.gameshelf },
+  // 复习计划（review 域）：2026-12-11 起整套由独立插件 bz review 接管，导航与设置页撤下。
   { id: 'review', name: '复习计划', icon: DOMAIN_ICONS.review, desc: '间隔重复与做题', schemaLoader: schemaLoaders.review },
   { id: 'secondbrain', name: '第二大脑', icon: DOMAIN_ICONS.secondbrain, desc: '嵌入检索与对话', schemaLoader: schemaLoaders.secondbrain },
   { id: 'auto-summary', name: '自动摘要', icon: DOMAIN_ICONS['auto-summary'], desc: '剪藏自动摘要', noSettings: true },
@@ -220,10 +224,17 @@ export const DOMAINS: DomainDef[] = [
   { id: 'knowledge', name: '知识盒', icon: DOMAIN_ICONS.knowledge, desc: '文献录入、卡片与主题管理', schemaLoader: schemaLoaders.knowledge },
 ];
 
+/** 复习域退役时从导航滤掉（core/retired-domains 一处开关；恢复只改那里）。 */
+export const DOMAINS: DomainDef[] = REVIEW_DOMAIN_RETIRED
+  ? ALL_DOMAINS.filter((d) => d.id !== 'review')
+  : ALL_DOMAINS;
+
 /** 导航语义分组（拍板原型 P1：基础/记录/媒体与知识/工具 四组；不在表内的域归「其他」尾组）。
  *  id 口径 = DOMAINS 的 id（剪藏本在 DOMAINS 里叫 clipping）。导出供回归测试断言。
  *  2026-09-17：游戏库归「媒体与阅读」（此前不在表内 → 落「其他」尾组，用户点名要按语义归位）；
- *  2026-09-27（issue 479）：通知页退役并回通用，基础组只剩 通用/首页。 */
+ *  2026-09-27（issue 479）：通知页退役并回通用，基础组只剩 通用/首页。
+ *  2026-12-11 复习域退役：'review' 仍留在分组里——域被 DOMAINS 滤掉后不会显示，
+ *  开关恢复时无需再动这里。 */
 export const NAV_SECS: Array<{ title: string; ids: string[] }> = [
   { title: '基础', ids: ['global', 'home'] },
   { title: '智能', ids: ['ai', 'secondbrain'] },

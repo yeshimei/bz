@@ -342,7 +342,7 @@ describe('知识盒 UI（ADR-0112 三部）', () => {
     await vi.waitFor(() => expect(document.getElementById('bz-kb-preview-body')!.textContent).toContain('（无正文）'));
   });
 
-  it('部贰：卡片领域只认 domain（category 历史别名不再兜底）；复习中/未入复习', async () => {
+  it('部贰：卡片领域只认 domain（category 历史别名不再兜底）；复习状态不再展示', async () => {
     vault.files.set('卡片盒/A.md', cardMd({ title: 'A', domain: '生物', review: true }));
     vault.files.set('卡片盒/B.md', cardMd({ title: 'B', domain: '历史' }));
     vault.files.set('卡片盒/C.md', cardMd({ title: 'C', category: '旧别名' }));
@@ -350,8 +350,9 @@ describe('知识盒 UI（ADR-0112 三部）', () => {
     (document.querySelector('[data-part=z2]') as HTMLElement).click();
     await vi.waitFor(() => expect(document.querySelector('[data-kb-act=card-peek]')).toBeTruthy());
     expect(document.querySelectorAll('[data-kb-act=card-peek]').length).toBe(3);
-    expect(document.querySelector('.bz-kb-sc')!.textContent).toContain('复习中 · 到期由闹钟安排');
-    expect(document.querySelector('.bz-kb-sc')!.textContent).toContain('未入复习');
+    // 2026-12-11 复习域由独立插件 bz review 接管：卡片尾部不再显示「复习中 / 未入复习」
+    expect(document.querySelector('.bz-kb-sc')!.textContent).not.toContain('复习中');
+    expect(document.querySelector('.bz-kb-sc')!.textContent).not.toContain('未入复习');
     // domain 正常出字；只带 category 的卡落「未分类」（旧别名不再冒充领域）
     const sc = document.querySelector('.bz-kb-sc')!.textContent!;
     expect(sc).toContain('生物');

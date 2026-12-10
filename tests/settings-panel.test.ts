@@ -112,7 +112,7 @@ describe('设置面板（settings-panel）', () => {
     const deadline = Date.now() + 3000;
     for (;;) {
       const badges = [...popup.querySelectorAll('.bz-sp-nav-count')].map((b) => b.textContent);
-      if (Date.now() > deadline || (badges.length >= 18 && !badges.includes('·'))) break;
+      if (Date.now() > deadline || (badges.length >= 16 && !badges.includes('·'))) break;
       await vi.advanceTimersByTimeAsync(30);
     }
     // 徽标契约承接（ARCH-5）：逐域硬编码数字退役（issue 186/194/201/246/250/293/331/342/368
@@ -129,7 +129,7 @@ describe('设置面板（settings-panel）', () => {
     // 导航图标 = lucide（setIcon mock 记 data-icon；禁止 emoji）；按 data-sp-domain 契约定位
     //（ARCH-5：逐位下标断言退役，域清单插入/重排不再整段错位）
     const navIcons = [...popup.querySelectorAll('.bz-sp-nav-item .bz-sp-nav-ic')];
-    expect(navIcons.length).toBe(19); // issue 250 补密码本 → 18；issue 368 补游戏架 → 19；issue 446 补脸谱 → 20；issue 479 通知页退役 → 19；ADR-0235 补工具坞 → 20；ADR-0257 工具坞设置页整节退役 → 19
+    expect(navIcons.length).toBe(18); // 2026-12-11 复习域退役（19 → 18）；此前沿革见 git 历史
     const iconOf = (id: string) =>
       popup.querySelector(`.bz-sp-nav-item[data-sp-domain="${id}"] .bz-sp-nav-ic`)?.getAttribute('data-icon');
     expect(iconOf('global')).toBe('settings'); // 通用（issue 479：通知组并回，通知随通用渲染）
@@ -531,16 +531,18 @@ describe('设置面板（settings-panel）', () => {
     ui.cleanup();
   });
 
-  it('桌面端：点击域导航切换 → 内嵌渲染该域真实 schema', async () => {
+  it('桌面端：点击域导航切换 → 内嵌渲染该域真实 schema；复习计划已撤出导航', async () => {
     const ui = new SettingsPanelUI();
     ui.open();
     const popup = document.getElementById('bz-settings-panel-popup')!;
     await tick();
     const items = popup.querySelectorAll('.bz-sp-nav-item');
-    // 点击「复习计划」→ 内嵌渲染 review schema（检查提醒/做题家等分组）
-    const reviewItem = Array.from(items).find((el) => el.textContent?.includes('复习计划')) as HTMLElement;
-    expect(reviewItem).toBeTruthy();
-    reviewItem.click();
+    // 2026-12-11：复习域由独立插件 bz review 接管——导航里不再出现「复习计划」
+    expect(Array.from(items).some((el) => el.textContent?.includes('复习计划'))).toBe(false);
+    // 点击「知识盒」→ 内嵌渲染真实 schema（复习页撤下后仍要证明切换链路可用）
+    const kbItem = Array.from(items).find((el) => el.textContent?.includes('知识盒')) as HTMLElement;
+    expect(kbItem).toBeTruthy();
+    kbItem.click();
     await waitGroups(popup, 5);
     const groups = popup.querySelectorAll('.bz-sp-group');
     const paneHtml = popup.querySelector('.bz-sp-pane')!.innerHTML;
@@ -859,11 +861,11 @@ describe('设置面板（settings-panel）', () => {
       // 只数域项（.bz-sp-nav-item）——末尾「文档」组（手册/日志）非域，不得入域计数
       names = [...popup.querySelectorAll('.bz-sp-nav-item .bz-sp-nav-name')].map((b) => b.textContent);
       const badges = [...popup.querySelectorAll('.bz-sp-nav-count')].map((b) => b.textContent);
-      if (Date.now() > deadline0 || (names.length === 20 && !badges.includes('·'))) break;
+      if (Date.now() > deadline0 || (names.length === 19 && !badges.includes('·'))) break;
       await vi.advanceTimersByTimeAsync(30);
     }
     // 只看域名（nav-name），避免描述包含（如剪藏本「网页剪藏与聚合讯」）误判
-    expect(names).toHaveLength(19); // issue 250 补密码本 → 18；issue 368 补游戏架 → 19；issue 446 补脸谱 → 20；issue 479 通知页退役 → 19；ADR-0235 补工具坞 → 20；ADR-0257 工具坞设置页整节退役 → 19
+    expect(names).toHaveLength(18); // 2026-12-11 复习域退役（19 → 18）；此前沿革见 git 历史
     expect(names.slice(0, 2)).toEqual(['通用', '首页']); // 基础组：通用 → 首页（issue 479 通知页退役并回通用）
     // 无设置域（聚合讯/阅读报告/自动摘要/附件搬移）一律不出现；小橘陪伴猫有 schema（issue 194 转可见）
     for (const n of ['聚合讯', '阅读报告', '做题家', '自动摘要', '附件搬移']) {
@@ -904,11 +906,11 @@ describe('设置面板（settings-panel）', () => {
     for (;;) {
       // 只数域项（.bz-sp-mob-item）——末尾「文档」组（手册/日志）非域，不得入域计数
       names = [...popup.querySelectorAll('.bz-sp-mob-item .bz-sp-mob-name')].map((b) => b.textContent);
-      if (Date.now() > deadline0 || names.length === 20) break;
+      if (Date.now() > deadline0 || names.length === 19) break;
       await vi.advanceTimersByTimeAsync(30);
     }
     // 只看域名（mob-name），避免描述包含误判
-    expect(names).toHaveLength(19); // issue 368 补游戏架 → 19；issue 446 补脸谱 → 20；issue 479 通知页退役 → 19；ADR-0235 补工具坞 → 20；ADR-0257 工具坞设置页整节退役 → 19
+    expect(names).toHaveLength(18); // 2026-12-11 复习域退役（19 → 18）；此前沿革见 git 历史
     expect(names.slice(0, 2)).toEqual(['通用', '首页']); // 基础组：通用 → 首页（issue 479 通知页退役并回通用）
     expect(names).not.toContain('聚合讯');
     expect(names).toContain('小橘陪伴猫'); // 有 schema，issue 194 转可见
@@ -965,7 +967,7 @@ describe('设置面板（settings-panel）', () => {
     expect(popup.textContent).not.toMatch(EMOJI_RE);
     // 无设置项的域不在列表显示（用户拍板）；issue 194 小橘陪伴猫转可见 → 15
     // 拍板 P1 补「设置」域 → 加载前列表 17；issue 250 补密码本 → 18；ADR-0115 回忆墙并入日记本 → 17
-    expect(popup.querySelectorAll('.bz-sp-mob-item').length).toBe(19); // issue 368 补游戏架 → 19；issue 446 补脸谱 → 20；issue 479 通知页退役 → 19；ADR-0235 补工具坞 → 20；ADR-0257 工具坞设置页整节退役 → 19
+    expect(popup.querySelectorAll('.bz-sp-mob-item').length).toBe(18); // 2026-12-11 复习域退役（19 → 18）；此前沿革见 git 历史
     // 移动列表图标为 lucide（tile 内 svg 容器）
     const firstIc = popup.querySelector('.bz-sp-mob-item .bz-sp-mob-ic .bz-ic');
     expect(firstIc).toBeTruthy();

@@ -127,6 +127,7 @@ import {
 import { initUsage, trackCommand, disposeUsage } from './core/usage';
 import { probeReaderUsage } from './bookshelf/reader-usage';
 import { probeReviewUsage } from './bookshelf/review-usage';
+import { isRetiredReviewCommand, REVIEW_DOMAIN_RETIRED } from './core/retired-domains';
 
 /** 命令名统一前缀（2026-11-10 用户拍板，承接 GitHub issue #2）：
  *  所有 bz 命令的**显示名**以「bz · 」开头——命令面板搜「bz」一次列出全部 bz 命令；
@@ -533,6 +534,8 @@ export default class BzPlugin extends Plugin {
     for (const c of COMMANDS) {
       // 域开关（ADR-0254）：小橘关着时整组不注册——命令面板里连名字都不出现
       if (!this.smartcatDomainOn && isSmartcatCommand(c.id)) continue;
+      // 复习域已由独立插件 bz review 接管：整组不注册（命令表本身不动，开关见 core/retired-domains）
+      if (isRetiredReviewCommand(c.id)) continue;
       (this.app as any).commands.addCommand({
         id: c.id,
         name: cmdName(c.name),
@@ -651,8 +654,9 @@ export default class BzPlugin extends Plugin {
       ensureClipbookFileSync(this.app);
       // 第二大脑（2026-09-12 拍板）：启用开关退役 → 启动即无条件自动加载（原懒加载分支已删）
       ensureSecondBrainOnReady(this.app, () => this.unloaded);
-      // 复习计划：到期提醒开启时常驻（ticket 100——监听/染色/轮询统一启动；否则懒加载）；enableAutoNotify 缺省视为开
-      if (this.settings.enableAutoNotify !== false) void ensureReview(this.app);
+      // 复习计划：已由独立插件 bz review 接管（2026-12-11）——退役开关关着时不常驻启动，
+      // 文件树不染色、不轮询到期、不弹提醒。开关恢复后原逻辑照旧生效。
+      if (!REVIEW_DOMAIN_RETIRED && this.settings.enableAutoNotify !== false) void ensureReview(this.app);
       // 番茄钟：启动即恢复（load+recover，正在倒计时则后台继续/按设置自动弹窗）
       void ensurePomodoro(this.app);
       // 聚合讯自动抓取（issue 302 / ADR-0128）：启动延迟一拍后台抓一轮（间隔判定在 fetcher 内）

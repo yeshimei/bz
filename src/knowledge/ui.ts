@@ -29,6 +29,7 @@ import { uiResizable } from '../core/ui/resize';
 import { getKnowledgeBoxes } from '../core/knowledge-boxes';
 import { getLinkBridge, type LinkPreviewOutcome } from '../core/link-now';
 import { attachItemActions, openItemMenu, openItemSheet, resetItemMenuClickGuard, type ItemAction } from '../core/item-actions';
+import { REVIEW_DOMAIN_RETIRED } from '../core/retired-domains';
 import { longPress } from '../core/dom';
 import { trashNote } from '../core/note-trash';
 import { confirmDiscard, openFlowDialog } from '../core/flow-dialog';
@@ -334,6 +335,7 @@ interface CardEntry {
   path: string;
   title: string;
   domain: string;
+  /** 是否在 bz 复习计划里（2026-12-11 复习域退役，界面不再展示；字段保留待恢复） */
   review: boolean;
   created: number;
   /** 来源两键（2026-10-26 右键菜单「添加 / 删除来源」要按现状决定出哪一项） */
@@ -1868,7 +1870,7 @@ export class UIManager {
       }<span class="bz-kb-dom">${esc(
       c.domain
     )}</span></div>
-      <div class="bz-kb-tail"><span>${c.review ? '复习中 · 到期由闹钟安排' : '未入复习'}</span>${
+      <div class="bz-kb-tail">${REVIEW_DOMAIN_RETIRED ? '' : `<span>${c.review ? '复习中 · 到期由闹钟安排' : '未入复习'}</span>`}${
         n > 0 ? `<span class="bz-kb-refbadge" title="${esc(refBadgeTitle(n))}">被引 ${n}</span>` : ''
       }<button class="bz-kb-mt-openbtn" data-kb-act="mount-tree" data-path="${esc(c.path)}" title="以这张卡为主卡打开挂载树">看挂载树</button></div>
     </div>`;
