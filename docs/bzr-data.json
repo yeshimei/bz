@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-10",
   "changelog": [
   {
     "version": "1.8.0",
@@ -1172,8 +1172,178 @@
   ],
   "billChangelog": [
     {
-      "version": "0.0.1",
-      "date": "2026-11-29",
+      "version": "1.2.0",
+      "date": "2026-12-10",
+      "added": [
+        {
+          "domain": { "zh": "多平台导入", "en": "Multi-source import" },
+          "text": {
+            "zh": "英文表头、OFX / QFX 与自建来源都能导入，日期顺序、符号与分隔符可改。",
+            "en": "English headers, OFX / QFX and your own sources all import, with editable date order, sign and delimiter."
+          }
+        },
+        {
+          "domain": { "zh": "多币种", "en": "Currency" },
+          "text": {
+            "zh": "本位币可设，外币单独标币种、不混进合计。",
+            "en": "Set your ledger currency; foreign entries keep their currency and stay out of base totals."
+          }
+        },
+        {
+          "domain": { "zh": "退款挂接", "en": "Refunds" },
+          "text": {
+            "zh": "退款挂在原支出下面、父子成组，统计按净额，跨月会带出原支出。",
+            "en": "Refunds sit under the original expense as a group, stats count the net, and cross-month refunds carry the parent along."
+          }
+        },
+        {
+          "domain": { "zh": "待挂载区", "en": "Unmatched refunds" },
+          "text": {
+            "zh": "配不上的退款集中管理，一键挂接或撤销，0 元占位行单独成组。",
+            "en": "Unmatched refunds gather in one place with one-click link or unlink; zero-amount rows get their own group."
+          }
+        },
+        {
+          "domain": { "zh": "审核分组", "en": "Grouped review" },
+          "text": {
+            "zh": "按商户聚成卡片，一组一次确认，自动切到下一组。",
+            "en": "Rows group by merchant into cards: confirm a group at once and jump to the next."
+          }
+        },
+        {
+          "domain": { "zh": "转账拆卡", "en": "Transfers" },
+          "text": {
+            "zh": "转账、红包按对方拆卡，一张卡回答一次收支口径。",
+            "en": "Transfers and red packets split by counterparty, one card per accounting question."
+          }
+        },
+        {
+          "domain": { "zh": "商户词典", "en": "Dictionary" },
+          "text": {
+            "zh": "词典扩到 2865 条，新增 25 个二级分类。",
+            "en": "The merchant dictionary grows to 2,865 entries with 25 new subcategories."
+          }
+        },
+        {
+          "domain": { "zh": "半屏选择器", "en": "Category picker" },
+          "text": {
+            "zh": "审核、记一笔、详情、批量改分类共用一套半屏分类选择器。",
+            "en": "One half-sheet category picker shared by review, new entry, detail and bulk re-categorise."
+          }
+        },
+        {
+          "domain": { "zh": "导出双入口", "en": "Export scopes" },
+          "text": {
+            "zh": "当前视图与全库备份分开导出。",
+            "en": "Export the current view or a full backup separately."
+          }
+        },
+        {
+          "domain": { "zh": "AI 缓存管理", "en": "AI cache" },
+          "text": {
+            "zh": "按版本、模型、分类树失效，设置页可一键清空。",
+            "en": "Invalidates on version, model and category-tree changes, with one-click clearing in settings."
+          }
+        }
+      ],
+      "improved": [
+        {
+          "domain": { "zh": "设置页", "en": "Settings" },
+          "text": {
+            "zh": "折叠分组版式，来源、缓存与批次撤销集中管理。",
+            "en": "Collapsible groups bring sources, cache and batch undo together."
+          }
+        },
+        {
+          "domain": { "zh": "移动端", "en": "Mobile" },
+          "text": {
+            "zh": "顶栏单行双排、弹窗改底部抽屉、输入避让键盘。",
+            "en": "Two-row single-line header, bottom-sheet dialogs, inputs that dodge the keyboard."
+          }
+        },
+        {
+          "domain": { "zh": "滚动与性能", "en": "Scrolling and speed" },
+          "text": {
+            "zh": "折叠展开不跳顶，长列表滚到底加载，分片加内存缓存。",
+            "en": "No more jump-to-top on collapse, lists load as you scroll, and shards are cached in memory."
+          }
+        },
+        {
+          "domain": { "zh": "口径统一", "en": "Consistent numbers" },
+          "text": {
+            "zh": "首页、分析、深度分析与导出合计统一净退款与本位币口径。",
+            "en": "Home, analysis, deep analysis and export totals share the same net-refund and base-currency rules."
+          }
+        },
+        {
+          "domain": { "zh": "界面细节", "en": "Polish" },
+          "text": {
+            "zh": "概括页模块可单独关闭，公告改纸页样式。",
+            "en": "Home modules can be switched off and announcements use a paper-sheet layout."
+          }
+        }
+      ],
+      "fixed": [
+        {
+          "domain": { "zh": "支付宝 2026 导出", "en": "Alipay 2026" },
+          "text": {
+            "zh": "新版表头导致整份认不出，现在正常导入。",
+            "en": "The new 2026 headers made the whole file unreadable; it imports now."
+          }
+        },
+        {
+          "domain": { "zh": "退款配对", "en": "Refund pairing" },
+          "text": {
+            "zh": "交易关闭的原单不再被删，部分退款按已退金额挂回。",
+            "en": "Closed orders are no longer deleted and partial refunds link back by the refunded amount."
+          }
+        },
+        {
+          "domain": { "zh": "非收支行", "en": "Non-spending rows" },
+          "text": {
+            "zh": "0 元行不入账、理财归理财，「/」占位不再当备注。",
+            "en": "Zero-amount rows stay out, wealth products count as wealth, and '/' placeholders are not notes."
+          }
+        },
+        {
+          "domain": { "zh": "金额与日期", "en": "Amounts and dates" },
+          "text": {
+            "zh": "德式小数、千分位、尾部负号与月名日期都能读。",
+            "en": "Decimal commas, thousands separators, trailing negatives and month-name dates all parse."
+          }
+        },
+        {
+          "domain": { "zh": "数据安全", "en": "Data safety" },
+          "text": {
+            "zh": "原子写 .bak 回退，迁移中断可重试，清空连带清附件。",
+            "en": "Atomic writes keep a .bak fallback, interrupted migrations retry, and clearing wipes attachments too."
+          }
+        },
+        {
+          "domain": { "zh": "AI", "en": "AI" },
+          "text": {
+            "zh": "截图识别修日期与负数，停止生成真中断，自定义分类不再丢。",
+            "en": "Screenshot parsing fixes dates and negatives, stop-generation aborts for real, and custom categories survive."
+          }
+        }
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "date": "2026-12-01",
+      "fixed": [
+        {
+          "domain": { "zh": "授权", "en": "License" },
+          "text": {
+            "zh": "高级版激活码改为本插件专用，跨插件误用会被拒绝。",
+            "en": "Premium licence codes are now bound to this plugin; using them in other plugins is rejected."
+          }
+        }
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-11-30",
       "added": [
         {
           "domain": { "zh": "导入账单", "en": "Import" },
@@ -1190,10 +1360,10 @@
           }
         },
         {
-          "domain": { "zh": "三档审核", "en": "Three-way review" },
+          "domain": { "zh": "四档审核", "en": "Four-tier review" },
           "text": {
-            "zh": "每笔账只有采纳、合并、丢弃三种去处，AI 只给建议，点确认之前一个字都不写库。",
-            "en": "Every row is accepted, merged or dropped; AI only suggests, and nothing is written until you confirm."
+            "zh": "每笔账分绿黄橙红四档，AI 只给建议，点确认之前一个字都不写库。",
+            "en": "Every row falls into one of four tiers; AI only suggests and nothing is written until you confirm."
           }
         },
         {
@@ -1211,10 +1381,10 @@
           }
         },
         {
-          "domain": { "zh": "AI 可选", "en": "Optional AI" },
+          "domain": { "zh": "高级版", "en": "Premium" },
           "text": {
-            "zh": "认商户、读截图、回答账本问题都用自己填的 OpenAI 兼容接口；不开也全都能用，只是少了建议。",
-            "en": "Merchant recognition, screenshot reading and ledger questions use your own OpenAI-compatible endpoint — and everything still works without it."
+            "zh": "AI 认商户、截图记一笔与深度分析属高级版；记账、导入、账单与统计永久免费。",
+            "en": "Merchant AI, screenshot capture and deep analysis are premium; bookkeeping, import, ledger and stats stay free."
           }
         }
       ]
