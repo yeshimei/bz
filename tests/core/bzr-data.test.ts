@@ -176,7 +176,7 @@ describe('用户反馈：两组、两态、坏条目', () => {
   it('坏条目逐条丢掉；坏 href 置空而不是丢整条', () => {
     const d = withFeedback([{ key: 'bug', items: [
       { source: 'qq-group', summary: 's', title: 't', submittedAt: '2026-11-18' },
-      { id: 'x', source: 'weibo', summary: 's', title: 't', submittedAt: '2026-11-18' },
+      { id: 'x', source: 'Weibo 评论', summary: 's', title: 't', submittedAt: '2026-11-18' },
       { id: 'y', source: 'qq-friend', summary: 's', title: 't', submittedAt: '2026/11/18' },
       { id: 'z', source: 'qq-channel', summary: '', title: 't', submittedAt: '2026-11-18' },
       { id: 'ok', source: 'qq-group', summary: 's', title: 't', submittedAt: '2026-11-18', href: 'https://evil.example.com/' },
@@ -184,6 +184,31 @@ describe('用户反馈：两组、两态、坏条目', () => {
     const bug = d.feedback!.find((g) => g.key === 'bug')!;
     expect(bug.items.map((i) => i.id)).toEqual(['ok']);
     expect(bug.items[0]!.href).toBe('');
+  });
+});
+
+describe('反馈来源不再设限（2026-12-10）', () => {
+  const withFeedback = (feedback: unknown) => parseBzrData(doc({ feedback }));
+  const base = { summary: 's', title: 't', desc: '', href: '', submittedAt: '2026-12-10' };
+
+  it('内置的小红书评论区与自定义渠道都能解析，显示名原样保留', () => {
+    const d = withFeedback([{ key: 'feature', items: [
+      { id: 'xhs', source: 'xhs-comment', ...base },
+      { id: 'douyin', source: 'douyin-comment', sourceLabel: '抖音评论区', ...base },
+    ] }])!;
+    const items = d.feedback!.find((g) => g.key === 'feature')!.items;
+    expect(items.map((i) => i.source).sort()).toEqual(['douyin-comment', 'xhs-comment']);
+    expect(items.find((i) => i.id === 'douyin')!.sourceLabel).toBe('抖音评论区');
+  });
+
+  it('代号带空格 / 中文 / 大写 / 尾连字符的一律丢掉', () => {
+    const d = withFeedback([{ key: 'bug', items: [
+      { id: 'a', source: '抖音评论', ...base },
+      { id: 'b', source: 'XHS-comment', ...base },
+      { id: 'c', source: 'xhs comment', ...base },
+      { id: 'd', source: 'xhs-', ...base },
+    ] }])!;
+    expect(d.feedback!.find((g) => g.key === 'bug')!.items).toHaveLength(0);
   });
 });
 

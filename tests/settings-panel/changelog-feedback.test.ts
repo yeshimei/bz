@@ -57,4 +57,10 @@ describe('反馈卡片：插件归属、发布版本（核查结论已去掉）'
   it('作者回复摘要只给 QQ 帖子用，不进界面', () => {
     expect(feedbackItemHtml(item({ replyDigest: 'DIGEST-ONLY-TEXT' }))).not.toContain('DIGEST-ONLY-TEXT');
   });
+
+  it('来源：内置小红书用固定文案，自定义渠道用条目里的显示名', () => {
+    expect(feedbackItemHtml(item({ source: 'xhs-comment' }))).toContain('小红书评论区');
+    const custom = feedbackItemHtml(item({ source: 'douyin-comment', sourceLabel: '抖音评论区' }));
+    expect(custom).toContain('>抖音评论区<');
+  });
 });
