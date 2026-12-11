@@ -68,7 +68,7 @@ import {
  * 用户在设置面板里改完立刻再开首页就该生效，缓存一层就多一个不同步的机会。
  * 键缺失/类型不符一律回落默认值（旧 data.json 没有这些键，不能让首页崩）。
  */
-function readHomeSettings(): { filter: TimelineFilter; flow: FlowOpts; rangeDays: number; defaultDay: string; next: boolean; motion: boolean } {
+function readHomeSettings(): { filter: TimelineFilter; flow: FlowOpts; rangeDays: number; defaultDay: string; next: boolean; disableMotion: boolean } {
   const s = tryGetSettings() as Record<string, unknown>;
   const bool = (v: unknown, def: boolean): boolean => (typeof v === 'boolean' ? v : def);
   const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
@@ -96,7 +96,7 @@ function readHomeSettings(): { filter: TimelineFilter; flow: FlowOpts; rangeDays
     defaultDay: str(s.homeDefaultDay) ?? 'today',
     next: bool(s.homeNextCards, true),
     // 关闭动效默认关：键缺失/旧库 false → 保留现有观感；打开才停
-    motion: !bool(s.homeDisableMotion, false),
+    disableMotion: bool(s.homeDisableMotion, false),
   };
 }
 
@@ -198,7 +198,7 @@ export function unmountPanelResize(): void {
 
 export function createOverlay(app: any): void {
   const homeSettings = readHomeSettings();
-  setHomeMotionDisabled(!homeSettings.motion); // 首开前先落总闸，renderAll 里的编排才认
+  setHomeMotionDisabled(homeSettings.disableMotion); // 首开前先落总闸，renderAll 里的编排才认
   const overlay = document.createElement('div');
   overlay.className = 'bz-panel-overlay bz-home-overlay';
   overlay.innerHTML = panelFrameHtml();
@@ -379,7 +379,7 @@ export function showOverlay(): void {
   const overlay = H.currentOverlay;
   if (!overlay || H.overlayVisible) return;
   overlay.style.display = '';
-  setHomeMotionDisabled(!readHomeSettings().motion); // 重开现读：设置里改完关掉再开即生效
+  setHomeMotionDisabled(readHomeSettings().disableMotion); // 重开现读：设置里改完关掉再开即生效
   topifyZ(overlay);
   H.overlayVisible = true;
   restoreScroll(overlay);
@@ -493,6 +493,11 @@ function openDomain(id: string, app: any): void {
   runCommand(d.commandId, app, `「${d.name}」暂时不可用`);
 }
 
+/** 安装动效的三句固定文案（阶段文案只 externalStage 一份真值，这两句写死） */
+const STAGE_PREPARE = '准备安装…';
+const CAPTION_DONE = '已安装';
+const CAPTION_FAIL = '安装失败 · 点击重试';
+
 /** 正在安装的入口 id：连点 / 桌面行与移动瓦片同时点，只跑一趟 */
 const externalInstalling = new Set<string>();
 /** 安装中每一行该显示的那句阶段文案（重铺后要原样还回去，不能退回「准备安装…」） */
@@ -503,7 +508,7 @@ const externalStage = new Map<string, string>();
  * 重铺之后立刻按在装的 id 再打一遍，别让用户看到行在半路闪回「未安装 · 点击安装」。
  */
 function reapplyExternalMarks(): void {
-  for (const id of externalInstalling) markExternalNodes(id, 'installing', externalStage.get(id) || '准备安装…');
+  for (const id of externalInstalling) markExternalNodes(id, 'installing', externalStage.get(id) || STAGE_PREPARE);
 }
 
 
@@ -527,8 +532,8 @@ function markExternalNodes(id: string, phase: 'installing' | 'done' | 'fail', ca
     node.setAttribute('aria-busy', phase === 'installing' ? 'true' : 'false');
     const cap = node.querySelector<HTMLElement>('.bz-home-ect');
     if (!cap) continue;
-    if (phase === 'done') cap.textContent = '已安装';
-    else if (phase === 'fail') cap.textContent = '安装失败 · 点击重试';
+    if (phase === 'done') cap.textContent = CAPTION_DONE;
+    else if (phase === 'fail') cap.textContent = CAPTION_FAIL;
     else if (caption) cap.textContent = caption;
   }
 }
@@ -554,8 +559,8 @@ async function openExternalEntry(app: any, d: HomeDomain): Promise<void> {
   }
   if (externalInstalling.has(d.id)) return;
   externalInstalling.add(d.id);
-  externalStage.set(d.id, '准备安装…');
-  markExternalNodes(d.id, 'installing', '准备安装…');
+  externalStage.set(d.id, STAGE_PREPARE);
+  markExternalNodes(d.id, 'installing', STAGE_PREPARE);
   try {
     await ensurePluginFromLatest(app, spec, {
       onStage: (text) => {
@@ -903,9 +908,9 @@ function patchRowEl(el: HTMLElement, data: RiverData, dots: ReturnType<typeof bu
  * 阶段文案只有 externalStage 一份真值，已装 / 失败两句写死。
  */
 function externalCaptionOf(id: string, el: Element): string | null {
-  if (el.classList.contains('bz-home-entry--installing')) return externalStage.get(id) || '准备安装…';
-  if (el.classList.contains('bz-home-entry--done')) return '已安装';
-  if (el.classList.contains('bz-home-entry--fail')) return '安装失败 · 点击重试';
+  if (el.classList.contains('bz-home-entry--installing')) return externalStage.get(id) || STAGE_PREPARE;
+  if (el.classList.contains('bz-home-entry--done')) return CAPTION_DONE;
+  if (el.classList.contains('bz-home-entry--fail')) return CAPTION_FAIL;
   return null;
 }
 

@@ -31,9 +31,13 @@ export function openHome(app: App): void {
   // 用户在 bz home 里接了首页：这条路由直接转过去，bz 自己的壳不动
   // （开关是 bz home 激活卡上的，随时能关回去；读不到就照旧开 bz 首页）
   if (bzHomeTakesOver(app)) {
-    if (H.currentOverlay && H.overlayVisible) closeOverlay();
-    else openBzHome(app);
-    return;
+    if (H.currentOverlay && H.overlayVisible) {
+      closeOverlay();
+      return;
+    }
+    if (openBzHome(app)) return;
+    // 落到这里 = 对方的命令还没注册上（openBzHome 已给过提示）：
+    // 不把「打开内容首页」吞成什么都不发生，照旧开 bz 自己的首页。
   }
   if (H.currentOverlay) {
     if (H.overlayVisible) {

@@ -63,6 +63,18 @@ export function releaseEntryCount(release: ChangelogRelease): number {
  */
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    version: '1.44.11',
+    date: '2026-12-11',
+    // 条目与 docs/note-v1.44.11.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）
+    added: [
+      { domain: '首页', text: '新增「bz home」入口。' },
+      { domain: '首页', text: '设置里可以关掉入场动效、视差与卡片倾斜。' },
+    ],
+    fixed: [
+      { domain: '首页', text: '窄窗口下时间线的文字错位、时刻未对齐，状态栏番茄钟图标归位。', qq: 'https://pd.qq.com/s/dfia0cxu0c', qqLabel: '交流群反馈' },
+    ],
+  },
+  {
     version: '1.44.10',
     date: '2026-12-08',
     // 条目与 docs/note-v1.44.10.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）

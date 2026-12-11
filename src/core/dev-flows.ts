@@ -251,11 +251,6 @@ export function devFlows(): DevFlow[] {
             const maskEl = notePopup()?.parentElement;
             maskEl?.click();
             await waitUntil(() => !notePopup(), 3000, '日志窗关掉');
-            await waitUntil(
-              () => !document.querySelector('.bz-sup'),
-              800,
-              '没有叠「支持作者」提醒',
-            );
             await sleep(500);
           },
           hold: 2500,

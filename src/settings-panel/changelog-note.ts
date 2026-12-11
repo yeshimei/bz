@@ -89,7 +89,7 @@ const STAT_ICON_SHIELD =
  *  数字固定写死、不读在线 stats（2026-11-19 用户要求）：随版本发版冻结，
  *  每次发版由发版流程更新这两个常量。当前 = v1.44.10（打赏 7 / 赞助人 41）。 */
 const PIN_REWARD = 7;
-const PIN_PATRONS = 41;
+const PIN_PATRONS = 46;
 function statsHtml(_data: BzrData | null): string {
   const reward = PIN_REWARD.toLocaleString();
   const patrons = PIN_PATRONS.toLocaleString();
@@ -137,6 +137,8 @@ function roadmapPanelHtml(data: BzrData | null): string {
 }
 
 function feedbackSourceLabel(s: FeedbackSource, custom?: string): string {
+  // 内置渠道用代码里的固定文案；非内置渠道用数据里的 sourceLabel（再没有就退回代号）。
+  // 配色不必跟着改：styles.css 只给内置几条上色，未知代号落在 .bzs-chgn-fbsrc 的中性底。
   const map: Partial<Record<FeedbackSource, string>> = {
     'github-issue': U.fbSrcGithub, 'qq-group': U.fbSrcQqGroup, 'qq-channel': U.fbSrcQqChannel,
     'qq-friend': U.fbSrcQqFriend, 'bili-comment': U.fbSrcBiliComment, 'bili-dm': U.fbSrcBili,

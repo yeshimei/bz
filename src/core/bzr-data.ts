@@ -82,7 +82,7 @@ export type FeedbackSource =
   | 'xhs-comment'
   | (string & {});
 
-/** 来源代号：小写字母 / 数字 / 连字符，1–20 位，首尾不能是连字符 */
+/** 来源代号：小写字母 / 数字 / 连字符，1–20 位，首尾不能是连字符（`xhs-` 这种半截代号要拦掉） */
 const FEEDBACK_SOURCE_RE = /^[a-z0-9](?:[a-z0-9-]{0,18}[a-z0-9])?$/;
 
 /** 反馈五态：采纳 / 否决 / 不成立 / 已完成 / 进行中 */
@@ -333,10 +333,11 @@ function feedbackEntry(raw: unknown): BzrFeedback | null {
   if (!submittedAt) return null;
   const doneAt = typeof o.doneAt === 'string' && isFeedbackDate(o.doneAt) ? o.doneAt : '';
   const rejectedAt = typeof o.rejectedAt === 'string' && isFeedbackDate(o.rejectedAt) ? o.rejectedAt : '';
+  const sourceLabel = typeof o.sourceLabel === 'string' ? clean(o.sourceLabel, 20) : '';
   return {
     id: clean(o.id, 60),
     source: o.source,
-    sourceLabel: typeof o.sourceLabel === 'string' ? clean(o.sourceLabel, 20) : '',
+    ...(sourceLabel ? { sourceLabel } : {}),
     summary: clean(o.summary, 80),
     title: clean(o.title, MAX_TEXT),
     desc: typeof o.desc === 'string' ? clean(o.desc, MAX_TEXT) : '',

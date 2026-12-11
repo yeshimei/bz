@@ -98,9 +98,9 @@ function routeBoth(
     ['/bz-reader/releases/latest/download/manifest.json', reader],
     ['/bz-review/releases/latest/download/manifest.json', review],
     ['/bz-bill/releases/latest/download/manifest.json', bill],
-    // bz home 走 beta 预发布（/releases/download/beta/）：默认与 reader 走同一份最新清单，
+    // bz home 转正后走 latest（/releases/latest/download/）：与 reader 同一份最新清单，
     // 单独要测它时用 extra 覆盖（needle 精确到插件名，先命中先生效）
-    ['/bz-home/releases/download/beta/manifest.json', bzHome],
+    ['/bz-home/releases/latest/download/manifest.json', bzHome],
     ...extra,
   ]);
 }
@@ -379,7 +379,7 @@ describe('pluginDescOf', () => {
   });
 
   it('插件目录里现在是 reader + review + bill + bz home，顺序固定', () => {
-    // 2026-12-01 加 bz bill（记账本）；2026-12-11 加 bz home（首页入口面板，走 beta 预发布）
+    // 2026-12-01 加 bz bill（记账本）；2026-12-11 加 bz home（首页入口面板，走 latest）
     expect(PLUGIN_ENTRIES.map((e) => e.id)).toEqual(['bz-reader', 'bz-review', 'bz-bill', 'bz-home']);
     expect(PLUGIN_ENTRIES.map((e) => e.repoUrl)).toEqual([
       'https://github.com/yeshimei/bz-reader',

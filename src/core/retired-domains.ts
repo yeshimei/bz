@@ -7,8 +7,8 @@
  *   2. 设置导航（settings-panel/ui.ts）：不列「复习计划」页。
  * 启动常驻（文件树染色 / 到期轮询 / 通知）与首页旧数据回落另在 main.ts / home 两处同步停用。
  *
- * 恢复：把 REVIEW_DOMAIN_RETIRED 改回 false 即可（命令整组重新注册、设置页自动回列）；
- * 启动常驻与首页回落需要按各自注释把原逻辑放回。
+ * 恢复：把 REVIEW_DOMAIN_RETIRED 改回 false 即可——上面四处出口都读这一个开关，
+ * 命令整组重新注册、设置页自动回列，启动常驻与首页回落也一并回来，不用再动别处。
  */
 export const REVIEW_DOMAIN_RETIRED = true;
 

@@ -15,6 +15,7 @@
  */
 import type { App } from 'obsidian';
 import { notice } from './notice';
+import { BZ_HOME_SPEC, isPluginEnabled } from './reader-install';
 
 interface HandoffData {
   activation?: unknown;
@@ -25,31 +26,31 @@ interface PluginLike {
   getData?: () => HandoffData | null | undefined;
 }
 
+/** 只取 `plugins.plugins`（读对方 getData 用）；启用判定走 reader-install 的同一份判据 */
 interface PluginsLike {
-  enabledPlugins?: Set<string>;
   plugins?: Record<string, PluginLike | undefined>;
 }
 
-const BZ_HOME_ID = 'bz-home';
-/** bz home 的主面板命令（与它 registerCommands 里的 id 对应） */
-const BZ_HOME_OPEN = 'bz-home:open';
+/** bz home 的主面板命令：对方的命令 id 是 `<插件 id>:open`。
+ *  home/shared.ts 的域清单里也有一份同值字面量——那个文件是纯层（import 白名单只许
+ *  `core/ui/str` 与 `core/domain-icons`），不能反过来引这里，改对方 id 时两处一起改。 */
+const BZ_HOME_OPEN = `${BZ_HOME_SPEC.id}:open`;
 
 function pluginsOf(app: App): PluginsLike | null {
   return (app as unknown as { plugins?: PluginsLike })?.plugins ?? null;
 }
 
-/** 这个库里有 bz-home 且启用着 */
+/** 这个库里有 bz-home 且启用着（判据与其余配套插件同一份，见 reader-install 的 isPluginEnabled） */
 export function bzHomeEnabled(app: App): boolean {
-  return !!pluginsOf(app)?.enabledPlugins?.has?.(BZ_HOME_ID);
+  return isPluginEnabled(app, BZ_HOME_SPEC);
 }
 
 /** 首页该不该交给 bz home：启用 + 已激活 + 开关开着 */
 export function bzHomeTakesOver(app: App): boolean {
-  const plugins = pluginsOf(app);
-  if (!plugins?.enabledPlugins?.has?.(BZ_HOME_ID)) return false;
+  if (!bzHomeEnabled(app)) return false;
   let data: HandoffData | null | undefined;
   try {
-    data = plugins.plugins?.[BZ_HOME_ID]?.getData?.();
+    data = pluginsOf(app)?.plugins?.[BZ_HOME_SPEC.id]?.getData?.();
   } catch {
     // 对方 getData 抛错（data.json 坏了 / 版本不认识）：按「不接替」处理。
     // 这条路由是首页第一跳，不能因为别人的落盘问题把「打开首页」变成什么都不发生。
@@ -71,6 +72,8 @@ export function openBzHome(app: App): boolean {
     notice('bz home 已经接管首页，但它的命令还没就绪：稍等一秒再打开', 'warning');
     return false;
   }
-  void commands.executeCommandById?.(BZ_HOME_OPEN);
+  // 命令自己抛错不该冒到这一跳（入口已经切过去，用户再点一次就重开）；
+  // 返回值可能是 Promise，同步抛与 reject 都收掉。
+  void Promise.resolve(commands.executeCommandById?.(BZ_HOME_OPEN)).catch(() => {});
   return true;
 }

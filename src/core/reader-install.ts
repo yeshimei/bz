@@ -114,11 +114,12 @@ export const BILL_SPEC: PluginSpec = {
 /**
  * bz home：入口面板（首页「bz home」入口背后的插件，2026-12-11）。
  *
- * 它跟 bz 本身抢同一件事——「一页入口」，所以走**内测预发布**（tag `beta`），
- * 不占 latest（latest 是公开的 1.0.0，那份没有激活卡）。装好默认就能用，
- * 但要在它自己的激活卡里输内测码才算接替首页。
+ * 2026-12-11 晚用户定：bz home 转正发布 0.1.0（GitHub + Obsidian 商城），资源挂
+ * `releases/latest/download/`——这里**不再钉 tag**（早先钉 `beta` 会让正式版 404）。
+ * latest 与商城安装读同一份，Release tag 叫 `0.1.0` 还是 `v0.1.0` 都能装。
+ * 装好默认不启用，点首页入口再开激活卡；激活后才接替首页。
  *
- * 2026-12-11 用户定：它跟 reader / review / bill 一样随 bz 更新自动装，但**默认不启用**
+ * 它跟 reader / review / bill 一样随 bz 更新自动装，但**默认不启用**
  * （manualEnable）——启用要用户自己点首页那条入口，点下去才会弹激活卡。既然是「一页入口」，
  * 装完就亮着反而会和 bz 自己的首页抢视线。
  */
@@ -127,7 +128,6 @@ export const BZ_HOME_SPEC: PluginSpec = {
   name: 'bz home',
   repoSlug: 'yeshimei/bz-home',
   giteeSlug: 'ntbl/bz-home',
-  tag: 'beta',
   manualEnable: true,
 };
 
@@ -569,7 +569,9 @@ async function fetchAssetsFrom(
  *  即便以后 tag 改成 `v0.2.0` 这类带前缀的写法，资产地址也不会 404。
  *  码云没有 latest 别名，仍按 release tag 拼（tag 由 API/Release 页提供，与 manifest 同批发布）。 */
 async function downloadAssets(spec: PluginSpec, tag: string): Promise<PluginAssets> {
-  const safeTag = encodeURIComponent(tag);
+  // 钉了 tag 的（预发布专用）两条通道都用同一个 tag；bz home 不钉，走各自的 latest。
+  // GitHub 那边由 githubLatestOf 拼，码云没有 latest 别名、标签按同批发布命名，这里也得跟着走 spec.tag。
+  const safeTag = encodeURIComponent(spec.tag || tag);
   let ghErr: unknown = null;
   try {
     const a = await fetchAssetsFrom(githubLatestOf(spec), spec);
@@ -704,7 +706,8 @@ export function enableCompanionPlugin(app: unknown, spec: PluginSpec): Promise<b
  * 装 / 更新一个配套插件。
  *
  * 顺序：拿最新版 → 下载两件套 → 校验内容 → 写 main.js / styles.css / manifest.json
- * → 回读核对 → 启用。任何一步抛错，调用方把 message 原样给人看。
+ * → 回读核对 → 启用（`spec.manualEnable` 的插件止于写盘，不启用）。任何一步抛错，
+ * 调用方把 message 原样给人看。
  *
  * 单飞（2026-11-06）：向导、设置面板、启动自动更新三处入口各有各的 busy，彼此不知道；
  * 两路同时写同一批 `.bz-tmp` / 三件套会互相覆盖，最后核对报「安装后版本对不上」。

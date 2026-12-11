@@ -265,9 +265,9 @@ describe('安装：下载 → 写盘 → 启用', () => {
     const { app, enabled } = appOf(vault);
     const HOME_MANIFEST = JSON.stringify({ id: 'bz-home', name: 'bz home', version: '0.1.0' });
     route([
-      ['github.com/yeshimei/bz-home/releases/download/beta/manifest.json', HOME_MANIFEST],
-      ['github.com/yeshimei/bz-home/releases/download/beta/main.js', MAIN_JS],
-      ['github.com/yeshimei/bz-home/releases/download/beta/styles.css', STYLES],
+      ['github.com/yeshimei/bz-home/releases/latest/download/manifest.json', HOME_MANIFEST],
+      ['github.com/yeshimei/bz-home/releases/latest/download/main.js', MAIN_JS],
+      ['github.com/yeshimei/bz-home/releases/latest/download/styles.css', STYLES],
     ]);
 
     const r = await installPlugin(app, BZ_HOME_SPEC);

@@ -20,6 +20,3 @@ export const SUPPORT_PITCH = '插件的开发维护和教程视频制作都是�
 
 /** 正文第二行 */
 export const SUPPORT_PITCH_REST = '完全免费、无广告，也没有任何其他渠道的收益。';
-
-/** 打赏的后果说在扫码之前，不画饼 */
-export const SUPPORT_NOTE = '打赏后会出现在支持者名单中';

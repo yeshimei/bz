@@ -38,10 +38,7 @@ export function setHomeMotionDisabled(disabled: boolean): void {
   }
   cancelPending(); // 已排队的入场/揭出立刻作废，避免关掉后还从半空里冒出来
   for (const overlay of [...parallax.keys()]) stopParallax(overlay);
-  for (const [canvas, sparks] of [...sparkPools.entries()]) {
-    sparks.length = 0;
-    if (!sparks.length) sparkPools.delete(canvas);
-  }
+  for (const canvas of [...sparkPools.keys()]) sparkPools.delete(canvas);
   // 已经挂上的卡片倾斜与光泽层一并安静下来（设置页开着、首页在下面时也立即停）
   // 监听与数据集保留：重开恢复时只补视觉层，不重复挂 pointermove
   document.querySelectorAll<HTMLElement>('.bz-home-panel .bz-hm-tilt').forEach((card) => {
