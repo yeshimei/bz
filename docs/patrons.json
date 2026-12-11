@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-11",
   "patrons": [
+    { "name": "Cerberus", "amount": "patron", "date": "2026-12-11" },
     { "name": "Jevan Luo", "amount": "patron", "date": "2026-12-08" },
     { "name": "︸︸ζั͡ޓއއއ๓و", "amount": "patron", "date": "2026-12-08" },
     { "name": "离 紫陌", "amount": "patron", "date": "2026-12-08" },
