@@ -124,7 +124,8 @@ describe.each(CASES)('$id 入口', (c) => {
     setApp(app as any);
     openHome(app as any);
     const row = await entryRow(c.id);
-    await vi.waitFor(() => expect(row.classList.contains('bz-home-erow--dim')).toBe(true));
+    // 四条外部入口各读一次 manifest，负载高时最后一条会超过 waitFor 的默认 1s
+    await vi.waitFor(() => expect(row.classList.contains('bz-home-erow--dim')).toBe(true), { timeout: 4000 });
     expect(row.querySelector('.bz-home-ect')?.textContent).toBe('未安装 · 点击安装');
   });
 
@@ -134,14 +135,21 @@ describe.each(CASES)('$id 入口', (c) => {
     mockRelease(c.plugin, '1.0.5', 120);
     openHome(app as any);
     const row = await entryRow(c.id);
-    await vi.waitFor(() => expect(row.classList.contains('bz-home-erow--dim')).toBe(true));
+    // 四条外部入口各读一次 manifest，负载高时最后一条会超过 waitFor 的默认 1s
+    await vi.waitFor(() => expect(row.classList.contains('bz-home-erow--dim')).toBe(true), { timeout: 4000 });
     row.click();
     // 不再弹说明/安装小窗
     expect(document.querySelector('.bz-home-ext-modal')).toBeNull();
-    // 安装中：行上挂动效类，灰字换成阶段文案
-    await vi.waitFor(() => expect(row.classList.contains('bz-home-entry--installing')).toBe(true));
-    expect(row.getAttribute('aria-busy')).toBe('true');
-    expect(row.querySelector('.bz-home-ect')?.textContent).not.toBe('未安装 · 点击安装');
+    // 安装中：行上挂动效类，灰字换成阶段文案。
+    // 这里每次重新取行：装的过程中时间线数据回来会整屏重铺一次，早先拿到的节点会变成脱离
+    // DOM 的旧引用（产品没坏，是断言抓错了节点，负载高时必现）。
+    await vi.waitFor(async () => {
+      const live = await entryRow(c.id);
+      expect(live.classList.contains('bz-home-entry--installing')).toBe(true);
+    });
+    const live = await entryRow(c.id);
+    expect(live.getAttribute('aria-busy')).toBe('true');
+    expect(live.querySelector('.bz-home-ect')?.textContent).not.toBe('未安装 · 点击安装');
     // 装完自动启用并打开对方主面板
     await vi.waitFor(() => expect(app.__executed).toEqual([c.cmd]), { timeout: 4000 });
     expect(document.querySelector('.bz-home-ext-modal')).toBeNull();
@@ -165,7 +173,8 @@ describe.each(CASES)('$id 入口', (c) => {
     vi.mocked(requestUrl).mockRejectedValue(new Error('offline'));
     openHome(app as any);
     const row = await entryRow(c.id);
-    await vi.waitFor(() => expect(row.classList.contains('bz-home-erow--dim')).toBe(true));
+    // 四条外部入口各读一次 manifest，负载高时最后一条会超过 waitFor 的默认 1s
+    await vi.waitFor(() => expect(row.classList.contains('bz-home-erow--dim')).toBe(true), { timeout: 4000 });
     row.click();
     await vi.waitFor(() => expect(row.classList.contains('bz-home-entry--fail')).toBe(true), { timeout: 4000 });
     expect(row.querySelector('.bz-home-ect')?.textContent).toBe('安装失败 · 点击重试');

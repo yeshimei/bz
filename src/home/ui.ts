@@ -495,6 +495,17 @@ function openDomain(id: string, app: any): void {
 
 /** 正在安装的入口 id：连点 / 桌面行与移动瓦片同时点，只跑一趟 */
 const externalInstalling = new Set<string>();
+/** 安装中每一行该显示的那句阶段文案（重铺后要原样还回去，不能退回「准备安装…」） */
+const externalStage = new Map<string, string>();
+
+/**
+ * 装的过程中时间线数据回来会整屏重铺一次（innerHTML 换掉），动效类与阶段文案随旧节点一起没了。
+ * 重铺之后立刻按在装的 id 再打一遍，别让用户看到行在半路闪回「未安装 · 点击安装」。
+ */
+function reapplyExternalMarks(): void {
+  for (const id of externalInstalling) markExternalNodes(id, 'installing', externalStage.get(id) || '准备安装…');
+}
+
 
 /** 安装器给的是长句，入口行右侧只放得下一小段 */
 function installStageText(raw: string): string {
@@ -543,10 +554,15 @@ async function openExternalEntry(app: any, d: HomeDomain): Promise<void> {
   }
   if (externalInstalling.has(d.id)) return;
   externalInstalling.add(d.id);
+  externalStage.set(d.id, '准备安装…');
   markExternalNodes(d.id, 'installing', '准备安装…');
   try {
     await ensurePluginFromLatest(app, spec, {
-      onStage: (text) => markExternalNodes(d.id, 'installing', installStageText(text)),
+      onStage: (text) => {
+        const label = installStageText(text);
+        externalStage.set(d.id, label);
+        markExternalNodes(d.id, 'installing', label);
+      },
     });
     // 手动装的也算一次成功检查：刷新 24 小时时间戳，下次启动不用马上重查
     markAutoUpdateChecked();
@@ -562,6 +578,7 @@ async function openExternalEntry(app: any, d: HomeDomain): Promise<void> {
     notice(`「${d.name}」安装失败：${String((e as Error)?.message || e)}`, 'error');
   } finally {
     externalInstalling.delete(d.id);
+    externalStage.delete(d.id);
   }
 }
 
@@ -797,6 +814,7 @@ function renderAll(): void {
       mountIcons(entries);
       mountIcons(next);
       mountIcons(tiles);
+      reapplyExternalMarks();
       // 菜单不在这里挂（发版 review）：壳的计数是空快照，绑进去的盒头会一直停在空值上
       // （慢数据只改文字，不重挂绑定件）。等真数据到位那次 renderSlowData 再一次性挂，
       // 代价只是首开那几百毫秒里右键没有菜单。
@@ -839,6 +857,7 @@ function renderAll(): void {
   tiles.innerHTML = tilesHtml(river, H.order.mob, H.order.hiddenMob, dimmedFromCache());
   mountIcons(week);
   mountIcons(entries);
+  reapplyExternalMarks();
   mountIcons(flow);
   mountIcons(next);
   mountIcons(tiles);
