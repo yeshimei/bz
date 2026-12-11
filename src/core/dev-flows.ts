@@ -246,44 +246,34 @@ export function devFlows(): DevFlow[] {
           hold: 2500,
         },
         {
-          name: '八 · 点遮罩：先弹「支持作者」提醒，日志窗停在下面不动',
+          name: '八 · 点遮罩：日志窗直接收掉，不再弹「支持作者」提醒',
           run: async () => {
             const maskEl = notePopup()?.parentElement;
             maskEl?.click();
-            await waitUntil(() => !!document.querySelector('.bz-sup'), 3000, '提醒窗出现');
-            await sleep(900);
-          },
-          hold: 4000,
-        },
-        {
-          name: '九 · 点「以后再说」：提醒窗与日志窗一起收掉，别留下透明挡板',
-          run: async () => {
-            document.querySelector<HTMLElement>('.bz-sup-later')?.click();
+            await waitUntil(() => !notePopup(), 3000, '日志窗关掉');
             await waitUntil(
-              () => !notePopup() && !document.querySelector('.bz-sup'),
-              3000,
-              '两个窗都消失',
+              () => !document.querySelector('.bz-sup'),
+              800,
+              '没有叠「支持作者」提醒',
             );
-            await sleep(400);
+            await sleep(500);
           },
           hold: 2500,
         },
         {
-          name: '十 · 再关一次，这回点「支持作者」：日志窗收掉，落进赞赏扫码窗',
+          name: '九 · 再开一次，点页脚「支持作者」：日志窗收掉，落进赞赏扫码窗',
           run: async () => {
             closeAllModals();
             const { openChangelogNote } = await import('../settings-panel/changelog-note');
             openChangelogNote(CHANGELOG_RELEASES);
             await sleep(600);
             document.querySelector<HTMLElement>('.bz-chgn-close')?.click();
-            await waitUntil(() => !!document.querySelector('.bz-sup'), 3000, '提醒窗出现');
-            await sleep(700);
-            document.querySelector<HTMLElement>('.bz-sup-go')?.click();
-            await waitUntil(
-              () => !notePopup() && !!document.querySelector('.bz-rw'),
-              5000,
-              '赞赏扫码窗出现',
-            );
+            await waitUntil(() => !notePopup(), 3000, '日志窗关掉');
+            closeAllModals();
+            openChangelogNote(CHANGELOG_RELEASES);
+            await sleep(600);
+            document.querySelector<HTMLElement>('[title^="支持作者"]')?.click();
+            await waitUntil(() => !!document.querySelector('.bz-rw'), 5000, '赞赏扫码窗出现');
             await sleep(900);
           },
           hold: 5000,

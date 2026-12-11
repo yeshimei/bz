@@ -155,35 +155,31 @@ describe('更新日志弹窗 · 桌面', () => {
     await vi.waitFor(() => expect(reward.openRewardDialog).toHaveBeenCalled());
   });
 
-  // 2026-11-09：× 不再直接关窗，先弹「支持作者」提醒（core/support-prompt）
-  it('右上 × 先弹「支持作者」提醒，日志窗留在下面', async () => {
+  // 2026-12-11：关窗就是关窗，不再追问要不要支持作者
+  it('右上 × 直接关窗，不叠「支持作者」提醒', async () => {
     openChangelogNote([release()]);
     note()!.querySelector<HTMLElement>('.bz-chgn-pane ~ .bz-chgn-close, .bz-chgn-close')!.click();
-    await vi.waitFor(() => expect(document.querySelector('.bz-sup')).toBeTruthy());
-    expect(note()).not.toBeNull();
-  });
-
-  it('提醒窗选「以后再说」：两个窗一起收掉', async () => {
-    openChangelogNote([release()]);
-    note()!.querySelector<HTMLElement>('.bz-chgn-close')!.click();
-    await vi.waitFor(() => expect(document.querySelector('.bz-sup')).toBeTruthy());
-    document.querySelector<HTMLElement>('.bz-sup-later')!.click();
     await vi.waitFor(() => expect(note()).toBeNull());
     expect(document.querySelector('.bz-sup')).toBeNull();
   });
 
-  it('提醒窗选「支持作者」：日志窗收掉，打开赞赏扫码窗', async () => {
+  it('点遮罩也直接关窗，不留透明挡板', async () => {
+    openChangelogNote([release()]);
+    note()!.parentElement!.click();
+    await vi.waitFor(() => expect(note()).toBeNull());
+    expect(document.querySelector('.bz-sup')).toBeNull();
+  });
+
+  it('提醒窗已不再出现：想支持走页脚「支持作者」，直开赞赏扫码窗', async () => {
     const reward = await import('../../src/core/reward-dialog');
     vi.mocked(reward.openRewardDialog).mockClear();
     openChangelogNote([release()]);
-    note()!.querySelector<HTMLElement>('.bz-chgn-close')!.click();
-    await vi.waitFor(() => expect(document.querySelector('.bz-sup')).toBeTruthy());
-    document.querySelector<HTMLElement>('.bz-sup-go')!.click();
+    note()!.querySelector<HTMLElement>('[title^="支持作者"]')!.click();
     await vi.waitFor(() => expect(reward.openRewardDialog).toHaveBeenCalled());
-    expect(note()).toBeNull();
+    expect(document.querySelector('.bz-sup')).toBeNull();
   });
 
-  it('句柄 close() 不弹提醒（插件卸载收口不该问一句）', () => {
+  it('句柄 close() 与手动关闭同一条出口（不弹提醒）', () => {
     const handle = openChangelogNote([release()]);
     handle.close();
     expect(note()).toBeNull();
