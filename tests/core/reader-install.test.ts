@@ -13,8 +13,10 @@ import {
   autoUpdatePlugin,
   autoUpdateReaderPlugin,
   BILL_SPEC,
+  BZ_HOME_SPEC,
   REVIEW_SPEC,
   fetchLatestReaderRelease,
+  installPlugin,
   installReaderPlugin,
   isReaderEnabled,
   isReaderHealthy,
@@ -255,6 +257,24 @@ describe('安装：下载 → 写盘 → 启用', () => {
 
     expect(enabled.has(READER_PLUGIN_ID)).toBe(true);
     expect(app.plugins.enablePluginAndSave).toHaveBeenCalledWith(READER_PLUGIN_ID);
+  });
+
+  // 2026-12-11 用户口径：bz home 随 bz 更新自动装，但默认不启用，等用户点首页入口
+  it('bz home：三件套落盘但默认不启用（manualEnable）', async () => {
+    const vault = new MockVault();
+    const { app, enabled } = appOf(vault);
+    const HOME_MANIFEST = JSON.stringify({ id: 'bz-home', name: 'bz home', version: '0.1.0' });
+    route([
+      ['github.com/yeshimei/bz-home/releases/download/beta/manifest.json', HOME_MANIFEST],
+      ['github.com/yeshimei/bz-home/releases/download/beta/main.js', MAIN_JS],
+      ['github.com/yeshimei/bz-home/releases/download/beta/styles.css', STYLES],
+    ]);
+
+    const r = await installPlugin(app, BZ_HOME_SPEC);
+    expect(r).toMatchObject({ version: '0.1.0', enabled: false, via: 'github' });
+    expect(vault.files.get('.obsidian/plugins/bz-home/main.js')).toBe(MAIN_JS);
+    expect(enabled.has('bz-home')).toBe(false);
+    expect(app.plugins.enablePluginAndSave).not.toHaveBeenCalled();
   });
 
   it('GitHub 资产 404 → 码云同 tag 的资产顶上（via=gitee）', async () => {

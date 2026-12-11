@@ -67,6 +67,13 @@ export interface PluginSpec {
    * `releases/download/<tag>/`。给内测包用——公开版占着 latest，内测只能挂同 tag 的预发布。
    */
   tag?: string;
+  /**
+   * 只装不启用（可选，2026-12-11 bz home 用）：文件写进插件目录就收手，**不进 enabled
+   * 名单**。装了但禁用着 = 首页入口不灰、点击时由 launchExternal 现启用再打开，
+   * 用户不点它就一直是「装好待用」的状态（bz home 要的「强制安装、默认不启用」）。
+   * reader / review / bill 不填：它们是功能依赖，装完就该在。
+   */
+  manualEnable?: boolean;
 }
 
 /** bz reader：阅读器本体（首页「读书」入口背后的插件） */
@@ -110,6 +117,10 @@ export const BILL_SPEC: PluginSpec = {
  * 它跟 bz 本身抢同一件事——「一页入口」，所以走**内测预发布**（tag `beta`），
  * 不占 latest（latest 是公开的 1.0.0，那份没有激活卡）。装好默认就能用，
  * 但要在它自己的激活卡里输内测码才算接替首页。
+ *
+ * 2026-12-11 用户定：它跟 reader / review / bill 一样随 bz 更新自动装，但**默认不启用**
+ * （manualEnable）——启用要用户自己点首页那条入口，点下去才会弹激活卡。既然是「一页入口」，
+ * 装完就亮着反而会和 bz 自己的首页抢视线。
  */
 export const BZ_HOME_SPEC: PluginSpec = {
   id: 'bz-home',
@@ -117,6 +128,7 @@ export const BZ_HOME_SPEC: PluginSpec = {
   repoSlug: 'yeshimei/bz-home',
   giteeSlug: 'ntbl/bz-home',
   tag: 'beta',
+  manualEnable: true,
 };
 
 /**
@@ -753,6 +765,10 @@ async function installOne(
     );
   }
 
+  if (spec.manualEnable) {
+    // 只装不启用（bz home）：文件落盘即完成，等用户点首页入口时由 launchExternal 启用
+    return { version: release.version, dir, enabled: isPluginLoaded(app, spec), via: assets.via };
+  }
   stage('启用插件…');
   const enabled = await enablePlugin(app, spec);
   return { version: release.version, dir, enabled, via: assets.via };
