@@ -47,7 +47,14 @@ export function bzHomeEnabled(app: App): boolean {
 export function bzHomeTakesOver(app: App): boolean {
   const plugins = pluginsOf(app);
   if (!plugins?.enabledPlugins?.has?.(BZ_HOME_ID)) return false;
-  const data = plugins.plugins?.[BZ_HOME_ID]?.getData?.();
+  let data: HandoffData | null | undefined;
+  try {
+    data = plugins.plugins?.[BZ_HOME_ID]?.getData?.();
+  } catch {
+    // 对方 getData 抛错（data.json 坏了 / 版本不认识）：按「不接替」处理。
+    // 这条路由是首页第一跳，不能因为别人的落盘问题把「打开首页」变成什么都不发生。
+    return false;
+  }
   if (!data || !data.activation) return false;
   return data.takeover !== false;
 }
