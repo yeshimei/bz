@@ -62,6 +62,11 @@ export interface PluginSpec {
   repoSlug: string;
   /** 码云镜像（备用通道；scripts/push-gitee.mjs 往这里发同 tag 的 Release） */
   giteeSlug: string;
+  /**
+   * 不走 `releases/latest` 的预发布通道（可选）：填了就读
+   * `releases/download/<tag>/`。给内测包用——公开版占着 latest，内测只能挂同 tag 的预发布。
+   */
+  tag?: string;
 }
 
 /** bz reader：阅读器本体（首页「读书」入口背后的插件） */
@@ -100,11 +105,27 @@ export const BILL_SPEC: PluginSpec = {
 };
 
 /**
+ * bz home：入口面板（首页「bz home」入口背后的插件，2026-12-11）。
+ *
+ * 它跟 bz 本身抢同一件事——「一页入口」，所以走**内测预发布**（tag `beta`），
+ * 不占 latest（latest 是公开的 1.0.0，那份没有激活卡）。装好默认就能用，
+ * 但要在它自己的激活卡里输内测码才算接替首页。
+ */
+export const BZ_HOME_SPEC: PluginSpec = {
+  id: 'bz-home',
+  name: 'bz home',
+  repoSlug: 'yeshimei/bz-home',
+  giteeSlug: 'ntbl/bz-home',
+  tag: 'beta',
+};
+
+/**
  * 顺序有含义：review 依赖 reader（卡片来源是 reader 的划线），
  * 装的时候必须 reader 先落地，「全部更新」也按这个顺序跑；
  * bill 独立，排在最后，不参与任何人的前置。
+ * bz home 谁都不等，但它顶在首页第一行，装不上时用户第一眼就看到，排在最后不挡别人。
  */
-export const COMPANION_SPECS: readonly PluginSpec[] = [READER_SPEC, REVIEW_SPEC, BILL_SPEC];
+export const COMPANION_SPECS: readonly PluginSpec[] = [READER_SPEC, REVIEW_SPEC, BILL_SPEC, BZ_HOME_SPEC];
 
 /** 兼容旧名（外部还有大量调用点按这几个名字取） */
 export const READER_PLUGIN_ID = READER_SPEC.id;
@@ -116,8 +137,9 @@ function githubBaseOf(spec: PluginSpec): string {
   return `https://github.com/${spec.repoSlug}`;
 }
 
-/** GitHub 的免 tag 最新资产目录（唯一的「最新版」入口） */
+/** GitHub 的免 tag 最新资产目录（唯一的「最新版」入口）；spec.tag 则走同 tag 的预发布 */
 function githubLatestOf(spec: PluginSpec): string {
+  if (spec.tag) return `${githubBaseOf(spec)}/releases/download/${encodeURIComponent(spec.tag)}`;
   return `${githubBaseOf(spec)}/releases/latest/download`;
 }
 

@@ -24,9 +24,11 @@ import { COMPANION_SPECS, type PluginInstallState } from '../../src/core/reader-
 const BILL_DIR = '.obsidian/plugins/bz-bill';
 const REVIEW_DIR = '.obsidian/plugins/bz-review';
 const READER_DIR = '.obsidian/plugins/bz-reader';
+const BZ_HOME_DIR = '.obsidian/plugins/bz-home';
 const BILL_CMD = 'bz-bill:open-home';
 const REVIEW_CMD = 'bz-review:review-open';
 const READER_CMD = 'bz-reader:open';
+const BZ_HOME_CMD = 'bz-home:open';
 
 function stateOf(id: string, over: Partial<PluginInstallState> = {}): PluginInstallState {
   return {
@@ -100,13 +102,15 @@ beforeEach(() => {
 });
 
 describe('配套插件清单', () => {
-  it('bill 排在 reader / review 之后（它与前两个没有依赖）', () => {
-    expect(COMPANION_SPECS.map((s) => s.id)).toEqual(['bz-reader', 'bz-review', 'bz-bill']);
+  it('bill 排在 reader / review 之后，bz home 排最后（谁都不等，装不上不挡别人）', () => {
+    expect(COMPANION_SPECS.map((s) => s.id)).toEqual(['bz-reader', 'bz-review', 'bz-bill', 'bz-home']);
   });
 });
 
 describe('外部入口登记', () => {
-  it('只认 shared.DOMAINS 里声明了 external 的三个域；未登记的返回 null', () => {
+  it('只认 shared.DOMAINS 里声明了 external 的四个域；未登记的返回 null', () => {
+    // bz home（2026-12-11）：首页第一条入口，背后是独立插件 bz home
+    expect(externalSpecOf('bzhome')?.id).toBe('bz-home');
     expect(externalSpecOf('bill')?.id).toBe('bz-bill');
     expect(externalSpecOf('review')?.id).toBe('bz-review');
     // 读书（2026-12-01）：首页「读书」入口背后是 bz reader
@@ -127,26 +131,28 @@ describe('灰化判据', () => {
     expect(isExternalEntryDim(stateOf('bz-bill', { installed: true, enabled: false }))).toBe(false);
   });
 
-  it('externalDimmedIds：三条入口各算各的，一个装好不影响别的灰', async () => {
+  it('externalDimmedIds：四条入口各算各的，一个装好不影响别的灰', async () => {
     const none = appOf(new MockVault());
-    expect([...(await externalDimmedIds(none.app))].sort()).toEqual(['bill', 'reader', 'review']);
+    expect([...(await externalDimmedIds(none.app))].sort()).toEqual(['bill', 'bzhome', 'reader', 'review']);
 
     resetExternalEntryCache();
     const billOnly = installedApp('bz-bill', BILL_CMD);
-    expect([...(await externalDimmedIds(billOnly.app))].sort()).toEqual(['reader', 'review']);
+    expect([...(await externalDimmedIds(billOnly.app))].sort()).toEqual(['bzhome', 'reader', 'review']);
 
     resetExternalEntryCache();
     const billAndReview = installedApp('bz-bill', BILL_CMD);
     billAndReview.vault.files.set(`${REVIEW_DIR}/manifest.json`, JSON.stringify({ id: 'bz-review', version: '1.0.4' }));
     billAndReview.enabled.add('bz-review');
-    expect([...(await externalDimmedIds(billAndReview.app))]).toEqual(['reader']);
+    expect([...(await externalDimmedIds(billAndReview.app))]).toEqual(['bzhome', 'reader']);
 
     resetExternalEntryCache();
     const all = installedApp('bz-bill', BILL_CMD);
     all.vault.files.set(`${REVIEW_DIR}/manifest.json`, JSON.stringify({ id: 'bz-review', version: '1.0.4' }));
     all.vault.files.set(`${READER_DIR}/manifest.json`, JSON.stringify({ id: 'bz-reader', version: '1.7.3' }));
+    all.vault.files.set(`${BZ_HOME_DIR}/manifest.json`, JSON.stringify({ id: 'bz-home', version: '0.1.0' }));
     all.enabled.add('bz-review');
     all.enabled.add('bz-reader');
+    all.enabled.add('bz-home');
     expect([...(await externalDimmedIds(all.app))]).toEqual([]);
   });
 

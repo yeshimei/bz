@@ -26,6 +26,7 @@ import { notice } from '../core/notice';
 import { disarmHomeReturn } from '../core/home-return';
 import {
   BILL_SPEC,
+  BZ_HOME_SPEC,
   READER_SPEC,
   REVIEW_SPEC,
   enableCompanionPlugin,
@@ -39,6 +40,7 @@ import { DOMAINS, DOMAIN_MAP, entryCaption } from './shared';
 
 /** 外部入口的域 id → 它的配套插件（与 shared.ts DOMAINS 里 `external` 那几条一一对应） */
 export const EXTERNAL_SPECS: Readonly<Record<string, PluginSpec>> = {
+  bzhome: BZ_HOME_SPEC,
   bill: BILL_SPEC,
   review: REVIEW_SPEC,
   reader: READER_SPEC,
@@ -157,6 +159,9 @@ function patchExternalRows(overlay: HTMLElement, dimmed: ReadonlySet<string>): v
     if (!d.external) continue;
     const dim = dimmed.has(d.id);
     for (const node of overlay.findAll(`[data-home-go="${d.id}"]`)) {
+      // 正在演安装动效的行不归这里管：灰化核对晚回来一步会把「准备安装… / 下载中…」
+      // 打回「未安装 · 点击安装」，用户看到的就是安装按钮闪回去（entry 一多就容易撞上）
+      if (node.classList.contains('bz-home-entry--installing')) continue;
       node.classList.toggle('bz-home-erow--dim', dim && node.classList.contains('bz-home-erow'));
       node.classList.toggle('bz-home-m-tile--dim', dim && node.classList.contains('bz-home-m-tile'));
       const caption = node.querySelector<HTMLElement>('.bz-home-ect');

@@ -1,0 +1,69 @@
+/**
+ * 首页接替（core/bz-home-handoff.ts，2026-12-11）
+ *
+ * bz home 是自己的插件，面板本身就是「一页入口」。用户在它的激活卡里输对内测码、
+ * 并且开关开着时，bz 的首页路由**直接指向 bz home**：命令 `bz-home-open`、
+ * 侧栏图标、命令面板里那条「内容首页」，落到的地方都是 bz home 的面板。
+ *
+ * 判断只看三件事，全部从对方插件现读（不缓存、不落盘）：
+ *  1. bz-home 已启用；
+ *  2. 有激活记录（`getData().activation`，由它自己验签落地）；
+ *  3. `takeover !== false`（激活卡上的开关，缺省为真）。
+ *
+ * 读不到插件实例 / 没有 getData 一律按「不接替」处理——宁可留在 bz 首页，
+ * 也不要因为对方版本不同把用户卡在一条打不开的路由上。
+ */
+import type { App } from 'obsidian';
+import { notice } from './notice';
+
+interface HandoffData {
+  activation?: unknown;
+  takeover?: unknown;
+}
+
+interface PluginLike {
+  getData?: () => HandoffData | null | undefined;
+}
+
+interface PluginsLike {
+  enabledPlugins?: Set<string>;
+  plugins?: Record<string, PluginLike | undefined>;
+}
+
+const BZ_HOME_ID = 'bz-home';
+/** bz home 的主面板命令（与它 registerCommands 里的 id 对应） */
+const BZ_HOME_OPEN = 'bz-home:open';
+
+function pluginsOf(app: App): PluginsLike | null {
+  return (app as unknown as { plugins?: PluginsLike })?.plugins ?? null;
+}
+
+/** 这个库里有 bz-home 且启用着 */
+export function bzHomeEnabled(app: App): boolean {
+  return !!pluginsOf(app)?.enabledPlugins?.has?.(BZ_HOME_ID);
+}
+
+/** 首页该不该交给 bz home：启用 + 已激活 + 开关开着 */
+export function bzHomeTakesOver(app: App): boolean {
+  const plugins = pluginsOf(app);
+  if (!plugins?.enabledPlugins?.has?.(BZ_HOME_ID)) return false;
+  const data = plugins.plugins?.[BZ_HOME_ID]?.getData?.();
+  if (!data || !data.activation) return false;
+  return data.takeover !== false;
+}
+
+/**
+ * 打开 bz home 的面板。返回 true = 已经转过去（调用方不要再去开自己的首页）。
+ * 命令还没注册上（插件刚启用）时给一句提示，不当成打开成功。
+ */
+export function openBzHome(app: App): boolean {
+  const commands = (app as unknown as {
+    commands?: { commands?: Record<string, unknown>; executeCommandById?: (id: string) => unknown };
+  }).commands;
+  if (!commands?.commands || !Object.prototype.hasOwnProperty.call(commands.commands, BZ_HOME_OPEN)) {
+    notice('bz home 已经接管首页，但它的命令还没就绪：稍等一秒再打开', 'warning');
+    return false;
+  }
+  void commands.executeCommandById?.(BZ_HOME_OPEN);
+  return true;
+}
