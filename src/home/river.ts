@@ -31,6 +31,7 @@ import { storageFile, diskPathExists, diskPathStat } from '../core/storage';
 import { diaryDateFromEntryPath } from '../core/diary-format';
 import { reviewApp } from '../review/app';
 import type { ReviewItem } from '../review/data';
+import { REVIEW_DOMAIN_RETIRED } from '../core/retired-domains';
 import { readBzReviewItems, reviewStatsOf } from '../core/review-source';
 import { parseMovieFile } from '../cinema/data';
 import { STATUS_WANT, STATUS_WATCHING } from '../cinema/constants';
@@ -79,8 +80,9 @@ function toRiverDay(dateStr: string, summary: RecapSummary, events: TimelineEven
 
 /** 复习：总数 / 逾期 / 明天到期（口径同 snapshot reviewApp.loadItems）。
  *  2026-12-01 起首页「复习」入口指向 bz review 插件，它的数据落在自己的存储目录
- *  （库根 `bz-review/storage`，与 bz 的 CONFIG/STORAGE 刻意分开）：装了就读它那份，
- *  没装才回落 bz 自己的工作副本（见 core/review-source 的注释）。 */
+ *  （库根 `bz-review/storage`，与 bz 的 CONFIG/STORAGE 刻意分开）：装了就读它那份。
+ *  2026-12-11 bz 自己的复习域退役后**不再回落** bz 的 review.json（回落逻辑原样保留在下面，
+ *  由 core/retired-domains 的开关控制 —— 恢复时改一处即可）。 */
 async function collectReviewCounts(app: App, now: number, c: RiverCounts): Promise<void> {
   const remote = await readBzReviewItems(app);
   if (remote) {
@@ -90,6 +92,7 @@ async function collectReviewCounts(app: App, now: number, c: RiverCounts): Promi
     c.reviewDueTomorrow = s.dueTomorrow;
     return;
   }
+  if (REVIEW_DOMAIN_RETIRED) return;
   const filePath = storageFile('review.json');
   if (!(await diskPathExists(app, filePath))) return;
   reviewApp.ensure(app);

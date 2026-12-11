@@ -8,8 +8,11 @@
  *
  *   1. 装了 bz review（且没坏）→ 读它的 `<插件目录>/data.json` 拿 `storagePath`，
  *      再读那个目录下的 `review.json`；
- *   2. 没装 / 读不到 → 回落 bz 自己的工作副本（`storageFile('review.json')`，
- *      老用户仍在用 bz 自己的复习域时，那是唯一有数据的地方）。
+ *   2. 没装 / 读不到 → 回落 bz 自己的工作副本（`storageFile('review.json')`）。
+ *
+ * 2026-12-11 复习域退役（core/retired-domains）：首页计数与时间线默认只认第 1 条来源，
+ * 第 2 条回落由开关控制（默认关）；`readReviewItems` / `readOwnReviewItems` 原样保留，
+ * 开关恢复时照旧可用。
  *
  * 两条来源的条目结构同源（bz-review 从 bz 的复习域 fork，`reviewStart` /
  * `lastReviewed` / `nextReviewDate` / `completed` 字段逐字一致），消费方只按字段读，

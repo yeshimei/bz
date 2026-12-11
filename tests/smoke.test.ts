@@ -102,13 +102,9 @@ const EXPECTED_COMMAND_IDS = [
   'bz-bookshelf-open',
   // 继续在读（2026-09-11 首页入口菜单；开书架墙落「在读」分栏）
   'bz-bookshelf-continue',
-  'bz-review-open', 'bz-review-report', 'bz-review-start', 'bz-review-add', 'bz-review-remove', 'bz-review-overdue', 'bz-review-rate',
-  // 记忆分析特刊（analysis/）：全屏逐幕分析层入口
-  'bz-review-analysis',
-  // 做题练习（issue 362）：做题家独立面板入口
-  'bz-review-quiz-open',
-  // 评级四命令保留（issue 362 做题家面板依赖，原 issue 364 裁剪案撤回；难度弹窗仍为无热键时的面板外评级入口）
-  'bz-review-again', 'bz-review-hard', 'bz-review-good', 'bz-review-easy',
+  // 复习域（bz-review-* 共 13 条）2026-12-11 起由独立插件 bz review 接管：命令表原样保留，
+  // 但注册出口整组挡掉（见 main.ts REVIEW_DOMAIN_RETIRED）——这里不再列，改由下方
+  // 「复习命令一律不注册」断言守住。
   'bz-secondbrain-panel', 'bz-secondbrain-open', 'bz-secondbrain-chat',
   // 重建索引（2026-09-11 首页入口菜单；函数早已存在、此前无命令入口）
   'bz-secondbrain-rebuild-index',
@@ -188,6 +184,8 @@ describe('bz 骨架冒烟', () => {
     // ADR-0115：日记本两命令（bz-diary-open / bz-diary-write）已入 COMMANDS 表，无域内注册增量
     const expected = [...EXPECTED_COMMAND_IDS];
     expect(ids.sort()).toEqual(expected.sort());
+    // 复习域已由独立插件 bz review 接管（2026-12-11）：整组命令一条都不注册
+    expect(ids.some((id: string) => id.startsWith('bz-review-'))).toBe(false);
     // 均未设置默认快捷键
     for (const c of registeredCommands) {
       expect(c.hotkeys).toBeUndefined();
@@ -233,21 +231,17 @@ describe('bz 骨架冒烟', () => {
     expect(n('bz-memo-add')).toBe('加备忘录');
     // t2：四套叫法统一「阅读分析报告」（走查批 D；home 磁贴保留短名「阅读报告」）
     expect(n('bz-reading-report-open')).toBe('阅读分析报告');
-    // f3：评级四命令去英文后缀（issue 362 起做题家面板依赖，保留）；呈报#56/R12 动宾式更名
-    expect(n('bz-review-again')).toBe('复习评级：忘了');
-    expect(n('bz-review-hard')).toBe('复习评级：困难');
-    expect(n('bz-review-good')).toBe('复习评级：一般');
-    expect(n('bz-review-easy')).toBe('复习评级：简单');
-    // issue 362：做题家独立面板入口（graduation-cap 与复习域设置分组「做题家」同款）
-    expect(n('bz-review-quiz-open')).toBe('做题练习');
-    expect(byId('bz-review-quiz-open').icon).toBe('graduation-cap');
+    // 复习域（评级四命令 / 做题练习 / 分析报告）2026-12-11 起整组不注册（独立插件 bz review 接管）；
+    // 命令表本身原样保留，见 main.ts 的 REVIEW_DOMAIN_RETIRED
+    for (const id of ['bz-review-again', 'bz-review-hard', 'bz-review-good', 'bz-review-easy', 'bz-review-quiz-open', 'bz-review-report']) {
+      expect(registeredCommands.some((c: any) => c.id === id), `${id} 应随复习域退役不注册`).toBe(false);
+    }
     // f7：第二大脑面板与第二大脑参考区分（不再与功能名歧义）
     expect(n('bz-secondbrain-panel')).toBe('第二大脑面板');
     expect(n('bz-secondbrain-open')).toBe('第二大脑参考');
-    // issue 360：本周知识动态（图标 calendar-days，与复习报告 calendar-check 错开）
+    // issue 360：本周知识动态（图标 calendar-days）
     expect(n('bz-secondbrain-weekly')).toBe('本周知识动态');
     expect(byId('bz-secondbrain-weekly').icon).toBe('calendar-days');
-    expect(byId('bz-secondbrain-weekly').icon).not.toBe(byId('bz-review-report').icon);
     // f7：重复图标去重——message-circle 各只出现一次（clapperboard 随 movie-add 退役已无）
     const icons = registeredCommands.map((c: any) => c.icon);
     expect(icons.filter((i: string) => i === 'message-circle')).toHaveLength(1);
@@ -284,7 +278,6 @@ describe('bz 骨架冒烟', () => {
       ['bz-reading-report-open', 'reading-report'],
       ['bz-cinema-open', 'cinema'],
       ['bz-bookshelf-open', 'bookshelf'],
-      ['bz-review-open', 'review'],
       ['bz-secondbrain-panel', 'secondbrain'],
       ['bz-pomodoro-open', 'pomodoro'],
       ['bz-knowledge-open', 'knowledge'],
@@ -304,13 +297,11 @@ describe('bz 骨架冒烟', () => {
     // 读书笔记类（日记本 notebook-pen / ribbon 同款）vs 书架墙（book-open 独占）
     expect(byId('bz-diary-open').icon).toBe('notebook-pen');
     expect(byId('bz-diary-open').icon).not.toBe(byId('bz-bookshelf-open').icon);
-    // 两份分析报告：阅读 bar-chart-3 / 复习 calendar-check / 影视 pie-chart 各不相同
-    expect(byId('bz-review-report').icon).toBe('calendar-check');
-    const reportIcons = [byId('bz-reading-report-open').icon, byId('bz-review-report').icon, byId('bz-cinema-analysis').icon];
-    expect(new Set(reportIcons).size).toBe(3);
-    // 影院/复习域入口与内容首页磁贴同款（clapperboard / repeat-2，收敛磁贴漂移）
+    // 两份分析报告：阅读 bar-chart-3 / 影视 pie-chart 各不相同（复习 calendar-check 随域退役）
+    const reportIcons = [byId('bz-reading-report-open').icon, byId('bz-cinema-analysis').icon];
+    expect(new Set(reportIcons).size).toBe(2);
+    // 影院域入口与内容首页磁贴同款（clapperboard，收敛磁贴漂移；复习 repeat-2 随域退役）
     expect(byId('bz-cinema-open').icon).toBe('clapperboard');
-    expect(byId('bz-review-open').icon).toBe('repeat-2');
   });
 
   it('日记本（diary，ADR-0115 回忆墙升格）：命令注册 + ensureDiary 幂等可调用不抛错', async () => {
@@ -447,10 +438,8 @@ describe('bz 骨架冒烟', () => {
     // 已实现域：归物本命令真实打开弹窗（异步），同步调用不抛错
     const cmd1 = registeredCommands.find((c: any) => c.id === 'bz-belongings-add');
     expect(() => cmd1.callback()).not.toThrow();
-    // 已实现域：复习面板异步执行，同步调用不抛错（做题家命令已退役，ADR-0045）
-    const cmd3 = registeredCommands.find((c: any) => c.id === 'bz-review-open');
-    expect(() => cmd3.callback()).not.toThrow();
-    expect(() => registeredCommands.find((c: any) => c.id === 'bz-review-add').callback()).not.toThrow();
+    // 复习域命令 2026-12-11 起不再注册（独立插件 bz review 接管）
+    expect(registeredCommands.some((c: any) => c.id === 'bz-review-open')).toBe(false);
     expect(() => registeredCommands.find((c: any) => c.id === 'bz-reading-report-open').callback()).not.toThrow();
   }, 15000);
   it('全部 32 命令回调冒烟：逐个调用覆盖各域懒加载入口（含日记本 init 两个命令）', async () => {

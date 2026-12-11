@@ -2,6 +2,9 @@
  * review 域「全域深审拍板后修复批」Wave1 · 命令名回归（呈报#56/R12）：
  * 六条复习命令 name 从括号式改动宾式（命令面板顺读；id 一律不动，本批不新增不改命令 id）。
  * 命名对照：跳转逾期复习 / 选择复习难度 / 复习评级：忘了·困难·一般·简单。
+ *
+ * 2026-12-11 起 bz 自带复习域整套由独立插件 bz review 接管：命令表保留但注册出口整组挡住，
+ * 本文件改为守「六条命令不再出现在命令面板」。
  */
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import BzPlugin from '../../src/main';
@@ -65,13 +68,10 @@ beforeEach(async () => {
 });
 
 describe('呈报#56（R12）：六条复习命令名改动宾式', () => {
-  it('六条 name 全对齐动宾式，id 不变', () => {
-    for (const [id, name] of EXPECTED_NAMES) {
+  it('六条复习命令随域退役不再注册（命令表原样保留，见 main.ts REVIEW_DOMAIN_RETIRED）', () => {
+    for (const [id] of EXPECTED_NAMES) {
       const cmd = registeredCommands.find((c) => c.id === id);
-      expect(cmd, `缺命令 ${id}`).toBeTruthy();
-      // 命令显示名统一带「bz · 」前缀（2026-11-10，GitHub issue #2）：断言语义名用后缀匹配
-      expect(cmd.name.endsWith(name), `${id} name 应为「${name}」`).toBe(true);
-      expect(cmd.name, `${id} 不应再有括号式命名`).not.toMatch(/）/);
+      expect(cmd, `${id} 应随复习域退役不注册`).toBeUndefined();
     }
   });
 });
