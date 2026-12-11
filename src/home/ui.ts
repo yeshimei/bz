@@ -881,13 +881,32 @@ function patchRowEl(el: HTMLElement, data: RiverData, dots: ReturnType<typeof bu
   const d = DOMAIN_MAP.get(id);
   // 灰化中的外部入口（记账本没装）：慢数据补画不能把「未安装 · 点击安装」冲回副题
   const dim = el.classList.contains('bz-home-erow--dim') || el.classList.contains('bz-home-m-tile--dim');
-  const text = d ? entryCaption(d, data, dim) : riverCountText(id, data);
   const slot = el.querySelector('.bz-home-ect');
+  // 正在演的安装动效（2026-12-11 修）：慢数据这一拍不能拿计数/副题盖掉
+  // 「下载中…」「已安装」——那会让行在半路闪回「未安装 · 点击安装」。
+  const animated = externalCaptionOf(id, el);
+  const text = animated ?? (d ? entryCaption(d, data, dim) : riverCountText(id, data));
   if (slot && text) slot.textContent = text;
   const dot = el.querySelector('.bz-home-dot');
   if (!dot) return;
   const kind = data.pending ? 'pending' : dotOf(dots, id);
   dot.className = 'bz-home-dot bz-home-dot--' + kind;
+}
+
+/**
+ * 安装动效期间该入口应有的那句灰字（没在演动效 → null，调用方走常规计数/副题）。
+ *
+ * 为什么要有这一条：行 / 瓦片的 HTML 会被时间线数据整段重铺，重铺后靠
+ * `reapplyExternalMarks` 补回类与阶段文案；而**没重铺**的那一拍，慢数据补画
+ * （patchRowEl）会把 `.bz-home-ect` 改回计数或「未安装 · 点击安装」——类还在、
+ * 句子没了，用户看到行在半路闪一下（2026-12-11 真机/压测里抓到的就是这个）。
+ * 阶段文案只有 externalStage 一份真值，已装 / 失败两句写死。
+ */
+function externalCaptionOf(id: string, el: Element): string | null {
+  if (el.classList.contains('bz-home-entry--installing')) return externalStage.get(id) || '准备安装…';
+  if (el.classList.contains('bz-home-entry--done')) return '已安装';
+  if (el.classList.contains('bz-home-entry--fail')) return '安装失败 · 点击重试';
+  return null;
 }
 
 /**
