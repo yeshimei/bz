@@ -1,3 +1,9 @@
+# 内部验证报告与过程截图（保密协议：不进公开仓；磁盘保留）
+docs/archive/
+docs/screenshots/
+docs/verification-*.md
+docs/verify-*.md
+
 node_modules/
 *.log
 *.stackdump
