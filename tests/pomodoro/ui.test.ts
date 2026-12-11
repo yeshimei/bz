@@ -856,6 +856,12 @@ describe('增强包：循环圆点 / 时段分布 / 通知动作 / Space / 备�
     expect(/#pomodoro-mask[^{]*\{[^}]*background/.test(css)).toBe(false); // 域内不得回潮遮罩底
     expect(/#pomodoro-mask[^{]*\{[^}]*rgba\(0,0,0,\s*0\.45\)/.test(css)).toBe(false);
     expect(css).toContain('.pomodoro-statusbar:hover');
+    // 状态栏图标对齐（2026-12-10 反馈）：自身不再额外撑 padding，空文本不占 gap，
+    // 图标尺寸交给宿主 --icon-size（与旁边原生状态栏图标同档），不与相邻项错开 8px。
+    expect(/\.pomodoro-statusbar \{[^}]*padding: 0;/.test(css)).toBe(true);
+    expect(css).toContain('.pomodoro-statusbar .pomodoro-statusbar-text:empty');
+    // 反向守卫：不覆盖图标尺寸（覆盖了会在触屏档/换主题时与宿主的 16/18 档错开）
+    expect(/\.pomodoro-statusbar \.pomodoro-statusbar-icon \.svg-icon \{[^}]*icon-size/.test(css)).toBe(false);
   });
 
   it('样式基线：环形 SVG 显式 overflow:visible——环光的 drop-shadow 绘到框外才不会被硬切（2026-09-23）', () => {

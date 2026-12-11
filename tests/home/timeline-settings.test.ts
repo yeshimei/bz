@@ -12,33 +12,13 @@
 import { describe, it, expect } from 'vitest';
 import {
   timelineKind, filterEvents, eventKind, timelineRangeDays,
-  DEFAULT_TIMELINE_FILTER, EMPTY_COUNTS,
+  DEFAULT_TIMELINE_FILTER,
 } from '../../src/home/shared';
-import type { RiverData, RiverEvent, TimelineFilter } from '../../src/home/shared';
+import type { TimelineFilter } from '../../src/home/shared';
 import { flowHtml, nextHtml } from '../../src/home/render';
+import { ev, river } from './river-fixture';
 
 const F = (over: Partial<TimelineFilter> = {}): TimelineFilter => ({ ...DEFAULT_TIMELINE_FILTER, ...over });
-
-/** 一条痕迹的最小形状（timeLabel + text 是渲染真吃的两个字段；kind 缺省 = 旧形态回落判类） */
-const ev = (text: string, timeLabel = '11:03', kind?: RiverEvent['kind']): RiverEvent =>
-  ({ domain: 'memo', ts: 0, timeLabel, text, ...(kind ? { kind } : {}) });
-
-function river(events: Array<{ text: string }>): RiverData {
-  const day = {
-    dateStr: '2026-09-11',
-    events: events as RiverData['today']['events'],
-    summary: { diary: 0, movies: 0, books: 0, memoDone: 0, memoCreated: 0, pomodoros: 0, pomodoroMinutes: 0 },
-    firstTs: null,
-  };
-  return {
-    today: day, yesterday: { ...day, dateStr: '2026-09-10' },
-    days: Array.from({ length: 7 }, (_, i) => ({ ...day, dateStr: `2026-09-${11 - i}` })),
-    week: Array.from({ length: 7 }, (_, i) => ({ dateStr: `2026-09-${11 - i}`, label: '', dayOfMonth: 0, weekday: '', hit: false })),
-    streak: { diaryStreak: 0, diaryWrittenToday: false },
-    counts: { ...EMPTY_COUNTS },
-    pomodoroFocusing: false,
-  };
-}
 
 describe('首页时间线设置（issue 287）', () => {
   it('timelineKind：产出 vs 状态推进，按文案前缀判（与 recap buildRecap 文案一一对应）', () => {

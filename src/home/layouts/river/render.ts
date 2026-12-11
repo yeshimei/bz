@@ -186,9 +186,11 @@ export function flowHtml(data: RiverData, view: string, opts: FlowOpts = {}): st
   if (kept.length) return wrap(body);
   // 空态两种：本来就没痕迹 / 有痕迹但被过滤光了（后者要告诉用户「东西在，只是没显示」）
   if (day.events.length) {
-    return wrap('<div class="bz-home-flow-empty">这一天有痕迹，但都被「内容过滤」挡掉了。<br>去 <b>设置 → 首页 → 内容过滤</b> 把想看的类别勾上。</div>');
+    // 文案不写死 <br>：窄列里硬换行 + 自动折行会叠加成「破折号/半句单独甩一行」，
+    // 交给容器自然折行（2026-12-10 用户反馈「第二行错位、断得很难看」）。
+    return wrap('<div class="bz-home-flow-empty">这一天有痕迹，但都被「内容过滤」挡掉了。去 <b>设置 → 首页 → 内容过滤</b> 把想看的类别勾上。</div>');
   }
-  return wrap('<div class="bz-home-flow-empty">这一天还没有留下痕迹。<br><b>写一篇日记</b>、点一轮番茄、读几页书——<br>都会出现在这条河里。</div>');
+  return wrap('<div class="bz-home-flow-empty">这一天还没有留下痕迹。<b>写一篇日记</b>、点一轮番茄、读几页书——都会出现在这条河里。</div>');
 }
 
 /* ---------- 明天预告卡 ---------- */
