@@ -53,6 +53,20 @@ export interface HomeDomain {
 }
 
 export const DOMAINS: HomeDomain[] = [
+  // bz home（2026-12-11 用户要求）：独立插件 bz home 的入口，不是 bz 的域。
+  // 排在最前——它的面板就是「一页入口」，装上并激活后接替内容首页，入口自然要顶格。
+  // 与 reader / review / bill 同一套外部入口流程（home/external-entry.ts）：没装变灰、
+  // 点击直接安装、装完自动启用并打开；区别是它还要在 bz home 自己的激活卡里输内测码。
+  {
+    id: 'bzhome',
+    commandId: 'bz-home:open',
+    name: 'bz home',
+    sub: '一页入口 · 内测中',
+    icon: iconOf('bzhome'),
+    external: {
+      dimHint: '未安装 · 点击安装',
+    },
+  },
   { id: 'diary', commandId: 'bz-diary-open', name: '日记本', sub: '写今天的闪念 · 回忆媒体墙', icon: iconOf('diary') },
   // 备忘录（memo 域，ADR-0092/0117）：2026-09-10 用户拍板补入首页入口（此前只在命令面板可达）
   { id: 'memo', commandId: 'bz-memo-open', name: '备忘录', sub: '随手记与待办', icon: iconOf('memo') },
@@ -131,6 +145,8 @@ export const DOMAIN_MAP: Map<string, HomeDomain> = new Map(DOMAINS.map((d) => [d
 
 /** 徽标功能色（数据语义，双主题一致） */
 export const DOMAIN_DOT: Record<string, string> = {
+  // bz home 品牌紫（与其激活卡、面板图标同色）
+  bzhome: '#6e56cf',
   diary: '#e67341',
   memo: '#e8590c',
   cinema: '#e6951d',

@@ -30,6 +30,13 @@ import { MockVault } from '../mock-vault';
 const PLUGIN_DIR = '.obsidian/plugins/bz-reader';
 const REVIEW_DIR = '.obsidian/plugins/bz-review';
 const BILL_DIR = '.obsidian/plugins/bz-bill';
+const BZ_HOME_DIR = '.obsidian/plugins/bz-home';
+const BZ_HOME_MANIFEST = JSON.stringify({
+  id: 'bz-home',
+  name: 'bz home',
+  version: '0.1.0',
+  minAppVersion: '1.8.7',
+});
 
 const MANIFEST = JSON.stringify({
   id: 'bz-reader',
@@ -85,11 +92,15 @@ function routeBoth(
   extra: Array<[string, string | Error]> = [],
   review: string | Error = REVIEW_MANIFEST,
   bill: string | Error = BILL_MANIFEST,
+  bzHome: string | Error = BZ_HOME_MANIFEST,
 ): void {
   route([
     ['/bz-reader/releases/latest/download/manifest.json', reader],
     ['/bz-review/releases/latest/download/manifest.json', review],
     ['/bz-bill/releases/latest/download/manifest.json', bill],
+    // bz home 走 beta 预发布（/releases/download/beta/）：默认与 reader 走同一份最新清单，
+    // 单独要测它时用 extra 覆盖（needle 精确到插件名，先命中先生效）
+    ['/bz-home/releases/download/beta/manifest.json', bzHome],
     ...extra,
   ]);
 }
@@ -128,19 +139,21 @@ const shownBtns = (el: HTMLElement, i: number): HTMLButtonElement[] =>
   rowBtns(el, i).filter((b) => b.style.display !== 'none');
 
 describe('组形状', () => {
-  it('组名「插件」、图标 puzzle；组首「全部更新」，下面 reader / review / bill 各一行', async () => {
-    newVault();
+  it('组名「插件」、图标 puzzle；组首「全部更新」，下面 reader / review / bill / bz home 各一行', async () => {
+    const vault = newVault();
+    vault.files.set(`${BZ_HOME_DIR}/manifest.json`, JSON.stringify({ id: 'bz-home', version: '0.1.0' }));
     routeBoth(MANIFEST);
     const { el, group } = await renderGroup();
     expect(group.name).toBe(PLUGIN_GROUP_NAME);
     expect(group.icon).toBe('puzzle');
-    expect(group.rows).toHaveLength(4);
+    expect(group.rows).toHaveLength(5);
     expect(group.rows[0].type).toBe('button');
     expect((group.rows[0] as { name: string }).name).toBe('全部更新');
     expect(group.rows[1].type).toBe('info');
     expect(rowName(el, 1)).toBe('bz reader');
     expect(rowName(el, 2)).toBe('bz review');
     expect(rowName(el, 3)).toBe('bz bill');
+    expect(rowName(el, 4)).toBe('bz home');
   });
 
   it('未安装 → 行右侧两个按钮：GitHub（带图标）+ 安装', async () => {
@@ -243,10 +256,12 @@ describe('版本号与按钮文字', () => {
     expect(rowBtns(el, 0)[0].disabled).toBe(false);
   });
 
-  it('三个都是最新 → 「全部更新」禁用（没有可做的）', async () => {
+  it('四个都是最新 → 「全部更新」禁用（没有可做的）', async () => {
     const vault = newVault();
     vault.files.set(`${PLUGIN_DIR}/manifest.json`, JSON.stringify({ id: 'bz-reader', version: '0.2.0' }));
-    routeBoth(MANIFEST);
+    // bz home 也装好且与远端同版，否则「有可做的」会一直亮着
+    vault.files.set(`${BZ_HOME_DIR}/manifest.json`, JSON.stringify({ id: 'bz-home', version: '0.2.0' }));
+    routeBoth(MANIFEST, [], REVIEW_MANIFEST, BILL_MANIFEST, JSON.stringify({ id: 'bz-home', version: '0.2.0' }));
     const { el } = await renderGroup();
     await vi.waitFor(() => expect(rowBtns(el, 0)[0].disabled).toBe(true));
   });
@@ -363,13 +378,14 @@ describe('pluginDescOf', () => {
     expect(pluginDescOf({ ...base, broken: true }, '0.2.1')).toBe('未安装');
   });
 
-  it('插件目录里现在是 reader + review + bill，顺序固定', () => {
-    // 2026-12-01 加 bz bill（记账本）：排最后，与前两个没有依赖关系
-    expect(PLUGIN_ENTRIES.map((e) => e.id)).toEqual(['bz-reader', 'bz-review', 'bz-bill']);
+  it('插件目录里现在是 reader + review + bill + bz home，顺序固定', () => {
+    // 2026-12-01 加 bz bill（记账本）；2026-12-11 加 bz home（首页入口面板，走 beta 预发布）
+    expect(PLUGIN_ENTRIES.map((e) => e.id)).toEqual(['bz-reader', 'bz-review', 'bz-bill', 'bz-home']);
     expect(PLUGIN_ENTRIES.map((e) => e.repoUrl)).toEqual([
       'https://github.com/yeshimei/bz-reader',
       'https://github.com/yeshimei/bz-review',
       'https://github.com/yeshimei/bz-bill',
+      'https://github.com/yeshimei/bz-home',
     ]);
   });
 });
