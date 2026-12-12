@@ -1270,6 +1270,50 @@
   ],
   "billChangelog": [
     {
+      "version": "1.2.1",
+      "date": "2026-12-13",
+      "improved": [
+        {
+          "domain": { "zh": "图标", "en": "Icons" },
+          "text": {
+            "zh": "翻页、展开与下拉箭头统一成同一套线条图标。",
+            "en": "Paging, expand and dropdown arrows now share one line-icon set."
+          }
+        },
+        {
+          "domain": { "zh": "商户深度", "en": "Merchant depth" },
+          "text": {
+            "zh": "分析页商户深度表格补上列头「商户 / 金额 / 较上月」。",
+            "en": "The merchant depth table in insights gains its header row: merchant, amount and month-over-month."
+          }
+        }
+      ],
+      "fixed": [
+        {
+          "domain": { "zh": "月度数字", "en": "Monthly figures" },
+          "text": {
+            "zh": "设置页的开关名称不再带漏出的占位符，新装默认全开。",
+            "en": "Toggle labels in settings no longer show a leaked placeholder, and all stay on by default."
+          }
+        },
+        {
+          "domain": { "zh": "弹窗关闭", "en": "Modal close" },
+          "text": {
+            "zh": "导入预览、审核编辑与只读面板只留一颗关闭叉。",
+            "en": "Import preview, review edit and read-only panels keep a single close button."
+          }
+        },
+        {
+          "domain": { "zh": "深色下拉框", "en": "Dark dropdown" },
+          "text": {
+            "zh": "设置页下拉框箭头不再铺满整个控件。",
+            "en": "Dropdown arrows in settings no longer tile across the whole control."
+          },
+          "qq": "https://pd.qq.com/s/d37hf0u75q"
+        }
+      ]
+    },
+    {
       "version": "1.2.0",
       "date": "2026-12-10",
       "added": [
@@ -2105,8 +2149,8 @@
   ],
   "stats": {
     "reward": 7,
-    "pro": 111,
-    "patrons": 41
+    "pro": 119,
+    "patrons": 46
   },
   "links": {
     "support": "https://wzyp.cn/shop/IFCEI5I3",
