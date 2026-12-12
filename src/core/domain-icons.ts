@@ -24,7 +24,7 @@ export const DOMAIN_ICONS: Readonly<Record<string, string>> = {
   // 域入口命令与面板导航共用
   home: 'layout-grid',
   // bz home（2026-12-11）：首页入口指向独立插件 bz home；与 bz 自己的首页同一个图案——
-  // 两个都是一页入口，只是归属不同插件。
+  // 两个都是首页入口，只是归属不同插件。
   bzhome: 'layout-grid',
   memo: 'check-square',
   belongings: 'package',
