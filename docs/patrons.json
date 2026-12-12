@@ -2,6 +2,7 @@
   "version": 1,
   "updatedAt": "2026-12-13",
   "patrons": [
+    { "name": "littlebai", "amount": "patron", "date": "2026-12-12" },
     { "name": "吴思哲", "amount": "patron", "date": "2026-12-12" },
     { "name": "Mk", "amount": "patron", "date": "2026-12-11", "customName": "戴耳环珍珠的猫" },
     { "name": "Cerberus", "amount": "patron", "date": "2026-12-11" },
