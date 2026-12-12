@@ -60,11 +60,58 @@ export function bzHomeTakesOver(app: App): boolean {
   return data.takeover !== false;
 }
 
+/** bz home 的全局桥（它自己装在 window.bzHome）。旧版只有 open（toggle）。 */
+interface BzHomeBridgeLike {
+  reveal?: () => void;
+  isOpen?: () => boolean;
+  close?: () => void;
+}
+
+function homeBridge(): BzHomeBridgeLike | null {
+  const bridge = (window as unknown as Record<string, unknown>)['bzHome'] as BzHomeBridgeLike | undefined;
+  return bridge && typeof bridge === 'object' ? bridge : null;
+}
+
+/**
+ * 确保 bz home 可见（不 toggle）：回首页 / 首次引导结束时用。
+ * 旧版桥没有 reveal 时退回 open 命令（它虽然是 toggle，至少能打开）。
+ */
+export function revealBzHome(app: App): boolean {
+  const bridge = homeBridge();
+  if (bridge && typeof bridge.reveal === 'function') {
+    try {
+      bridge.reveal();
+      return true;
+    } catch {
+      /* 掉回命令通道 */
+    }
+  }
+  return openBzHome(app);
+}
+
 /**
  * 打开 bz home 的面板。返回 true = 已经转过去（调用方不要再去开自己的首页）。
  * 命令还没注册上（插件刚启用）时给一句提示，不当成打开成功。
+ *
+ * 新版 bz home 的桥带 isOpen/reveal：先问状态、再决定开还是收。
+ * 不再直接调它的 open 命令——那条命令是 toggle，而「离场动画中 / 收在寄存抽屉里」
+ * 都还会被它当成已显示，点第二次就等于再收一次，用户看到的是「打开一次后打不开」。
  */
 export function openBzHome(app: App): boolean {
+  const bridge = homeBridge();
+  if (bridge && typeof bridge.isOpen === 'function' && typeof bridge.reveal === 'function') {
+    try {
+      if (bridge.isOpen()) {
+        if (typeof bridge.close === 'function') bridge.close();
+        else bridge.reveal();
+        return true;
+      }
+      bridge.reveal();
+      return true;
+    } catch {
+      /* 桥本身出问题：掉回命令通道，不让首页入口卡死 */
+    }
+  }
   const commands = (app as unknown as {
     commands?: { commands?: Record<string, unknown>; executeCommandById?: (id: string) => unknown };
   }).commands;

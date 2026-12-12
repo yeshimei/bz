@@ -570,7 +570,10 @@ export default class BzPlugin extends Plugin {
     // 2026-12-10：用户点名在功能区补一颗内容首页——排在原有两颗之后，不动既有主入口顺序
     this.addRibbonIcon('check-square', '备忘录', this.withNoteHook(() => openMemoPanel(this.app), 'bz-memo-open'));
     this.addRibbonIcon('notebook-pen', '日记本', this.withNoteHook(() => openDiary(getApp()), 'bz-diary-open'));
-    this.addRibbonIcon(DOMAIN_ICONS.home, '内容首页', this.withNoteHook(() => openHome(getApp()), 'bz-home-open'));
+    const homeRibbon = this.addRibbonIcon(DOMAIN_ICONS.home, '内容首页', this.withNoteHook(() => openHome(getApp()), 'bz-home-open'));
+    // 接管后这颗图标就是 bz home 面板的开关：先点后关的 pointerdown 不能让 bz home
+    // 先把自己的 pop 收掉，否则它再判断「开没开」时永远是没开，面板就被钉在打开状态。
+    homeRibbon?.setAttribute('data-bz-home-trigger', '1');
 
     // 番茄钟状态栏（ticket 29：常驻倒计时，点击打开弹窗）
     mountPomodoroStatusBar(this.addStatusBarItem(), this.app);

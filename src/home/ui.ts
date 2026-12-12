@@ -33,6 +33,7 @@ import { isMobileEnv } from '../core/mobile';
 import { tryGetSettings, panelSizePersist } from '../core/settings-provider';
 import type { BzResizablePersist } from '../core/ui/resize';
 import { armHomeReturn, disarmHomeReturn, notifyActionDone } from '../core/home-return';
+import { bzHomeTakesOver, revealBzHome } from '../core/bz-home-handoff';
 import { H } from './state';
 import { DOMAIN_MAP } from './domains';
 import {
@@ -399,6 +400,8 @@ export function showOverlay(): void {
  * 用户刚亲手打开的首页，会把首页又关掉。隐藏的恢复显示、从未建的新建。
  */
 export function ensureHomeVisible(app: any): void {
+  // 接管后「首页」就是 bz home：回首页/引导收尾都该落到它，不能再打开 bz 自己的 overlay
+  if (bzHomeTakesOver(app) && revealBzHome(app)) return;
   if (H.currentOverlay) {
     if (!H.overlayVisible) showOverlay();
     else topifyZ(H.currentOverlay); // 已可见也抬到顶，防被残留浮层压住
