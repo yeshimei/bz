@@ -848,6 +848,104 @@
   ],
   "reviewChangelog": [
     {
+      "version": "1.3.0",
+      "date": "2026-12-13",
+      "added": [
+        {
+          "domain": {
+            "zh": "制卡默认 AI",
+            "en": "AI card generation by default"
+          },
+          "text": {
+            "zh": "抽认卡、做题、挖空进确认页前先由 AI 出题面；想自己写可以在设置里关掉，再按需点「AI 生成」。",
+            "en": "Flashcards, quiz and cloze cards get an AI-generated prompt before the confirm screen; turn it off in Settings to write your own and use \"Generate with AI\" when needed."
+          }
+        },
+        {
+          "domain": {
+            "zh": "短标题",
+            "en": "Short titles"
+          },
+          "text": {
+            "zh": "管理页可以给卡片生成、更换或手写短标题，清空后回到按卡面内容派生。",
+            "en": "Generate, replace or type a short title for any card in the manager; clear it to fall back to the title derived from the card content."
+          }
+        },
+        {
+          "domain": {
+            "zh": "跳过",
+            "en": "Skip"
+          },
+          "text": {
+            "zh": "复习会话多一个「跳过」，把当前卡移到本轮队尾，不评级、不写记录。",
+            "en": "A new Skip button in the review session moves the current card to the end of this round without grading it or writing anything."
+          }
+        },
+        {
+          "domain": {
+            "zh": "断点续接",
+            "en": "Resume where you left off"
+          },
+          "text": {
+            "zh": "中途退出（退出按钮 / ESC / 回队列）保留剩余队列，重开还是那张卡、那个进度。",
+            "en": "Quitting mid-session (Exit / Esc / back to queue) keeps the remaining queue; reopening returns to the same card and position."
+          }
+        },
+        {
+          "domain": {
+            "zh": "分组折叠",
+            "en": "Group collapse"
+          },
+          "text": {
+            "zh": "制卡确认页按笔记分组，点组头就能收起，长批次不用一路滚。",
+            "en": "The card-creation confirm screen groups cards by note; click a group header to collapse it, so long batches no longer need endless scrolling."
+          }
+        }
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "做题卡可编辑",
+            "en": "Editable quiz cards"
+          },
+          "text": {
+            "zh": "确认页能直接改题干、选项和正确答案，选项可在 2–4 个之间增减。",
+            "en": "Edit the question, options and correct answers right on the confirm screen; options can be added or removed between 2 and 4."
+          }
+        },
+        {
+          "domain": {
+            "zh": "多选判分",
+            "en": "Multiple-choice grading"
+          },
+          "text": {
+            "zh": "手动做题卡也能设多个正确项，选项改成方形复选框；AI 题与手动题用同一套判分，少选、多选都算错。",
+            "en": "Manual quiz cards can have several correct options, shown as square checkboxes; AI and manual questions share one grading rule, so missing or extra picks count as wrong."
+          }
+        },
+        {
+          "domain": {
+            "zh": "单选题比例",
+            "en": "Single-choice ratio"
+          },
+          "text": {
+            "zh": "允许多选时单选题固定占一半，关闭多选则全部单选，AI 出题按这个口径走。",
+            "en": "When multiple choice is enabled, single-choice questions make up exactly half; turn it off for all single-choice. AI prompts follow the same rule."
+          }
+        },
+        {
+          "domain": {
+            "zh": "复习题量",
+            "en": "Review question count"
+          },
+          "text": {
+            "zh": "做题练习与划线卡的取题数量独立成「一半 / 全部」，默认全部；选「全部」就是整库。",
+            "en": "Quiz practice and highlight cards take their question count from an independent Half / All setting, default All; All means the whole bank."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.2.0",
       "date": "2026-12-05",
       "added": [
