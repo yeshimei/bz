@@ -120,7 +120,7 @@ export const BILL_SPEC: PluginSpec = {
  * 装好默认不启用，点首页入口再开激活卡；激活后才接替首页。
  *
  * 它跟 reader / review / bill 一样随 bz 更新自动装，但**默认不启用**
- * （manualEnable）——启用要用户自己点首页那条入口，点下去才会弹激活卡。既然是「一页入口」，
+ * （manualEnable）——启用要用户自己点首页那条入口，点下去才会弹激活卡。既然是「超级首页」，
  * 装完就亮着反而会和 bz 自己的首页抢视线。
  */
 export const BZ_HOME_SPEC: PluginSpec = {

@@ -54,14 +54,14 @@ export interface HomeDomain {
 
 export const DOMAINS: HomeDomain[] = [
   // bz home（2026-12-11 用户要求）：独立插件 bz home 的入口，不是 bz 的域。
-  // 排在最前——它的面板就是「一页入口」，装上并激活后接替内容首页，入口自然要顶格。
+  // 排在最前——它的面板就是「超级首页」，装上并激活后接替内容首页，入口自然要顶格。
   // 与 reader / review / bill 同一套外部入口流程（home/external-entry.ts）：没装变灰、
   // 点击直接安装、装完自动启用并打开；区别是它还要在 bz home 自己的激活卡里输内测码。
   {
     id: 'bzhome',
     commandId: 'bz-home:open',
     name: 'bz home',
-    sub: '一页入口 · 内测中',
+    sub: '超级首页 · 内测中',
     icon: iconOf('bzhome'),
     external: {
       dimHint: '未安装 · 点击安装',
