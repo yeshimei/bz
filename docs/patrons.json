@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "patrons": [
+    { "name": "吴思哲", "amount": "patron", "date": "2026-12-12" },
     { "name": "Mk", "amount": "patron", "date": "2026-12-11", "customName": "戴耳环珍珠的猫" },
     { "name": "Cerberus", "amount": "patron", "date": "2026-12-11" },
     { "name": "火土旺", "amount": "patron", "date": "2026-12-10" },
