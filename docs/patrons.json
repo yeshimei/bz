@@ -2,6 +2,7 @@
   "version": 1,
   "updatedAt": "2026-12-13",
   "patrons": [
+    { "name": "iolo", "amount": "patron", "date": "2026-12-13" },
     { "name": "炽热的恒星", "amount": "patron", "date": "2026-12-13" },
     { "name": "littlebai", "amount": "patron", "date": "2026-12-12" },
     { "name": "吴思哲", "amount": "patron", "date": "2026-12-12" },
