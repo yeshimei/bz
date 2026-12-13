@@ -2,6 +2,7 @@
   "version": 1,
   "updatedAt": "2026-12-13",
   "patrons": [
+    { "name": "Minatsu", "amount": "patron", "date": "2026-12-13" },
     { "name": "曹栩萌", "amount": "patron", "date": "2026-12-13" },
     { "name": "iolo", "amount": "patron", "date": "2026-12-13" },
     { "name": "炽热的恒星", "amount": "patron", "date": "2026-12-13" },
