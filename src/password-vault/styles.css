@@ -1547,7 +1547,9 @@
   color: var(--pwv-muted);
   margin: 0 0 6px;
 }
-.bz-password-vault-lock input {
+/* 只锁解锁屏自己的输入框（.bz-lockscreen-input）：解锁层里还挂着共用首设面板，
+   原先按 input 元素刷会把它的输入框、勾选框一起压窄（2026-12-13 修） */
+.bz-password-vault-lock .bz-lockscreen-input {
   width: min(280px, 80%);
   text-align: center;
   font-size: var(--bz-font-emphasis);

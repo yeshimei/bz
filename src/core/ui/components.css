@@ -2835,6 +2835,12 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
  * 与解锁屏分开：解锁各域各穿各的皮，首设是同一件事，故一套皮、不按域分。
  * 皮与解锁屏（.bz-lockscreen，保险库缺省金印）同一语系：居中大徽 + 居中标题 +
  * surface 输入框 + accent 整行主按钮 + 描边次按钮。变量名沿用 --su-*。
+ *
+ * 观感元素（输入框 / 勾选框 / 副题 / 风险段）一律挂根类 .bz-su 再把样式压上去：
+ * 首设屏既会遮罩挂 body，也会内联进密码本解锁层；宿主输入框规则（Obsidian 自带
+ * input[type='text']）与域基线（.bz-password-vault / .bz-password-vault-lock input、
+ * ...-lock p）比特异性都压得过单类，且域样式排在聚合产物后段——不垫根类就会出现
+ * 输入框被压窄、文字居中、勾选框被拉成长条、状态提示飘出框外（2026-12-13 修）。
  */
 .bz-su {
   --su-accent: var(--interactive-accent, var(--bz-brand));
@@ -2925,13 +2931,13 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
   line-height: 1.35;
   color: var(--su-ink);
 }
-.bz-su-sub {
+.bz-su .bz-su-sub {
   margin: 4px 0 0;
   font-size: var(--bz-font-meta);
   line-height: 1.6;
   color: var(--su-muted);
 }
-.bz-su-sub b {
+.bz-su .bz-su-sub b {
   color: var(--su-ink);
   font-weight: 600;
 }
@@ -2951,7 +2957,7 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
 .bz-su-control {
   position: relative;
 }
-.bz-su-input {
+.bz-su .bz-su-input {
   width: 100%;
   box-sizing: border-box;
   height: 40px;
@@ -2964,17 +2970,18 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
   outline: none;
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
-.bz-su-input::placeholder {
+.bz-su .bz-su-input::placeholder {
   color: var(--su-faint);
 }
-.bz-su-input:focus {
+.bz-su .bz-su-input:focus {
   border-color: var(--su-accent);
+  box-shadow: none;
 }
 /* 第二框右侧留出状态位 */
-.bz-su-control .bz-su-input {
+.bz-su .bz-su-control .bz-su-input {
   padding-right: 64px;
 }
-.bz-su-control.is-bad .bz-su-input {
+.bz-su .bz-su-control.is-bad .bz-su-input {
   border-color: var(--su-bad);
 }
 .bz-su-mark {
@@ -3033,13 +3040,13 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
   width: 14px;
   height: 14px;
 }
-.bz-su-warn p {
+.bz-su .bz-su-warn p {
   margin: 0;
   font-size: var(--bz-font-meta);
   line-height: 1.7;
   color: var(--su-muted);
 }
-.bz-su-warn p b {
+.bz-su .bz-su-warn p b {
   color: var(--su-ink);
   font-weight: 600;
 }
@@ -3056,10 +3063,16 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
   cursor: pointer;
   user-select: none;
 }
-.bz-su-ack input {
+.bz-su .bz-su-ack input {
   flex: none;
+  box-sizing: border-box;
   width: 15px;
   height: 15px;
+  /* 宿主/域的 input 内边距会把小方盒撑大（border-box 下 padding 撑宽到 26px），
+     勾选框自身恒无内边距；圆角跟宿主的勾选框 token 走，别吃域输入框的 10px
+     （15px 见方配 10px 圆角会变成一个圆点，看着像单选钮） */
+  padding: 0;
+  border-radius: var(--checkbox-radius, 4px);
   margin: 1px 0 0;
   accent-color: var(--su-accent);
   cursor: pointer;
