@@ -1,0 +1,26 @@
+{
+  "v": 2,
+  "id": "my-tool",
+  "name": "我的工具",
+  "description": "一句话说清它干什么",
+  "icon": "zap",
+  "entry": { "cmd": "node", "args": ["main.mjs"] },
+  "params": [
+    {
+      "key": "cookie",
+      "label": "Cookie",
+      "type": "secret",
+      "required": true,
+      "hint": "登录后从开发者工具复制整串。只存本机，不写进运行记录。"
+    },
+    {
+      "key": "limit",
+      "label": "每次最多处理",
+      "type": "number",
+      "default": 20
+    }
+  ],
+  "defaultRules": [
+    { "id": "r-daily", "trigger": { "kind": "daily", "at": "09:00" }, "action": { "kind": "run" } }
+  ]
+}
