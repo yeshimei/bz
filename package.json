@@ -35,7 +35,10 @@
     "release-steps": "node scripts/release-steps.mjs",
     "pack-release": "node scripts/pack-release.mjs",
     "pre-review": "node scripts/pre-release-review.mjs",
-    "gitee": "node scripts/push-gitee.mjs"
+    "gitee": "node scripts/push-gitee.mjs",
+    "check:paid": "node scripts/check-paid-plugin-revoked.mjs",
+    "check:paid:online": "node scripts/check-paid-plugin-revoked.mjs --online",
+    "revoke:sponsor": "node scripts/revoke-sponsor-all.mjs"
   },
   "keywords": [
     "obsidian",
