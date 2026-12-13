@@ -79,7 +79,7 @@ Obsidian 插件。域 = `src/<域>/`，`core` 是共享层。中文输出。
 | 分发仓库怎么重建（已退役，仅手动） | `scripts/push-assets.mjs`（保留份数 / 压平阈值）· ADR-0269 |
 | 资源地址、通道顺序 | `src/core/remote-base.ts`（唯一事实源；别在别处再写一份 slug 或域名）· ADR-0269 |
 | 支持者名单（加人 / 改名 / 删除） | `docs/patrons.json`（唯一源，格式见 `docs/patrons.md`）· `node scripts/patron-add.mjs` · skill `bz-reward`。**不再改代码、不再发版**：两个插件都在运行期读它 |
-| 用户反馈（截图 → 出清单 → 点单 → 修代码 → 真机测试 → 直接合并 → 五步闭环 → 出群回复文本） | `D:\Obsidian\skills\bz-reader-feedback-roadmap\references\feedback-workflow.md`（完整执行步骤、字段模板、bz / bz-reader 归属判定、QQ 群回复流程都在那里，本文不展开）。**先改代码合并，再走闭环；发帖免确认；门禁 / 真机一过直接合并。QQ 好友 / QQ 频道 / QQ 群统一回 QQ 群，群回复不自动发——脚本只出文本、由作者自己发，agent 不调发送路径。** |
-| 发版后反馈联动（更新日志带 QQ 帖子/Issue 链接 → 帖子改已完成 → 关 issue） | skill `bz-release` 第 5 节「反馈角标 + 发版后回写」+ `feedback-workflow.md` 第 5.5 节。**发版全部完成后才做**，没发不许提前改状态 |
+| 用户反馈（已停用，2026-12-13） | 更新日志已移除路线图 / 功能建议 / 问题反馈三个模块；不再写 bzr-data 的 feedback / roadmap，不再发 QQ 频道反馈帖。收到反馈按普通开发流程处理 |
+| 发版后反馈联动（已停用，2026-12-13） | 不挂来源角标、不回写频道帖；只按实际情况回复 / 关闭 GitHub issue。见 skill `bz-release` 第 5 节 |
 
 本文与代码冲突时以代码为准，并顺手改这里。历史注释里的「铁律 N」是旧编号，按内容找，别按号找。

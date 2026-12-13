@@ -386,14 +386,13 @@ export function openChangelogNote(
     '<main class="bz-chgn-pane">' +
     '<div class="bz-chgn-hd"></div>' +
     '<div class="bzs-chgn-topbar" data-topbar><div class="bzs-chgn-toolbar">' +
-    '<div class="bzs-chgn-mini" data-stats></div><div class="bzs-chgn-tools" data-tools></div>' +
+    `<div class="bzs-chgn-mini" data-stats>${statsHtml(null)}</div>` +
     '</div></div>' +
     '<div class="bz-chgn-wrap">' +
     '<div class="bz-chgn-fade-top"></div>' +
     '<div class="bz-chgn-body"></div>' +
     '<div class="bz-chgn-fade-bot"></div>' +
     '</div>' +
-    '<div class="bzs-chgn-views" data-views></div>' +
     '</main>' +
     `<footer class="bz-chgn-ft"><span class="bz-chgn-grow"></span>${links}</footer>` +
     `<button class="bz-chgn-close" type="button" aria-label="关闭更新日志" title="关闭">${CLOSE_SVG}</button>` +
@@ -404,10 +403,9 @@ export function openChangelogNote(
     `<button class="bz-chgn-close" type="button" aria-label="关闭更新日志" title="关闭">${CLOSE_SVG}</button>` +
     '</div>' +
     '<div class="bzs-chgn-mtop" data-topbar><div class="bzs-chgn-toolbar">' +
-    '<div class="bzs-chgn-mini" data-stats></div><div class="bzs-chgn-tools" data-tools></div>' +
+    `<div class="bzs-chgn-mini" data-stats>${statsHtml(null)}</div>` +
     '</div></div>' +
     `<div class="bz-chgn-mpage">${mobPageHtml(list)}</div>` +
-    '<div class="bzs-chgn-views" data-views></div>' +
     `<div class="bz-chgn-mtools">${links}</div>` +
     '</div>';
 
@@ -432,65 +430,10 @@ export function openChangelogNote(
      core/patron-list 的监听集合里留一堆已关闭的弹窗。 */
   let offLinks: () => void = () => {};
 
-  /* 在线数据（bzr-data.json）：打赏 / 赞助人统计 + 路线图 + 反馈两组。
-     bz 不显示高级用户那颗卡（用户要求），其余和 bz-reader 完全同款。 */
-  let offData: () => void = () => {};
-  let curView = 'log';
-  const paintBzr = (d: BzrData | null): void => {
-    popup.querySelectorAll<HTMLElement>('[data-stats]').forEach((el) => { el.innerHTML = statsHtml(d); });
-    popup.querySelectorAll<HTMLElement>('[data-tools]').forEach((el) => { el.innerHTML = toolsHtml(d); });
-    popup.querySelectorAll<HTMLElement>('[data-views]').forEach((el) => { el.innerHTML = viewsHtml(d); });
-    popup.querySelectorAll<HTMLElement>('[data-rm-list]').forEach((el) => { el.innerHTML = roadmapRowsHtml(d); });
-    popup.querySelectorAll<HTMLElement>('[data-fb-list]').forEach((el) => {
-      el.innerHTML = feedbackRowsHtml(d, el.dataset.fbList === 'bug' ? 'bug' : 'feature');
-    });
-    const counts = rmTabCounts(d);
-    popup.querySelectorAll<HTMLElement>('[data-view-btn]').forEach((b) => {
-      const n = b.querySelector<HTMLElement>('.bzs-chgn-tooln');
-      const key = b.dataset.viewBtn as 'roadmap' | 'feature' | 'bug' | undefined;
-      if (n && key) n.textContent = String(counts[key]);
-    });
-    const scope = popup.querySelector<HTMLElement>('.bzs-chgn, .bzs-chgn-m');
-    if (scope) scope.dataset.view = curView;
-  };
-  paintBzr(currentBzrData());
-  offData = onBzrDataChange((d) => paintBzr(d));
-  void refreshBzrData();
-
-  /* 点顶部入口切视图；再点一次回日志。CSS 按 data-view 显示对应区 */
-  const setView = (key: string): void => {
-    curView = key;
-    popup.querySelectorAll<HTMLElement>('.bzs-chgn, .bzs-chgn-m').forEach((s) => { s.dataset.view = key; });
-    /* 显式切显示：点 tab 后反馈列表替换日志正文，不叠加在正文下面。
-       正文容器的真名是 bz-chgn-wrap / bz-chgn-mpage（bz 保留原版式的类名），
-       之前写成 bzs-chgn-wrap 一个都没选中，正文不让位、视图被挤到右下角。 */
-    popup.querySelectorAll<HTMLElement>('.bz-chgn-wrap, .bz-chgn-mpage').forEach((el) => {
-      el.style.display = key === 'log' ? '' : 'none';
-    });
-    popup.querySelectorAll<HTMLElement>('.bzs-chgn-views').forEach((el) => {
-      el.style.display = key === 'log' ? 'none' : 'flex';
-    });
-    popup.querySelectorAll<HTMLElement>('.bzs-chgn-view').forEach((el) => {
-      el.style.display = el.dataset.viewPage === key ? 'flex' : 'none';
-    });
-    popup.querySelectorAll<HTMLElement>('[data-view-btn]').forEach((b) => {
-      const on = key !== 'log' && b.dataset.viewBtn === key;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-  };
-  popup.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-view-btn]');
-    if (!btn) return;
-    const key = btn.dataset.viewBtn || 'roadmap';
-    setView(curView === key ? 'log' : key);
-  });
-
-  /** 关窗：退订名单与在线数据，然后把日志窗收掉。
+  /** 关窗：退订名单，然后把日志窗收掉。
    *  2026-12-11 起不再先弹「支持作者」提醒（用户拍板：关掉就关掉）。 */
   function closeNote(): void {
     offLinks();
-    offData();
     modal.close();
   }
 
@@ -555,7 +498,6 @@ export function openChangelogNote(
       // 卸载 / 测试收口走这条路：与正常关闭同一条出口（都不弹提醒）
       window.removeEventListener('resize', syncFade);
       offLinks();
-      offData();
       modal.close();
     },
   };
