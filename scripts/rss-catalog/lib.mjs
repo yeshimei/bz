@@ -22,8 +22,8 @@ export const UPSTREAMS = [
   {
     id: 'rsshub-docs-routes',
     name: 'RSSHub 路由目录',
-    page: 'https://github.com/DIYgod/RSSHub-Docs',
-    raw: 'https://raw.githubusercontent.com/DIYgod/RSSHub-Docs/master/src/public/routes.json',
+    page: 'https://github.com/RSSNext/rsshub-docs',
+    raw: 'https://raw.githubusercontent.com/RSSNext/rsshub-docs/main/src/public/routes.json',
     license: 'AGPL-3.0（RSSHub 项目数据；路由路径与参数描述为功能性事实数据，出版署名保留）',
     format: 'json',
   },

@@ -12,8 +12,8 @@
       "id": "rss-catalog",
       "name": "RSS 源库",
       "file": "rss-catalog.json",
-      "sha256": "67da40941a03f2f6c2a12c081647911024ba1b06699f238b8334f71ab4dd4753",
-      "size": 2004021
+      "sha256": "1ad57eeda4873b6b39ef0a9ab5b36e95c366cb2215b676c286a6364c6b525380",
+      "size": 2038297
     },
     {
       "id": "cinema-douban-index",
