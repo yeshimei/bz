@@ -11,13 +11,14 @@ import { setApp } from '../../src/core/app';
 import { setSettingsProvider } from '../../src/core/settings-provider';
 import { setDockFs } from '../../src/dock/files';
 import { runSignature } from '../../src/dock/parse';
-import { closeDock, openDock, unloadDock } from '../../src/dock/ui';
+import { closeDock, DOCK_TUTORIAL_URL, openDock, unloadDock } from '../../src/dock/ui';
 import { fakeFs } from './_fake-fs';
 
 const ROOT = 'E:/vault';
 const STORE = `${ROOT}/CONFIG/STORAGE`;
 const TOOL = `${ROOT}/CONFIG/SCRIPTS/DockTools/demo`;
 const OK_TOOL = `${ROOT}/CONFIG/SCRIPTS/DockTools/other`;
+const opened: string[] = [];
 
 function manifestOf(id: string, name: string): string {
   return JSON.stringify({
@@ -68,6 +69,9 @@ function seed(): ReturnType<typeof fakeFs> {
 
 function appOf(): App {
   return {
+    openUrl: (url: string) => {
+      opened.push(url);
+    },
     vault: {
       adapter: { getBasePath: () => ROOT },
       getAbstractFileByPath: () => null,
@@ -79,6 +83,7 @@ function appOf(): App {
 let fs: ReturnType<typeof fakeFs>;
 
 beforeEach(() => {
+  opened.length = 0;
   fs = seed();
   setDockFs(fs);
   setApp(appOf());
@@ -155,6 +160,26 @@ describe('工具坞面板 · 卡片墙', () => {
     input!.dispatchEvent(new Event('input', { bubbles: true }));
     expect(cards()).toBe(1);
     expect(document.querySelector('.bz-dock-card[data-tool="other"]')).toBeTruthy();
+  });
+
+  it('顶栏有「看视频教程」入口，点开走 B 站', () => {
+    shape();
+    const btn = document.querySelector<HTMLButtonElement>('#bz-dock-headbtns .bz-dock-tutbtn');
+    expect(btn?.title).toBe('看视频教程');
+    click(btn!);
+    expect(opened).toEqual([DOCK_TUTORIAL_URL]);
+  });
+
+  it('一个工具都没有时，空态给「导入工具」与「看视频教程」两个入口', () => {
+    // 换掉种子里那份登记表：面板当场按空表渲染空态
+    setDockFs(fakeFs({}));
+    openDock(appOf());
+    const empty = document.querySelector<HTMLElement>('#bz-dock-body .bz-empty');
+    expect(empty).toBeTruthy();
+    expect(empty!.textContent).toContain('还没有外部工具');
+    const labels = [...empty!.querySelectorAll('.bz-btn')].map((b) => b.textContent);
+    expect(labels).toContain('导入工具');
+    expect(labels).toContain('看视频教程');
   });
 });
 

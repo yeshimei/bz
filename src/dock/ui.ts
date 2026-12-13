@@ -16,6 +16,7 @@
  */
 
 import { Platform, type App } from 'obsidian';
+import { openExternalUrl } from '../core/utils';
 import { topifyZ } from '../core/z-order';
 import { bindMaskDismiss } from '../core/mask-dismiss';
 import { fileDiskPath } from '../core/path-picker';
@@ -63,6 +64,12 @@ import {
   type DockTrigger,
   type DockTriggerKind,
 } from './types';
+
+/**
+ * 工具坞视频教程（作者本人的操作演示，B 站）：面板顶栏与空态共用，
+ * 点击走 core `openExternalUrl` 单源（影院 / 剪藏本的教程入口同范式）。
+ */
+export const DOCK_TUTORIAL_URL = 'https://www.bilibili.com/video/BV1LSC1zUESn';
 
 // ==================== 状态 ====================
 
@@ -148,6 +155,11 @@ function el<K extends keyof HTMLElementTagNameMap>(
 /** 是否桌面端（只有桌面端能起进程） */
 function canRun(): boolean {
   return !Platform.isMobile;
+}
+
+/** 打开工具坞视频教程：面板打开时 hostApp 必有；未开面板（理论不可达）静默不动 */
+function openTutorial(): void {
+  if (hostApp) openExternalUrl(hostApp, DOCK_TUTORIAL_URL);
 }
 
 function viewById(id: string): DockToolView | undefined {
@@ -736,6 +748,15 @@ function renderHead(): void {
     );
     btns.appendChild(uiIconBtn({ icon: 'plus', title: '导入工具（选文件夹）', onClick: () => pickFolder() }));
   }
+  // 教程入口常驻（桌面 / 手机都在）：手机上调不出导入，但视频照样能看
+  btns.appendChild(
+    uiIconBtn({
+      icon: 'play',
+      title: '看视频教程',
+      className: 'bz-dock-tutbtn',
+      onClick: openTutorial,
+    }),
+  );
   btns.appendChild(uiIconBtn({ icon: 'x', title: '关闭', className: 'bz-dock-close', onClick: () => closeDock() }));
 }
 
@@ -1009,11 +1030,15 @@ function renderList(body: HTMLElement): void {
         desc: canRun()
           ? '选一个工具文件夹，bz 会自己找里面的 manifest.json。工具坞据此知道它叫什么、有哪些参数、该怎么跑。'
           : '工具要在桌面端导入。手机上只读 —— 工具目录同步过来之后，这里就能看到它的声明、展示板与运行记录。',
-        actions: canRun()
-          ? uiBtnRow([uiBtn({ label: '导入工具', icon: 'file-input', tone: 'primary', onClick: () => pickFolder() })], {
-              center: true,
-            })
-          : undefined,
+        actions: uiBtnRow(
+          [
+            ...(canRun()
+              ? [uiBtn({ label: '导入工具', icon: 'file-input', tone: 'primary', onClick: () => pickFolder() })]
+              : []),
+            uiBtn({ label: '看视频教程', icon: 'play', onClick: openTutorial }),
+          ],
+          { center: true },
+        ),
       }),
     );
     return;

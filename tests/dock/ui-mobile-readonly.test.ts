@@ -104,4 +104,10 @@ describe('工具坞 · 移动端运行台只读', () => {
     expect(card!.querySelectorAll('button')).toHaveLength(0);
     expect(card!.textContent).toContain('移动端仅查看');
   });
+
+  it('顶栏保留「看视频教程」入口（手机上也看得了）', () => {
+    openDock(appOf());
+    const btn = document.querySelector<HTMLButtonElement>('#bz-dock-headbtns .bz-dock-tutbtn');
+    expect(btn?.title).toBe('看视频教程');
+  });
 });

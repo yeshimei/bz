@@ -108,7 +108,7 @@
     </td>
     <td align="center" valign="top" width="50%">
       <img src="docs/images/14-tool-dock.png" height="230" alt="工具坞"><br>
-      <b>工具坞</b><br>
+      <b>工具坞</b> · <a href="https://www.bilibili.com/video/BV1LSC1zUESn">▶ 视频教程</a><br>
       <sub>外部工具的运行与观察</sub>
     </td>
   </tr>

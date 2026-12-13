@@ -107,7 +107,7 @@
   </tr>
   <tr>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/readme/14-tool-dock.jpg" width="100%" alt="工具坞">
+      <a href="https://www.bilibili.com/video/BV1LSC1zUESn"><img src="docs/images/readme/14-tool-dock.jpg" width="100%" alt="工具坞"></a>
       <br><b>工具坞</b><br>
       <sub>外部工具的运行与观察</sub>
     </td>

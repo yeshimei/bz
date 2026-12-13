@@ -108,7 +108,7 @@
     </td>
     <td align="center" valign="top" width="50%">
       <img src="docs/images/14-tool-dock.png" height="230" alt="Tool dock"><br>
-      <b>Tool dock</b><br>
+      <b>Tool dock</b> · <a href="https://www.bilibili.com/video/BV1LSC1zUESn">▶ Video tutorial</a><br>
       <sub>Runs and watches external tools</sub>
     </td>
   </tr>

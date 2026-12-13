@@ -714,6 +714,9 @@
   }
   .bz-dock-panel .bz-dock-close { display: inline-flex; }
   .bz-dock-panel .bz-panel-head { height: 52px; padding: 0 var(--bz-space-md); }
+  /* 顶栏多了教程钮，390 宽下标题会被挤到两行：标题保字宽，副题让位省略 */
+  .bz-dock-panel .bz-panel-title { flex-shrink: 0; white-space: nowrap; }
+  .bz-dock-panel .bz-panel-head-sub { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   /* KPI 挤成两列（四格在 390 宽里会各自被压到读不出数） */
   .bz-dock-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--bz-space-sm) var(--bz-space-md) 0; }
   .bz-dock-kpi-tile { border-bottom: 1px solid var(--bz-border); }
