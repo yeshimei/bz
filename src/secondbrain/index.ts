@@ -23,7 +23,7 @@ import type { App } from 'obsidian';
 import { onDomainEvent } from '../core/domain-bus';
 import { setLinkBridge } from '../core/link-now';
 import { tryGetSettings } from '../core/settings-provider';
-import { IS_MOBILE } from './config';
+import { IS_MOBILE, refreshReaderKbDir } from './config';
 import { VectorStore } from './vector-store';
 import { setVectorSearchSource } from './readonly';
 import { registerReaderAi, unregisterReaderAi } from './reader-ai-bridge';
@@ -50,6 +50,8 @@ let linkAgent: LinkAgent | null = null;
 let linkWatcher: LinkAgentWatcher | null = null;
 
 let unsubVault: Array<() => void> | null = null;
+/** bz 阅读切数据目录后重解析镜像目录的监听（2026-12-14） */
+let unsubReaderDir: (() => void) | null = null;
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** 幂等初始化（2026-09-12 起：启动即自动加载 —— 原 secondBrainEnabled 懒加载开关退役，
@@ -73,6 +75,10 @@ export function ensureSecondBrain(app: App): void {
   // 读到尚未装载的空库而误入引导态
   s.initialLoad = (async () => {
     try {
+      /* bz 阅读可能把数据目录改到别处（2026-12-14）：镜像目录跟着它的数据根走。
+         必须在 load / refresh 之前解析，否则 ALLOW_PATHS 还是默认的 bz-reader/kb，
+         新镜像写出来永远搜不到。 */
+      await refreshReaderKbDir(app);
       await s.load();
       if (IS_MOBILE) {
         const msg = await s.initMobile();
@@ -101,6 +107,20 @@ export function ensureSecondBrain(app: App): void {
     onDomainEvent('vault:md-created', scheduleRefresh),
     onDomainEvent('vault:md-modified', scheduleRefresh),
   ];
+  /* bz 阅读切完数据目录会 trigger 这个事件：镜像目录换了，重新解析并补一遍索引。
+     事件名是两插件约定，改的时候两边一起改（bz-reader src/plugin.ts）。 */
+  try {
+    /* workspace.on 的类型只列了 Obsidian 自己的事件，自定义事件走 any 口 */
+    const bus = app.workspace as any;
+    const ref = bus.on('bz-reader:data-dir-changed', () => {
+      void refreshReaderKbDir(app)
+        .then(() => store?.refresh())
+        .catch((e) => console.warn('[secondbrain] 重解析阅读镜像目录失败', e));
+    });
+    unsubReaderDir = () => bus.offref(ref);
+  } catch {
+    /* 老版本 Obsidian 没有 workspace.on 也不影响启动 */
+  }
   // ticket 111：自动关联——linkAgentEnabled=false 时无任何监听与写入
   try {
     if ((tryGetSettings() as any).linkAgentEnabled !== false) {
@@ -142,6 +162,8 @@ export function unloadSecondBrain(): void {
   }
   for (const off of unsubVault ?? []) off();
   unsubVault = null;
+  unsubReaderDir?.();
+  unsubReaderDir = null;
   panel?.destroy();
   panel = null;
   reference?.close();

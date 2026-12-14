@@ -10,10 +10,12 @@
  *   2026-11-30 加了第二个恒含项 `bz-reader/kb`（READER_KB_DIR，bz-reader 的划线想法镜像），
  *   两插件约定；白名单键本身仍只描述「额外目录」，界面上不出现这个镜像目录。
  */
+import type { App } from 'obsidian';
 import { tryGetSettings } from '../core/settings-provider';
 import { isQwen3Embedding8b } from '../core/ai-models';
 import { storageFile } from '../core/storage';
 import { boxDirs, getKnowledgeBoxes, isBoxDir, parseDirList } from '../core/knowledge-boxes';
+import { normalizeReaderDataDir, readReaderPluginConfig } from '../bookshelf/reader-source';
 
 interface SecondBrainConfig {
   OLLAMA_URL: string;
@@ -35,15 +37,29 @@ export const SEARCH_DEBOUNCE_DELAY = 300;
 export const CURSOR_POLL_INTERVAL_MS = 500;
 
 /**
- * bz-reader 的知识库镜像目录（2026-11-30，随 bz-reader 的「划线与想法同步
- * 进知识库」开关一起上线）。
+ * bz-reader 的知识库镜像目录（2026-11-30 上线；2026-12-14 改为跟随 bz-reader 的数据根）。
  *
- * 这是**两插件之间的约定**：bz-reader 往这里写每本书的划线想法
- * （`data/kb-sync.ts` 的 KB_SYNC_DIR），bz 把它当检索范围的一部分。
- * 改目录名要两边一起改，否则写出来的东西永远搜不到——所以写死在这里、
- * 不走任何用户配置。
+ * 这是**两插件之间的约定**：bz-reader 往 `<数据根>/kb` 写每本书的划线想法，
+ * bz 把它当检索范围的一部分。默认数据根仍是 `bz-reader`，所以默认值一字不差；
+ * 用户把 bz 阅读的数据目录改到别处（`BZ数据`）时，这里按它的 `data.json` 动态解析。
+ *
+ * 读不到配置（未装 / 未启用 / 坏文件）一律回落默认，绝不让知识库因为一次读失败而空掉。
  */
-export const READER_KB_DIR = 'bz-reader/kb';
+export let READER_KB_DIR = 'bz-reader/kb';
+
+/** 由数据目录推数据根：`<根>/storage` 的末段是约定，其余情况目录本身就是根 */
+export function readerRootOfDataDir(raw: unknown): string {
+  const dir = normalizeReaderDataDir(raw);
+  return dir.endsWith('/storage') ? dir.slice(0, -'/storage'.length) : dir;
+}
+
+/** 重新解析 bz-reader 的镜像目录（启动时、以及它切完数据目录后调用） */
+export async function refreshReaderKbDir(app: App): Promise<string> {
+  const cfg = await readReaderPluginConfig(app);
+  const root = readerRootOfDataDir(cfg?.dataDir);
+  READER_KB_DIR = root ? `${root}/kb` : 'kb';
+  return READER_KB_DIR;
+}
 
 /**
  * 索引目录解析（ADR-0141 §3）：三盒恒含 + bz-reader 镜像目录 + 白名单额外目录。

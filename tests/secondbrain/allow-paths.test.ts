@@ -10,7 +10,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { setSettingsProvider } from '../../src/core/settings-provider';
-import { READER_KB_DIR, resolveAllowPaths } from '../../src/secondbrain/config';
+import { READER_KB_DIR, readerRootOfDataDir, refreshReaderKbDir, resolveAllowPaths } from '../../src/secondbrain/config';
 
 describe('resolveAllowPaths（三盒恒含 + 镜像目录 + 额外目录）', () => {
   const BOXES = ['文献盒', '卡片盒', '主题盒'];
@@ -48,5 +48,44 @@ describe('resolveAllowPaths（三盒恒含 + 镜像目录 + 额外目录）', ()
 
   it('额外目录可为库内根级单文件（前缀/全等语义由向量库消费侧完成）', () => {
     expect(resolveAllowPaths('CODE/root.md')).toEqual([...BOXES, READER_KB_DIR, 'CODE/root.md']);
+  });
+});
+
+describe('readerRootOfDataDir（镜像目录跟着 bz 阅读的数据根）', () => {
+  it('默认目录取父级 bz-reader', () => {
+    expect(readerRootOfDataDir('bz-reader/storage')).toBe('bz-reader');
+  });
+
+  it('用户自定义目录本身就是根', () => {
+    expect(readerRootOfDataDir('BZ数据')).toBe('BZ数据');
+    expect(readerRootOfDataDir('资料/BZ数据')).toBe('资料/BZ数据');
+  });
+
+  it('自定义目录里再套 storage 也取父级', () => {
+    expect(readerRootOfDataDir('BZ数据/storage')).toBe('BZ数据');
+  });
+
+  it('空值回落默认数据目录的根', () => {
+    expect(readerRootOfDataDir('')).toBe('bz-reader');
+    expect(readerRootOfDataDir(undefined)).toBe('bz-reader');
+  });
+
+  it('bz 阅读切到 BZ数据 后，镜像目录与检索范围一起跟着变', async () => {
+    const app = {
+      plugins: { manifests: { 'bz-reader': { dir: '.obsidian/plugins/bz-reader' } } },
+      vault: { adapter: { read: async () => JSON.stringify({ dataDir: 'BZ数据' }) } },
+    };
+    try {
+      await refreshReaderKbDir(app as any);
+      expect(READER_KB_DIR).toBe('BZ数据/kb');
+      expect(resolveAllowPaths('')).toContain('BZ数据/kb');
+    } finally {
+      // 复位，别把目录状态漏给后面的用例
+      const back = {
+        plugins: { manifests: { 'bz-reader': { dir: '.obsidian/plugins/bz-reader' } } },
+        vault: { adapter: { read: async () => JSON.stringify({ dataDir: 'bz-reader/storage' }) } },
+      };
+      await refreshReaderKbDir(back as any);
+    }
   });
 });
