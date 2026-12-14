@@ -1269,6 +1269,66 @@
     }
   ],
   "billChangelog": [
+{
+      "version": "1.2.2",
+      "date": "2026-12-14",
+      "added": [
+        {
+          "domain": {
+            "zh": "支付宝记账本",
+            "en": "Alipay ledger"
+          },
+          "text": {
+            "zh": "支付宝「记账本」导出直接导入，个人转账不计收支，社保等保留原方向。",
+            "en": "Alipay's ledger export imports as-is: personal transfers stay out of income and spending, while earmarked rows such as social insurance keep their direction."
+          }
+        }
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "分类复核",
+            "en": "Review load"
+          },
+          "text": {
+            "zh": "平台交叉核验与行业关键词接力，同一批账单要手动确认的笔数更少。",
+            "en": "Platform cross-checks and industry keywords work together, so fewer rows need a manual confirmation."
+          }
+        },
+        {
+          "domain": {
+            "zh": "审核页",
+            "en": "Review cards"
+          },
+          "text": {
+            "zh": "空商户的卡片标题改为「无商户」，不再显示空白。",
+            "en": "Cards with no merchant now read “No merchant” instead of a blank title."
+          }
+        },
+        {
+          "domain": {
+            "zh": "年视图",
+            "en": "Year view"
+          },
+          "text": {
+            "zh": "月份块按支出单元画，退款挂回原支出，不再单独占一格。",
+            "en": "Month blocks draw by spending unit, and refunds sit with their original expense instead of a separate slot."
+          }
+        }
+      ],
+      "fixed": [
+        {
+          "domain": {
+            "zh": "微信账单",
+            "en": "WeChat statements"
+          },
+          "text": {
+            "zh": "GBK 与 UTF-16LE 编码、多 sheet 表格、没有账单标记的表头都能读出明细。",
+            "en": "GBK and UTF-16LE encodings, multi-sheet workbooks and headers without the statement marker all parse now."
+          }
+        }
+      ]
+    },
     {
       "version": "1.2.1",
       "date": "2026-12-13",
