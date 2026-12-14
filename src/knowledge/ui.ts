@@ -39,6 +39,7 @@ import { iconSpan } from '../core/ui/str';
 import { openKnowledgeTutorial } from './tutorial';
 import { mountIcons } from '../core/ui/icons';
 import { uiSuggest } from '../core/ui/suggest';
+import { bindImeSafeInput, type BzImeSafeInputHandle } from '../core/ui/ime';
 import { topifyZ } from '../core/z-order';
 import { emitDomainEvent, onDomainEvent } from '../core/domain-bus';
 import { getApp } from '../core/app';
@@ -692,6 +693,8 @@ export class UIManager {
   private tackDone = new Set<string>();
   /** 源笔记里的媒体数（副标与底部共用；0 = 没读到 / 没有） */
   private tackMedia = 0;
+  /** 「挂到笔记」搜索框的输入法组字守卫（contentEl 常驻：输入框随整页重画，委托不能跟着换） */
+  private tackIme: BzImeSafeInputHandle | null = null;
   /** 主窗拖拽缩放句柄（ADR-0084 桌面限定；showMain 挂 / hideMain·destroy 摘，域内三窗只挂主窗） */
   private panelResizeDetach: { flush: () => void; detach: () => void } | null = null;
 
@@ -764,10 +767,37 @@ export class UIManager {
     this.mask = mask;
     this.popup = popup;
     this.contentEl = q<HTMLElement>(popup, '#kb-sc');
+    this.bindTackIme();
     popup.addEventListener('click', (e) => this.onShellClick(e as MouseEvent));
     this.contentEl?.addEventListener('scroll', () => this.onContentScroll());
     this.attachFileListener();
     this.attachRowMenu();
+  }
+
+  /**
+   * 「挂到笔记」搜索框的输入法组字守卫（用户反馈：这个搜索框打不出中文）。
+   * 搜索页每次键入都整页重画（renderTackPicker 重写 contentEl），输入框节点跟着换——
+   * 中文输入法下组字会话当场被拆掉，候选窗消失、拼音原样留在框里。委托挂在 contentEl
+   * （不随重画消失）：组字期间只记值，定字后才重画一次；重画路径再用 isComposing() 押住。
+   */
+  private bindTackIme(): void {
+    this.tackIme?.detach();
+    const host = this.contentEl;
+    if (!host) {
+      this.tackIme = null;
+      return;
+    }
+    this.tackIme = bindImeSafeInput(host, {
+      match: (el) => el.id === 'kb-tack-q',
+      onValue: (value) => {
+        this.tackKw = value;
+        this.tackSel = 0;
+        const at = (this.contentEl?.querySelector('.bz-kb-tack-list') as HTMLElement | null)?.scrollTop || 0;
+        this.renderTackPicker();
+        const list = this.contentEl?.querySelector('.bz-kb-tack-list') as HTMLElement | null;
+        if (list) list.scrollTop = at;
+      },
+    });
   }
 
   /** 主壳点击委托（部切换 / 录入入口 / 文献行 / 主题行 / 返回） */
@@ -958,6 +988,9 @@ export class UIManager {
     const host = this.contentEl;
     const r = this.tackSource;
     if (!host || !r) return;
+    // 中文输入法组字期间不重画：重画会把输入框换成新节点，组字会话当场断掉
+    // （候选窗消失、拼音残在框里）。定字后 bindTackIme 的 onValue 会再画一次。
+    if (this.tackIme?.isComposing()) return;
     const rows = this.tackRows();
     if (this.tackSel >= rows.length) this.tackSel = Math.max(0, rows.length - 1);
     const near = r.domain ? rows.filter((p) => p.domain === r.domain) : [];
@@ -1025,14 +1058,8 @@ export class UIManager {
     </div>`;
 
     const q = host.querySelector('#kb-tack-q') as HTMLInputElement | null;
-    q?.addEventListener('input', () => {
-      this.tackKw = q.value;
-      this.tackSel = 0;
-      const at = (host.querySelector('.bz-kb-tack-list') as HTMLElement | null)?.scrollTop || 0;
-      this.renderTackPicker();
-      const list = host.querySelector('.bz-kb-tack-list') as HTMLElement | null;
-      if (list) list.scrollTop = at;
-    });
+    // 键入走 contentEl 上的组字安全委托（bindTackIme）：这里不再逐框绑 input——
+    // 逐框绑定活不过重画，也没法在组字期押住整页重画。
     q?.addEventListener('keydown', (e) => this.onTackKey(e));
     q?.focus();
     // 光标留在末尾：用户接着打字，不要被全选覆盖
@@ -1087,6 +1114,8 @@ export class UIManager {
   }
 
   private onTackKey(e: KeyboardEvent): void {
+    // 组字中的方向键 / 回车属于输入法候选窗（选字、翻页），不许抢成列表选择 / 挂载
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); this.selectTackRow(this.tackSel + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); this.selectTackRow(this.tackSel - 1); }
     else if (e.key === 'Enter') { e.preventDefault(); void this.commitTack(); }
@@ -4746,6 +4775,8 @@ export class UIManager {
 
   destroy(): void {
     this.abortTermGenerate(); // 在途生成流随面板销毁中止
+    this.tackIme?.detach(); // 组字守卫随主壳拆（contentEl 马上要置空）
+    this.tackIme = null;
     motionTeardown(); // 动效层：撤全部在途退场簿记 / 编排定时器 / 循环注入件
     if (this.panelResizeDetach) { this.panelResizeDetach.detach(); this.panelResizeDetach = null; } // 缩放句柄随销毁摘除
     this.clearRunTimer();

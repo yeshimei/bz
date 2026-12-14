@@ -24,6 +24,7 @@ import { openFlowDialog } from '../core/flow-dialog';
 import { topifyZ } from '../core/z-order';
 import { registerPanelEsc, unregisterPanelEsc } from '../core/esc-manager';
 import { trapPanelFocus } from '../core/ui/focus-trap';
+import { bindImeSafeInput, type BzImeSafeInputHandle } from '../core/ui/ime';
 import { getApp } from '../core/app';
 import { onDomainEvent } from '../core/domain-bus';
 import { ENCRYPT_UNLOCK_CHANGED_CHANNEL } from '../encrypt/data';
@@ -317,6 +318,8 @@ let findDebounce: ReturnType<typeof setTimeout> | null = null;
 let dsFilter = '';
 /** 数据源过滤键入防抖（与找一找同口径：停手 150ms 才重画并找回焦点） */
 let dsFilterDebounce: ReturnType<typeof setTimeout> | null = null;
+/** 输入法组字守卫（挂在 overlay 上：过滤框随册页重画，委托不能跟着换） */
+let peopleIme: BzImeSafeInputHandle | null = null;
 /** 撕掉确认开着的那条随手记（D 组拍板：先就地问一声；id 为 ManualEvent.id） */
 let noteDelPending: string | null = null;
 
@@ -663,32 +666,40 @@ function buildPanelShell(app?: unknown): void {
       turnTo(e.key === 'ArrowLeft' ? 'prev' : 'next');
     }
   });
-  // 「找一找」键入即滤（B 组审查 P1）：输入框每次重画都按 findQuery 重建，input 委托必须挂在
-  // overlay 上才活得过重画——否则打字永远不过滤，且任意重画把输入框按旧关键字重建回空。
-  // 停手 150ms 才整册重画（逐键重画会抢走焦点），画完 focusFind 找回焦点（与清空 / 标签同路）。
+  // 档案编辑卡内任何输入即脏（D 组脏守卫的记账点；结构增删在各自 click 分支记账）
   overlay.addEventListener('input', (e) => {
     const inp = e.target instanceof HTMLInputElement ? e.target : null;
-    if (!inp) return;
-    // 档案编辑卡内任何输入即脏（D 组脏守卫的记账点；结构增删在各自 click 分支记账）
-    if (inp.closest('.bz-people-prof-edit')) { markProfDirty(); return; }
-    if (inp.hasAttribute('data-people-find')) {
-      findQuery = inp.value;
-      if (findDebounce !== null) clearTimeout(findDebounce);
-      findDebounce = setTimeout(() => {
-        findDebounce = null;
-        void renderAlbum().then(() => focusFind());
-      }, 150);
-      return;
-    }
-    // 数据源过滤框（D 组）：与找一找同一套防抖重画 + 找回焦点的口径
-    if (inp.hasAttribute('data-people-ds-filter')) {
-      dsFilter = inp.value;
+    if (inp?.closest('.bz-people-prof-edit')) markProfDirty();
+  });
+  // 「找一找」/ 数据源过滤键入即滤（B 组审查 P1）：输入框每次重画都按 findQuery / dsFilter
+  // 重建，input 委托必须挂在 overlay 上才活得过重画——否则打字永远不过滤，且任意重画把
+  // 输入框按旧关键字重建回空。中文输入法另有组字守卫（core/ui/ime）：拼音阶段只记值、
+  // 不重画（整册重画会把输入框换成新节点，组字会话当场断掉，拼音原样留在框里）。
+  // 停手 150ms 才整册重画（逐键重画会抢走焦点），画完 focusFind / focusDsFilter 找回焦点。
+  peopleIme = bindImeSafeInput(overlay, {
+    match: (el) => el.hasAttribute('data-people-find') || el.hasAttribute('data-people-ds-filter'),
+    onCompose: () => {
+      if (findDebounce !== null) { clearTimeout(findDebounce); findDebounce = null; }
+      if (dsFilterDebounce !== null) { clearTimeout(dsFilterDebounce); dsFilterDebounce = null; }
+    },
+    onValue: (value, el) => {
+      if (el.hasAttribute('data-people-find')) {
+        findQuery = value;
+        if (findDebounce !== null) clearTimeout(findDebounce);
+        findDebounce = setTimeout(() => {
+          findDebounce = null;
+          void renderAlbum().then(() => focusFind());
+        }, 150);
+        return;
+      }
+      // 数据源过滤框（D 组）：与找一找同一套防抖重画 + 找回焦点的口径
+      dsFilter = value;
       if (dsFilterDebounce !== null) clearTimeout(dsFilterDebounce);
       dsFilterDebounce = setTimeout(() => {
         dsFilterDebounce = null;
         void renderAlbum().then(() => focusDsFilter());
       }, 150);
-    }
+    },
   });
   // 解锁态跟帧（ADR-0194 决策 5）：任意路径上锁（面板/锁屏/安全模式）→ 面板立即转不可读；
   // 重新解锁 → 恢复渲染
@@ -758,6 +769,8 @@ export function closePeoplePanel(): void {
   // 拖拽缩放随面板关闭摘除（防抖尾值 detach 内自动 flush，尺寸不丢；先于 overlay 拆除）
   panelResizeDetach?.detach();
   panelResizeDetach = null;
+  peopleIme?.detach(); // 组字守卫随面板拆（overlay 都要移走了，监听没有留的必要）
+  peopleIme = null;
   overlay?.remove();
   overlay = null;
   store = null;
@@ -2830,6 +2843,9 @@ async function renderAlbum(): Promise<void> {
   const panel = overlay?.querySelector<HTMLElement>('.bz-people-panel');
   const wrap = overlay?.querySelector<HTMLElement>('[data-people-scroll]');
   if (!panel || !wrap || !store || !overlay) return;
+  // 中文输入法组字期间不整册重画：过滤框随册页一起换节点，组字会话会当场断掉
+  // （候选窗消失、拼音原样留在框里）。定字后 onValue 会再排一拍重画。
+  if (peopleIme?.isComposing()) return;
   harvestRecQueueInputs(); // 重画前先把没提交的起点收回（否则队列一动就吃字）
   const scroll = scrollSnapshot();
   // 上锁不可读（ADR-0194）：解锁态被任何路径翻掉 → 只剩一张合着的封面，不渲染任何联系人数据
@@ -2856,6 +2872,7 @@ async function renderAlbum(): Promise<void> {
   listCache = people;
   const next = people.length || dialog ? await albumBody(people) : albumEmpty();
   if (!overlay || !peopleSafe?.unlocked) return; // await 期间面板被关 / 保险库被上锁：本次渲染作废
+  if (peopleIme?.isComposing()) return; // 组字在 await 期间开始：这一拍先不换册页
   overlay.querySelector<HTMLElement>('[data-people-scroll]')?.replaceWith(next);
   restoreScroll(scroll);
   restoreChatScroll(); // 聊天页：进页 / 回到最新贴底，加载更早保持离底距离（覆盖上面的通用还原）

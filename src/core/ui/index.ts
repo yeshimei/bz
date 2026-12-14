@@ -35,6 +35,8 @@ export { uiCardChoice } from './cardpick';
 export { uiSwitch } from './switch';
 export { uiSelect } from './select';
 export { uiSearch } from './search';
+export { bindImeSafeInput, isTextField } from './ime';
+export type { BzImeSafeInputHandle, BzImeSafeInputOpts, BzTextField } from './ime';
 export { uiMainHead } from './mainhead';
 export { uiRail } from './rail';
 export { uiMobStrip } from './mobstrip';
