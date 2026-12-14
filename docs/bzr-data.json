@@ -1,413 +1,496 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-14",
   "changelog": [
-  {
-    "version": "1.8.0",
-    "date": "2026-12-10",
-    "added": [
-      {
-        "domain": {
-          "zh": "墨水屏",
-          "en": "E Ink mode"
+    {
+      "version": "1.9.0",
+      "date": "2026-12-14",
+      "added": [
+        {
+          "domain": {
+            "zh": "bz home",
+            "en": "bz home"
+          },
+          "text": {
+            "zh": "设置页新增 bz home 组，装没装、开没开一眼看清，还能直接打开它的灵动岛设置。",
+            "en": "The settings page now has a bz home group that shows at a glance whether it is missing, installed or enabled, and opens its Dynamic Island settings in one click."
+          }
         },
-        "text": {
-          "zh": "新增墨水屏模式（高级版），纯黑白、零动效、零阴影，插图自动转灰。",
-          "en": "A new E-Ink mode (Pro) turns the reader pure black and white: no motion, no shadows, and images are converted to grayscale."
+        {
+          "domain": {
+            "zh": "上岛卡片",
+            "en": "Island cards"
+          },
+          "text": {
+            "zh": "灵动岛卡片按十二个场景重做，封面、听书波形、读完、久读、今晚各有各的样子。",
+            "en": "Island cards are rebuilt for twelve situations, so covers, audiobook waveforms and states like finished, long read and tonight each get their own look."
+          }
         }
-      }
-    ],
-    "improved": [
-      {
-        "domain": {
-          "zh": "多选工具条",
-          "en": "Multi-select bar"
+      ],
+      "fixed": [
+        {
+          "domain": {
+            "zh": "朗读续听",
+            "en": "Read-aloud resume"
+          },
+          "text": {
+            "zh": "手动停止后再点朗读，接着上次那一句继续，不再从页首重念。",
+            "en": "Pressing play after stopping the read-aloud now resumes at the last sentence instead of restarting at the top of the page."
+          },
+          "qq": "https://pd.qq.com/s/dx1naess6b"
         },
-        "text": {
-          "zh": "书架多选收成一行底部悬浮胶囊，手机上不再换行、不压底部导航。",
-          "en": "Multi-select on the shelf collapses into a single floating capsule, so actions stay on one line on mobile and no longer cover the bottom nav."
+        {
+          "domain": {
+            "zh": "数据目录",
+            "en": "Data folder"
+          },
+          "text": {
+            "zh": "导出、导入、知识库镜像与离线包统一跟随自定义数据目录，升级后旧目录自动并入。",
+            "en": "Export, import, the knowledge mirror and offline packs now all follow your custom data folder, and the old folder is merged in on upgrade."
+          },
+          "qq": "https://pd.qq.com/s/4rllbz4zdh"
+        },
+        {
+          "domain": {
+            "zh": "书摘卡",
+            "en": "Clip card"
+          },
+          "text": {
+            "zh": "卡上的「存笔记」改成「划线」，落一条划线、复用同位置的线，不再往导出目录写文件。",
+            "en": "The clip card’s “Save note” is now “Highlight”: it draws one highlight, reuses an existing one in place, and no longer writes a file into the export folder."
+          },
+          "qq": "https://pd.qq.com/s/1o5zty1nf1"
+        },
+        {
+          "domain": {
+            "zh": "阅读页图标",
+            "en": "Reading page icons"
+          },
+          "text": {
+            "zh": "图标的开关与排序都能保存，页缩略图、复制链接等六项不再被丢掉。",
+            "en": "Icon toggles and their order on the reading page now save properly; page thumbnails, copy link and four more icons are no longer dropped."
+          },
+          "qq": "https://pd.qq.com/s/2ctksqkmdz"
+        },
+        {
+          "domain": {
+            "zh": "已归档",
+            "en": "Archived books"
+          },
+          "text": {
+            "zh": "书架「已归档」筛选下全选可用，批量条可以恢复到书架。",
+            "en": "Select all works under the Archived filter, and the bulk bar can move books back to the shelf."
+          },
+          "qq": "https://pd.qq.com/s/amoitq03eu"
         }
-      },
-      {
-        "domain": {
-          "zh": "确认弹窗",
-          "en": "Confirmation dialogs"
-        },
-        "text": {
-          "zh": "移出、删除、重置、清缓存等确认框统一版式，危险与可重建一眼分得清。",
-          "en": "Removing, deleting, resetting and clearing caches now share one dialog layout, so destructive and rebuildable actions are easy to tell apart."
+      ]
+    },
+    {
+      "version": "1.8.0",
+      "date": "2026-12-10",
+      "added": [
+        {
+          "domain": {
+            "zh": "墨水屏",
+            "en": "E Ink mode"
+          },
+          "text": {
+            "zh": "新增墨水屏模式（高级版），纯黑白、零动效、零阴影，插图自动转灰。",
+            "en": "A new E-Ink mode (Pro) turns the reader pure black and white: no motion, no shadows, and images are converted to grayscale."
+          }
         }
-      },
-      {
-        "domain": {
-          "zh": "想法标签",
-          "en": "Idea tags"
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "多选工具条",
+            "en": "Multi-select bar"
+          },
+          "text": {
+            "zh": "书架多选收成一行底部悬浮胶囊，手机上不再换行、不压底部导航。",
+            "en": "Multi-select on the shelf collapses into a single floating capsule, so actions stay on one line on mobile and no longer cover the bottom nav."
+          }
         },
-        "text": {
-          "zh": "标签直接显示在想法正文里，不再另起一排；输入 # 候选贴着光标。",
-          "en": "Tags now sit inside the idea text instead of a separate row, and typing # puts the suggestions right at the cursor."
+        {
+          "domain": {
+            "zh": "确认弹窗",
+            "en": "Confirmation dialogs"
+          },
+          "text": {
+            "zh": "移出、删除、重置、清缓存等确认框统一版式，危险与可重建一眼分得清。",
+            "en": "Removing, deleting, resetting and clearing caches now share one dialog layout, so destructive and rebuildable actions are easy to tell apart."
+          }
+        },
+        {
+          "domain": {
+            "zh": "想法标签",
+            "en": "Idea tags"
+          },
+          "text": {
+            "zh": "标签直接显示在想法正文里，不再另起一排；输入 # 候选贴着光标。",
+            "en": "Tags now sit inside the idea text instead of a separate row, and typing # puts the suggestions right at the cursor."
+          }
+        },
+        {
+          "domain": {
+            "zh": "标签下拉",
+            "en": "Tag picker"
+          },
+          "text": {
+            "zh": "笔记页顶栏标签改成「# 标签 · N」下拉，限高内滚，不再横排铺满。",
+            "en": "The tag row on the notes page is now a compact dropdown, capped in height with its own scroll, instead of a long line of chips."
+          }
+        },
+        {
+          "domain": {
+            "zh": "书卡菜单",
+            "en": "Book menu"
+          },
+          "text": {
+            "zh": "桌面右键书卡的菜单改为浮层，菜单项回到扁平行，去掉按钮投影。",
+            "en": "Right-clicking a book on desktop opens the menu as a floating panel, with items back to flat rows and no button shadows."
+          }
+        },
+        {
+          "domain": {
+            "zh": "分类管理",
+            "en": "Category manager"
+          },
+          "text": {
+            "zh": "分类条行首的「分类」二字换成一枚圆钮，点开同一个管理分类弹层。",
+            "en": "The category label at the start of the bar is now a round button that opens the same category manager."
+          }
         }
-      },
-      {
-        "domain": {
-          "zh": "标签下拉",
-          "en": "Tag picker"
+      ],
+      "fixed": [
+        {
+          "domain": {
+            "zh": "导出笔记",
+            "en": "Exported notes"
+          },
+          "text": {
+            "zh": "导出、书摘存笔记、AI 归档按书认领同一份，追加内容不再被整份覆盖。",
+            "en": "Exporting, saving a clip and archiving an AI chat now resolve to one note per book, so appended content is no longer overwritten."
+          },
+          "qq": "https://pd.qq.com/s/bitbrlvi3w"
         },
-        "text": {
-          "zh": "笔记页顶栏标签改成「# 标签 · N」下拉，限高内滚，不再横排铺满。",
-          "en": "The tag row on the notes page is now a compact dropdown, capped in height with its own scroll, instead of a long line of chips."
+        {
+          "domain": {
+            "zh": "设置跳转",
+            "en": "Settings jump"
+          },
+          "text": {
+            "zh": "加入复习跳到设置页只滚设置页，书架不再被整屏推出视口。",
+            "en": "Jumping to settings when adding a review now scrolls only the settings pane, leaving the shelf in place."
+          },
+          "qq": "https://pd.qq.com/s/fdzzwa40ih"
         }
-      },
-      {
-        "domain": {
-          "zh": "书卡菜单",
-          "en": "Book menu"
+      ]
+    },
+    {
+      "version": "1.7.4",
+      "date": "2026-12-03",
+      "added": [
+        {
+          "domain": {
+            "zh": "划词工具条",
+            "en": "Selection toolbar"
+          },
+          "text": {
+            "zh": "设置 → 外观新增「划词工具条」，按钮能自己排、自己收；桌面三态，手机两态，各存一份。",
+            "en": "The new Selection toolbar under Appearance lets you reorder and hide buttons: three states on desktop, two on mobile, each saved separately."
+          },
+          "qq": "https://pd.qq.com/s/d006eo7oqa"
         },
-        "text": {
-          "zh": "桌面右键书卡的菜单改为浮层，菜单项回到扁平行，去掉按钮投影。",
-          "en": "Right-clicking a book on desktop opens the menu as a floating panel, with items back to flat rows and no button shadows."
+        {
+          "domain": {
+            "zh": "选中自动划线",
+            "en": "Auto-highlight"
+          },
+          "text": {
+            "zh": "桌面鼠标拖选、松手就落一条线，PDF 也能用；默认关，在标注里打开。",
+            "en": "On desktop, releasing a text selection drops a highlight right away, PDFs included. Off by default; turn it on under Annotations."
+          },
+          "qq": "https://pd.qq.com/s/26t1xe646v"
+        },
+        {
+          "domain": {
+            "zh": "知识库同步",
+            "en": "Knowledge box sync"
+          },
+          "text": {
+            "zh": "划线与想法自动写进 bz 知识库，全书问答也能带上知识库的笔记。",
+            "en": "Highlights and ideas sync to the bz knowledge box, and whole-book Q&A can include your knowledge box notes."
+          }
+        },
+        {
+          "domain": {
+            "zh": "翻页动画",
+            "en": "Page turn animation"
+          },
+          "text": {
+            "zh": "版式里新增开关，关掉后点按与轻扫直接到页，按住拖动仍然跟手；默认关。",
+            "en": "A new toggle under Layout: when off, taps and swipes snap straight to the page while dragging still follows your finger. Off by default."
+          }
         }
-      },
-      {
-        "domain": {
-          "zh": "分类管理",
-          "en": "Category manager"
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "目录编号",
+            "en": "TOC numbers"
+          },
+          "text": {
+            "zh": "目录恢复原样显示「第X章」，与正文标题对得上。",
+            "en": "The table of contents shows chapter numbers exactly as in the book again."
+          },
+          "qq": "https://pd.qq.com/s/cbtai53o6y"
         },
-        "text": {
-          "zh": "分类条行首的「分类」二字换成一枚圆钮，点开同一个管理分类弹层。",
-          "en": "The category label at the start of the bar is now a round button that opens the same category manager."
+        {
+          "domain": {
+            "zh": "手机 AI",
+            "en": "Mobile AI menu"
+          },
+          "text": {
+            "zh": "手机上点 AI，二级菜单贴着工具条弹出，不再是一整层居中遮罩。",
+            "en": "On mobile, the AI submenu now opens right next to the toolbar instead of a centered overlay."
+          }
+        },
+        {
+          "domain": {
+            "zh": "悬停提示",
+            "en": "Tooltips"
+          },
+          "text": {
+            "zh": "图标模式的每颗工具条按钮都有悬停说明。",
+            "en": "Every toolbar button in icon mode now has a hover tooltip."
+          }
+        },
+        {
+          "domain": {
+            "zh": "视频教程",
+            "en": "Video tutorials"
+          },
+          "text": {
+            "zh": "视频教程按界面语言分流：简体中文去 B 站，繁体中文去 YouTube 中文合集，其他语言去 YouTube 英文合集；每种语言都显示入口。",
+            "en": "Video tutorials now follow the interface language: Simplified Chinese opens Bilibili, Traditional Chinese opens the YouTube Chinese playlist, and other languages open the YouTube English playlist. The entry is shown in every language."
+          }
         }
-      }
-    ],
-    "fixed": [
-      {
-        "domain": {
-          "zh": "导出笔记",
-          "en": "Exported notes"
-        },
-        "text": {
-          "zh": "导出、书摘存笔记、AI 归档按书认领同一份，追加内容不再被整份覆盖。",
-          "en": "Exporting, saving a clip and archiving an AI chat now resolve to one note per book, so appended content is no longer overwritten."
-        },
-        "qq": "https://pd.qq.com/s/bitbrlvi3w"
-      },
-      {
-        "domain": {
-          "zh": "设置跳转",
-          "en": "Settings jump"
-        },
-        "text": {
-          "zh": "加入复习跳到设置页只滚设置页，书架不再被整屏推出视口。",
-          "en": "Jumping to settings when adding a review now scrolls only the settings pane, leaving the shelf in place."
-        },
-        "qq": "https://pd.qq.com/s/fdzzwa40ih"
-      }
-    ]
-  },
-  {
-    "version": "1.7.4",
-    "date": "2026-12-03",
-    "added": [
-      {
-        "domain": {
-          "zh": "划词工具条",
-          "en": "Selection toolbar"
-        },
-        "text": {
-          "zh": "设置 → 外观新增「划词工具条」，按钮能自己排、自己收；桌面三态，手机两态，各存一份。",
-          "en": "The new Selection toolbar under Appearance lets you reorder and hide buttons: three states on desktop, two on mobile, each saved separately."
-        },
-        "qq": "https://pd.qq.com/s/d006eo7oqa"
-      },
-      {
-        "domain": {
-          "zh": "选中自动划线",
-          "en": "Auto-highlight"
-        },
-        "text": {
-          "zh": "桌面鼠标拖选、松手就落一条线，PDF 也能用；默认关，在标注里打开。",
-          "en": "On desktop, releasing a text selection drops a highlight right away, PDFs included. Off by default; turn it on under Annotations."
-        },
-        "qq": "https://pd.qq.com/s/26t1xe646v"
-      },
-      {
-        "domain": {
-          "zh": "知识库同步",
-          "en": "Knowledge box sync"
-        },
-        "text": {
-          "zh": "划线与想法自动写进 bz 知识库，全书问答也能带上知识库的笔记。",
-          "en": "Highlights and ideas sync to the bz knowledge box, and whole-book Q&A can include your knowledge box notes."
+      ],
+      "fixed": [
+        {
+          "domain": {
+            "zh": "PDF 划线",
+            "en": "PDF highlights"
+          },
+          "text": {
+            "zh": "退出重进后高亮不再从划线起点铺到页脚，旧版存坏的数据也能自己归位。",
+            "en": "Highlights no longer stretch from the start of a mark to the page footer after reopening, and data saved by older versions heals itself."
+          },
+          "qq": "https://pd.qq.com/s/gajfavd4fw"
         }
-      },
-      {
-        "domain": {
-          "zh": "翻页动画",
-          "en": "Page turn animation"
+      ]
+    },
+    {
+      "version": "1.7.3",
+      "date": "2026-11-29",
+      "added": [
+        {
+          "domain": {
+            "zh": "搜索范围",
+            "en": "Search scope"
+          },
+          "text": {
+            "zh": "书架搜索可以只搜某个分类或指定几本书，选过的范围会记住。",
+            "en": "Shelf search can be limited to one category or a few chosen books, and the chosen scope is remembered."
+          },
+          "qq": "https://pd.qq.com/s/93fdwy8j2u"
         },
-        "text": {
-          "zh": "版式里新增开关，关掉后点按与轻扫直接到页，按住拖动仍然跟手；默认关。",
-          "en": "A new toggle under Layout: when off, taps and swipes snap straight to the page while dragging still follows your finger. Off by default."
+        {
+          "domain": {
+            "zh": "跳到百分比",
+            "en": "Jump to percent"
+          },
+          "text": {
+            "zh": "重排格式没有可靠页码，点状态栏页码或 ⋮ 菜单按百分比跳转。",
+            "en": "Reflowable formats have no reliable page numbers, so tap the page number in the status bar or the ⋮ menu to jump by percentage."
+          },
+          "qq": "https://pd.qq.com/s/1mu66sj5ls"
+        },
+        {
+          "domain": {
+            "zh": "读完确认",
+            "en": "Finish confirmation"
+          },
+          "text": {
+            "zh": "翻到末页再往后才弹结束界面，确认后才记读完，跳过不算。",
+            "en": "Turning past the last page now opens the end screen; the finish time is only written after you confirm, and skipping does not count."
+          },
+          "qq": "https://pd.qq.com/s/f7a9t1oivq"
+        },
+        {
+          "domain": {
+            "zh": "阅读记录",
+            "en": "Reading history"
+          },
+          "text": {
+            "zh": "书籍详情按轮次记下每次从哪天开始、哪天读完、读了多久。",
+            "en": "Book details now list each readthrough — when it started, when it finished, and how long it took."
+          },
+          "qq": "https://pd.qq.com/s/fwd013m8c8"
         }
-      }
-    ],
-    "improved": [
-      {
-        "domain": {
-          "zh": "目录编号",
-          "en": "TOC numbers"
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "扫描书",
+            "en": "Scanned PDFs"
+          },
+          "text": {
+            "zh": "扫描版 PDF 打开时不再爆内存、卡死，大书也能正常翻。",
+            "en": "Scanned PDFs no longer run out of memory or freeze when opened; large books page normally."
+          }
         },
-        "text": {
-          "zh": "目录恢复原样显示「第X章」，与正文标题对得上。",
-          "en": "The table of contents shows chapter numbers exactly as in the book again."
+        {
+          "domain": {
+            "zh": "双页翻页",
+            "en": "Spread paging"
+          },
+          "text": {
+            "zh": "个别 PDF 双页并排翻页时左页不再突然变成白屏。",
+            "en": "In some PDFs, turning pages in a two-page spread no longer makes the left page go blank."
+          }
         },
-        "qq": "https://pd.qq.com/s/cbtai53o6y"
-      },
-      {
-        "domain": {
-          "zh": "手机 AI",
-          "en": "Mobile AI menu"
+        {
+          "domain": {
+            "zh": "双页间距",
+            "en": "Spread gap"
+          },
+          "text": {
+            "zh": "个别 PDF 双页并排按每页内容贴合，混合页尺寸不再空出大半页。",
+            "en": "In some PDFs, two-page spreads now fit each page’s content, so mixed page sizes no longer leave half the screen empty."
+          }
         },
-        "text": {
-          "zh": "手机上点 AI，二级菜单贴着工具条弹出，不再是一整层居中遮罩。",
-          "en": "On mobile, the AI submenu now opens right next to the toolbar instead of a centered overlay."
+        {
+          "domain": {
+            "zh": "页面居中",
+            "en": "Page centring"
+          },
+          "text": {
+            "zh": "个别 PDF 单页与双页缩放后按正文区域居中，不再偏一边。",
+            "en": "In some PDFs, single pages and spreads are now centred on the text area after zooming instead of sitting off to one side."
+          }
         }
-      },
-      {
-        "domain": {
-          "zh": "悬停提示",
-          "en": "Tooltips"
-        },
-        "text": {
-          "zh": "图标模式的每颗工具条按钮都有悬停说明。",
-          "en": "Every toolbar button in icon mode now has a hover tooltip."
+      ]
+    },
+    {
+      "version": "1.7.2",
+      "date": "2026-11-27",
+      "improved": [
+        {
+          "domain": {
+            "zh": "手机留白",
+            "en": "Mobile top gap"
+          },
+          "text": {
+            "zh": "部分书打开时上方不再空出一大片，正文从顶部开始排。",
+            "en": "Some books no longer open with a large gap at the top; text starts right at the top."
+          }
         }
-      },
-      {
-        "domain": {
-          "zh": "视频教程",
-          "en": "Video tutorials"
+      ]
+    },
+    {
+      "version": "1.7.1",
+      "date": "2026-11-26",
+      "added": [
+        {
+          "domain": {
+            "zh": "编辑书籍信息",
+            "en": "Edit book details"
+          },
+          "text": {
+            "zh": "书名、作者和简介都能改，封面可上传替换，也能还原原版。",
+            "en": "Title, author and description are editable; upload a new cover or restore the original anytime."
+          }
         },
-        "text": {
-          "zh": "视频教程按界面语言分流：简体中文去 B 站，繁体中文去 YouTube 中文合集，其他语言去 YouTube 英文合集；每种语言都显示入口。",
-          "en": "Video tutorials now follow the interface language: Simplified Chinese opens Bilibili, Traditional Chinese opens the YouTube Chinese playlist, and other languages open the YouTube English playlist. The entry is shown in every language."
+        {
+          "domain": {
+            "zh": "划线排序",
+            "en": "Highlight order"
+          },
+          "text": {
+            "zh": "侧栏划线多了一档按原文排，默认仍按添加时间。",
+            "en": "Highlights in the sidebar can now sort by book position, with addition time still the default."
+          },
+          "qq": "https://pd.qq.com/s/Nfwv9yibo1"
+        },
+        {
+          "domain": {
+            "zh": "右键加书架",
+            "en": "Right-click to shelve"
+          },
+          "text": {
+            "zh": "文件浏览器里右键点书，直接加入或移出书架。",
+            "en": "Right-click a file in the file explorer to add it to or remove it from the shelf."
+          }
         }
-      }
-    ],
-    "fixed": [
-      {
-        "domain": {
-          "zh": "PDF 划线",
-          "en": "PDF highlights"
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "更新提示",
+            "en": "Update notice"
+          },
+          "text": {
+            "zh": "新版本提示改成书架顶部一条细条，补上市场、GitHub 和忽略三个出口。",
+            "en": "Update notices are now a slim banner atop the shelf, with marketplace, GitHub and skip actions."
+          }
         },
-        "text": {
-          "zh": "退出重进后高亮不再从划线起点铺到页脚，旧版存坏的数据也能自己归位。",
-          "en": "Highlights no longer stretch from the start of a mark to the page footer after reopening, and data saved by older versions heals itself."
+        {
+          "domain": {
+            "zh": "导入折叠条",
+            "en": "Import fold"
+          },
+          "text": {
+            "zh": "导入页已加入的书收进底部折叠条，主列表默认只列没加的。",
+            "en": "Books already on the shelf fold away at the bottom of the import page; the main list shows only new ones."
+          }
         },
-        "qq": "https://pd.qq.com/s/gajfavd4fw"
-      }
-    ]
-  },
-  {
-    "version": "1.7.3",
-    "date": "2026-11-29",
-    "added": [
-      {
-        "domain": {
-          "zh": "搜索范围",
-          "en": "Search scope"
+        {
+          "domain": {
+            "zh": "归档书删除",
+            "en": "Delete archived"
+          },
+          "text": {
+            "zh": "已归档的书可以直接彻底删除，不再弹空的「移出书架」。",
+            "en": "Archived books can be deleted outright instead of showing an empty “remove from shelf” prompt."
+          }
         },
-        "text": {
-          "zh": "书架搜索可以只搜某个分类或指定几本书，选过的范围会记住。",
-          "en": "Shelf search can be limited to one category or a few chosen books, and the chosen scope is remembered."
-        },
-        "qq": "https://pd.qq.com/s/93fdwy8j2u"
-      },
-      {
-        "domain": {
-          "zh": "跳到百分比",
-          "en": "Jump to percent"
-        },
-        "text": {
-          "zh": "重排格式没有可靠页码，点状态栏页码或 ⋮ 菜单按百分比跳转。",
-          "en": "Reflowable formats have no reliable page numbers, so tap the page number in the status bar or the ⋮ menu to jump by percentage."
-        },
-        "qq": "https://pd.qq.com/s/1mu66sj5ls"
-      },
-      {
-        "domain": {
-          "zh": "读完确认",
-          "en": "Finish confirmation"
-        },
-        "text": {
-          "zh": "翻到末页再往后才弹结束界面，确认后才记读完，跳过不算。",
-          "en": "Turning past the last page now opens the end screen; the finish time is only written after you confirm, and skipping does not count."
-        },
-        "qq": "https://pd.qq.com/s/f7a9t1oivq"
-      },
-      {
-        "domain": {
-          "zh": "阅读记录",
-          "en": "Reading history"
-        },
-        "text": {
-          "zh": "书籍详情按轮次记下每次从哪天开始、哪天读完、读了多久。",
-          "en": "Book details now list each readthrough — when it started, when it finished, and how long it took."
-        },
-        "qq": "https://pd.qq.com/s/fwd013m8c8"
-      }
-    ],
-    "improved": [
-      {
-        "domain": {
-          "zh": "扫描书",
-          "en": "Scanned PDFs"
-        },
-        "text": {
-          "zh": "扫描版 PDF 打开时不再爆内存、卡死，大书也能正常翻。",
-          "en": "Scanned PDFs no longer run out of memory or freeze when opened; large books page normally."
+        {
+          "domain": {
+            "zh": "设置门牌",
+            "en": "Settings entry"
+          },
+          "text": {
+            "zh": "Obsidian 设置页加了 bz reader 入口，点一下进书架设置页。",
+            "en": "The Obsidian settings page now has a bz reader entry that opens the shelf settings directly."
+          }
         }
-      },
-      {
-        "domain": {
-          "zh": "双页翻页",
-          "en": "Spread paging"
-        },
-        "text": {
-          "zh": "个别 PDF 双页并排翻页时左页不再突然变成白屏。",
-          "en": "In some PDFs, turning pages in a two-page spread no longer makes the left page go blank."
+      ],
+      "fixed": [
+        {
+          "domain": {
+            "zh": "书架空态",
+            "en": "Empty shelf"
+          },
+          "text": {
+            "zh": "空态不再吞掉筛选栏，「已归档」也回得去了。",
+            "en": "An empty shelf no longer hides the filter bar, and “Archived” is reachable again."
+          },
+          "qq": "https://pd.qq.com/s/N1etlo45j5"
         }
-      },
-      {
-        "domain": {
-          "zh": "双页间距",
-          "en": "Spread gap"
-        },
-        "text": {
-          "zh": "个别 PDF 双页并排按每页内容贴合，混合页尺寸不再空出大半页。",
-          "en": "In some PDFs, two-page spreads now fit each page’s content, so mixed page sizes no longer leave half the screen empty."
-        }
-      },
-      {
-        "domain": {
-          "zh": "页面居中",
-          "en": "Page centring"
-        },
-        "text": {
-          "zh": "个别 PDF 单页与双页缩放后按正文区域居中，不再偏一边。",
-          "en": "In some PDFs, single pages and spreads are now centred on the text area after zooming instead of sitting off to one side."
-        }
-      }
-    ]
-  },
-  {
-    "version": "1.7.2",
-    "date": "2026-11-27",
-    "improved": [
-      {
-        "domain": {
-          "zh": "手机留白",
-          "en": "Mobile top gap"
-        },
-        "text": {
-          "zh": "部分书打开时上方不再空出一大片，正文从顶部开始排。",
-          "en": "Some books no longer open with a large gap at the top; text starts right at the top."
-        }
-      }
-    ]
-  },
-  {
-    "version": "1.7.1",
-    "date": "2026-11-26",
-    "added": [
-      {
-        "domain": {
-          "zh": "编辑书籍信息",
-          "en": "Edit book details"
-        },
-        "text": {
-          "zh": "书名、作者和简介都能改，封面可上传替换，也能还原原版。",
-          "en": "Title, author and description are editable; upload a new cover or restore the original anytime."
-        }
-      },
-      {
-        "domain": {
-          "zh": "划线排序",
-          "en": "Highlight order"
-        },
-        "text": {
-          "zh": "侧栏划线多了一档按原文排，默认仍按添加时间。",
-          "en": "Highlights in the sidebar can now sort by book position, with addition time still the default."
-        },
-        "qq": "https://pd.qq.com/s/Nfwv9yibo1"
-      },
-      {
-        "domain": {
-          "zh": "右键加书架",
-          "en": "Right-click to shelve"
-        },
-        "text": {
-          "zh": "文件浏览器里右键点书，直接加入或移出书架。",
-          "en": "Right-click a file in the file explorer to add it to or remove it from the shelf."
-        }
-      }
-    ],
-    "improved": [
-      {
-        "domain": {
-          "zh": "更新提示",
-          "en": "Update notice"
-        },
-        "text": {
-          "zh": "新版本提示改成书架顶部一条细条，补上市场、GitHub 和忽略三个出口。",
-          "en": "Update notices are now a slim banner atop the shelf, with marketplace, GitHub and skip actions."
-        }
-      },
-      {
-        "domain": {
-          "zh": "导入折叠条",
-          "en": "Import fold"
-        },
-        "text": {
-          "zh": "导入页已加入的书收进底部折叠条，主列表默认只列没加的。",
-          "en": "Books already on the shelf fold away at the bottom of the import page; the main list shows only new ones."
-        }
-      },
-      {
-        "domain": {
-          "zh": "归档书删除",
-          "en": "Delete archived"
-        },
-        "text": {
-          "zh": "已归档的书可以直接彻底删除，不再弹空的「移出书架」。",
-          "en": "Archived books can be deleted outright instead of showing an empty “remove from shelf” prompt."
-        }
-      },
-      {
-        "domain": {
-          "zh": "设置门牌",
-          "en": "Settings entry"
-        },
-        "text": {
-          "zh": "Obsidian 设置页加了 bz reader 入口，点一下进书架设置页。",
-          "en": "The Obsidian settings page now has a bz reader entry that opens the shelf settings directly."
-        }
-      }
-    ],
-    "fixed": [
-      {
-        "domain": {
-          "zh": "书架空态",
-          "en": "Empty shelf"
-        },
-        "text": {
-          "zh": "空态不再吞掉筛选栏，「已归档」也回得去了。",
-          "en": "An empty shelf no longer hides the filter bar, and “Archived” is reachable again."
-        },
-        "qq": "https://pd.qq.com/s/N1etlo45j5"
-      }
-    ]
-  },
+      ]
+    },
     {
       "version": "1.7.0",
       "date": "2026-11-24",
@@ -1100,72 +1183,168 @@
       "date": "2026-12-03",
       "added": [
         {
-          "domain": { "zh": "管理页", "en": "Manager" },
-          "text": { "zh": "管理页分「牌组 / 卡牌」两种布局，状态、类型、牌组、标签都能叠着筛。", "en": "The manager now offers Deck and Card layouts, with status, type, deck and tag filters that stack." }
+          "domain": {
+            "zh": "管理页",
+            "en": "Manager"
+          },
+          "text": {
+            "zh": "管理页分「牌组 / 卡牌」两种布局，状态、类型、牌组、标签都能叠着筛。",
+            "en": "The manager now offers Deck and Card layouts, with status, type, deck and tag filters that stack."
+          }
         },
         {
-          "domain": { "zh": "批量处理", "en": "Bulk actions" },
-          "text": { "zh": "多选后能一次推 7 天、加标签、挂起或移出，不用一张张点。", "en": "Select several items to postpone them 7 days, add tags, suspend or remove them in one go." }
+          "domain": {
+            "zh": "批量处理",
+            "en": "Bulk actions"
+          },
+          "text": {
+            "zh": "多选后能一次推 7 天、加标签、挂起或移出，不用一张张点。",
+            "en": "Select several items to postpone them 7 days, add tags, suspend or remove them in one go."
+          }
         },
         {
-          "domain": { "zh": "卡片详情", "en": "Card details" },
-          "text": { "zh": "点开居中看正反面、记忆状态、最近复习与归属，常用动作都在底部。", "en": "A centered details view shows front and back, memory state, recent reviews and source, with common actions along the bottom." }
+          "domain": {
+            "zh": "卡片详情",
+            "en": "Card details"
+          },
+          "text": {
+            "zh": "点开居中看正反面、记忆状态、最近复习与归属，常用动作都在底部。",
+            "en": "A centered details view shows front and back, memory state, recent reviews and source, with common actions along the bottom."
+          }
         },
         {
-          "domain": { "zh": "Anki 整包", "en": "Anki packages" },
-          "text": { "zh": "支持 .apkg / .colpkg 导入，可挑牌组、带媒体、还原遮罩与复习进度。", "en": "Import .apkg / .colpkg packages with deck selection, media, restored masks and review progress." }
+          "domain": {
+            "zh": "Anki 整包",
+            "en": "Anki packages"
+          },
+          "text": {
+            "zh": "支持 .apkg / .colpkg 导入，可挑牌组、带媒体、还原遮罩与复习进度。",
+            "en": "Import .apkg / .colpkg packages with deck selection, media, restored masks and review progress."
+          }
         },
         {
-          "domain": { "zh": "三种卡型", "en": "Three card types" },
-          "text": { "zh": "创建页分文字、媒体、图片遮挡，后两种不经 AI 直接入库。", "en": "The create page splits into text, media and image occlusion; the latter two skip AI and save directly." }
+          "domain": {
+            "zh": "三种卡型",
+            "en": "Three card types"
+          },
+          "text": {
+            "zh": "创建页分文字、媒体、图片遮挡，后两种不经 AI 直接入库。",
+            "en": "The create page splits into text, media and image occlusion; the latter two skip AI and save directly."
+          }
         },
         {
-          "domain": { "zh": "统计分页", "en": "Statistics pages" },
-          "text": { "zh": "概览、时间、记忆、内容、成就分成五页，记住上次停留的那页。", "en": "Overview, time, memory, content and achievements are now five separate pages that remember where you left off." }
+          "domain": {
+            "zh": "统计分页",
+            "en": "Statistics pages"
+          },
+          "text": {
+            "zh": "概览、时间、记忆、内容、成就分成五页，记住上次停留的那页。",
+            "en": "Overview, time, memory, content and achievements are now five separate pages that remember where you left off."
+          }
         },
         {
-          "domain": { "zh": "设置折叠", "en": "Settings groups" },
-          "text": { "zh": "设置页改成折叠组，组头显示当前值与项数，默认收起。", "en": "Settings now use collapsible groups, with the current value and item count on each header and everything folded by default." }
+          "domain": {
+            "zh": "设置折叠",
+            "en": "Settings groups"
+          },
+          "text": {
+            "zh": "设置页改成折叠组，组头显示当前值与项数，默认收起。",
+            "en": "Settings now use collapsible groups, with the current value and item count on each header and everything folded by default."
+          }
         }
       ],
       "improved": [
         {
-          "domain": { "zh": "顶栏", "en": "Top bar" },
-          "text": { "zh": "三个页签带图标、改用 Reader 同款下划线，统计收进更多菜单，窄屏也不挤。", "en": "The three tabs now carry icons and the same underline as Reader; statistics moved into the More menu, so narrow screens stay uncluttered." }
+          "domain": {
+            "zh": "顶栏",
+            "en": "Top bar"
+          },
+          "text": {
+            "zh": "三个页签带图标、改用 Reader 同款下划线，统计收进更多菜单，窄屏也不挤。",
+            "en": "The three tabs now carry icons and the same underline as Reader; statistics moved into the More menu, so narrow screens stay uncluttered."
+          }
         },
         {
-          "domain": { "zh": "长列表", "en": "Long lists" },
-          "text": { "zh": "一批只画 60 条，滚到底自动续上，上万张卡也不卡。", "en": "Lists render 60 items at a time and load more as you scroll, so even 10,000 cards stay smooth." }
+          "domain": {
+            "zh": "长列表",
+            "en": "Long lists"
+          },
+          "text": {
+            "zh": "一批只画 60 条，滚到底自动续上，上万张卡也不卡。",
+            "en": "Lists render 60 items at a time and load more as you scroll, so even 10,000 cards stay smooth."
+          }
         },
         {
-          "domain": { "zh": "手机端", "en": "Mobile" },
-          "text": { "zh": "统一字号与底部让位，导航栏和评级条不再互相压。", "en": "A unified type scale and bottom spacing keep the nav bar and rating bar from overlapping." }
+          "domain": {
+            "zh": "手机端",
+            "en": "Mobile"
+          },
+          "text": {
+            "zh": "统一字号与底部让位，导航栏和评级条不再互相压。",
+            "en": "A unified type scale and bottom spacing keep the nav bar and rating bar from overlapping."
+          }
         },
         {
-          "domain": { "zh": "制卡面板", "en": "Card composer" },
-          "text": { "zh": "去掉 2000 字上限与计数器，主按钮与选中态统一强调色。", "en": "Removed the 2,000-character limit and counter; primary buttons and selected states now use the accent color." }
+          "domain": {
+            "zh": "制卡面板",
+            "en": "Card composer"
+          },
+          "text": {
+            "zh": "去掉 2000 字上限与计数器，主按钮与选中态统一强调色。",
+            "en": "Removed the 2,000-character limit and counter; primary buttons and selected states now use the accent color."
+          }
         },
         {
-          "domain": { "zh": "卡片底部", "en": "Card footer" },
-          "text": { "zh": "撤掉「回到原文」按钮，底部不再多一行，出处仍能在详情里看。", "en": "Removed the Back to source button, so the footer is one line shorter; the source is still shown in the details." }
+          "domain": {
+            "zh": "卡片底部",
+            "en": "Card footer"
+          },
+          "text": {
+            "zh": "撤掉「回到原文」按钮，底部不再多一行，出处仍能在详情里看。",
+            "en": "Removed the Back to source button, so the footer is one line shorter; the source is still shown in the details."
+          }
         }
       ],
       "fixed": [
         {
-          "domain": { "zh": "图片遮挡", "en": "Image occlusion" },
-          "text": { "zh": "复习时点一块露一块，创建时色块能拖能缩放；手机上长图能正常滑。", "en": "Reveals one block at a time while reviewing, blocks can be dragged and resized when creating, and long images scroll properly on mobile." }
+          "domain": {
+            "zh": "图片遮挡",
+            "en": "Image occlusion"
+          },
+          "text": {
+            "zh": "复习时点一块露一块，创建时色块能拖能缩放；手机上长图能正常滑。",
+            "en": "Reveals one block at a time while reviewing, blocks can be dragged and resized when creating, and long images scroll properly on mobile."
+          }
         },
         {
-          "domain": { "zh": "撤销评级", "en": "Undo rating" },
-          "text": { "zh": "按卡片 ID 找回，笔记改名后也能撤销回原排期。", "en": "Undo now finds the card by ID, so renaming the note no longer breaks it." }
+          "domain": {
+            "zh": "撤销评级",
+            "en": "Undo rating"
+          },
+          "text": {
+            "zh": "按卡片 ID 找回，笔记改名后也能撤销回原排期。",
+            "en": "Undo now finds the card by ID, so renaming the note no longer breaks it."
+          }
         },
         {
-          "domain": { "zh": "文件树", "en": "File tree" },
-          "text": { "zh": "五种状态色改走主题变量，亮色与暗色下都能看清。", "en": "Status colors now use theme tokens and stay readable in both light and dark themes." }
+          "domain": {
+            "zh": "文件树",
+            "en": "File tree"
+          },
+          "text": {
+            "zh": "五种状态色改走主题变量，亮色与暗色下都能看清。",
+            "en": "Status colors now use theme tokens and stay readable in both light and dark themes."
+          }
         },
         {
-          "domain": { "zh": "定时刷新", "en": "Polling" },
-          "text": { "zh": "60 秒轮询先看文件有没有变，没变不再全量读盘。", "en": "The 60-second check now reuses the snapshot when the file has not changed instead of reading everything again." }
+          "domain": {
+            "zh": "定时刷新",
+            "en": "Polling"
+          },
+          "text": {
+            "zh": "60 秒轮询先看文件有没有变，没变不再全量读盘。",
+            "en": "The 60-second check now reuses the snapshot when the file has not changed instead of reading everything again."
+          }
         }
       ]
     },
@@ -1174,14 +1353,26 @@
       "date": "2026-12-01",
       "added": [
         {
-          "domain": { "zh": "挖空卡", "en": "Cloze cards" },
-          "text": { "zh": "新增「遮掩」形式，整句照看、空位盖灰块点开揭开，可与填空随时切换。", "en": "Added a veiled style: the whole sentence stays visible and blanks are covered until you tap to reveal. Switch between typing and veiling anytime." }
+          "domain": {
+            "zh": "挖空卡",
+            "en": "Cloze cards"
+          },
+          "text": {
+            "zh": "新增「遮掩」形式，整句照看、空位盖灰块点开揭开，可与填空随时切换。",
+            "en": "Added a veiled style: the whole sentence stays visible and blanks are covered until you tap to reveal. Switch between typing and veiling anytime."
+          }
         }
       ],
       "improved": [
         {
-          "domain": { "zh": "换方式", "en": "Switching modes" },
-          "text": { "zh": "切换复习方式直接用卡上旧题面，不再等 AI 重新生成。", "en": "Switching review modes reuses the prompt already on the card instead of waiting for AI to regenerate it." }
+          "domain": {
+            "zh": "换方式",
+            "en": "Switching modes"
+          },
+          "text": {
+            "zh": "切换复习方式直接用卡上旧题面，不再等 AI 重新生成。",
+            "en": "Switching review modes reuses the prompt already on the card instead of waiting for AI to regenerate it."
+          }
         }
       ]
     },
@@ -1190,18 +1381,36 @@
       "date": "2026-11-25",
       "improved": [
         {
-          "domain": { "zh": "授权组", "en": "License group" },
-          "text": { "zh": "状态行与 bz Reader 同一套写法，核对按钮跟着状态走，付费后不再多一行功能广告。", "en": "The license group now uses the same layout as bz Reader: one status line, with the recheck button following the state and no feature ad row after purchase." }
+          "domain": {
+            "zh": "授权组",
+            "en": "License group"
+          },
+          "text": {
+            "zh": "状态行与 bz Reader 同一套写法，核对按钮跟着状态走，付费后不再多一行功能广告。",
+            "en": "The license group now uses the same layout as bz Reader: one status line, with the recheck button following the state and no feature ad row after purchase."
+          }
         },
         {
-          "domain": { "zh": "外语界面", "en": "Non-Chinese UI" },
-          "text": { "zh": "英文与繁体界面不再出现 QQ 群、QQ 频道和视频教程这些中文生态入口。", "en": "English and Traditional Chinese interfaces no longer show QQ groups, QQ channels or the video tutorial entry." }
+          "domain": {
+            "zh": "外语界面",
+            "en": "Non-Chinese UI"
+          },
+          "text": {
+            "zh": "英文与繁体界面不再出现 QQ 群、QQ 频道和视频教程这些中文生态入口。",
+            "en": "English and Traditional Chinese interfaces no longer show QQ groups, QQ channels or the video tutorial entry."
+          }
         }
       ],
       "fixed": [
         {
-          "domain": { "zh": "鉴权头保护", "en": "Auth header" },
-          "text": { "zh": "自定义请求头不能再盖掉密钥，填错也不会把请求变成 401。", "en": "Extra headers can no longer replace your API key, so a typo cannot turn a request into a 401." }
+          "domain": {
+            "zh": "鉴权头保护",
+            "en": "Auth header"
+          },
+          "text": {
+            "zh": "自定义请求头不能再盖掉密钥，填错也不会把请求变成 401。",
+            "en": "Extra headers can no longer replace your API key, so a typo cannot turn a request into a 401."
+          }
         }
       ]
     },
@@ -1269,7 +1478,7 @@
     }
   ],
   "billChangelog": [
-{
+    {
       "version": "1.2.2",
       "date": "2026-12-14",
       "added": [
@@ -1334,14 +1543,20 @@
       "date": "2026-12-13",
       "improved": [
         {
-          "domain": { "zh": "图标", "en": "Icons" },
+          "domain": {
+            "zh": "图标",
+            "en": "Icons"
+          },
           "text": {
             "zh": "翻页、展开与下拉箭头统一成同一套线条图标。",
             "en": "Paging, expand and dropdown arrows now share one line-icon set."
           }
         },
         {
-          "domain": { "zh": "商户深度", "en": "Merchant depth" },
+          "domain": {
+            "zh": "商户深度",
+            "en": "Merchant depth"
+          },
           "text": {
             "zh": "分析页商户深度表格补上列头「商户 / 金额 / 较上月」。",
             "en": "The merchant depth table in insights gains its header row: merchant, amount and month-over-month."
@@ -1350,21 +1565,30 @@
       ],
       "fixed": [
         {
-          "domain": { "zh": "月度数字", "en": "Monthly figures" },
+          "domain": {
+            "zh": "月度数字",
+            "en": "Monthly figures"
+          },
           "text": {
             "zh": "设置页的开关名称不再带漏出的占位符，新装默认全开。",
             "en": "Toggle labels in settings no longer show a leaked placeholder, and all stay on by default."
           }
         },
         {
-          "domain": { "zh": "弹窗关闭", "en": "Modal close" },
+          "domain": {
+            "zh": "弹窗关闭",
+            "en": "Modal close"
+          },
           "text": {
             "zh": "导入预览、审核编辑与只读面板只留一颗关闭叉。",
             "en": "Import preview, review edit and read-only panels keep a single close button."
           }
         },
         {
-          "domain": { "zh": "深色下拉框", "en": "Dark dropdown" },
+          "domain": {
+            "zh": "深色下拉框",
+            "en": "Dark dropdown"
+          },
           "text": {
             "zh": "设置页下拉框箭头不再铺满整个控件。",
             "en": "Dropdown arrows in settings no longer tile across the whole control."
@@ -1378,70 +1602,100 @@
       "date": "2026-12-10",
       "added": [
         {
-          "domain": { "zh": "多平台导入", "en": "Multi-source import" },
+          "domain": {
+            "zh": "多平台导入",
+            "en": "Multi-source import"
+          },
           "text": {
             "zh": "英文表头、OFX / QFX 与自建来源都能导入，日期顺序、符号与分隔符可改。",
             "en": "English headers, OFX / QFX and your own sources all import, with editable date order, sign and delimiter."
           }
         },
         {
-          "domain": { "zh": "多币种", "en": "Currency" },
+          "domain": {
+            "zh": "多币种",
+            "en": "Currency"
+          },
           "text": {
             "zh": "本位币可设，外币单独标币种、不混进合计。",
             "en": "Set your ledger currency; foreign entries keep their currency and stay out of base totals."
           }
         },
         {
-          "domain": { "zh": "退款挂接", "en": "Refunds" },
+          "domain": {
+            "zh": "退款挂接",
+            "en": "Refunds"
+          },
           "text": {
             "zh": "退款挂在原支出下面、父子成组，统计按净额，跨月会带出原支出。",
             "en": "Refunds sit under the original expense as a group, stats count the net, and cross-month refunds carry the parent along."
           }
         },
         {
-          "domain": { "zh": "待挂载区", "en": "Unmatched refunds" },
+          "domain": {
+            "zh": "待挂载区",
+            "en": "Unmatched refunds"
+          },
           "text": {
             "zh": "配不上的退款集中管理，一键挂接或撤销，0 元占位行单独成组。",
             "en": "Unmatched refunds gather in one place with one-click link or unlink; zero-amount rows get their own group."
           }
         },
         {
-          "domain": { "zh": "审核分组", "en": "Grouped review" },
+          "domain": {
+            "zh": "审核分组",
+            "en": "Grouped review"
+          },
           "text": {
             "zh": "按商户聚成卡片，一组一次确认，自动切到下一组。",
             "en": "Rows group by merchant into cards: confirm a group at once and jump to the next."
           }
         },
         {
-          "domain": { "zh": "转账拆卡", "en": "Transfers" },
+          "domain": {
+            "zh": "转账拆卡",
+            "en": "Transfers"
+          },
           "text": {
             "zh": "转账、红包按对方拆卡，一张卡回答一次收支口径。",
             "en": "Transfers and red packets split by counterparty, one card per accounting question."
           }
         },
         {
-          "domain": { "zh": "商户词典", "en": "Dictionary" },
+          "domain": {
+            "zh": "商户词典",
+            "en": "Dictionary"
+          },
           "text": {
             "zh": "词典扩到 2865 条，新增 25 个二级分类。",
             "en": "The merchant dictionary grows to 2,865 entries with 25 new subcategories."
           }
         },
         {
-          "domain": { "zh": "半屏选择器", "en": "Category picker" },
+          "domain": {
+            "zh": "半屏选择器",
+            "en": "Category picker"
+          },
           "text": {
             "zh": "审核、记一笔、详情、批量改分类共用一套半屏分类选择器。",
             "en": "One half-sheet category picker shared by review, new entry, detail and bulk re-categorise."
           }
         },
         {
-          "domain": { "zh": "导出双入口", "en": "Export scopes" },
+          "domain": {
+            "zh": "导出双入口",
+            "en": "Export scopes"
+          },
           "text": {
             "zh": "当前视图与全库备份分开导出。",
             "en": "Export the current view or a full backup separately."
           }
         },
         {
-          "domain": { "zh": "AI 缓存管理", "en": "AI cache" },
+          "domain": {
+            "zh": "AI 缓存管理",
+            "en": "AI cache"
+          },
           "text": {
             "zh": "按版本、模型、分类树失效，设置页可一键清空。",
             "en": "Invalidates on version, model and category-tree changes, with one-click clearing in settings."
@@ -1450,35 +1704,50 @@
       ],
       "improved": [
         {
-          "domain": { "zh": "设置页", "en": "Settings" },
+          "domain": {
+            "zh": "设置页",
+            "en": "Settings"
+          },
           "text": {
             "zh": "折叠分组版式，来源、缓存与批次撤销集中管理。",
             "en": "Collapsible groups bring sources, cache and batch undo together."
           }
         },
         {
-          "domain": { "zh": "移动端", "en": "Mobile" },
+          "domain": {
+            "zh": "移动端",
+            "en": "Mobile"
+          },
           "text": {
             "zh": "顶栏单行双排、弹窗改底部抽屉、输入避让键盘。",
             "en": "Two-row single-line header, bottom-sheet dialogs, inputs that dodge the keyboard."
           }
         },
         {
-          "domain": { "zh": "滚动与性能", "en": "Scrolling and speed" },
+          "domain": {
+            "zh": "滚动与性能",
+            "en": "Scrolling and speed"
+          },
           "text": {
             "zh": "折叠展开不跳顶，长列表滚到底加载，分片加内存缓存。",
             "en": "No more jump-to-top on collapse, lists load as you scroll, and shards are cached in memory."
           }
         },
         {
-          "domain": { "zh": "口径统一", "en": "Consistent numbers" },
+          "domain": {
+            "zh": "口径统一",
+            "en": "Consistent numbers"
+          },
           "text": {
             "zh": "首页、分析、深度分析与导出合计统一净退款与本位币口径。",
             "en": "Home, analysis, deep analysis and export totals share the same net-refund and base-currency rules."
           }
         },
         {
-          "domain": { "zh": "界面细节", "en": "Polish" },
+          "domain": {
+            "zh": "界面细节",
+            "en": "Polish"
+          },
           "text": {
             "zh": "概括页模块可单独关闭，公告改纸页样式。",
             "en": "Home modules can be switched off and announcements use a paper-sheet layout."
@@ -1487,42 +1756,60 @@
       ],
       "fixed": [
         {
-          "domain": { "zh": "支付宝 2026 导出", "en": "Alipay 2026" },
+          "domain": {
+            "zh": "支付宝 2026 导出",
+            "en": "Alipay 2026"
+          },
           "text": {
             "zh": "新版表头导致整份认不出，现在正常导入。",
             "en": "The new 2026 headers made the whole file unreadable; it imports now."
           }
         },
         {
-          "domain": { "zh": "退款配对", "en": "Refund pairing" },
+          "domain": {
+            "zh": "退款配对",
+            "en": "Refund pairing"
+          },
           "text": {
             "zh": "交易关闭的原单不再被删，部分退款按已退金额挂回。",
             "en": "Closed orders are no longer deleted and partial refunds link back by the refunded amount."
           }
         },
         {
-          "domain": { "zh": "非收支行", "en": "Non-spending rows" },
+          "domain": {
+            "zh": "非收支行",
+            "en": "Non-spending rows"
+          },
           "text": {
             "zh": "0 元行不入账、理财归理财，「/」占位不再当备注。",
             "en": "Zero-amount rows stay out, wealth products count as wealth, and '/' placeholders are not notes."
           }
         },
         {
-          "domain": { "zh": "金额与日期", "en": "Amounts and dates" },
+          "domain": {
+            "zh": "金额与日期",
+            "en": "Amounts and dates"
+          },
           "text": {
             "zh": "德式小数、千分位、尾部负号与月名日期都能读。",
             "en": "Decimal commas, thousands separators, trailing negatives and month-name dates all parse."
           }
         },
         {
-          "domain": { "zh": "数据安全", "en": "Data safety" },
+          "domain": {
+            "zh": "数据安全",
+            "en": "Data safety"
+          },
           "text": {
             "zh": "原子写 .bak 回退，迁移中断可重试，清空连带清附件。",
             "en": "Atomic writes keep a .bak fallback, interrupted migrations retry, and clearing wipes attachments too."
           }
         },
         {
-          "domain": { "zh": "AI", "en": "AI" },
+          "domain": {
+            "zh": "AI",
+            "en": "AI"
+          },
           "text": {
             "zh": "截图识别修日期与负数，停止生成真中断，自定义分类不再丢。",
             "en": "Screenshot parsing fixes dates and negatives, stop-generation aborts for real, and custom categories survive."
@@ -1535,7 +1822,10 @@
       "date": "2026-12-01",
       "fixed": [
         {
-          "domain": { "zh": "授权", "en": "License" },
+          "domain": {
+            "zh": "授权",
+            "en": "License"
+          },
           "text": {
             "zh": "高级版激活码改为本插件专用，跨插件误用会被拒绝。",
             "en": "Premium licence codes are now bound to this plugin; using them in other plugins is rejected."
@@ -1548,42 +1838,60 @@
       "date": "2026-11-30",
       "added": [
         {
-          "domain": { "zh": "导入账单", "en": "Import" },
+          "domain": {
+            "zh": "导入账单",
+            "en": "Import"
+          },
           "text": {
             "zh": "支付宝、微信、银行流水、美团京东等平台导出的文件都能直接拖进来，一次可以选多个。",
             "en": "Drop in exports from Alipay, WeChat, bank statements, Meituan, JD and more — several files at once."
           }
         },
         {
-          "domain": { "zh": "查重", "en": "Deduplication" },
+          "domain": {
+            "zh": "查重",
+            "en": "Deduplication"
+          },
           "text": {
             "zh": "同一笔账导两次只会留下一笔；重复的行在入库前就被认出来，不会污染账本。",
             "en": "Importing the same statement twice keeps one copy: duplicates are caught before anything is written."
           }
         },
         {
-          "domain": { "zh": "四档审核", "en": "Four-tier review" },
+          "domain": {
+            "zh": "四档审核",
+            "en": "Four-tier review"
+          },
           "text": {
             "zh": "每笔账分绿黄橙红四档，AI 只给建议，点确认之前一个字都不写库。",
             "en": "Every row falls into one of four tiers; AI only suggests and nothing is written until you confirm."
           }
         },
         {
-          "domain": { "zh": "账单与统计", "en": "Ledger and stats" },
+          "domain": {
+            "zh": "账单与统计",
+            "en": "Ledger and stats"
+          },
           "text": {
             "zh": "按日 / 月 / 年翻账，分类占比、月度对比、商户排行都在本地算，不上传。",
             "en": "Browse by day, month or year; category share, month-over-month and merchant ranking are all computed locally."
           }
         },
         {
-          "domain": { "zh": "导出与备份", "en": "Export and backup" },
+          "domain": {
+            "zh": "导出与备份",
+            "en": "Export and backup"
+          },
           "text": {
             "zh": "账本可导出 Markdown / JSON / CSV，也能打包成 zip 备份，换机时一键恢复。",
             "en": "Export as Markdown, JSON or CSV, back up to a zip, and restore in one step on a new machine."
           }
         },
         {
-          "domain": { "zh": "高级版", "en": "Premium" },
+          "domain": {
+            "zh": "高级版",
+            "en": "Premium"
+          },
           "text": {
             "zh": "AI 认商户、截图记一笔与深度分析属高级版；记账、导入、账单与统计永久免费。",
             "en": "Merchant AI, screenshot capture and deep analysis are premium; bookkeeping, import, ledger and stats stay free."
@@ -2119,102 +2427,1733 @@
     {
       "key": "bug",
       "items": [
-        { "id": "fb-20261214-qqf-02", "source": "qq-friend", "plugin": "bz-reader", "summary": "修复手动停止朗读后再开从页首重念", "title": "朗读续听手动停止后不生效", "desc": "2026-12-14 18:36，QQ 好友清灵反馈：关掉语音朗读后再点朗读，会从当前页页首重新念，不能接着上次停下的那句；他还希望能指定一个地方开始朗读。", "href": "", "nick": "清灵", "reply": "暂时没这个功能", "replyDigest": "当时回复暂无此功能；核查后确认续听已有，问题出在手动停止后再开没有接上记录，已修复；任意位置起读仍不支持。", "verify": "属实：插件已有「朗读续听」，停止时会记录书、章、句偏移和原句，续听浮窗也能接着听；但手动关掉朗读再点朗读走的是普通起播，取当前页页首，没有使用这条记录，所以从头重念。「指定一个地方朗读」目前没有入口，是另一件事。", "state": "doing", "submittedAt": "2026-12-14 18:36", "doneAt": "", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "17d171da", "commitDate": "2026-12-14 19:44" },
-        { "id": "fb-20261214-qqf-01", "source": "qq-friend", "plugin": "bz-reader", "summary": "书摘卡「存笔记」改为「划线」", "title": "书摘卡「存笔记」改为「划线」", "desc": "12-14 13:37 发来两张截图：笔记页签显示 1，但他用「书摘 → 存笔记」存了 4 条；他判断页签统计的是想法，不是标记为笔记的内容。14:09 补充：从功能字面理解，存笔记生成的笔记应统计进笔记页签。", "href": "", "nick": "木戈", "reply": "去掉书摘卡的「存为笔记」，改成「划线」：点一下只对选中内容划一条线，接入划线体系，不再往笔记里写内容。", "replyDigest": "已把书摘卡「存笔记」改成「划线」，只落划线、不写笔记文件。", "verify": "属实：笔记页签与笔记页列表只统计划线（notes.highlights），「存笔记」只把这条引文追加进导出目录的 Markdown，不写划线数据，所以页签数字和列表都看不到它；页签数字统计的是全部划线（含没写想法的），不是只想法的数量。", "state": "doing", "submittedAt": "2026-12-14 13:37", "doneAt": "", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "da52758f", "commitDate": "2026-12-14 16:55" },
-        { "id": "fb-20261214-qqg-01", "source": "qq-group", "plugin": "bz-reader", "summary": "导出笔记在自定义目录与根目录各生成一份", "title": "导出笔记重复写入库根旧目录", "desc": "2026-12-14 03:24，QQ「bz 插件交流群」用户 k 发截图反馈：安卓端导出笔记时，同一份笔记同时出现在自己设置的 BZ 数据文件夹与库根 bz-reader 自建文件夹，问为什么会生成两个一样的笔记。", "href": "", "nick": "k", "reply": "彻底解决。", "replyDigest": "确认彻底解决：数据统一归到用户设置的数据目录，旧目录自动并入，不再生成重复笔记。", "verify": "核查属实：导出本身只写一份，但旧版把导出目录固定在库根 bz-reader/notes，没有跟随自定义数据目录；知识库镜像也固定在同一处。已改为数据根由用户设置的数据目录推导，导出、导入、镜像、离线包统一跟随；升级后旧 bz-reader 下的笔记、镜像、离线包自动并入当前数据根，空的旧根删除。桌面与移动端实测导出只落自定义目录，旧布局并入后没有重复笔记；切回默认目录也正常；并目录时同名异内容的书改名保留，书籍记录按文件精确映射，不会串书。", "state": "doing", "submittedAt": "2026-12-14 03:24", "doneAt": "", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "ca75a2f5", "commitDate": "2026-12-14 17:59" },
-        { "id": "fb-20261212-qqg-03", "source": "qq-group", "plugin": "bz-reader", "summary": "修复已归档筛选下全选无效", "title": "已归档全选无效", "desc": "同一用户 22:23 在群里贴出书架多选照片，三本书均显示「文件失联」，底部胶囊为「已选 0 本｜全选」，称这个按钮无效。", "href": "", "nick": "Mikasa", "reply": "", "replyDigest": "确认属实并修复：已归档筛选下全选可用，并可批量恢复到书架。", "verify": "已复现：书架在「已归档」筛选下用归档书源渲染，但全选仍按在架书计算，交集为空导致恒为 0 本；已改为按当前筛选取书，并给归档批量加了「恢复到书架」。", "state": "doing", "submittedAt": "2026-12-12 22:23", "doneAt": "", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "83316f27", "commitDate": "2026-12-12 23:06" },
-        { "id": "fb-20261212-aut-04", "source": "author", "plugin": "bz-home", "summary": "多副本图标顶掉、状态栏带编号", "title": "多副本图标只剩一个，状态栏还带「入口 N」", "desc": "多份副本停在图标区时，同名条目互相顶掉，只剩一个图标；状态栏入口旁边还挂着「入口 N」文字。希望每份副本的标题带副本名，状态栏只留图标，名字放进悬浮提示。", "href": "", "nick": "作者本人", "reply": "", "replyDigest": "", "verify": "图标区条目标题已带副本名，几份副本就是几个图标；状态栏入口只留图标，名字放进悬浮提示。", "state": "done", "self": true, "submittedAt": "2026-12-12 21:15", "doneAt": "2026-12-13", "rejectedAt": "", "commitRepo": "", "commitId": "", "commitDate": "", "releaseVersion": "0.2.0" },
-        { "id": "fb-20261212-qqg-02", "source": "qq-group", "plugin": "bz-reader", "summary": "修复阅读页图标开关点不动", "title": "阅读页图标开关点不动", "desc": "Mikasa 在「bz 插件交流群」贴出设置页照片，称「阅读页图标」几个开关点不动（19:15）；作者回复「收到」。", "href": "", "nick": "Mikasa", "reply": "收到", "replyDigest": "已收到，确认属实并修复：开关与排序都可保存。", "verify": "已复现：设置页阅读页图标显示 16 项，保存白名单只放行 10 项，页缩略图、复制链接、回到上一处、导出本页为图片、识别扫描页、本页导读的开关与排序被丢弃；已补齐白名单并让排序自动补全。", "state": "doing", "submittedAt": "2026-12-12 19:15", "doneAt": "", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "83316f27", "commitDate": "2026-12-12 23:06" },
-        { "id": "fb-20261212-qqg-01", "source": "qq-group", "plugin": "bz-bill", "summary": "修复深色主题下设置页下拉框图标铺满", "title": "设置页下拉框在深色主题下把箭头图标平铺成乱码", "desc": "2026-12-12 在 QQ 群发截图反馈：设置页「界面语言」「账本本位币」「导出格式」等下拉框里出现重复的上下箭头符号，把选项文字压在下面看不清。", "href": "", "nick": "戴耳环珍珠的猫", "reply": "这是什么混乱的符号", "replyDigest": "已修复并合并，随下个版本发布。", "verify": "深色主题下设置页下拉框只显示右侧一个箭头，选项文字完整；浅色主题同样正常。", "state": "done", "submittedAt": "2026-12-12", "doneAt": "2026-12-13", "rejectedAt": "", "commitRepo": "bz-bill", "commitId": "12fb1904", "commitDate": "2026-12-12 22:47", "releaseVersion": "1.2.1" },
-        { "id": "fb-20261210-qqg-01", "source": "qq-group", "plugin": "bz", "domain": "首页", "summary": "修窄窗口下痕迹文案错位、来源文字被切、状态栏图标未对齐", "title": "窄窗口下痕迹栏文字错位、番茄钟状态栏图标未对齐", "desc": "群里贴了两张窄窗口截图：首页「今天的痕迹」空态提示第二行错位、断得很难看；痕迹条目里时间与「书库」后面的来源文字被挤住，超出卡片被切掉。随后补充番茄钟图标在右下角状态栏里也没和其它图标对齐，平时直接用 commander 关掉番茄钟凑合，但问题确实存在。", "href": "", "nick": "旺旺雪饼", "reply": "包仔判断是窄列下长文字没折行、宽度没撑住；作者确认并修掉。", "replyDigest": "窄列排版已修：空态自然折行、条目不再横向溢出、状态栏图标与原生图标同格。", "verify": "复现三处后修：空态文案去掉硬换行，窄列里自然折行不再把破折号甩到单独一行；时刻列宽度与条目缩进按列宽自适应，时刻字形中线对齐轨道圆点；正文允许长串断行、时间线容器横向兜底；番茄钟状态栏去掉多余内边距、空闲不占位，图标与宿主原生状态栏图标同档同格。", "state": "done", "submittedAt": "2026-12-10 20:29", "doneAt": "2026-12-11", "rejectedAt": "", "commitRepo": "bz", "commitId": "0d5139a7", "commitDate": "2026-12-11 00:14", "releaseVersion": "1.44.11" },
-        { "id": "fb-20261210-aut-01", "source": "author", "plugin": "bz-reader", "summary": "导出阅读记录丢每章时长", "title": "读盘重建丢字段，「每章时长」永远导不出", "desc": "跑全量导出真机验证时发现：造数写进 reading.chapterSeconds 的书，插件重载一次之后这个字段就没了，导出「阅读记录」里的「每章时长」永远空着。同一条读盘重建路径还漏了 readthroughs（重读轮次），重读一遍历史就消失。根因是 store 的读盘重建只搬 position / stats / sessions / live，其余字段在重建对象时被清掉。", "href": "", "reply": "", "replyDigest": "", "verify": "已修复：读盘重建保留每章时长与重读轮次，坏值逐个丢掉，老数据没有这两个字段时不写空对象；桌面端导出实测「每章时长」正常出现，重复读盘不再丢。", "state": "done", "self": true, "submittedAt": "2026-12-10", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "050452f8", "commitDate": "2026-12-10 00:37", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261210-aut-03", "source": "author", "plugin": "bz-bill", "summary": "修 12 条真机问题并把待审压到 53 笔", "title": "微信 + 支付宝真实账单 12 条问题全修", "desc": "拿微信 62 行 + 支付宝 141 行、203 笔一次导入，按 12 条真机问题逐条修：关闭单与退款回执不再入账、还款失败不再算账户划转、多文件来源写全、0 元行忽略、明细标题带转账日期、提交与入库加确认、概括页回退有账月份、清零标题单行、判断档一键确认先看分布、账单详情可改流向。审核量从 165 笔压到 53 笔，自动判定 69 笔。", "href": "", "nick": "作者本人", "reply": "", "replyDigest": "", "verify": "203 笔导入后自动确认 150 笔，待审 53 笔（38 判断 + 15 留意）；入库 146 笔，11 月净支出 1,115.67 与修复前一致；账本 0 条交易关闭、0 条 0 元。真机桌面与手机均走完整流程，附图 10 张。", "state": "done", "self": true, "submittedAt": "2026-12-10", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-bill", "commitId": "51ad45c5", "commitDate": "2026-12-10 18:08", "releaseVersion": "1.2.0" },
-        { "id": "fb-20261209-aut-02", "source": "author", "plugin": "bz-reader", "summary": "书卡菜单项被宿主按钮样式卡片化", "title": "书卡菜单项恢复为扁平行", "desc": "2026-12-09 05:56 提出：桌面端书卡右键菜单的每个菜单项都被 Obsidian 的宿主按钮样式套上白底与圆角投影，看起来像一列独立卡片。要求恢复原型里的透明扁平行，只保留分组细线，鼠标悬停时再出现底色。", "href": "", "reply": "", "replyDigest": "", "verify": "已去掉菜单内按钮的宿主底色与投影，菜单项改为透明扁平行，34px 行高与分组细线保持；悬停只出现浅底，阅读图标仍用铜色。桌面真机确认菜单与原型一致，移动端继续使用原生菜单。", "state": "done", "self": true, "submittedAt": "2026-12-09 05:56", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "a1d57be4", "commitDate": "2026-12-09 14:59", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261209-blg-01", "source": "bili-dm", "plugin": "bz-reader", "summary": "跳设置页后整页被滚出视口", "title": "加入复习跳设置页只显示一半", "desc": "电脑端在阅读器里把一段文字加入 bz review 时，若 bz review 事先没启用，会跳到 bz reader 设置页去启用；跳转后界面只显示上半部分，下半部分完全空白。", "href": "https://pd.qq.com/s/fdzzwa40ih", "nick": "旺-旺雪饼", "reply": "", "replyDigest": "已修复并合并，随下个版本发布。", "verify": "已在 1024×800 桌面与 390 宽移动端复现并验证：修复后设置页完整一屏、头栏与页签都在，bz review 组可见，不再出现下半屏空白。", "state": "done", "submittedAt": "2026-12-09", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "e49ff1a6", "commitDate": "2026-12-09 23:08", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261209-blc-01", "source": "bili-comment", "plugin": "bz-reader", "summary": "书摘与导出落成同一本书的两份笔记", "title": "书摘「存笔记」与「导出划线」会落成同一本书的两份笔记", "desc": "B 站评论反映：同一本书先点书摘卡「存笔记」、再导出划线，笔记库里会出现两份文件——一份只有书摘、一份只有划线；反过来先导出再存笔记则落在同一份，两种顺序结果不一致。核查后确认问题不止两份文件：先导出、再存书摘，之后再导出一次，会把之前追加的书摘整份冲掉且没有任何提示。根因是两个入口各写各的：导出按书 ID 认领文件并整份重写，存笔记只按书名拼路径、新建时也不带书 ID，导出认不出那份文件就让位成「书名 (2).md」。", "href": "https://pd.qq.com/s/bitbrlvi3w", "nick": "未记录", "reply": "", "replyDigest": "", "verify": "已修复：书摘「存笔记」、AI 对话归档、AI 会话导出、整本导出统一按书 ID 认领同一份笔记；导出只重算划线部分，结束标记之后存的书摘、AI 对话和手写批注原样保留；两本同名书不再串文件，书改名也能认回旧文件，升级前遗留的旧格式笔记会被自动认领并合并。桌面端与移动端均已实测。", "state": "done", "submittedAt": "2026-12-09", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "972d327b", "commitDate": "2026-12-09 23:52", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261208-qqc-01", "source": "qq-channel", "plugin": "bz-reader", "summary": "有效时长比实际阅读时间短很多", "title": "阅读 30 分钟统计只记 1 分多", "desc": "2026-12-08 14:21 在 QQ 频道「功能建议」板块提出：实际读了 30 分钟，统计里的有效时长只显示 1 分多；只给了文字描述，没写版本、书籍格式与设备。", "href": "", "nick": "Pluto", "reply": "增强的都采纳。按照你的来", "replyDigest": "作者确认修复强杀丢时长；统计页保留读着的这段实时计入，页面上那段口径说明按要求去掉。", "verify": "核实属实：会话时长只在关书时才写进数据，程序被强杀 / 手机后台回收时这段阅读整段丢失。已修：阅读中每分钟把进行中的会话写进数据，切后台立即写一次；下次打开自动补回（只认已读到的时间，离开的时间不算），不足 30 秒不记。真机强杀验证：读 60 秒后强杀进程，重启后这 60 秒仍在统计里。尚未发版，状态进行中。", "state": "done", "submittedAt": "2026-12-08 14:21", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "62d51c33", "commitDate": "2026-12-08 15:31", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261207-aut-01", "source": "author", "plugin": "bz-reader", "summary": "选分类时分类条与继续阅读消失", "title": "分类条与继续阅读不随筛选缩水", "desc": "选中「人物传记」后「未分类」那格从分类条消失；选中的分类没有书时，顶部「继续阅读」卡片也一起消失。用户要求分类条始终显示全部分类，筛选无结果时继续阅读保留最近阅读的那本。", "href": "", "reply": "", "replyDigest": "已修复：分类条与继续阅读按全量书计算，筛选只影响书卡列表。", "verify": "改按筛选前的全量书行计算分类条与「继续阅读」；筛选只决定下面显示哪些书卡。桌面与移动端真机通过，新增 4 条行为测试。", "state": "done", "self": true, "submittedAt": "2026-12-07 17:13", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "8b749737", "commitDate": "2026-12-07 17:20", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261205-qqg-01", "source": "qq-group", "plugin": "bz-reader", "summary": "拖选区手柄误翻页、选区乱飘", "title": "拖选区手柄误翻页、选区乱飘", "desc": "2026-12-05 20:12，QQ 群「bz 插件交流群」用户 E 发截图反馈：在《逻辑新引：怎样判别是非》里选中文字、拖动扩选手柄时页面会翻到下一页，选区跟着乱飘；原话问「这种选择文中的时候到处乱飘的情况是个例吗？」。随后上传该书 EPUB，并说明 Obsidian 与插件都是最新版。", "href": "", "nick": "E", "reply": "之前有用户反馈过了，已经修好了，先保证你是最新版，如果还是这样，把书发给我，我后续跟进", "replyDigest": "确认不是个例：拖选区手柄时分页容器被自动滚走一页；已修复，下个版本带上。", "verify": "核查属实：拖动选区手柄时，浏览器为露出光标触发的自动滚动把分页容器推走一整页；抬手后偏移没有回位，选区与划词条就跨页乱飘。已改为滚动、抬手、取消三个时机都吸回当前页，只作用于触摸拖选，不影响正常滑动翻页。桌面端没有触摸手柄、不涉及；移动布局实测：两本书在第 1、5 页推动手柄后位置不变、选区保留，无选区左滑仍正常翻页。尚未发版，下个版本带上。", "state": "done", "submittedAt": "2026-12-05 20:12", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "837e53a8", "commitDate": "2026-12-08 22:47", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261204-qqc-01", "source": "qq-channel", "plugin": "bz", "summary": "修复移动端凭据输入框无法粘贴", "title": "iPhone 设置面板 Cookie 输入框无法粘贴", "desc": "2026-12-04 09:01，QQ 频道用户 y.y 反馈：iPhone 上 bz 设置面板的 Cookie 输入框只能用系统自带输入法，长按不弹粘贴选项，无法导入 Cookie；其他输入框可切第三方输入法正常使用。用户补充安卓小米原生输入法长按可弹文字工具栏并粘贴。", "href": "", "reply": "收到，后续跟进。", "replyDigest": "作者回复收到，后续跟进。", "verify": "移动端凭据行输入框左侧新增「粘贴」按钮，点按读取系统剪贴板并填入，800ms 后自动保存；桌面端不显示该按钮。移动端三行凭据布局正常，粘贴后提示「已粘贴」；桌面端确认无此按钮、原「从 CLI 导入」保留。iPhone 安全输入框的真实键盘与系统粘贴授权需作者在 iPhone 上最终确认。", "state": "done", "submittedAt": "2026-12-04 09:01", "doneAt": "2026-12-08", "rejectedAt": "", "commitRepo": "bz", "commitId": "ebb57ef3", "commitDate": "2026-12-04 11:32", "releaseVersion": "1.44.10" },
-        { "id": "fb-20261203-qqf-01", "source": "qq-friend", "plugin": "bz-review", "summary": "对答案只显示错题且漏标点判错", "title": "对答案显示不全、漏标点判错", "desc": "2026-12-03 22:35，QQ 好友「小王子」反馈：挖空卡交卷后，对答案区域只显示答错的空位，答对的空位不显示；同时希望判分更智能，标点忘记打但主体内容正确时应该算过关。作者回复可以，并说明会在挖空设置组加一个开关，默认关，打开后进行标点符号过滤，因为有些空本身需要填标点。", "href": "", "reply": "这个可以；我在挖空设置组添加一个开关，默认关，打开可以进行标点符号过滤。考虑到有些人，可能会需要这个符号来填空。", "replyDigest": "作者认可，会在挖空设置组加标点过滤开关（默认关），并把对答案里答对的空也显示出来。", "verify": "已修复并跑过真机：对答案区域改为列出全部 11 个空位的正确答案，答对绿色 ✓、答错红色 ✗；挖空设置新增「标点符号过滤」，默认关，打开后「附注」对「附注。」判对，桌面从 8/11 变为 9/11；纯标点「；」仍按精确判，不会随便填都过。移动端 11 行答案可滚动查看。", "state": "done", "submittedAt": "2026-12-03 22:35", "doneAt": "2026-12-05", "rejectedAt": "", "commitRepo": "bz-review", "commitId": "28009259", "commitDate": "2026-12-03 23:30", "releaseVersion": "1.2.0" },
-        { "id": "fb-20261130-qqf-01", "source": "qq-friend", "plugin": "bz-reader", "summary": "退出重进后 PDF 划线高亮与内容错位", "title": "PDF 划线退出重进后高亮错位", "desc": "QQ 好友「二三三」2026-11-30 13:56 反馈：在 PDF 里划的线当时位置正确，退出 Obsidian 再重进后偶发高亮与划线内容不一致。附的录屏里，第 20 页的高亮从正文中段一路铺到页底，把整块脚注和页脚都涂黄了；第 21 页也铺到了两整段之外。", "href": "", "reply": "13:56「来确认一下，是划线的高亮和划线的内容不一致吗？」；13:58「好的，我了解了」", "replyDigest": "确认是划线当时正常、退出重进后偶发不一致，作者表示跟进处理。", "verify": "核查属实：PDF 划线存的是页内字符偏移，旧版只按文本节点算端点；拖到行尾空白、换行元素或两个文字块之间时端点落在元素节点上，偏移会一路算到页尾，重进后按它回放就把脚注和页码一起涂黄。已改为两种端点都正确折算，回放时再用原文核对、对不上按原文就近找回；旧版本存坏的数据也能自动回到正确位置。真机桌面与移动端验证：划完、退出重进、旧坏数据重进三种情况高亮都在原句上。已随 1.7.4 发布。", "state": "done", "submittedAt": "2026-11-30 13:56", "doneAt": "2026-12-03", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "9488a77d", "commitDate": "2026-11-30 15:18", "releaseVersion": "1.7.4" },
-        { "id": "fb-20261130-qqg-01", "source": "qq-group", "plugin": "bz-reader", "summary": "目录不显示章节编号", "title": "目录不显示章节编号", "desc": "2026-11-30 提出，《明朝那些事儿（图文增补版）》正文标题是「第二章 灾难」，左侧目录只显示「灾难」；同目录里「第壹部 朱元璋：从和尚到皇帝」完整保留。另一本《典狱美利坚》的目录也只显示章名、没有「第N章」。", "href": "", "reply": "", "replyDigest": "群主确认恢复目录原样显示，章节编号完整保留，已随 1.7.4 发布。", "verify": "核查属实：书的目录本身带「第一章 童年」「第二章 灾难」这类编号，旧版显示时把「第X章」前缀剥掉了；「第壹部」因不在剥除范围而保留。已改为原样显示，层级的「部 → 章」照书自带结构渲染。", "state": "done", "submittedAt": "2026-11-30", "doneAt": "2026-12-03", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "74f79553", "commitDate": "2026-11-30 13:31", "releaseVersion": "1.7.4" },
-        { "id": "fb-20261128-qqc-02", "source": "qq-channel", "plugin": "bz-reader", "summary": "AI 追问归档会累积旧内容造成重复", "title": "AI 追问归档重复累积旧内容", "desc": "用户反馈：选中文字追问后点存为笔记，回头再追问并保存，笔记会把之前已存的内容连带再写一遍，多次之后重复段落越积越多。", "href": "", "nick": "未记录", "reply": "采纳", "replyDigest": "频道主采纳。", "verify": "已修：浮框里的同一张卡再归档时原地更新那份笔记，不再把整场对话重复写一遍；内容完全相同的旧重复段会顺手合并。", "state": "done", "submittedAt": "2026-11-28 09:10", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "0ccc7aeb", "commitDate": "2026-12-07 19:45", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261126-qqg-01", "source": "qq-group", "plugin": "bz", "summary": "设置面板输入框移动端无法输入", "title": "设置面板输入框在移动端失效", "desc": "QQ 群用户反馈：从 Obsidian 自带设置进入插件（bz / bz Reader / bz Review）的「打开设置面板」后，移动端所有输入框都输不进字——iPad 上打字跑进设置页自己的搜索框，iPhone 与安卓则完全输不进去；从命令面板打开同一面板正常。用户随后核实安卓同样复现。", "href": "", "reply": "", "replyDigest": "", "verify": "核查确认：宿主设置是 Obsidian 自己的顶层 Modal，打开时持有焦点与键盘 scope；插件自绘面板视觉上盖住它但焦点仍被宿主攥着，点输入框时焦点被抢回宿主搜索框。已修：从原生设置页进面板时先关宿主设置、等它真离场再开面板（最多一秒超时照开）。bz 主插件、bz Reader、bz Review 三仓均已合并；Review 另处理了 Reader 开内嵌复习页的情形，点按钮落在书架「复习」页签里的内嵌面板。真机桌面与移动端验证通过。尚未发版，状态进行中。", "state": "done", "submittedAt": "2026-11-26", "doneAt": "2026-12-01", "rejectedAt": "", "commitRepo": "bz", "commitId": "2c5a76a5", "commitDate": "2026-11-26 11:30", "releaseVersion": "1.44.9" },
-        { "id": "fb-20261126-qqg-03", "source": "qq-group", "plugin": "bz", "domain": "剪藏本", "summary": "删除的资讯条目下一轮抓取又回来", "title": "删除的资讯条目不应在下一次抓取时复活", "desc": "QQ 群用户 Panda 反馈：安卓移动端读 RSS 时，把不想看的内容点「删除」后条目确实消失；但下一次拉取又会被抓回来并重新变成未读，等于删除完全没用。", "href": "", "reply": "", "replyDigest": "", "verify": "核查属实：抓取判「哪些是新文章」只拿磁盘现存条目做对照，删掉的条目下一轮又被源里同一篇声明为新增、落盘并重新变未读。已修：news.json 增加 droppedKeys 已删名单（articleKeyOf 口径），删除时写入、撤销删除时撤出，抓取入库前先按名单过滤；只有用户手动删除进名单，保留策略自动清理不进；上限 2000 条 FIFO。真机移动端删除后再抓取不复活、桌面端一致，撤出名单后能重新抓到；门禁 554 文件 8554 测试全过、tsc 干净。尚未发版，状态进行中。", "state": "done", "submittedAt": "2026-11-26", "doneAt": "2026-12-01", "rejectedAt": "", "commitRepo": "bz", "commitId": "53d7f047", "commitDate": "2026-11-26 13:23", "releaseVersion": "1.44.9" },
-        { "id": "fb-20261125-qqg-01", "source": "qq-group", "plugin": "bz-reader", "summary": "书架切「已归档」回不去，还显示没书", "title": "书架空态吞掉筛选栏，「已归档」回不去", "desc": "用户报了两点：书架分类点了「已归档」之后回不去，也找不到恢复书的入口；另有一次书架显示「没书」，导入页却显示很多书「已在书架」。", "href": "", "reply": "确认是 bug：整库为空的判定用错了数据源", "replyDigest": "作者确认判空逻辑用错数据源，已按整库重判并补回退入口。", "verify": "已修并合并 master（commit 48ddedf2，2026-11-25 18:55）：判空改成按库里全部书（含归档）；筛出来为空时保留搜索 / 分类 / 排序 / 视图 / 多选，并给「回到全部书」或「查看已归档 · N 本」按钮。真机桌面 + 移动各三条路径验证，单测 6 条。尚未发版，随下个版本发布后转已完成。", "state": "done", "submittedAt": "2026-11-25", "doneAt": "2026-11-26", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "48ddedf2", "commitDate": "2026-11-25 18:55", "releaseVersion": "1.7.1" },
-        { "id": "fb-20261123-qqg-01", "source": "qq-group", "plugin": "bz-reader", "summary": "高分屏分页阅读上半屏空白", "title": "高分屏分页阅读上半部分大面积留白", "desc": "QQ 群用户「时间的朋友」2026-11-23 04:04 发截图反馈：BZ Reader 在 4K 高分屏（3840×2070）以分页模式打开 EPUB 时，书页上半部分大面积空白，正文被压到屏幕中下部。用户自查附了分析：分页器对阅读区用三轨 Grid，正文轨被 1440px 上限锁死，屏高超出后多余高度被上下两条 1fr 轨道均分，把正文挤了下去；并提到该书目录锚点跳到尾注造成断页，加剧了空旷感。", "href": "", "reply": "", "replyDigest": "", "verify": "这是上游依赖库 foliate-js 的 bug：分页器把正文轨锁在 1440px、顶底轨用 1fr，屏高超过 1440+2×边距时多余高度被均分到顶部和底部，正文被挤到中下部。本插件已打修复补丁：把分页 Grid 的顶/底轨改成固定边距、正文轨改成吃满剩余高度，普通屏行为不变。注意：作者本机没有 4K 屏，无法做真实 4K 真机测试；仅用 1400×2000 超高视口模拟验证过——修复前顶部大片空白、修复后正文顶格铺满。可能存在尚未覆盖到的情况，如果仍遇到留白，请再次提交问题反馈。尚未发版，随下个版本发布。", "state": "done", "submittedAt": "2026-11-23 04:04", "doneAt": "2026-11-24", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "c215d41a", "commitDate": "2026-11-23 04:42", "releaseVersion": "1.7.0" },
-        { "id": "fb-20261122-qqg-01", "source": "qq-group", "plugin": "bz-reader", "summary": "其余服务商对话连不上（模型能拉）", "title": "第三方服务商对话连不上", "desc": "QQ 群用户「靛青」2026-11-22 00:15 反馈：AI 仍只有 DeepSeek 正常，其他服务商依旧连不上；模型列表能拉到，但对话请求连不上。核查确认 bz-reader 的对话只有 fetch 直连、没有 requestUrl 兜底，服务商不带跨域头时请求发不出去；bz 主仓同一家有兜底，故 bz 侧正常。", "href": "", "reply": "", "replyDigest": "", "verify": "已实现并合并 master：对话通道补上「fetch 失败 → Obsidian 主进程代发」退路，与 bz 主仓同口径；同时把 bz-review 的协议适配补齐（Claude 那档真正走 /messages）。真机用不返回跨域头的回显网关对照：修复前测试按钮连接失败、服务端只收到预检；修复后连接正常、服务端收到真正的对话请求。尚未发版，待随下个版本发布后转已完成。", "state": "done", "submittedAt": "2026-11-22 00:15", "doneAt": "2026-11-24", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "", "commitDate": "2026-11-22 01:05", "releaseVersion": "1.7.0" },
-        { "id": "fb-20261120-qqg-02", "source": "qq-group", "plugin": "bz", "domain": "日记本", "summary": "窗口模式写日记正文显示不全", "title": "窗口模式日记正文被挤压显示不全", "desc": "QQ 群用户「炽热的恒星」于 13:10 起报：窗口模式下写日记，内容显示不完整，不知道有没有打上字；全屏正常；把窗口变得很小又能显示。补充说在「Obsidian 完整展示」和「缩小到只显示一页」两个尺寸中间这段范围有问题，自己已知怎么处理（放大或缩小窗口）。附了两张窗口模式截图。", "href": "", "reply": "13:23「bz 所有的主窗口都是响应式布局，窗口足够小就变成移动端的布局了，保持一定的高度，正文区就不会被挤压。」", "replyDigest": "作者说明是响应式布局，窗口足够小切移动端布局，保持一定高度正文区就不被挤压。", "verify": "查 bz 与 bz-reader 两仓 git log --all，无同类修复。根因：窗口模式（宽>720、高<900）书高被压到 575px，写作内页 textarea 是 flex:1 被挤到一两行。已修复：给 textarea 死下限 180px。门禁 24 文件 513 测试全绿、tsc 干净；真机 1024x800 窗口档 textarea 184px 打字可见、移动端 390x844 档 467px 无回归。已合并 516b5222，未发版随下次版本发布。", "state": "done", "submittedAt": "2026-11-20 13:10", "doneAt": "2026-11-20", "rejectedAt": "", "commitRepo": "bz", "commitId": "516b5222", "commitDate": "2026-11-20 13:53", "releaseVersion": "1.44.6" },
-        { "id": "fb-20261118-qqf-01", "source": "qq-friend", "plugin": "bz-reader", "summary": "移动端侧栏跳转后自动收起", "title": "移动端从侧栏跳转后自动关侧栏", "desc": "用户反馈移动端点目录章节跳到正文后，左侧栏不会自动关掉，要再左滑一步；作者延伸要求划线、书签、引用、AI 回答依据的跳转也一步到位。核查发现根因是跳转触发侧栏重绘后，来源判定所依赖的 DOM 节点已脱离文档，导致收侧栏从不执行；目录、划线、书签、引用、AI 依据五路已一并修复。", "href": "", "reply": "作者先回「可以」，随后说明目录点击后应自动关闭左侧边栏，划线、书签、引用、AI 依据的转跳也都可以一步到位。", "replyDigest": "作者表示可以，并要求目录、划线、书签、引用与 AI 依据跳转后都自动收起侧栏。", "verify": "真机复现：点目录能跳转但侧栏不关。根因是 jumpTo 触发侧栏重绘后，fromSidebarHit 依赖的事件元素已脱离 DOM，来源判定恒为 false，收侧栏逻辑从未执行；同时收起函数用桌面 leftSplit 猜左右，移动端抽屉是另一套对象。已改为跳转前预判来源、从 leaf 的 parent 链找可收容器直接收起，并给 AI 依据跳转补上收侧栏。真机验证目录与 AI 依据跳转后侧栏均自动收起。", "state": "done", "submittedAt": "2026-11-18 21:23", "doneAt": "2026-11-21", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "d3a151b9", "commitDate": "2026-11-18 22:05", "releaseVersion": "1.6.0" },
-        { "id": "fb-20261118-qqg-01", "source": "qq-group", "plugin": "bz-reader", "summary": "改删分类误伤书自带题材同名的书", "title": "改删分类误伤同名题材的书", "desc": "QQ 群用户反馈分类逻辑奇怪，选分类时有概率吃掉其他分类，并怀疑是从旧库挪书导致的数据问题。查明是分类改名/删除时按含书自带题材回退的口径匹配，把只是题材同名的书也一起改掉或清空。", "href": "", "reply": "", "replyDigest": "", "verify": "核查确认：分类改名/删除时，会把只是书自带题材同名的书一起改掉，与反馈描述一致。已调整为只认用户手动指定的分类，不再读取书籍自带题材，也不会改动书籍文件。当前进行中，后续进展会同步到跟踪帖。", "state": "done", "submittedAt": "2026-11-18", "doneAt": "2026-11-24", "rejectedAt": "", "commitRepo": "", "commitId": "", "commitDate": "", "releaseVersion": "1.7.0" },
-        { "id": "fb-20261115-blg-02", "source": "bili-dm", "plugin": "bz", "domain": "日记本", "summary": "回看日记时换行效果丢失", "title": "日记换行回看丢失", "desc": "再次查看之前写的日记，换行效果没有显示出来，变成一个大段落。", "href": "", "reply": "00:12「好的，后续我会跟进的」", "replyDigest": "作者表示会跟进处理。", "verify": "反馈属实。册页排版把同一段里的连续非空行无缝拼成一句，导致回车换的行在纸面上消失。已修复：拼回换行符并落成 <br>，磁盘上的 md 一个字没改。", "state": "done", "submittedAt": "2026-11-15 23:55", "doneAt": "2026-11-19", "rejectedAt": "", "commitRepo": "bz", "commitId": "972855ed", "commitDate": "2026-11-16 00:45", "releaseVersion": "1.44.5" },
-        { "id": "fb-20261115-blg-01", "source": "bili-dm", "plugin": "bz", "domain": "日记本", "summary": "日记本光标不能用左右键移动", "title": "日记本光标只能鼠标点击", "desc": "日记本不能靠左右按键移动光标，必须鼠标点击；打错字也只能把光标点到那个字后面再回退。（23:09 首次提出，23:57 补充，已合并）", "href": "", "reply": "23:14「日记本是指左右按键来翻页吗？」；00:12「好的，后续我会跟进的」", "replyDigest": "作者先追问反馈是否指翻页操作，了解后表示会跟进处理。", "verify": "作者采纳后去查了代码：焦点在正文里时，左右键本来就能正常移动光标；真正的问题是焦点掉到纸边（日戳／贴纸／空白）后，按左右键会翻背后那本书。反馈描述与实际有出入，故判「不成立」。已修复：写作内页可见时方向键归纸面，焦点不在正文先还给正文。", "state": "invalid", "submittedAt": "2026-11-15 23:09", "doneAt": "", "rejectedAt": "", "commitRepo": "bz", "commitId": "972855ed", "commitDate": "2026-11-16 00:45" }
+        {
+          "id": "fb-20261214-qqf-02",
+          "source": "qq-friend",
+          "plugin": "bz-reader",
+          "summary": "修复手动停止朗读后再开从页首重念",
+          "title": "朗读续听手动停止后不生效",
+          "desc": "2026-12-14 18:36，QQ 好友清灵反馈：关掉语音朗读后再点朗读，会从当前页页首重新念，不能接着上次停下的那句；他还希望能指定一个地方开始朗读。",
+          "href": "",
+          "nick": "清灵",
+          "reply": "暂时没这个功能",
+          "replyDigest": "当时回复暂无此功能；核查后确认续听已有，问题出在手动停止后再开没有接上记录，已修复；任意位置起读仍不支持。",
+          "verify": "属实：插件已有「朗读续听」，停止时会记录书、章、句偏移和原句，续听浮窗也能接着听；但手动关掉朗读再点朗读走的是普通起播，取当前页页首，没有使用这条记录，所以从头重念。「指定一个地方朗读」目前没有入口，是另一件事。",
+          "state": "doing",
+          "submittedAt": "2026-12-14 18:36",
+          "doneAt": "",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "17d171da",
+          "commitDate": "2026-12-14 19:44"
+        },
+        {
+          "id": "fb-20261214-qqf-01",
+          "source": "qq-friend",
+          "plugin": "bz-reader",
+          "summary": "书摘卡「存笔记」改为「划线」",
+          "title": "书摘卡「存笔记」改为「划线」",
+          "desc": "12-14 13:37 发来两张截图：笔记页签显示 1，但他用「书摘 → 存笔记」存了 4 条；他判断页签统计的是想法，不是标记为笔记的内容。14:09 补充：从功能字面理解，存笔记生成的笔记应统计进笔记页签。",
+          "href": "",
+          "nick": "木戈",
+          "reply": "去掉书摘卡的「存为笔记」，改成「划线」：点一下只对选中内容划一条线，接入划线体系，不再往笔记里写内容。",
+          "replyDigest": "已把书摘卡「存笔记」改成「划线」，只落划线、不写笔记文件。",
+          "verify": "属实：笔记页签与笔记页列表只统计划线（notes.highlights），「存笔记」只把这条引文追加进导出目录的 Markdown，不写划线数据，所以页签数字和列表都看不到它；页签数字统计的是全部划线（含没写想法的），不是只想法的数量。",
+          "state": "doing",
+          "submittedAt": "2026-12-14 13:37",
+          "doneAt": "",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "da52758f",
+          "commitDate": "2026-12-14 16:55"
+        },
+        {
+          "id": "fb-20261214-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "导出笔记在自定义目录与根目录各生成一份",
+          "title": "导出笔记重复写入库根旧目录",
+          "desc": "2026-12-14 03:24，QQ「bz 插件交流群」用户 k 发截图反馈：安卓端导出笔记时，同一份笔记同时出现在自己设置的 BZ 数据文件夹与库根 bz-reader 自建文件夹，问为什么会生成两个一样的笔记。",
+          "href": "",
+          "nick": "k",
+          "reply": "彻底解决。",
+          "replyDigest": "确认彻底解决：数据统一归到用户设置的数据目录，旧目录自动并入，不再生成重复笔记。",
+          "verify": "核查属实：导出本身只写一份，但旧版把导出目录固定在库根 bz-reader/notes，没有跟随自定义数据目录；知识库镜像也固定在同一处。已改为数据根由用户设置的数据目录推导，导出、导入、镜像、离线包统一跟随；升级后旧 bz-reader 下的笔记、镜像、离线包自动并入当前数据根，空的旧根删除。桌面与移动端实测导出只落自定义目录，旧布局并入后没有重复笔记；切回默认目录也正常；并目录时同名异内容的书改名保留，书籍记录按文件精确映射，不会串书。",
+          "state": "doing",
+          "submittedAt": "2026-12-14 03:24",
+          "doneAt": "",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "ca75a2f5",
+          "commitDate": "2026-12-14 17:59"
+        },
+        {
+          "id": "fb-20261212-qqg-03",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "修复已归档筛选下全选无效",
+          "title": "已归档全选无效",
+          "desc": "同一用户 22:23 在群里贴出书架多选照片，三本书均显示「文件失联」，底部胶囊为「已选 0 本｜全选」，称这个按钮无效。",
+          "href": "",
+          "nick": "Mikasa",
+          "reply": "",
+          "replyDigest": "确认属实并修复：已归档筛选下全选可用，并可批量恢复到书架。",
+          "verify": "已复现：书架在「已归档」筛选下用归档书源渲染，但全选仍按在架书计算，交集为空导致恒为 0 本；已改为按当前筛选取书，并给归档批量加了「恢复到书架」。",
+          "state": "doing",
+          "submittedAt": "2026-12-12 22:23",
+          "doneAt": "",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "83316f27",
+          "commitDate": "2026-12-12 23:06"
+        },
+        {
+          "id": "fb-20261212-aut-04",
+          "source": "author",
+          "plugin": "bz-home",
+          "summary": "多副本图标顶掉、状态栏带编号",
+          "title": "多副本图标只剩一个，状态栏还带「入口 N」",
+          "desc": "多份副本停在图标区时，同名条目互相顶掉，只剩一个图标；状态栏入口旁边还挂着「入口 N」文字。希望每份副本的标题带副本名，状态栏只留图标，名字放进悬浮提示。",
+          "href": "",
+          "nick": "作者本人",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "图标区条目标题已带副本名，几份副本就是几个图标；状态栏入口只留图标，名字放进悬浮提示。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-12 21:15",
+          "doneAt": "2026-12-13",
+          "rejectedAt": "",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": "",
+          "releaseVersion": "0.2.0"
+        },
+        {
+          "id": "fb-20261212-qqg-02",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "修复阅读页图标开关点不动",
+          "title": "阅读页图标开关点不动",
+          "desc": "Mikasa 在「bz 插件交流群」贴出设置页照片，称「阅读页图标」几个开关点不动（19:15）；作者回复「收到」。",
+          "href": "",
+          "nick": "Mikasa",
+          "reply": "收到",
+          "replyDigest": "已收到，确认属实并修复：开关与排序都可保存。",
+          "verify": "已复现：设置页阅读页图标显示 16 项，保存白名单只放行 10 项，页缩略图、复制链接、回到上一处、导出本页为图片、识别扫描页、本页导读的开关与排序被丢弃；已补齐白名单并让排序自动补全。",
+          "state": "doing",
+          "submittedAt": "2026-12-12 19:15",
+          "doneAt": "",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "83316f27",
+          "commitDate": "2026-12-12 23:06"
+        },
+        {
+          "id": "fb-20261212-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-bill",
+          "summary": "修复深色主题下设置页下拉框图标铺满",
+          "title": "设置页下拉框在深色主题下把箭头图标平铺成乱码",
+          "desc": "2026-12-12 在 QQ 群发截图反馈：设置页「界面语言」「账本本位币」「导出格式」等下拉框里出现重复的上下箭头符号，把选项文字压在下面看不清。",
+          "href": "",
+          "nick": "戴耳环珍珠的猫",
+          "reply": "这是什么混乱的符号",
+          "replyDigest": "已修复并合并，随下个版本发布。",
+          "verify": "深色主题下设置页下拉框只显示右侧一个箭头，选项文字完整；浅色主题同样正常。",
+          "state": "done",
+          "submittedAt": "2026-12-12",
+          "doneAt": "2026-12-13",
+          "rejectedAt": "",
+          "commitRepo": "bz-bill",
+          "commitId": "12fb1904",
+          "commitDate": "2026-12-12 22:47",
+          "releaseVersion": "1.2.1"
+        },
+        {
+          "id": "fb-20261210-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz",
+          "domain": "首页",
+          "summary": "修窄窗口下痕迹文案错位、来源文字被切、状态栏图标未对齐",
+          "title": "窄窗口下痕迹栏文字错位、番茄钟状态栏图标未对齐",
+          "desc": "群里贴了两张窄窗口截图：首页「今天的痕迹」空态提示第二行错位、断得很难看；痕迹条目里时间与「书库」后面的来源文字被挤住，超出卡片被切掉。随后补充番茄钟图标在右下角状态栏里也没和其它图标对齐，平时直接用 commander 关掉番茄钟凑合，但问题确实存在。",
+          "href": "",
+          "nick": "旺旺雪饼",
+          "reply": "包仔判断是窄列下长文字没折行、宽度没撑住；作者确认并修掉。",
+          "replyDigest": "窄列排版已修：空态自然折行、条目不再横向溢出、状态栏图标与原生图标同格。",
+          "verify": "复现三处后修：空态文案去掉硬换行，窄列里自然折行不再把破折号甩到单独一行；时刻列宽度与条目缩进按列宽自适应，时刻字形中线对齐轨道圆点；正文允许长串断行、时间线容器横向兜底；番茄钟状态栏去掉多余内边距、空闲不占位，图标与宿主原生状态栏图标同档同格。",
+          "state": "done",
+          "submittedAt": "2026-12-10 20:29",
+          "doneAt": "2026-12-11",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "0d5139a7",
+          "commitDate": "2026-12-11 00:14",
+          "releaseVersion": "1.44.11"
+        },
+        {
+          "id": "fb-20261210-aut-01",
+          "source": "author",
+          "plugin": "bz-reader",
+          "summary": "导出阅读记录丢每章时长",
+          "title": "读盘重建丢字段，「每章时长」永远导不出",
+          "desc": "跑全量导出真机验证时发现：造数写进 reading.chapterSeconds 的书，插件重载一次之后这个字段就没了，导出「阅读记录」里的「每章时长」永远空着。同一条读盘重建路径还漏了 readthroughs（重读轮次），重读一遍历史就消失。根因是 store 的读盘重建只搬 position / stats / sessions / live，其余字段在重建对象时被清掉。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "已修复：读盘重建保留每章时长与重读轮次，坏值逐个丢掉，老数据没有这两个字段时不写空对象；桌面端导出实测「每章时长」正常出现，重复读盘不再丢。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-10",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "050452f8",
+          "commitDate": "2026-12-10 00:37",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261210-aut-03",
+          "source": "author",
+          "plugin": "bz-bill",
+          "summary": "修 12 条真机问题并把待审压到 53 笔",
+          "title": "微信 + 支付宝真实账单 12 条问题全修",
+          "desc": "拿微信 62 行 + 支付宝 141 行、203 笔一次导入，按 12 条真机问题逐条修：关闭单与退款回执不再入账、还款失败不再算账户划转、多文件来源写全、0 元行忽略、明细标题带转账日期、提交与入库加确认、概括页回退有账月份、清零标题单行、判断档一键确认先看分布、账单详情可改流向。审核量从 165 笔压到 53 笔，自动判定 69 笔。",
+          "href": "",
+          "nick": "作者本人",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "203 笔导入后自动确认 150 笔，待审 53 笔（38 判断 + 15 留意）；入库 146 笔，11 月净支出 1,115.67 与修复前一致；账本 0 条交易关闭、0 条 0 元。真机桌面与手机均走完整流程，附图 10 张。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-10",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-bill",
+          "commitId": "51ad45c5",
+          "commitDate": "2026-12-10 18:08",
+          "releaseVersion": "1.2.0"
+        },
+        {
+          "id": "fb-20261209-aut-02",
+          "source": "author",
+          "plugin": "bz-reader",
+          "summary": "书卡菜单项被宿主按钮样式卡片化",
+          "title": "书卡菜单项恢复为扁平行",
+          "desc": "2026-12-09 05:56 提出：桌面端书卡右键菜单的每个菜单项都被 Obsidian 的宿主按钮样式套上白底与圆角投影，看起来像一列独立卡片。要求恢复原型里的透明扁平行，只保留分组细线，鼠标悬停时再出现底色。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "已去掉菜单内按钮的宿主底色与投影，菜单项改为透明扁平行，34px 行高与分组细线保持；悬停只出现浅底，阅读图标仍用铜色。桌面真机确认菜单与原型一致，移动端继续使用原生菜单。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-09 05:56",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "a1d57be4",
+          "commitDate": "2026-12-09 14:59",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261209-blg-01",
+          "source": "bili-dm",
+          "plugin": "bz-reader",
+          "summary": "跳设置页后整页被滚出视口",
+          "title": "加入复习跳设置页只显示一半",
+          "desc": "电脑端在阅读器里把一段文字加入 bz review 时，若 bz review 事先没启用，会跳到 bz reader 设置页去启用；跳转后界面只显示上半部分，下半部分完全空白。",
+          "href": "https://pd.qq.com/s/fdzzwa40ih",
+          "nick": "旺-旺雪饼",
+          "reply": "",
+          "replyDigest": "已修复并合并，随下个版本发布。",
+          "verify": "已在 1024×800 桌面与 390 宽移动端复现并验证：修复后设置页完整一屏、头栏与页签都在，bz review 组可见，不再出现下半屏空白。",
+          "state": "done",
+          "submittedAt": "2026-12-09",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "e49ff1a6",
+          "commitDate": "2026-12-09 23:08",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261209-blc-01",
+          "source": "bili-comment",
+          "plugin": "bz-reader",
+          "summary": "书摘与导出落成同一本书的两份笔记",
+          "title": "书摘「存笔记」与「导出划线」会落成同一本书的两份笔记",
+          "desc": "B 站评论反映：同一本书先点书摘卡「存笔记」、再导出划线，笔记库里会出现两份文件——一份只有书摘、一份只有划线；反过来先导出再存笔记则落在同一份，两种顺序结果不一致。核查后确认问题不止两份文件：先导出、再存书摘，之后再导出一次，会把之前追加的书摘整份冲掉且没有任何提示。根因是两个入口各写各的：导出按书 ID 认领文件并整份重写，存笔记只按书名拼路径、新建时也不带书 ID，导出认不出那份文件就让位成「书名 (2).md」。",
+          "href": "https://pd.qq.com/s/bitbrlvi3w",
+          "nick": "未记录",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "已修复：书摘「存笔记」、AI 对话归档、AI 会话导出、整本导出统一按书 ID 认领同一份笔记；导出只重算划线部分，结束标记之后存的书摘、AI 对话和手写批注原样保留；两本同名书不再串文件，书改名也能认回旧文件，升级前遗留的旧格式笔记会被自动认领并合并。桌面端与移动端均已实测。",
+          "state": "done",
+          "submittedAt": "2026-12-09",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "972d327b",
+          "commitDate": "2026-12-09 23:52",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261208-qqc-01",
+          "source": "qq-channel",
+          "plugin": "bz-reader",
+          "summary": "有效时长比实际阅读时间短很多",
+          "title": "阅读 30 分钟统计只记 1 分多",
+          "desc": "2026-12-08 14:21 在 QQ 频道「功能建议」板块提出：实际读了 30 分钟，统计里的有效时长只显示 1 分多；只给了文字描述，没写版本、书籍格式与设备。",
+          "href": "",
+          "nick": "Pluto",
+          "reply": "增强的都采纳。按照你的来",
+          "replyDigest": "作者确认修复强杀丢时长；统计页保留读着的这段实时计入，页面上那段口径说明按要求去掉。",
+          "verify": "核实属实：会话时长只在关书时才写进数据，程序被强杀 / 手机后台回收时这段阅读整段丢失。已修：阅读中每分钟把进行中的会话写进数据，切后台立即写一次；下次打开自动补回（只认已读到的时间，离开的时间不算），不足 30 秒不记。真机强杀验证：读 60 秒后强杀进程，重启后这 60 秒仍在统计里。尚未发版，状态进行中。",
+          "state": "done",
+          "submittedAt": "2026-12-08 14:21",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "62d51c33",
+          "commitDate": "2026-12-08 15:31",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261207-aut-01",
+          "source": "author",
+          "plugin": "bz-reader",
+          "summary": "选分类时分类条与继续阅读消失",
+          "title": "分类条与继续阅读不随筛选缩水",
+          "desc": "选中「人物传记」后「未分类」那格从分类条消失；选中的分类没有书时，顶部「继续阅读」卡片也一起消失。用户要求分类条始终显示全部分类，筛选无结果时继续阅读保留最近阅读的那本。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "已修复：分类条与继续阅读按全量书计算，筛选只影响书卡列表。",
+          "verify": "改按筛选前的全量书行计算分类条与「继续阅读」；筛选只决定下面显示哪些书卡。桌面与移动端真机通过，新增 4 条行为测试。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-07 17:13",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "8b749737",
+          "commitDate": "2026-12-07 17:20",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261205-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "拖选区手柄误翻页、选区乱飘",
+          "title": "拖选区手柄误翻页、选区乱飘",
+          "desc": "2026-12-05 20:12，QQ 群「bz 插件交流群」用户 E 发截图反馈：在《逻辑新引：怎样判别是非》里选中文字、拖动扩选手柄时页面会翻到下一页，选区跟着乱飘；原话问「这种选择文中的时候到处乱飘的情况是个例吗？」。随后上传该书 EPUB，并说明 Obsidian 与插件都是最新版。",
+          "href": "",
+          "nick": "E",
+          "reply": "之前有用户反馈过了，已经修好了，先保证你是最新版，如果还是这样，把书发给我，我后续跟进",
+          "replyDigest": "确认不是个例：拖选区手柄时分页容器被自动滚走一页；已修复，下个版本带上。",
+          "verify": "核查属实：拖动选区手柄时，浏览器为露出光标触发的自动滚动把分页容器推走一整页；抬手后偏移没有回位，选区与划词条就跨页乱飘。已改为滚动、抬手、取消三个时机都吸回当前页，只作用于触摸拖选，不影响正常滑动翻页。桌面端没有触摸手柄、不涉及；移动布局实测：两本书在第 1、5 页推动手柄后位置不变、选区保留，无选区左滑仍正常翻页。尚未发版，下个版本带上。",
+          "state": "done",
+          "submittedAt": "2026-12-05 20:12",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "837e53a8",
+          "commitDate": "2026-12-08 22:47",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261204-qqc-01",
+          "source": "qq-channel",
+          "plugin": "bz",
+          "summary": "修复移动端凭据输入框无法粘贴",
+          "title": "iPhone 设置面板 Cookie 输入框无法粘贴",
+          "desc": "2026-12-04 09:01，QQ 频道用户 y.y 反馈：iPhone 上 bz 设置面板的 Cookie 输入框只能用系统自带输入法，长按不弹粘贴选项，无法导入 Cookie；其他输入框可切第三方输入法正常使用。用户补充安卓小米原生输入法长按可弹文字工具栏并粘贴。",
+          "href": "",
+          "reply": "收到，后续跟进。",
+          "replyDigest": "作者回复收到，后续跟进。",
+          "verify": "移动端凭据行输入框左侧新增「粘贴」按钮，点按读取系统剪贴板并填入，800ms 后自动保存；桌面端不显示该按钮。移动端三行凭据布局正常，粘贴后提示「已粘贴」；桌面端确认无此按钮、原「从 CLI 导入」保留。iPhone 安全输入框的真实键盘与系统粘贴授权需作者在 iPhone 上最终确认。",
+          "state": "done",
+          "submittedAt": "2026-12-04 09:01",
+          "doneAt": "2026-12-08",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "ebb57ef3",
+          "commitDate": "2026-12-04 11:32",
+          "releaseVersion": "1.44.10"
+        },
+        {
+          "id": "fb-20261203-qqf-01",
+          "source": "qq-friend",
+          "plugin": "bz-review",
+          "summary": "对答案只显示错题且漏标点判错",
+          "title": "对答案显示不全、漏标点判错",
+          "desc": "2026-12-03 22:35，QQ 好友「小王子」反馈：挖空卡交卷后，对答案区域只显示答错的空位，答对的空位不显示；同时希望判分更智能，标点忘记打但主体内容正确时应该算过关。作者回复可以，并说明会在挖空设置组加一个开关，默认关，打开后进行标点符号过滤，因为有些空本身需要填标点。",
+          "href": "",
+          "reply": "这个可以；我在挖空设置组添加一个开关，默认关，打开可以进行标点符号过滤。考虑到有些人，可能会需要这个符号来填空。",
+          "replyDigest": "作者认可，会在挖空设置组加标点过滤开关（默认关），并把对答案里答对的空也显示出来。",
+          "verify": "已修复并跑过真机：对答案区域改为列出全部 11 个空位的正确答案，答对绿色 ✓、答错红色 ✗；挖空设置新增「标点符号过滤」，默认关，打开后「附注」对「附注。」判对，桌面从 8/11 变为 9/11；纯标点「；」仍按精确判，不会随便填都过。移动端 11 行答案可滚动查看。",
+          "state": "done",
+          "submittedAt": "2026-12-03 22:35",
+          "doneAt": "2026-12-05",
+          "rejectedAt": "",
+          "commitRepo": "bz-review",
+          "commitId": "28009259",
+          "commitDate": "2026-12-03 23:30",
+          "releaseVersion": "1.2.0"
+        },
+        {
+          "id": "fb-20261130-qqf-01",
+          "source": "qq-friend",
+          "plugin": "bz-reader",
+          "summary": "退出重进后 PDF 划线高亮与内容错位",
+          "title": "PDF 划线退出重进后高亮错位",
+          "desc": "QQ 好友「二三三」2026-11-30 13:56 反馈：在 PDF 里划的线当时位置正确，退出 Obsidian 再重进后偶发高亮与划线内容不一致。附的录屏里，第 20 页的高亮从正文中段一路铺到页底，把整块脚注和页脚都涂黄了；第 21 页也铺到了两整段之外。",
+          "href": "",
+          "reply": "13:56「来确认一下，是划线的高亮和划线的内容不一致吗？」；13:58「好的，我了解了」",
+          "replyDigest": "确认是划线当时正常、退出重进后偶发不一致，作者表示跟进处理。",
+          "verify": "核查属实：PDF 划线存的是页内字符偏移，旧版只按文本节点算端点；拖到行尾空白、换行元素或两个文字块之间时端点落在元素节点上，偏移会一路算到页尾，重进后按它回放就把脚注和页码一起涂黄。已改为两种端点都正确折算，回放时再用原文核对、对不上按原文就近找回；旧版本存坏的数据也能自动回到正确位置。真机桌面与移动端验证：划完、退出重进、旧坏数据重进三种情况高亮都在原句上。已随 1.7.4 发布。",
+          "state": "done",
+          "submittedAt": "2026-11-30 13:56",
+          "doneAt": "2026-12-03",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "9488a77d",
+          "commitDate": "2026-11-30 15:18",
+          "releaseVersion": "1.7.4"
+        },
+        {
+          "id": "fb-20261130-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "目录不显示章节编号",
+          "title": "目录不显示章节编号",
+          "desc": "2026-11-30 提出，《明朝那些事儿（图文增补版）》正文标题是「第二章 灾难」，左侧目录只显示「灾难」；同目录里「第壹部 朱元璋：从和尚到皇帝」完整保留。另一本《典狱美利坚》的目录也只显示章名、没有「第N章」。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "群主确认恢复目录原样显示，章节编号完整保留，已随 1.7.4 发布。",
+          "verify": "核查属实：书的目录本身带「第一章 童年」「第二章 灾难」这类编号，旧版显示时把「第X章」前缀剥掉了；「第壹部」因不在剥除范围而保留。已改为原样显示，层级的「部 → 章」照书自带结构渲染。",
+          "state": "done",
+          "submittedAt": "2026-11-30",
+          "doneAt": "2026-12-03",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "74f79553",
+          "commitDate": "2026-11-30 13:31",
+          "releaseVersion": "1.7.4"
+        },
+        {
+          "id": "fb-20261128-qqc-02",
+          "source": "qq-channel",
+          "plugin": "bz-reader",
+          "summary": "AI 追问归档会累积旧内容造成重复",
+          "title": "AI 追问归档重复累积旧内容",
+          "desc": "用户反馈：选中文字追问后点存为笔记，回头再追问并保存，笔记会把之前已存的内容连带再写一遍，多次之后重复段落越积越多。",
+          "href": "",
+          "nick": "未记录",
+          "reply": "采纳",
+          "replyDigest": "频道主采纳。",
+          "verify": "已修：浮框里的同一张卡再归档时原地更新那份笔记，不再把整场对话重复写一遍；内容完全相同的旧重复段会顺手合并。",
+          "state": "done",
+          "submittedAt": "2026-11-28 09:10",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "0ccc7aeb",
+          "commitDate": "2026-12-07 19:45",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261126-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz",
+          "summary": "设置面板输入框移动端无法输入",
+          "title": "设置面板输入框在移动端失效",
+          "desc": "QQ 群用户反馈：从 Obsidian 自带设置进入插件（bz / bz Reader / bz Review）的「打开设置面板」后，移动端所有输入框都输不进字——iPad 上打字跑进设置页自己的搜索框，iPhone 与安卓则完全输不进去；从命令面板打开同一面板正常。用户随后核实安卓同样复现。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "核查确认：宿主设置是 Obsidian 自己的顶层 Modal，打开时持有焦点与键盘 scope；插件自绘面板视觉上盖住它但焦点仍被宿主攥着，点输入框时焦点被抢回宿主搜索框。已修：从原生设置页进面板时先关宿主设置、等它真离场再开面板（最多一秒超时照开）。bz 主插件、bz Reader、bz Review 三仓均已合并；Review 另处理了 Reader 开内嵌复习页的情形，点按钮落在书架「复习」页签里的内嵌面板。真机桌面与移动端验证通过。尚未发版，状态进行中。",
+          "state": "done",
+          "submittedAt": "2026-11-26",
+          "doneAt": "2026-12-01",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "2c5a76a5",
+          "commitDate": "2026-11-26 11:30",
+          "releaseVersion": "1.44.9"
+        },
+        {
+          "id": "fb-20261126-qqg-03",
+          "source": "qq-group",
+          "plugin": "bz",
+          "domain": "剪藏本",
+          "summary": "删除的资讯条目下一轮抓取又回来",
+          "title": "删除的资讯条目不应在下一次抓取时复活",
+          "desc": "QQ 群用户 Panda 反馈：安卓移动端读 RSS 时，把不想看的内容点「删除」后条目确实消失；但下一次拉取又会被抓回来并重新变成未读，等于删除完全没用。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "核查属实：抓取判「哪些是新文章」只拿磁盘现存条目做对照，删掉的条目下一轮又被源里同一篇声明为新增、落盘并重新变未读。已修：news.json 增加 droppedKeys 已删名单（articleKeyOf 口径），删除时写入、撤销删除时撤出，抓取入库前先按名单过滤；只有用户手动删除进名单，保留策略自动清理不进；上限 2000 条 FIFO。真机移动端删除后再抓取不复活、桌面端一致，撤出名单后能重新抓到；门禁 554 文件 8554 测试全过、tsc 干净。尚未发版，状态进行中。",
+          "state": "done",
+          "submittedAt": "2026-11-26",
+          "doneAt": "2026-12-01",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "53d7f047",
+          "commitDate": "2026-11-26 13:23",
+          "releaseVersion": "1.44.9"
+        },
+        {
+          "id": "fb-20261125-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "书架切「已归档」回不去，还显示没书",
+          "title": "书架空态吞掉筛选栏，「已归档」回不去",
+          "desc": "用户报了两点：书架分类点了「已归档」之后回不去，也找不到恢复书的入口；另有一次书架显示「没书」，导入页却显示很多书「已在书架」。",
+          "href": "",
+          "reply": "确认是 bug：整库为空的判定用错了数据源",
+          "replyDigest": "作者确认判空逻辑用错数据源，已按整库重判并补回退入口。",
+          "verify": "已修并合并 master（commit 48ddedf2，2026-11-25 18:55）：判空改成按库里全部书（含归档）；筛出来为空时保留搜索 / 分类 / 排序 / 视图 / 多选，并给「回到全部书」或「查看已归档 · N 本」按钮。真机桌面 + 移动各三条路径验证，单测 6 条。尚未发版，随下个版本发布后转已完成。",
+          "state": "done",
+          "submittedAt": "2026-11-25",
+          "doneAt": "2026-11-26",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "48ddedf2",
+          "commitDate": "2026-11-25 18:55",
+          "releaseVersion": "1.7.1"
+        },
+        {
+          "id": "fb-20261123-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "高分屏分页阅读上半屏空白",
+          "title": "高分屏分页阅读上半部分大面积留白",
+          "desc": "QQ 群用户「时间的朋友」2026-11-23 04:04 发截图反馈：BZ Reader 在 4K 高分屏（3840×2070）以分页模式打开 EPUB 时，书页上半部分大面积空白，正文被压到屏幕中下部。用户自查附了分析：分页器对阅读区用三轨 Grid，正文轨被 1440px 上限锁死，屏高超出后多余高度被上下两条 1fr 轨道均分，把正文挤了下去；并提到该书目录锚点跳到尾注造成断页，加剧了空旷感。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "这是上游依赖库 foliate-js 的 bug：分页器把正文轨锁在 1440px、顶底轨用 1fr，屏高超过 1440+2×边距时多余高度被均分到顶部和底部，正文被挤到中下部。本插件已打修复补丁：把分页 Grid 的顶/底轨改成固定边距、正文轨改成吃满剩余高度，普通屏行为不变。注意：作者本机没有 4K 屏，无法做真实 4K 真机测试；仅用 1400×2000 超高视口模拟验证过——修复前顶部大片空白、修复后正文顶格铺满。可能存在尚未覆盖到的情况，如果仍遇到留白，请再次提交问题反馈。尚未发版，随下个版本发布。",
+          "state": "done",
+          "submittedAt": "2026-11-23 04:04",
+          "doneAt": "2026-11-24",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "c215d41a",
+          "commitDate": "2026-11-23 04:42",
+          "releaseVersion": "1.7.0"
+        },
+        {
+          "id": "fb-20261122-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "其余服务商对话连不上（模型能拉）",
+          "title": "第三方服务商对话连不上",
+          "desc": "QQ 群用户「靛青」2026-11-22 00:15 反馈：AI 仍只有 DeepSeek 正常，其他服务商依旧连不上；模型列表能拉到，但对话请求连不上。核查确认 bz-reader 的对话只有 fetch 直连、没有 requestUrl 兜底，服务商不带跨域头时请求发不出去；bz 主仓同一家有兜底，故 bz 侧正常。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "已实现并合并 master：对话通道补上「fetch 失败 → Obsidian 主进程代发」退路，与 bz 主仓同口径；同时把 bz-review 的协议适配补齐（Claude 那档真正走 /messages）。真机用不返回跨域头的回显网关对照：修复前测试按钮连接失败、服务端只收到预检；修复后连接正常、服务端收到真正的对话请求。尚未发版，待随下个版本发布后转已完成。",
+          "state": "done",
+          "submittedAt": "2026-11-22 00:15",
+          "doneAt": "2026-11-24",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "",
+          "commitDate": "2026-11-22 01:05",
+          "releaseVersion": "1.7.0"
+        },
+        {
+          "id": "fb-20261120-qqg-02",
+          "source": "qq-group",
+          "plugin": "bz",
+          "domain": "日记本",
+          "summary": "窗口模式写日记正文显示不全",
+          "title": "窗口模式日记正文被挤压显示不全",
+          "desc": "QQ 群用户「炽热的恒星」于 13:10 起报：窗口模式下写日记，内容显示不完整，不知道有没有打上字；全屏正常；把窗口变得很小又能显示。补充说在「Obsidian 完整展示」和「缩小到只显示一页」两个尺寸中间这段范围有问题，自己已知怎么处理（放大或缩小窗口）。附了两张窗口模式截图。",
+          "href": "",
+          "reply": "13:23「bz 所有的主窗口都是响应式布局，窗口足够小就变成移动端的布局了，保持一定的高度，正文区就不会被挤压。」",
+          "replyDigest": "作者说明是响应式布局，窗口足够小切移动端布局，保持一定高度正文区就不被挤压。",
+          "verify": "查 bz 与 bz-reader 两仓 git log --all，无同类修复。根因：窗口模式（宽>720、高<900）书高被压到 575px，写作内页 textarea 是 flex:1 被挤到一两行。已修复：给 textarea 死下限 180px。门禁 24 文件 513 测试全绿、tsc 干净；真机 1024x800 窗口档 textarea 184px 打字可见、移动端 390x844 档 467px 无回归。已合并 516b5222，未发版随下次版本发布。",
+          "state": "done",
+          "submittedAt": "2026-11-20 13:10",
+          "doneAt": "2026-11-20",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "516b5222",
+          "commitDate": "2026-11-20 13:53",
+          "releaseVersion": "1.44.6"
+        },
+        {
+          "id": "fb-20261118-qqf-01",
+          "source": "qq-friend",
+          "plugin": "bz-reader",
+          "summary": "移动端侧栏跳转后自动收起",
+          "title": "移动端从侧栏跳转后自动关侧栏",
+          "desc": "用户反馈移动端点目录章节跳到正文后，左侧栏不会自动关掉，要再左滑一步；作者延伸要求划线、书签、引用、AI 回答依据的跳转也一步到位。核查发现根因是跳转触发侧栏重绘后，来源判定所依赖的 DOM 节点已脱离文档，导致收侧栏从不执行；目录、划线、书签、引用、AI 依据五路已一并修复。",
+          "href": "",
+          "reply": "作者先回「可以」，随后说明目录点击后应自动关闭左侧边栏，划线、书签、引用、AI 依据的转跳也都可以一步到位。",
+          "replyDigest": "作者表示可以，并要求目录、划线、书签、引用与 AI 依据跳转后都自动收起侧栏。",
+          "verify": "真机复现：点目录能跳转但侧栏不关。根因是 jumpTo 触发侧栏重绘后，fromSidebarHit 依赖的事件元素已脱离 DOM，来源判定恒为 false，收侧栏逻辑从未执行；同时收起函数用桌面 leftSplit 猜左右，移动端抽屉是另一套对象。已改为跳转前预判来源、从 leaf 的 parent 链找可收容器直接收起，并给 AI 依据跳转补上收侧栏。真机验证目录与 AI 依据跳转后侧栏均自动收起。",
+          "state": "done",
+          "submittedAt": "2026-11-18 21:23",
+          "doneAt": "2026-11-21",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "d3a151b9",
+          "commitDate": "2026-11-18 22:05",
+          "releaseVersion": "1.6.0"
+        },
+        {
+          "id": "fb-20261118-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "改删分类误伤书自带题材同名的书",
+          "title": "改删分类误伤同名题材的书",
+          "desc": "QQ 群用户反馈分类逻辑奇怪，选分类时有概率吃掉其他分类，并怀疑是从旧库挪书导致的数据问题。查明是分类改名/删除时按含书自带题材回退的口径匹配，把只是题材同名的书也一起改掉或清空。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "核查确认：分类改名/删除时，会把只是书自带题材同名的书一起改掉，与反馈描述一致。已调整为只认用户手动指定的分类，不再读取书籍自带题材，也不会改动书籍文件。当前进行中，后续进展会同步到跟踪帖。",
+          "state": "done",
+          "submittedAt": "2026-11-18",
+          "doneAt": "2026-11-24",
+          "rejectedAt": "",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": "",
+          "releaseVersion": "1.7.0"
+        },
+        {
+          "id": "fb-20261115-blg-02",
+          "source": "bili-dm",
+          "plugin": "bz",
+          "domain": "日记本",
+          "summary": "回看日记时换行效果丢失",
+          "title": "日记换行回看丢失",
+          "desc": "再次查看之前写的日记，换行效果没有显示出来，变成一个大段落。",
+          "href": "",
+          "reply": "00:12「好的，后续我会跟进的」",
+          "replyDigest": "作者表示会跟进处理。",
+          "verify": "反馈属实。册页排版把同一段里的连续非空行无缝拼成一句，导致回车换的行在纸面上消失。已修复：拼回换行符并落成 <br>，磁盘上的 md 一个字没改。",
+          "state": "done",
+          "submittedAt": "2026-11-15 23:55",
+          "doneAt": "2026-11-19",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "972855ed",
+          "commitDate": "2026-11-16 00:45",
+          "releaseVersion": "1.44.5"
+        },
+        {
+          "id": "fb-20261115-blg-01",
+          "source": "bili-dm",
+          "plugin": "bz",
+          "domain": "日记本",
+          "summary": "日记本光标不能用左右键移动",
+          "title": "日记本光标只能鼠标点击",
+          "desc": "日记本不能靠左右按键移动光标，必须鼠标点击；打错字也只能把光标点到那个字后面再回退。（23:09 首次提出，23:57 补充，已合并）",
+          "href": "",
+          "reply": "23:14「日记本是指左右按键来翻页吗？」；00:12「好的，后续我会跟进的」",
+          "replyDigest": "作者先追问反馈是否指翻页操作，了解后表示会跟进处理。",
+          "verify": "作者采纳后去查了代码：焦点在正文里时，左右键本来就能正常移动光标；真正的问题是焦点掉到纸边（日戳／贴纸／空白）后，按左右键会翻背后那本书。反馈描述与实际有出入，故判「不成立」。已修复：写作内页可见时方向键归纸面，焦点不在正文先还给正文。",
+          "state": "invalid",
+          "submittedAt": "2026-11-15 23:09",
+          "doneAt": "",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "972855ed",
+          "commitDate": "2026-11-16 00:45"
+        }
       ]
     },
     {
       "key": "feature",
       "items": [
-        { "id": "fb-20261213-qqg-01", "source": "qq-group", "plugin": "bz-review", "summary": "卡片加跳转链接入口", "title": "卡片支持加链接，跳到其他文件或 PDF 标注", "desc": "2026-12-13 下午 4:00，QQ 交流群用户 littlebai 问 bz review 的卡片能不能加链接：比如跟其他文件关联，或者直接跳到 PDF 某一段的标注。", "href": "", "nick": "littlebai", "reply": "reader 和笔记中划线有保存回到原文的链接，可以给一个单独的按钮，并且 review 还有一个新模式，上下文卡，还没上线。如果是从第三方插件来放划线的话，就可以给一个来源的输入框，你可以自己填写转跳的链接，这样就能兼容了。行，这个我先采纳，后续我会更新相关的功能", "replyDigest": "先采纳：划线卡加「回到原文」按钮，另给来源输入框兼容第三方划线；上下文卡新模式后续上线。", "verify": "已实现：复习卡答案面加「原文」入口；制卡与编辑面板可填来源，支持从全库候选选择；管理列表和详情抽屉都显示来源。笔记选段可回原文并还原选区，PDF 来源可带页码跳到对应页。", "state": "doing", "submittedAt": "2026-12-13 16:00", "doneAt": "", "rejectedAt": "", "commitRepo": "bz-review", "commitId": "c6c83a7b", "commitDate": "2026-12-13 22:58" },
-        { "id": "fb-20261212-aut-01", "source": "author", "plugin": "bz-home", "summary": "图标右键改链接", "title": "图标右键不能改链接", "desc": "图标区、状态栏、页眉三处图标原来只能打开固定目标；希望在图标上右键（手机长按）就能改链接，默认打开入口面板，也能指向任意命令、笔记、文件或链接。", "href": "", "nick": "作者本人", "reply": "", "replyDigest": "", "verify": "右键 / 长按改链接已实现：默认打开入口面板，也能指向任意命令、笔记、文件或链接；右键只开菜单，不会触发图标本身，手机端点菜单项也正常。", "state": "done", "self": true, "submittedAt": "2026-12-12 21:15", "doneAt": "2026-12-13", "rejectedAt": "", "commitRepo": "", "commitId": "", "commitDate": "", "releaseVersion": "0.2.0" },
-        { "id": "fb-20261212-aut-02", "source": "author", "plugin": "bz-home", "summary": "改链接缺少目标搜索", "title": "「链接至其他」没有目标搜索", "desc": "把图标链接到「其他」时，没有像添加入口那样的目标搜索与图标选择；希望搜命令、笔记、文件、链接，自动带出名称与图标，名称和图标都能改，图标能在全部 Obsidian 图标里搜。", "href": "", "nick": "作者本人", "reply": "", "replyDigest": "", "verify": "「链接至其他」已做成独立纸感界面：搜命令、笔记、文件或链接，自动带出名称与图标，名称与图标可改，图标可全库搜。", "state": "done", "self": true, "submittedAt": "2026-12-12 21:15", "doneAt": "2026-12-13", "rejectedAt": "", "commitRepo": "", "commitId": "", "commitDate": "", "releaseVersion": "0.2.0" },
-        { "id": "fb-20261212-aut-03", "source": "author", "plugin": "bz-home", "summary": "图标菜单缺固定与复制", "title": "图标菜单缺「固定」和「复制新面板」", "desc": "图标菜单里没有「固定」和「复制新面板」；希望固定后这枚图标不被拖走，复制则从当前副本直接新开一份浮窗。", "href": "", "nick": "作者本人", "reply": "", "replyDigest": "", "verify": "两项已加上：固定后图标不被拖走、点击照常打开、重启仍保持；复制会从当前副本新开一份浮窗。", "state": "done", "self": true, "submittedAt": "2026-12-12 21:15", "doneAt": "2026-12-13", "rejectedAt": "", "commitRepo": "", "commitId": "", "commitDate": "", "releaseVersion": "0.2.0" },
-        { "id": "fb-20261210-aut-02", "source": "author", "plugin": "bz-bill", "summary": "商户词典扩到 2865 条并新增 25 个二级分类", "title": "内置商户词典扩充并新增 25 个二级分类", "desc": "2026-12-10 提出：内置商户要「越多越好」，分类「不够全面可以扩展」，并实现到代码中。本次接入 2865 条公开榜单整理的国内商户词条（餐饮、便利店、商超、药房、酒店、银行等），新增 25 个二级分类：快餐、火锅、烧烤、西餐、日料、烘焙；超市、便利店、百货、家居、母婴、运动户外、珠宝钟表、汽车用品；充电、高速通行、租车；家政维修、演出、KTV、眼科、中医、考试报名、金融服务、生活服务。导入账单时「交易对方」会自动映射到这些分类。", "href": "", "nick": "作者本人", "reply": "", "replyDigest": "", "verify": "导入账单时商户识别覆盖大幅提升：203 笔真实样本上，完全认不出、必须自己选分类的从 82 笔降到 55 笔（-32.9%），自动确认的从 15 笔升到 26 笔；另在 218 笔真实账单批次上，必须手动选的笔数降 27.5%。餐饮细分、便利店、商超、加油、通讯等常见商户都能落到二级分类，本地小店的「米线」「大药房」「汽配」「卫生室」这类后缀词也能兜住。危险短词（on、dr、后、薪 等）在数据侧已拦截，不会误伤。分类选择器里 25 个新二级可搜索、可选、可回填；桌面与移动端真机验证通过。", "state": "done", "self": true, "submittedAt": "2026-12-10", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-bill", "commitId": "31d151f1", "commitDate": "2026-12-10 02:55", "releaseVersion": "1.2.0" },
-        { "id": "fb-20261210-xhc-01", "source": "xhs-comment", "plugin": "bz", "summary": "首页浮动动效建议可关闭", "title": "首页浮动动效可关闭", "desc": "小红书粉丝反馈首页有个浮动效果，看着有点晕，问能不能关掉；作者回复在设置首页加一个关闭动效的开关，默认关，下个版本跟上。", "href": "", "nick": "小红薯AB12F5F2", "reply": "好的，在设置首页中给一个关闭动效的开关，默认关，下个版本跟上", "replyDigest": "设置首页加关闭动效开关，默认关，下个版本跟上", "verify": "1.44.11 已在首页设置 → 外观加「关闭动效」：默认保留动效，打开后停入场、视差、卡片倾斜与河道流动，下次打开首页生效。", "state": "done", "submittedAt": "2026-12-10", "doneAt": "2026-12-11", "rejectedAt": "", "commitRepo": "bz", "commitId": "9a56210f", "commitDate": "2026-12-10 21:08", "releaseVersion": "1.44.11" },
-        { "id": "fb-20261209-aut-01", "source": "author", "plugin": "bz-reader", "summary": "分类条行首改为分类管理圆钮", "title": "书库分类条入口改为分类管理圆钮", "desc": "书库页分类条最前面的「分类」两个字，改成一颗点击就能打开分类管理的圆钮，大小与上方搜索圆钮一致。", "href": "", "reply": "", "replyDigest": "", "verify": "分类条行首已换成文件夹齿轮圆钮，点一下打开分类管理弹层，再点关闭回到书库；桌面与移动端实测均为 36×36，和上方搜索钮同尺寸、同列对齐。移动端分类条仍可横向滚动，页面没有横向溢出；键盘聚焦后按回车也能打开。尚未发版，状态进行中。", "state": "done", "self": true, "submittedAt": "2026-12-09", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "7bf8ba7a", "commitDate": "2026-12-09 05:30", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261209-aut-03", "source": "author", "plugin": "bz-reader", "summary": "书架多选改为底部悬浮胶囊", "title": "书架多选收进底部胶囊", "desc": "书架多选原来的工具条在窄屏会换行，按钮挤成两排。现在改成浮在书库底部的单行胶囊：已选数量、全选/取消全选、归类、移出和退出都在一条里。手机端进入多选时暂时收起 Obsidian 底部导航条，把位置让给胶囊；退出多选或切到别的页面再恢复。", "href": "", "reply": "", "replyDigest": "", "verify": "桌面与手机真机验证通过：胶囊在滚动时固定在底部，0 本时归类/移出置灰、选中后启用；手机进入多选底栏隐藏，胶囊落在原导航位置，退出或切到笔记页都会恢复，切回书架仍在多选时再次隐藏。", "state": "done", "self": true, "submittedAt": "2026-12-09", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "eeff637a", "commitDate": "2026-12-09 15:05", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261209-aut-04", "source": "author", "plugin": "bz-reader", "summary": "统一长文确认弹窗的版式与层级", "title": "确认弹窗统一版式", "desc": "2026-12-09 提出：书架与阅读器里一批确认弹窗都是 13px 整段长文，没有层级，字数一多就读不动。要求逐个重新排版：眉题点明对象，关键事实分两栏，数字单独成块，选项并列成行，彻底删除类要输入书名才能解锁，危险操作按不可撤销程度分级配色，桌面与手机分别适配。", "href": "", "reply": "", "replyDigest": "", "verify": "已把这批弹窗统一成卡片式：顶部眉题说明对象与动作，关键事实分两栏列出，数字单独成块；多选项并列，长书名单行省略；彻底删除需要输入书名才能点亮主按钮。危险操作分两级：可重建的用红字，彻底删除与恢复用实心红。手机端按钮竖排满宽、贴底抽屉留出安全区。", "state": "done", "self": true, "submittedAt": "2026-12-09", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "dc969c69", "commitDate": "2026-12-09 20:23", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261209-aut-05", "source": "author", "plugin": "bz-reader", "summary": "想法标签改正文内联、候选贴光标、顶栏标签改下拉", "title": "想法标签改为行内、补全贴光标、顶栏标签改下拉", "desc": "2026-12-09 提出：想法下面那一排横向胶囊太丑，要 Obsidian 那种方式——输入时在光标旁弹一个很小的候选列表，保存后标签在想法后面单独一个样式。现在标签只写在想法正文里；写想法输入 # 时，候选浮层贴在光标旁边，候选多就在面板里滚，下方放不下再翻上；划线浮层里的想法、只读全文同样带行内标签；笔记页顶部的标签筛选从横排标签云改成一列限高内滚的下拉。", "href": "", "nick": "作者本人", "reply": "", "replyDigest": "", "verify": "标签不再另起一排胶囊，改为正文里的淡铜底小标签；候选浮层按光标行坐标贴位，宽 228、限高 232 内滚，下方空间不足时翻到光标上方；笔记页顶栏标签改成限高内滚的下拉，右侧放不下会自动往左夹进视口。桌面 1024×800 与手机 390×844 都走完整流程验证，候选贴光标、24 行候选内滚、气泡与卡片行内标签、顶栏下拉均正常。", "state": "done", "self": true, "submittedAt": "2026-12-09", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "7f414a92", "commitDate": "2026-12-09 20:44", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261206-qqg-01", "source": "qq-group", "plugin": "bz-bill", "summary": "概括页模块可手动关闭", "title": "概括页部分模块支持手动关闭", "desc": "2026-12-06 14:51，QQ「bz 插件交流群」林勇反馈：希望后面更新能增加手动关闭某些模块的功能。截图用红叉标出概括页 4 个快捷入口（导入账单 / 截图记一笔 / 手动记一笔 / 问 AI）与「本月收入 / 本月结余 / 日均支出」3 张统计卡；「本月支出」大卡与「最近记的」未标。", "href": "", "nick": "林勇", "reply": "做；增强都采纳，开工。", "replyDigest": "作者确认实现，并采纳组摘要显示已隐藏数量、空账本全关仍保留导入按钮两项增强。", "verify": "设置页新增「概括页」组，可分别开关导入账单 / 截图记一笔 / 手动记一笔 / 问 AI 四个快捷入口，以及本月收入 / 本月结余 / 日均支出三张数字卡；「本月支出」大卡与「最近记的」常显。组摘要显示「全部显示 / 已隐藏 N 个」，空账本全关仍保留导入按钮。真机桌面与移动端走通，重载后开关仍生效。尚未发版，状态进行中。", "state": "done", "submittedAt": "2026-12-06 14:51", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-bill", "commitId": "a5c779ad", "commitDate": "2026-12-06 20:51", "releaseVersion": "1.2.0" },
-        { "id": "fb-20261203-qqg-01", "source": "qq-group", "plugin": "bz", "domain": "影院", "summary": "标记已看时支持自选已看日期和时刻", "title": "影院标记已看支持自选已看日期与时刻", "desc": "2026-12-03 22:44 在 bz 插件交流群提出：影院标记已看、或编辑里把状态切到已看时，希望能自由选择已看日期和时刻；现在记录总是当天，而看完影视不会立刻写影评。", "href": "", "reply": "之前是可以的，后来删掉了；但是可以修改笔记属性，也可以添加，我没想到什么拒绝的借口，先放彩蛋。", "replyDigest": "作者承认以前有、后来删掉，同意添加，先做起来。", "verify": "影院编辑表单里，想看/在看/已看三态各有自己的日期与时刻；快速「标记在看」先弹日期窗；未来日期与今天未来时刻会被拦下。真机桌面与移动端验证通过。", "state": "done", "submittedAt": "2026-12-03 22:44", "doneAt": "2026-12-08", "rejectedAt": "", "commitRepo": "bz", "commitId": "bfe238a3", "commitDate": "2026-12-04", "releaseVersion": "1.44.10" },
-        { "id": "fb-20261202-qqg-01", "source": "qq-group", "plugin": "bz-bill", "summary": "换掉与「新建数据库」重复的侧边栏图标", "title": "bz bill 的 ribbon 图标与 Obsidian「新建数据库」撞图标", "desc": "2026-12-02 22:08 在「bz 插件交流群」发截图指出：Obsidian 左侧 ribbon 里 bz bill 的图标和自带「新建数据库」（Bases）完全一样，都是 lucide 的 layout-dashboard，挨着摆容易点错。她提了两个方向：换一个别的图标，或者做成可配置。", "href": "", "nick": "小透明", "reply": "无（群里只回了一个牛头表情）", "replyDigest": "未表态（群内只回了一个牛头表情）", "verify": "侧边栏与主面板的图标已换成收据（receipt），和 Obsidian 自带的「新建数据库」不再相同；插件原本的品牌 logo 就是收据，这次是把图标对齐回品牌。设置页「概括页」分组图标保持不变。桌面端与移动端均已验证。", "state": "done", "submittedAt": "2026-12-02 22:08", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-bill", "commitId": "11a5731e", "commitDate": "2026-12-07 16:29", "releaseVersion": "1.2.0" },
-        { "id": "fb-20261130-ghi-01", "source": "github-issue", "plugin": "bz", "domain": "备忘录", "summary": "自定义场景可配颜色与内置图标", "title": "备忘录自定义场景支持配置颜色与图标", "desc": "GitHub issue #3：备忘录左栏只有默认六个场景有彩色圆点，自定义场景改过名字（没在前缀加 emoji）之后圆点全变成统一的灰色，场景一多就分不清。用户给了两个方向：按场景顺序或名称哈希自动分配调色板颜色，或在场景列表里支持给场景配颜色。作者回复下个版本可以同时加颜色和内置图标，效果类似「重要」前面的星星。", "href": "https://github.com/yeshimei/bz/issues/3", "reply": "2026-12-01「感谢反馈，下个版本中可以同时添加颜色和内置图标，效果类似重要前面的星星。」", "replyDigest": "作者表示下个版本可同时添加颜色和内置图标，效果类似「重要」前面的星星。", "verify": "已实现：自定义场景按名字自动分配调色板颜色（同名恒同色，增删场景不影响其他场景）；添加场景时或场景右键「设置外观」里可选 12 色板与 48 枚内置图标，配了图标就显示按场景色染色的图标、没配图标显示色点。重命名场景外观跟着走，删除场景一并清掉。真机桌面与移动端验证通过。尚未发版，状态进行中。", "state": "done", "submittedAt": "2026-11-30 19:29", "doneAt": "2026-12-08", "rejectedAt": "", "commitRepo": "bz", "commitId": "559996e6", "commitDate": "2026-12-02 16:36", "releaseVersion": "1.44.10" },
-        { "id": "fb-20261130-qqg-02", "source": "qq-group", "plugin": "bz-reader", "summary": "追加章节后重导保留笔记与进度", "title": "连载书追加章节后重导保留划线想法", "desc": "2026-11-30 提出：同一本书书名不变、前面内容一字未改，只在末尾多了新章节，重做 epub 再导入后被当成一本新书，之前的划线、想法和读到哪里都接不上，原来的书被归档。作者回复：书按指纹判定，动一个字就是新书，追更场景没考虑过；只追加章节的情况可以做特殊处理，先放采纳。", "href": "", "reply": "追加，这是一个比较复杂的功能，我先放到采纳里，后续有时间我还要和 AI 讨论一下算法相关的问题", "replyDigest": "群主先采纳：只追加章节的追更可做特殊处理，算法较复杂，后续跟进。", "verify": "现状：书按整本指纹识别，任何改动都算新书，追更（只追加章节）没有单独处理，划线、想法与阅读进度不会迁移到新导入的同一本书。需求成立，先采纳，暂不排期。", "state": "accepted", "submittedAt": "2026-11-30", "doneAt": "", "rejectedAt": "", "commitRepo": "", "commitId": "", "commitDate": "" },
-        { "id": "fb-20261129-qqg-01", "source": "qq-group", "plugin": "bz-reader", "summary": "划词工具条可自定义顺序与显隐", "title": "划词工具条自定义", "desc": "群友希望自己排划词条那几个按钮，并想把「复习」换成「AI」。设置里加了顺序与三态（条上 / ⋯ / 关闭）：桌面可拖动或箭头排序；手机两态（条上 / 关闭）、固定露前三颗，桌面与手机各存一份。", "href": "", "reply": "", "replyDigest": "", "verify": "实现：设置 → 外观 → 划词工具条，桌面三态 + 拖动 / 箭头排序；手机两态（条上 / 关闭）与箭头同一行，固定露前三颗、其余进 ⋯；桌面与手机各存一份 prefs。真机桌面 + 手机验证通过。", "state": "done", "submittedAt": "2026-11-29 14:23", "doneAt": "2026-12-03", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "7d90131e", "commitDate": "2026-11-29 16:35", "releaseVersion": "1.7.4" },
-        { "id": "fb-20261129-qqg-02", "source": "qq-group", "plugin": "bz-reader", "summary": "选中文字松手即划线（桌面端开关）", "title": "选中自动划线", "desc": "2026-11-29 在群里 @ 作者，问能不能加「选中自动划线」。作者回复可以后续跟进，会在设置面板增加一个开关、默认为关。后来定成只做桌面端：鼠标拖选、松手那一刻就落线，工具条同时弹出；移动端不提供——选中之后还要拖两端手柄扩选，没有明确的终点。", "href": "", "reply": "可以后续跟进，会在设置面板增加一个开关，默认为关。", "replyDigest": "作者采纳：设置面板加开关、默认关。", "verify": "已实现并合并（d6bc44a7）：「设置 · 标注」加「选中自动划线」，默认关；桌面端鼠标拖选松手即按当前笔色落线，工具条同步切成「已划线」、可直接改色；关掉后行为与原来一致。真机桌面与移动端验证通过（移动端设置里不出现这一行）。PDF 的文字划词与框选接了同一条上报路径，测试环境未复现。", "state": "done", "submittedAt": "2026-11-29", "doneAt": "2026-12-03", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "d6bc44a7", "commitDate": "2026-11-29 19:26", "releaseVersion": "1.7.4" },
-        { "id": "fb-20261128-qqg-01", "source": "qq-group", "plugin": "bz", "domain": "剪藏本", "summary": "AI 书摘改名可关闭，保留剪藏原标题", "title": "AI 标题改名可关闭", "desc": "QQ 群用户「Panda」2026-11-28 10:30 反馈：用 AI 自动书摘时，生成的书摘标题会把剪藏文章原本的标题替换掉，而且每次重跑标题还会变。作者先建议在设置里关闭，用户说明关掉就不能用 AI 书摘，随后问能否加个开关，作者回复可以。", "href": "", "reply": "那这个能不能加个开关呢 → 可以", "replyDigest": "群主同意加开关：默认行为不变，用户可以自己选保留原标题。", "verify": "已实现：剪藏本设置「自动摘要」组新增「AI 标题改名」，默认开（与原来一致）；关掉后只补摘要与标签，不生成标题、不改文件名，剪藏时的原文件名原样保留。真机桌面与移动端验证通过。尚未发版，状态进行中。", "state": "done", "submittedAt": "2026-11-28 10:30", "doneAt": "2026-12-01", "rejectedAt": "", "commitRepo": "bz", "commitId": "6c4bb8ad", "commitDate": "2026-11-28 11:42", "releaseVersion": "1.44.9" },
-        { "id": "fb-20261128-qqc-01", "source": "qq-channel", "plugin": "bz-reader", "summary": "PDF 阅读支持暗色模式并可调节明暗", "title": "PDF 阅读支持暗色模式", "desc": "QQ 频道「功能建议」板块一位用户 2026-11-28 09:10 提出，希望 PDF 阅读支持暗色模式，并能像 PDF toggle dark mode 插件那样自己调节明暗程度。", "href": "", "nick": "未记录", "reply": "采纳", "replyDigest": "频道主采纳。", "verify": "已实现：设置 → PDF 里新增「暗色模式」（跟随主题 / 开 / 关）与「暗色亮度」滑块；深色主题下 PDF 页面自动反色变暗，嫌亮可以往下调。只作用于页面画布，划线、批注与反链不受影响。", "state": "done", "submittedAt": "2026-11-28 09:10", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "0ccc7aeb", "commitDate": "2026-12-07 19:45", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261127-qqg-04", "source": "qq-group", "plugin": "bz-reader", "summary": "读完改为确认制并支持写读后感", "title": "读完改为确认制并支持读后感", "desc": "2026-11-27 01:37 提出，滑到最后一页时不自动视为已读完，希望加一个确认弹窗，确认后才算读完，顺带能写读后感。", "href": "", "reply": "09:32「翻到最后一页再往后翻时才会弹出结束阅读等界面，但是只有用户点击确认才会真的已读完」", "replyDigest": "群主答复改成翻到最后一页再往后翻才弹结束界面，用户确认后才算读完。", "verify": "已实现：滑到最后一页不再自动算读完，要再往后翻一次才弹结束界面；点保存才写读完时间，跳过不算读完。读后感输入放开成多行。剪藏本不弹。尚未发版，状态进行中。", "state": "done", "submittedAt": "2026-11-27 01:37", "doneAt": "2026-11-29", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "734ed49d", "commitDate": "2026-11-27 17:03", "releaseVersion": "1.7.3" },
-        { "id": "fb-20261127-qqg-05", "source": "qq-group", "plugin": "bz-reader", "summary": "记录每次重读的开始与读完时间", "title": "重读记录每次开始与读完时间", "desc": "2026-11-27 01:37 同一条里提出的第二个诉求，一本书读完后重读、再读完，希望在某处看到全部时间记录，几次开始读、几次读完。", "href": "", "reply": "暂时都先放采纳中，后续跟进", "replyDigest": "群主回复暂时先放采纳中，后续跟进。", "verify": "已实现：书籍详情新增「阅读记录」，按轮列出每一次的开始时间、读完时间与本轮时长；上一轮读完后再打开会自动开新一轮。老数据按原来的第一次打开 / 读完时间补一条历史。尚未发版，状态进行中。", "state": "done", "submittedAt": "2026-11-27 01:37", "doneAt": "2026-11-29", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "734ed49d", "commitDate": "2026-11-27 17:03", "releaseVersion": "1.7.3" },
-        { "id": "fb-20261127-qqg-03", "source": "qq-group", "plugin": "bz-reader", "summary": "EPUB 按页数或百分比跳转", "title": "EPUB 支持按页数 / 百分比跳转", "desc": "2026-11-27 01:27 提出，EPUB 除目录跳转外想直接跳到某页；场景是遇到目录只有一章、且放在文章末尾的自制书，点目录直接到全书末尾，想回开头只能一页页翻。09:27 补充说明这个场景，并问会不会影响运行速度。", "href": "", "reply": "07:50「书签不可以吗？epub 书籍是没有页数概念的，也就是说实时生成的，只有百分比概念」；09:32「我可以提供一个页数或百分比转跳的功能」", "replyDigest": "群主先问书签是否可行，了解场景后答复可以提供页数或百分比跳转。", "verify": "已实现：阅读器点右下角页码（或 ⋮ 菜单「跳到百分比」）调出输入条，输入 0–100 直接定位；EPUB / MOBI / AZW3 / FB2 / TXT 都可用。PDF 与漫画本身有真实页码浮条，不重复给入口。尚未发版，状态进行中。", "state": "done", "submittedAt": "2026-11-27 01:27", "doneAt": "2026-11-29", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "734ed49d", "commitDate": "2026-11-27 17:03", "releaseVersion": "1.7.3" },
-        { "id": "fb-20261127-qqg-01", "source": "qq-group", "plugin": "bz-reader", "summary": "搜索支持书名与内容双条件并取", "title": "书架搜索支持书名与内容双条件", "desc": "QQ 群用户「小透明」2026-11-27 00:54 提出，书架笔记搜索希望先按书名筛，再在结果里搜想法、划线的内容，两个条件是与的关系。", "href": "", "nick": "小透明", "reply": "暂时都先放采纳中，后续跟进", "replyDigest": "群主回复暂时先放采纳中，后续跟进。", "verify": "已实现：笔记页新增「范围」，可先圈一个分类或指定几本书，再在范围内搜划线、想法，两个条件同时满足；选过的范围会记住。", "state": "done", "submittedAt": "2026-11-27 00:54", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "0ccc7aeb", "commitDate": "2026-12-07 19:45", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261127-qqg-02", "source": "qq-group", "plugin": "bz-reader", "summary": "全书搜索可限定某几本或某个分类", "title": "书籍全局搜索支持指定范围", "desc": "同一用户 2026-11-27 00:54 提出，全局搜索时希望能灵活指定范围：可以只搜某几本，也可以只搜某个书籍分类。", "href": "", "reply": "暂时都先放采纳中，后续跟进", "replyDigest": "群主回复暂时先放采纳中，后续跟进。", "verify": "已实现：书架搜索页新增范围选择，可按某个分类或指定几本收窄，选过的分类会记住；正文搜索只扫范围内的书，命中数与命中书数跟着变。尚未发版，状态进行中。", "state": "done", "submittedAt": "2026-11-27 00:54", "doneAt": "2026-11-29", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "734ed49d", "commitDate": "2026-11-27 17:03", "releaseVersion": "1.7.3" },
-        { "id": "fb-20261127-qqg-06", "source": "qq-group", "plugin": "bz-reader", "summary": "想法支持 #标签与按标签检索", "title": "想法支持自定义标签并按标签检索", "desc": "QQ 群用户「小透明」2026-11-27 晚提出，希望 bz-reader 的「想法」支持自定义标签、标签库维护与按标签检索，给了两版方案：简单版是添加想法时可勾选或新建标签、标签集中维护、笔记页可按标签筛选与搜索；复杂版是把标签分两级（如「对话」下含「父亲视角对话」「孩子说话」等），按父标签筛选时一并带出所有子标签内容，并问两级是否够用。当晚 7:30 群主回复。", "href": "", "nick": "小透明", "reply": "在文本后面添加 #标签；如果需要父子 #父/子；就可以实现。后续我会写一个文本解析，来支持。", "replyDigest": "群主建议直接在想法文本后写 #标签、父子用 #父/子，由文本解析实现，不单独做标签库维护界面。", "verify": "已实现：想法正文里写 #标签 就算归类，#父/子 自动分层；笔记页顶部可按标签筛，点父标签会带出所有子标签；打 # 时自动列出已有标签，点一下就补上。不建标签库，标签只活在正文里。", "state": "done", "submittedAt": "2026-11-27", "doneAt": "2026-12-10", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "0ccc7aeb", "commitDate": "2026-12-07 19:45", "releaseVersion": "1.8.0" },
-        { "id": "fb-20261126-qqc-01", "source": "qq-channel", "plugin": "bz-reader", "summary": "给 PDF 扫描识别增加百度云 OCR 接口", "title": "PDF 扫描接入百度云 OCR", "desc": "QQ 频道「功能建议」板块用户「Pluto」2026-11-26 13:53 建议给 PDF 扫描的识别功能增加百度云 OCR API 接口，频道主回复后续跟进。", "href": "", "reply": "后续跟进", "replyDigest": "频道主回复后续跟进，已记入待排期。", "verify": "查过可用的 OCR 库：没有能同时对接多家云 OCR 的现成库，各家鉴权方式不同且都要走宿主的网络通道；百度 OCR 的接口与鉴权可直接在插件内实现，按供应商逐家适配即可。", "state": "accepted", "submittedAt": "2026-11-26 13:53", "doneAt": "", "rejectedAt": "", "commitRepo": "", "commitId": "", "commitDate": "" },
-        { "id": "fb-20261126-qqg-02", "source": "qq-group", "plugin": "bz-reader", "summary": "加划线排序开关（按时间 / 按原文）", "title": "划线列表按时间或按原文排", "desc": "群友发来侧栏划线页截图，说标注是按添加时间排的，同一章里后划的排在先划的前面，看着乱，建议按原文先后位置排。作者定成设置项：默认按时间不变，另给一档按原文。", "href": "", "reply": "", "replyDigest": "作者在群里回复 OK，随后把排序做成设置项：默认按时间，可切按原文。", "verify": "侧栏划线本来按章节分组、组内按添加时间；现在组内可选按书内位置（从 CFI / PDF 定位串读先后），两档都保留章节分组。", "state": "done", "submittedAt": "2026-11-26 11:05", "doneAt": "2026-11-26", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "6b29d5b4", "commitDate": "2026-11-26 12:05", "releaseVersion": "1.7.1" },
-        { "id": "fb-20261125-qqg-02", "source": "qq-group", "plugin": "bz-reader", "summary": "书籍信息与封面支持编辑替换", "title": "书籍信息可编辑、封面可替换", "desc": "QQ 群用户「小透明」2026-11-25 提交 Reader 插件问题反馈清单第 6 条：TXT 书籍详情没有编辑入口，无法配置作者、简介与封面。作者回复「6 这个可以」，并要求扩到所有书籍：书名、作者、简介都可改，封面可上传替换、也可还原原版。", "href": "", "reply": "6 这个可以", "replyDigest": "作者同意实现；实际按作者要求扩到所有书籍：书名、作者、简介可编辑，封面可上传替换与还原。", "verify": "反馈属实：书籍详情只读展示，书菜单只有改名，没有作者/简介/封面编辑入口。已实现并合并：书卡菜单与详情统一「编辑书籍信息」，手改过的字段会保留、打开书时不被原书信息覆盖；封面走本地图片，大图自动等比压缩后存进数据目录，可一键还原原版封面（EPUB 回原书封面、TXT 回占位），详情显示封面来源。桌面与移动端真机验证通过；该提交（0d686af8）已进入 tag 1.7.1，随 1.7.1 发布生效。", "state": "done", "submittedAt": "2026-11-25", "doneAt": "2026-11-26", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "0d686af8", "commitDate": "2026-11-25 20:09", "releaseVersion": "1.7.1" },
-        { "id": "fb-20261124-qqc-01", "source": "qq-channel", "plugin": "bz-reader", "summary": "给阅读器工具栏按钮加悬停气泡提示", "title": "阅读器工具栏按钮加悬停气泡提示", "desc": "QQ 频道用户「天道酬勤」建议给阅读器顶部工具栏的功能按钮增加气泡提示信息，配图用红箭头指向「更多选项」按钮并配文「如 obsidian 原功能一样」，理由是对新用户友好、方便快速入门和使用。", "href": "", "reply": "频道主回复：好的，下个版本根据", "replyDigest": "频道主回复表示会在下个版本根据这条建议处理。", "verify": "已实现并合并：只给阅读器头栏工具栏那批图标按钮加悬停气泡（如目录/搜索/书签/朗读等），不做成全插件 UI 都有；气泡文案按作者要求去掉快捷键（「目录（s）」显示为「目录」），保留「复制链接（页 / 视图 / 嵌入 / 标注）」这类说明性括号；出现时机用 Obsidian 默认。气泡只在头栏按钮上出现，设置页/侧栏/弹窗等不受影响。真机桌面端悬停目录、朗读均弹出去键位气泡，移动端工具栏布局正常。未发版，状态记进行中。", "state": "done", "submittedAt": "2026-11-24 13:16", "doneAt": "2026-11-24", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "4d8063e5", "commitDate": "2026-11-24 16:01", "releaseVersion": "1.7.0" },
-        { "id": "fb-20261123-qqg-02", "source": "qq-group", "plugin": "bz", "domain": "日记本", "summary": "固化台历面板大小防误触", "title": "台历面板尺寸固定", "desc": "QQ 交流群有人建议把日记台历面板大小固定下来：现在面板高度随月份行数变化，切月忽高忽低；入场动画期间手快点空会落到遮罩上关掉面板，下一击误触正文。作者 Panda 补充说这条必做，不然用日历视图时挺头大的。", "href": "", "reply": "", "replyDigest": "（数据里没有记录）", "verify": "已修并合并（commit e274b7d6，时间 2026-11-23 14:25）：台历网格恒补满 6 行并固定行高，切月高度恒定；入场 300ms 内点弹层外不再关面板；日期格点击区加大。真机桌面与移动端逐月翻测高度一致。未发版，状态记进行中。", "state": "done", "submittedAt": "2026-11-23", "doneAt": "2026-11-23", "rejectedAt": "", "commitRepo": "bz", "commitId": "e274b7d6", "commitDate": "2026-11-23 14:25", "releaseVersion": "1.44.7" },
-        { "id": "fb-20261123-qqg-03", "source": "qq-group", "plugin": "bz", "domain": "日记本", "summary": "日历支持年份月份级联快速跳转", "title": "日记日历快速定位多年前日期", "desc": "整理往年旧笔记时，日历只能靠左右箭头逐月切换，跳到多年前很繁琐。建议点击年份唤起年份列表、选年份后展开月份列表、再选日期，快速定位目标日期。与「笔记页加快捷按钮」是二选一方案。", "href": "", "reply": "", "replyDigest": "（数据里没有记录）", "verify": "查两仓 git 历史与源码：现为年/月/日滚轮连续滚动、台历头部仅左右箭头逐月翻，没有年份/月份级联列表。作者点单只登记采纳、不修代码，状态采纳。", "state": "accepted", "submittedAt": "2026-11-23", "doneAt": "", "rejectedAt": "", "commitRepo": "", "commitId": "", "commitDate": "" },
-        { "id": "fb-20261123-blg-01", "source": "bili-comment", "plugin": "bz-reader", "summary": "目录放正文页避免占用侧栏", "title": "书籍目录放到正文页", "desc": "B 站用户「超级无敌霸王龙」2026-11-23 在视频评论区提了两点，其一是书籍目录最好能放到正文页，放侧边栏影响浏览笔记库。", "href": "", "reply": "UP 主回复：书籍目录你可以拖到右侧放。", "replyDigest": "作者说明目录侧栏可以拖到右侧放，给出用现有功能解决的替代办法。", "verify": "查两仓 git log 无「目录放到正文页」的实现。目录侧栏是 Obsidian 的 leaf，本就能拖动到右侧栏，作者回复的现成办法可解决用户「占侧栏影响浏览笔记」的困扰，判定否决、不改插件。", "state": "rejected", "submittedAt": "2026-11-23", "doneAt": "", "rejectedAt": "2026-11-23", "commitRepo": "", "commitId": "", "commitDate": "" },
-        { "id": "fb-20261123-blg-02", "source": "bili-comment", "plugin": "bz-reader", "summary": "双链展示更多信息并支持自定义模板", "title": "双链信息更丰富、支持自定义模板", "desc": "同一用户同一条评论的另一诉求：双向链接太简陋，希望同时显示书名+章节名+页数+链接时间+引用块摘录才有意义。", "href": "", "reply": "UP 主回复：双链后续我会增加一个导出模板，让用户自定义，感谢反馈。", "replyDigest": "作者承诺后续增加导出模板让用户自定义；核查后按此实现，并把复制双链也升级成与导出完全相同的模板。", "verify": "已实现并合并 master：整本导出与复制划线共用完全相同的四档模板（简洁 / callout 引文 / callout 详细 / 自定义），都支持多行 Markdown、callout 与 {双链} 变量，粘进笔记就是模板原样的内容；两套配置各自独立，互不干扰。老版本 aliasTemplate 自动迁到复制档的自定义模板并补回双链，不会退化成纯文本。默认导出格式逐字不变，无时间不编造 1970。真机桌面与移动端验证通过，报告见 docs/verify-copy-full-template.md。尚未发版，状态记进行中。", "state": "done", "submittedAt": "2026-11-23", "doneAt": "2026-11-24", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "771c2e36", "commitDate": "2026-11-23 16:58", "releaseVersion": "1.7.0" },
-        { "id": "fb-20261121-qqg-01", "source": "qq-group", "plugin": "bz-reader", "summary": "支持自定义看书背景图片", "title": "自定义阅读背景图片", "desc": "2026-11-21 上午，群里一位用户说之前手机上用 QQ 阅读时把背景图提取出来了，电脑上有些阅读器也能换背景，问 bz reader 能否实现这个自定义功能，并强调只想更改看书时的背景。作者追问背景是不是指图片，用户确认。", "href": "", "reply": "字体能改，背景色写一个 CSS，或者找一个主题。因为我觉得背景色改了，Obsidian 的左右侧边栏、顶部状态栏，感觉会比较违和，很难受，所以就没设计这个功能。背景是指图片吗？可以，我先采纳一下。可能要放一放，后续再跟进。最近在忙新的插件。", "replyDigest": "作者说明字体可改、背景色需写 CSS 或换主题，因担心与 Obsidian 侧边栏、状态栏违和故未内置；追问确认是指背景图片后表示先采纳，但近期在忙新插件，可能要放一放、后续跟进。", "verify": "查 bz 与 bz-reader 两仓 git log，未见自定义阅读背景图片的实现；bz-reader 底色跟随 Obsidian 主题背景变量，目前没有单独的背景图设置。作者已采纳，因在忙新插件暂缓跟进。", "state": "accepted", "submittedAt": "2026-11-21 08:52", "doneAt": "", "rejectedAt": "", "commitRepo": "", "commitId": "", "commitDate": "" },
-        { "id": "fb-20261121-qqg-02", "source": "qq-group", "plugin": "bz", "domain": "影院", "summary": "影评支持在笔记正文用标记编辑并双向同步", "title": "影评支持在 Markdown 笔记正文用标记编辑并与界面双向同步", "desc": "2026-11-21 上午 10:53，QQ 群用户 Panda 提出：影评目前记在笔记属性栏，不能用格式，在 md 笔记页面看起来也难受，希望在 Markdown 笔记正文留出区域记录影评，格式更丰富、引用别的内容更方便。中午 12:23 他给出方案：用 <BZ-MOVIE> 与 </BZ-MOVIE> 标记包住影评，在正文中直接编辑、正常使用 markdown 语法。", "href": "", "reply": "作者同意实现：在影院设置面板增加一个默认关的开关，打开时二次确认后批量把影评写进笔记正文；界面与笔记标记写的影评双向同步，正文影评默认放在笔记顶部、海报上面。关闭时同样二次确认，统计已有影评篇数并问是否批量清除、只在属性中保留。", "replyDigest": "作者同意：加默认关的开关，双向同步，影评放笔记顶部，开关各一次二次确认。", "verify": "已在影院设置面板加影评写入笔记正文开关（默认关）。打开前实时统计可搬篇数并弹影院风格确认框，确认后批量把属性影评写入正文 <BZ-MOVIE> 标记区；无影评的影片不插空块，已有标记不重复插。关闭前统计正文影评篇数并二次确认，确认后清除标记、正文改动并回属性保留，属性始终留备份。界面改影评同步写正文，正文改影评同步回属性；标记固定在笔记顶部、海报上方。真机验证通过。", "state": "done", "submittedAt": "2026-11-21", "doneAt": "2026-11-23", "rejectedAt": "", "commitRepo": "bz", "commitId": "df282d9a", "commitDate": "2026-11-21 16:27", "releaseVersion": "1.44.7" },
-        { "id": "fb-20261120-qqg-03", "source": "qq-group", "plugin": "bz", "domain": "界面", "summary": "功能面板可拖拽放大或固定成页", "title": "希望功能面板能拖拽放大或固定成独立页", "desc": "QQ 群用户依米于 17:55 发截图问：功能面板没办法拖拽放大，或者能固定成页面吗。18:00 作者回复：先设置成快捷键即用即开；等有时间，后续这些功能都会出独立插件、放到 Obsidian 的原生页中。", "href": "", "reply": "18:00「设置成一个快捷键呗，即用即开」；「等我有时间了，后续这些功能都会出独立插件」；「都会放到 obsidian 的原生页中」。", "replyDigest": "作者建议先用快捷键即用即开，说明后续功能会出独立插件、放到 Obsidian 原生页中。", "verify": "查 bz 与 bz-reader 两仓 git log --all，无「功能面板固定成原生页 / 独立插件」相关实现。桌面端主面板早在 a48e93b3（09-30）已接入拖拽缩放与尺寸记忆，3c791a02 补意图尺寸记忆，与「没办法拖拽放大」有出入（可能问的是移动端或其它场景）。作者看过诉求后决定当前 bz 面板不实现，归入未来独立插件 / 原生页规划，判否决。", "state": "rejected", "submittedAt": "2026-11-20 17:55", "doneAt": "", "rejectedAt": "2026-11-20", "commitRepo": "", "commitId": "", "commitDate": "" },
-        { "id": "fb-20261120-qqg-01", "source": "qq-group", "plugin": "bz", "domain": "界面", "summary": "插件菜单树常驻 Obsidian 左侧命令栏", "title": "插件菜单树全部塞进左侧命令栏", "desc": "QQ 群用户 Jacky 于 13:07 提出，希望加载插件后左侧菜单树都在 Obsidian 左侧显示全，不用每次进入插件才能操作，快捷入口也要点进去才能用；群里 lain 建议在右上角做快捷入口。", "href": "", "reply": "Bz 只主动往左侧命令栏注入了日记和备忘录，番茄钟和工具屋在右下角的状态栏，其他功能由用户自行决定，因为命令太多了，全部塞在左侧栏爆炸了。", "replyDigest": "作者说明只主动往左侧命令栏注入日记和备忘录，番茄钟和工具屋放在右下角状态栏，因命令太多全塞左侧栏会爆炸，其余由用户自行决定。", "verify": "查 bz 与 bz-reader 两仓 git log --all，无『菜单树常驻左侧命令栏』相关实现。作者看过诉求后明确不采纳。作者更正：原话『右键菜单』实指 Obsidian 左侧命令栏。", "state": "rejected", "submittedAt": "2026-11-20 13:07", "doneAt": "", "rejectedAt": "2026-11-20", "commitRepo": "", "commitId": "", "commitDate": "" },
-        { "id": "fb-20261118-blg-01", "source": "bili-dm", "plugin": "bz-reader", "summary": "移植多模型接口逻辑到 bz-reader", "title": "bz-reader 接入其他厂商模型接口", "desc": "2026-11-18 01:16 对方反馈 bz 中只有 deepseek 官方接口能连，kimi 及其他自营、非官方网站接口接不进去。作者回复会先把 bz 的接口逻辑移植到 bz-reader；bz 侧已用 896eac6d 扩展服务商，bz-reader 侧尚未实现。", "href": "", "reply": "作者表示：bz 尚未上架市场、bz-review 本周上架，自己没有其他厂商 key 无法测试；已请对方在 bz 试用其他模型或自营站点，可行就把 bz 的接口逻辑移植到 bz-reader。对方 13:04 确认 bz 正常，作者 13:21 表示下个版本跟上。", "replyDigest": "作者表示暂无其他厂商 key 无法测试，已请对方先在 bz 试用，确认可行后把接口逻辑移植到 bz-reader，下个版本跟上。", "verify": "已实现并合并 master：96dd385 把 18 家服务商注册表、密钥测试、获取模型名整套从 bz 移植到 bz-reader，后续提交补齐。尚未发版，待随下个版本发布后转已完成。", "state": "done", "submittedAt": "2026-11-18 01:16", "doneAt": "2026-11-21", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "96dd385", "commitDate": "2026-11-19 13:24", "releaseVersion": "1.6.0" },
-        { "id": "fb-20261118-qqg-02", "source": "qq-group", "plugin": "bz-reader", "summary": "摘录导出保留阅读追踪数据", "title": "导出保留阅读追踪数据", "desc": "用户希望导出整本摘录时，同时保留帮助追踪的数据，包括阅读时间、中间是否中断、每章时长等，以便更好地追踪。作者回复 OK，采纳。", "href": "", "reply": "OK", "replyDigest": "作者回复 OK，采纳。", "verify": "已实现并随 1.5.3 发布：导出的书摘末尾新增「阅读记录」一节，把阅读时长与每次会话一起带走。", "state": "done", "submittedAt": "2026-11-18", "doneAt": "2026-11-18 20:06", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "c61ee07a", "commitDate": "2026-11-18 17:24", "releaseVersion": "1.5.3" },
-        { "id": "fb-20261118-qqg-03", "source": "qq-group", "plugin": "bz-reader", "summary": "支持彻底删除书籍全部记录", "title": "彻底删除书籍记录", "desc": "用户希望支持完全删除记录，连曾经在书架中存在过的书剩下的信息也一并删除。作者回复 OK，采纳。", "href": "", "reply": "OK", "replyDigest": "作者回复 OK，采纳。", "verify": "已实现并随 1.5.3 发布：移出书架时可以选择「彻底删除」，连记录与阅读数据一起清掉，源文件不动。", "state": "done", "submittedAt": "2026-11-18", "doneAt": "2026-11-18 20:06", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "c61ee07a", "commitDate": "2026-11-18 17:24", "releaseVersion": "1.5.3" },
-        { "id": "fb-20261118-qqg-04", "source": "qq-group", "plugin": "bz-reader", "summary": "不同版本书籍的摘录匹配疑问", "title": "书籍版本与摘录匹配", "desc": "用户问如果书的版本不同，摘录是否还符合。作者答复：书是根据文件的指纹来判断是不是一本书的，不同版本的就是不同的书。", "href": "", "reply": "书是根据文件的指纹来判断是不是一本书的，不同版本的就是不同的书", "replyDigest": "作者说明书按文件指纹判定，不同版本算不同的书，摘录各自独立。", "verify": "已实现并合并 master：指纹升级为 v2 全书 SHA-256（消除 v1 头尾取样的边界），同一路径换成不同版本现在会归档旧书、新书另起，进度划线不再串到新版本；老数据 v1 指纹后台平滑升级、进度划线全留。尚未发版，待随下个版本发布后转已完成。", "state": "done", "submittedAt": "2026-11-18", "doneAt": "2026-11-21", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "25d42a1", "commitDate": "2026-11-21 09:23", "releaseVersion": "1.6.0" },
-        { "id": "fb-20261118-qqg-05", "source": "qq-group", "plugin": "bz-reader", "summary": "导出不应包含书籍本体文件", "title": "书摘导出不含书籍本体", "desc": "用户提出若导出不包含书本体，希望导出的版本能在书库上做标注，便于整体转移包含书、记录、阅读信息的仓库。作者明确：导出不包含本体，bz Reader 严格禁止对书籍文件做任何的处理。", "href": "", "reply": "导出不包含本体，Bz Reader 严格禁止对书籍文件做任何的处理", "replyDigest": "作者明确导出不含书籍本体，插件严格禁止对书籍文件做任何处理。", "verify": "核查确认：书摘导出只写一份 Markdown 到 exportDir，epub／pdf 本体另存于 bz-reader/books，导出过程不读、不写、不移动书籍源文件，与设计红线一致。派生的「在书库标注导出版本以便整体迁移」随主诉求一并否决。", "state": "rejected", "submittedAt": "2026-11-18", "doneAt": "", "rejectedAt": "2026-11-18", "commitRepo": "", "commitId": "", "commitDate": "" },
-        { "id": "fb-20261118-qqg-06", "source": "qq-group", "plugin": "bz-reader", "summary": "记录长期未读的空窗状态", "title": "阅读空窗与久未打开提示", "desc": "用户希望记录阅读的时间空窗，例如三个月前看过、三个月后再打开，中间的空窗是否会被记录。作者答复：数据统计里面本身就有。", "href": "", "reply": "数据统计里面本身就有", "replyDigest": "作者表示数据统计里已有相关记录。", "verify": "核查确认：统计页自 0.4.0 起按 reading.stats.lastReadTime 距今天数计算 idleDays，标出 longIdle（≥7 天）／idle（≥3 天）与「久未打开／搁置／沉寂」及「搁置 n 本」洞察。注意这是按书计算的即时状态，不是把空窗当作历史事件永久留档；两次会话之间的间隔没有独立字段。", "state": "done", "submittedAt": "2026-11-18", "doneAt": "2026-11-09 12:38", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "f720ed6f", "commitDate": "2026-11-09 12:38", "releaseVersion": "0.4.0" },
-        { "id": "fb-20261118-qqg-07", "source": "qq-group", "plugin": "bz-reader", "summary": "划线标注带创建时间戳", "title": "划线创建时间戳", "desc": "用户希望书内划线标注在信息上有对应的时间标签，划线创建时应有时间戳。作者回复 OK，采纳。", "href": "", "reply": "OK", "replyDigest": "作者回复 OK，采纳。", "verify": "已实现并随 1.5.3 发布：导出的书摘里，每条划线下面标注它是什么时候划的。", "state": "done", "submittedAt": "2026-11-18", "doneAt": "2026-11-18 20:06", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "c61ee07a", "commitDate": "2026-11-18 17:24", "releaseVersion": "1.5.3" },
-        { "id": "fb-20261118-qqg-08", "source": "qq-group", "plugin": "bz-reader", "summary": "加强阅读时间与中断记录", "title": "阅读时间记录加强", "desc": "用户强调看书的时间很重要，希望记录一本书什么时候打开、阅读多久、中间是否中断、每章看了多久、划线创建时间戳等。作者答复：数据统计本身支持一部分，可以在这方面进行加强。", "href": "", "reply": "数据统计本身支持一部分，可以在这方面进行加强", "replyDigest": "作者表示统计已有部分支持，将在此基础上加强。", "verify": "已实现并随 1.5.3 发布：阅读会话开始记录中断次数。", "state": "done", "submittedAt": "2026-11-18", "doneAt": "2026-11-18 20:06", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "c61ee07a", "commitDate": "2026-11-18 17:24", "releaseVersion": "1.5.3" },
-        { "id": "fb-20261118-qqg-09", "source": "qq-group", "plugin": "bz-reader", "summary": "一本书可加入多个分类", "title": "支持多分类替代标签系统", "desc": "用户认为书的分类标准很重要，问一本书能否同时分到两个文件夹，或干脆通过标签做分类（文件夹是书的实际位置，标签是关键词找书）。作者采纳：一本书可以加入多个分类，不使用标签系统。", "href": "", "reply": "采纳一本书可以加入多个分类，不使用标签系统", "replyDigest": "作者采纳一本书可加入多个分类，明确不采用标签系统。", "verify": "已实现并随 1.5.3 发布：数据里新增 shelves 数组存完整归属、主分类恒等于第一格，书架菜单里点一下加进去、再点一下移出来；按作者决定不采用标签系统。", "state": "done", "submittedAt": "2026-11-18", "doneAt": "2026-11-18 20:06", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "c61ee07a", "commitDate": "2026-11-18 17:24", "releaseVersion": "1.5.3" },
-        { "id": "fb-20261118-qqg-10", "source": "qq-group", "plugin": "bz-reader", "summary": "通过 API 导入微信读书内容", "title": "微信读书内容 API 导入", "desc": "用户问能否通过 API 导入微信读书上别人留下的竖屏和划线之类的内容，自己也认为比较困难。作者明确：这个做不到。", "href": "", "reply": "这个做不到", "replyDigest": "作者明确该需求做不到。", "verify": "核查确认：微信读书没有开放的第三方 API，划线与竖屏内容受账号体系与版权限制；插件侧无对应接口、无实现路径，作者决定不实现。", "state": "rejected", "submittedAt": "2026-11-18", "doneAt": "", "rejectedAt": "2026-11-18", "commitRepo": "", "commitId": "", "commitDate": "" },
-        { "id": "fb-20261118-ghi-01", "source": "github-issue", "plugin": "bz-reader", "summary": "希望 EPUB 内置图片能点击放大", "title": "EPUB 内置图片放大查看", "desc": "读史料类书籍时 EPUB 内置图片往往很重要，比如当时的报刊、论文等资料。市面上只有 omni book reader 能点开放大，但放大后的操作非常蹩脚、很难受。希望在以后的更新中支持放大 EPUB 内置图片。", "href": "https://github.com/yeshimei/bz-reader/issues/3", "reply": "2026-11-17 22:52「感谢建议。1 下个版本跟上」", "replyDigest": "作者回复下个版本跟上。", "verify": "已实现并随 1.5.3 发布：书内图片点一下放大查看，支持缩放、拖动、复制与保存，设置里默认关。", "state": "done", "submittedAt": "2026-11-17 14:47", "doneAt": "2026-11-18 20:06", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "0e0cdba5", "commitDate": "2026-11-17 23:54", "releaseVersion": "1.5.3" },
-        { "id": "fb-20261118-ghi-02", "source": "github-issue", "plugin": "bz-reader", "summary": "希望 EPUB 支持 Obsidian 字体或自选字体", "title": "EPUB 跟随 Obsidian 字体", "desc": "很多阅读器支持 EPUB 使用 Obsidian 正在使用的字体，或者支持自选字体，这样整体 Obsidian 会很一体、更美观。从阅读体验上希望能支持这功能。", "href": "https://github.com/yeshimei/bz-reader/issues/3", "reply": "2026-11-17 22:52「感谢建议。2 同上」", "replyDigest": "作者回复同一版本跟上。", "verify": "已实现并随 1.5.3 发布：字体设置新增「跟随 Obsidian」一档，跟宿主主题字体栈走。", "state": "done", "submittedAt": "2026-11-17 14:47", "doneAt": "2026-11-18 20:06", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "e1131e2e", "commitDate": "2026-11-17 23:10", "releaseVersion": "1.5.3" },
-        { "id": "fb-20261118-ghi-03", "source": "github-issue", "plugin": "bz-reader", "summary": "建议朗读复用 Edge 浏览器 TTS", "title": "朗读接入 Edge TTS", "desc": "qiaomu reader 的朗读功能，支持用 Edge 浏览器的功能，免费且效果不错，不知道能不能也复用一下。", "href": "https://github.com/yeshimei/bz-reader/issues/3", "reply": "2026-11-17 22:52「感谢建议。3 我可能更加倾向优化本地语音合成模型，它效果更好，并且可以预生成离线听书」", "replyDigest": "作者更倾向优化本地语音合成模型，暂不走 Edge。", "verify": "作者回复明确倾向优化本地语音合成模型（效果更好、可预生成离线听书），决定不接 Edge TTS。", "state": "rejected", "submittedAt": "2026-11-17 14:47", "doneAt": "", "rejectedAt": "2026-11-17 22:52", "commitRepo": "", "commitId": "", "commitDate": "" },
-        { "id": "fb-20261115-blg-03", "source": "bili-dm", "plugin": "bz", "domain": "界面", "summary": "放大插件首页显示比例", "title": "插件首页显示偏小", "desc": "常规使用插件的首页有点小、看不是很清，问能不能放大一点。", "href": "", "reply": "23:13「obsidian 中放大界面比例试试」", "replyDigest": "作者建议用 Obsidian 自带的界面缩放解决，不改插件。", "verify": "作者看过这个要求，决定不采纳：用 Obsidian 自带的界面缩放就能放大，不改插件。", "state": "rejected", "submittedAt": "2026-11-15 23:09", "doneAt": "", "rejectedAt": "2026-11-15 23:13", "commitRepo": "", "commitId": "", "commitDate": "" },
-        { "id": "fb-20261108-ghi-02", "source": "github-issue", "plugin": "bz", "summary": "希望关闭模块后自动返回首页", "title": "关闭模块后返回首页", "desc": "从首页点进日记本、番茄钟等模块，关掉后整个窗口消失，得重新打开插件再进下一个模块，连续看几个模块很麻烦；用户让 Claude 改过但被告知插件更新会被覆盖。希望关闭模块后自动回首页，或加「返回首页」按钮。（2026-11-08 09:35 提出）", "href": "https://github.com/yeshimei/bz/issues/2", "reply": "2026-11-10 15:22「感谢你的建议。在这个教程视频中推荐用法是，给常用功能绑定快捷键，或者设置成 obsidian 快捷按钮。下个版本，我会为所有注册了 Obsidian 的 bz 命令增加一个前缀，方便查找。」；2026-11-10 15:32「另外，我可以在设置-首页中增加一个开关（默认关），打开后从首页进入某个功能关闭后，还会再次打开首页。如果是直接打开某个功能，且不会打开首页。」", "replyDigest": "作者承诺下个版本加命令前缀，并在设置-首页加「关闭后回到首页」开关（默认关）。", "verify": "已实现并提交：9e2e5c7b（2026-11-10 16:08），另有 1fc55c50 修复回首页延迟。发布在 v1.43.0，changelog 写明「设置里可打开『关闭后回到首页』」与「全部命令统一加上 bz 前缀」。", "state": "done", "submittedAt": "2026-11-08 09:35", "doneAt": "2026-11-10 16:08", "rejectedAt": "", "commitRepo": "bz", "commitId": "9e2e5c7b", "commitDate": "2026-11-10 16:08", "releaseVersion": "1.43.0" },
-        { "id": "fb-20261108-ghi-01", "source": "github-issue", "plugin": "bz", "summary": "希望主窗口能放大到接近全屏", "title": "主窗口放大到接近全屏", "desc": "Windows 11 上窗口是居中卡片，拖边缘最大约 1280×880，大屏留白多、局促。希望在设置里加「桌面端默认全屏」选项，或右上角加「最大化」按钮，点一下铺满、再点恢复。涉及首页 / 今日回顾 / 设置面板 / 数据体检。（2026-11-08 09:32 提出）", "href": "https://github.com/yeshimei/bz/issues/1", "reply": "2026-11-10 15:26「感谢你的建议。交流群里有人反馈了这个问题，我会在下个版本中增加一个命令（可以自行绑定快捷键）让当前界面全屏（覆盖整个 obsidian），通过 esc 或再次使用全屏命令返回正常大小。之所以如此设计，是因为 BZ UI 美学是克制，为了保持最佳观感，无法为每个界面都添加一个重复的按钮。」", "replyDigest": "作者承诺下个版本加通用全屏命令，可绑快捷键；出于 UI 克制不加重复按钮。", "verify": "已实现并提交：9e2e5c7b（2026-11-10 16:08）「命令面板统一前缀、通用全屏与首页返回」。发布在 v1.43.0，changelog 写明「加了一条通用全屏命令，各域主面板都能铺满窗口」。", "state": "done", "submittedAt": "2026-11-08 09:32", "doneAt": "2026-11-10 16:08", "rejectedAt": "", "commitRepo": "bz", "commitId": "9e2e5c7b", "commitDate": "2026-11-10 16:08", "releaseVersion": "1.43.0" }
+        {
+          "id": "fb-20261213-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-review",
+          "summary": "卡片加跳转链接入口",
+          "title": "卡片支持加链接，跳到其他文件或 PDF 标注",
+          "desc": "2026-12-13 下午 4:00，QQ 交流群用户 littlebai 问 bz review 的卡片能不能加链接：比如跟其他文件关联，或者直接跳到 PDF 某一段的标注。",
+          "href": "",
+          "nick": "littlebai",
+          "reply": "reader 和笔记中划线有保存回到原文的链接，可以给一个单独的按钮，并且 review 还有一个新模式，上下文卡，还没上线。如果是从第三方插件来放划线的话，就可以给一个来源的输入框，你可以自己填写转跳的链接，这样就能兼容了。行，这个我先采纳，后续我会更新相关的功能",
+          "replyDigest": "先采纳：划线卡加「回到原文」按钮，另给来源输入框兼容第三方划线；上下文卡新模式后续上线。",
+          "verify": "已实现：复习卡答案面加「原文」入口；制卡与编辑面板可填来源，支持从全库候选选择；管理列表和详情抽屉都显示来源。笔记选段可回原文并还原选区，PDF 来源可带页码跳到对应页。",
+          "state": "doing",
+          "submittedAt": "2026-12-13 16:00",
+          "doneAt": "",
+          "rejectedAt": "",
+          "commitRepo": "bz-review",
+          "commitId": "c6c83a7b",
+          "commitDate": "2026-12-13 22:58"
+        },
+        {
+          "id": "fb-20261212-aut-01",
+          "source": "author",
+          "plugin": "bz-home",
+          "summary": "图标右键改链接",
+          "title": "图标右键不能改链接",
+          "desc": "图标区、状态栏、页眉三处图标原来只能打开固定目标；希望在图标上右键（手机长按）就能改链接，默认打开入口面板，也能指向任意命令、笔记、文件或链接。",
+          "href": "",
+          "nick": "作者本人",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "右键 / 长按改链接已实现：默认打开入口面板，也能指向任意命令、笔记、文件或链接；右键只开菜单，不会触发图标本身，手机端点菜单项也正常。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-12 21:15",
+          "doneAt": "2026-12-13",
+          "rejectedAt": "",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": "",
+          "releaseVersion": "0.2.0"
+        },
+        {
+          "id": "fb-20261212-aut-02",
+          "source": "author",
+          "plugin": "bz-home",
+          "summary": "改链接缺少目标搜索",
+          "title": "「链接至其他」没有目标搜索",
+          "desc": "把图标链接到「其他」时，没有像添加入口那样的目标搜索与图标选择；希望搜命令、笔记、文件、链接，自动带出名称与图标，名称和图标都能改，图标能在全部 Obsidian 图标里搜。",
+          "href": "",
+          "nick": "作者本人",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "「链接至其他」已做成独立纸感界面：搜命令、笔记、文件或链接，自动带出名称与图标，名称与图标可改，图标可全库搜。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-12 21:15",
+          "doneAt": "2026-12-13",
+          "rejectedAt": "",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": "",
+          "releaseVersion": "0.2.0"
+        },
+        {
+          "id": "fb-20261212-aut-03",
+          "source": "author",
+          "plugin": "bz-home",
+          "summary": "图标菜单缺固定与复制",
+          "title": "图标菜单缺「固定」和「复制新面板」",
+          "desc": "图标菜单里没有「固定」和「复制新面板」；希望固定后这枚图标不被拖走，复制则从当前副本直接新开一份浮窗。",
+          "href": "",
+          "nick": "作者本人",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "两项已加上：固定后图标不被拖走、点击照常打开、重启仍保持；复制会从当前副本新开一份浮窗。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-12 21:15",
+          "doneAt": "2026-12-13",
+          "rejectedAt": "",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": "",
+          "releaseVersion": "0.2.0"
+        },
+        {
+          "id": "fb-20261210-aut-02",
+          "source": "author",
+          "plugin": "bz-bill",
+          "summary": "商户词典扩到 2865 条并新增 25 个二级分类",
+          "title": "内置商户词典扩充并新增 25 个二级分类",
+          "desc": "2026-12-10 提出：内置商户要「越多越好」，分类「不够全面可以扩展」，并实现到代码中。本次接入 2865 条公开榜单整理的国内商户词条（餐饮、便利店、商超、药房、酒店、银行等），新增 25 个二级分类：快餐、火锅、烧烤、西餐、日料、烘焙；超市、便利店、百货、家居、母婴、运动户外、珠宝钟表、汽车用品；充电、高速通行、租车；家政维修、演出、KTV、眼科、中医、考试报名、金融服务、生活服务。导入账单时「交易对方」会自动映射到这些分类。",
+          "href": "",
+          "nick": "作者本人",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "导入账单时商户识别覆盖大幅提升：203 笔真实样本上，完全认不出、必须自己选分类的从 82 笔降到 55 笔（-32.9%），自动确认的从 15 笔升到 26 笔；另在 218 笔真实账单批次上，必须手动选的笔数降 27.5%。餐饮细分、便利店、商超、加油、通讯等常见商户都能落到二级分类，本地小店的「米线」「大药房」「汽配」「卫生室」这类后缀词也能兜住。危险短词（on、dr、后、薪 等）在数据侧已拦截，不会误伤。分类选择器里 25 个新二级可搜索、可选、可回填；桌面与移动端真机验证通过。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-10",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-bill",
+          "commitId": "31d151f1",
+          "commitDate": "2026-12-10 02:55",
+          "releaseVersion": "1.2.0"
+        },
+        {
+          "id": "fb-20261210-xhc-01",
+          "source": "xhs-comment",
+          "plugin": "bz",
+          "summary": "首页浮动动效建议可关闭",
+          "title": "首页浮动动效可关闭",
+          "desc": "小红书粉丝反馈首页有个浮动效果，看着有点晕，问能不能关掉；作者回复在设置首页加一个关闭动效的开关，默认关，下个版本跟上。",
+          "href": "",
+          "nick": "小红薯AB12F5F2",
+          "reply": "好的，在设置首页中给一个关闭动效的开关，默认关，下个版本跟上",
+          "replyDigest": "设置首页加关闭动效开关，默认关，下个版本跟上",
+          "verify": "1.44.11 已在首页设置 → 外观加「关闭动效」：默认保留动效，打开后停入场、视差、卡片倾斜与河道流动，下次打开首页生效。",
+          "state": "done",
+          "submittedAt": "2026-12-10",
+          "doneAt": "2026-12-11",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "9a56210f",
+          "commitDate": "2026-12-10 21:08",
+          "releaseVersion": "1.44.11"
+        },
+        {
+          "id": "fb-20261209-aut-01",
+          "source": "author",
+          "plugin": "bz-reader",
+          "summary": "分类条行首改为分类管理圆钮",
+          "title": "书库分类条入口改为分类管理圆钮",
+          "desc": "书库页分类条最前面的「分类」两个字，改成一颗点击就能打开分类管理的圆钮，大小与上方搜索圆钮一致。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "分类条行首已换成文件夹齿轮圆钮，点一下打开分类管理弹层，再点关闭回到书库；桌面与移动端实测均为 36×36，和上方搜索钮同尺寸、同列对齐。移动端分类条仍可横向滚动，页面没有横向溢出；键盘聚焦后按回车也能打开。尚未发版，状态进行中。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-09",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "7bf8ba7a",
+          "commitDate": "2026-12-09 05:30",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261209-aut-03",
+          "source": "author",
+          "plugin": "bz-reader",
+          "summary": "书架多选改为底部悬浮胶囊",
+          "title": "书架多选收进底部胶囊",
+          "desc": "书架多选原来的工具条在窄屏会换行，按钮挤成两排。现在改成浮在书库底部的单行胶囊：已选数量、全选/取消全选、归类、移出和退出都在一条里。手机端进入多选时暂时收起 Obsidian 底部导航条，把位置让给胶囊；退出多选或切到别的页面再恢复。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "桌面与手机真机验证通过：胶囊在滚动时固定在底部，0 本时归类/移出置灰、选中后启用；手机进入多选底栏隐藏，胶囊落在原导航位置，退出或切到笔记页都会恢复，切回书架仍在多选时再次隐藏。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-09",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "eeff637a",
+          "commitDate": "2026-12-09 15:05",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261209-aut-04",
+          "source": "author",
+          "plugin": "bz-reader",
+          "summary": "统一长文确认弹窗的版式与层级",
+          "title": "确认弹窗统一版式",
+          "desc": "2026-12-09 提出：书架与阅读器里一批确认弹窗都是 13px 整段长文，没有层级，字数一多就读不动。要求逐个重新排版：眉题点明对象，关键事实分两栏，数字单独成块，选项并列成行，彻底删除类要输入书名才能解锁，危险操作按不可撤销程度分级配色，桌面与手机分别适配。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "已把这批弹窗统一成卡片式：顶部眉题说明对象与动作，关键事实分两栏列出，数字单独成块；多选项并列，长书名单行省略；彻底删除需要输入书名才能点亮主按钮。危险操作分两级：可重建的用红字，彻底删除与恢复用实心红。手机端按钮竖排满宽、贴底抽屉留出安全区。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-09",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "dc969c69",
+          "commitDate": "2026-12-09 20:23",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261209-aut-05",
+          "source": "author",
+          "plugin": "bz-reader",
+          "summary": "想法标签改正文内联、候选贴光标、顶栏标签改下拉",
+          "title": "想法标签改为行内、补全贴光标、顶栏标签改下拉",
+          "desc": "2026-12-09 提出：想法下面那一排横向胶囊太丑，要 Obsidian 那种方式——输入时在光标旁弹一个很小的候选列表，保存后标签在想法后面单独一个样式。现在标签只写在想法正文里；写想法输入 # 时，候选浮层贴在光标旁边，候选多就在面板里滚，下方放不下再翻上；划线浮层里的想法、只读全文同样带行内标签；笔记页顶部的标签筛选从横排标签云改成一列限高内滚的下拉。",
+          "href": "",
+          "nick": "作者本人",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "标签不再另起一排胶囊，改为正文里的淡铜底小标签；候选浮层按光标行坐标贴位，宽 228、限高 232 内滚，下方空间不足时翻到光标上方；笔记页顶栏标签改成限高内滚的下拉，右侧放不下会自动往左夹进视口。桌面 1024×800 与手机 390×844 都走完整流程验证，候选贴光标、24 行候选内滚、气泡与卡片行内标签、顶栏下拉均正常。",
+          "state": "done",
+          "self": true,
+          "submittedAt": "2026-12-09",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "7f414a92",
+          "commitDate": "2026-12-09 20:44",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261206-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-bill",
+          "summary": "概括页模块可手动关闭",
+          "title": "概括页部分模块支持手动关闭",
+          "desc": "2026-12-06 14:51，QQ「bz 插件交流群」林勇反馈：希望后面更新能增加手动关闭某些模块的功能。截图用红叉标出概括页 4 个快捷入口（导入账单 / 截图记一笔 / 手动记一笔 / 问 AI）与「本月收入 / 本月结余 / 日均支出」3 张统计卡；「本月支出」大卡与「最近记的」未标。",
+          "href": "",
+          "nick": "林勇",
+          "reply": "做；增强都采纳，开工。",
+          "replyDigest": "作者确认实现，并采纳组摘要显示已隐藏数量、空账本全关仍保留导入按钮两项增强。",
+          "verify": "设置页新增「概括页」组，可分别开关导入账单 / 截图记一笔 / 手动记一笔 / 问 AI 四个快捷入口，以及本月收入 / 本月结余 / 日均支出三张数字卡；「本月支出」大卡与「最近记的」常显。组摘要显示「全部显示 / 已隐藏 N 个」，空账本全关仍保留导入按钮。真机桌面与移动端走通，重载后开关仍生效。尚未发版，状态进行中。",
+          "state": "done",
+          "submittedAt": "2026-12-06 14:51",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-bill",
+          "commitId": "a5c779ad",
+          "commitDate": "2026-12-06 20:51",
+          "releaseVersion": "1.2.0"
+        },
+        {
+          "id": "fb-20261203-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz",
+          "domain": "影院",
+          "summary": "标记已看时支持自选已看日期和时刻",
+          "title": "影院标记已看支持自选已看日期与时刻",
+          "desc": "2026-12-03 22:44 在 bz 插件交流群提出：影院标记已看、或编辑里把状态切到已看时，希望能自由选择已看日期和时刻；现在记录总是当天，而看完影视不会立刻写影评。",
+          "href": "",
+          "reply": "之前是可以的，后来删掉了；但是可以修改笔记属性，也可以添加，我没想到什么拒绝的借口，先放彩蛋。",
+          "replyDigest": "作者承认以前有、后来删掉，同意添加，先做起来。",
+          "verify": "影院编辑表单里，想看/在看/已看三态各有自己的日期与时刻；快速「标记在看」先弹日期窗；未来日期与今天未来时刻会被拦下。真机桌面与移动端验证通过。",
+          "state": "done",
+          "submittedAt": "2026-12-03 22:44",
+          "doneAt": "2026-12-08",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "bfe238a3",
+          "commitDate": "2026-12-04",
+          "releaseVersion": "1.44.10"
+        },
+        {
+          "id": "fb-20261202-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-bill",
+          "summary": "换掉与「新建数据库」重复的侧边栏图标",
+          "title": "bz bill 的 ribbon 图标与 Obsidian「新建数据库」撞图标",
+          "desc": "2026-12-02 22:08 在「bz 插件交流群」发截图指出：Obsidian 左侧 ribbon 里 bz bill 的图标和自带「新建数据库」（Bases）完全一样，都是 lucide 的 layout-dashboard，挨着摆容易点错。她提了两个方向：换一个别的图标，或者做成可配置。",
+          "href": "",
+          "nick": "小透明",
+          "reply": "无（群里只回了一个牛头表情）",
+          "replyDigest": "未表态（群内只回了一个牛头表情）",
+          "verify": "侧边栏与主面板的图标已换成收据（receipt），和 Obsidian 自带的「新建数据库」不再相同；插件原本的品牌 logo 就是收据，这次是把图标对齐回品牌。设置页「概括页」分组图标保持不变。桌面端与移动端均已验证。",
+          "state": "done",
+          "submittedAt": "2026-12-02 22:08",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-bill",
+          "commitId": "11a5731e",
+          "commitDate": "2026-12-07 16:29",
+          "releaseVersion": "1.2.0"
+        },
+        {
+          "id": "fb-20261130-ghi-01",
+          "source": "github-issue",
+          "plugin": "bz",
+          "domain": "备忘录",
+          "summary": "自定义场景可配颜色与内置图标",
+          "title": "备忘录自定义场景支持配置颜色与图标",
+          "desc": "GitHub issue #3：备忘录左栏只有默认六个场景有彩色圆点，自定义场景改过名字（没在前缀加 emoji）之后圆点全变成统一的灰色，场景一多就分不清。用户给了两个方向：按场景顺序或名称哈希自动分配调色板颜色，或在场景列表里支持给场景配颜色。作者回复下个版本可以同时加颜色和内置图标，效果类似「重要」前面的星星。",
+          "href": "https://github.com/yeshimei/bz/issues/3",
+          "reply": "2026-12-01「感谢反馈，下个版本中可以同时添加颜色和内置图标，效果类似重要前面的星星。」",
+          "replyDigest": "作者表示下个版本可同时添加颜色和内置图标，效果类似「重要」前面的星星。",
+          "verify": "已实现：自定义场景按名字自动分配调色板颜色（同名恒同色，增删场景不影响其他场景）；添加场景时或场景右键「设置外观」里可选 12 色板与 48 枚内置图标，配了图标就显示按场景色染色的图标、没配图标显示色点。重命名场景外观跟着走，删除场景一并清掉。真机桌面与移动端验证通过。尚未发版，状态进行中。",
+          "state": "done",
+          "submittedAt": "2026-11-30 19:29",
+          "doneAt": "2026-12-08",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "559996e6",
+          "commitDate": "2026-12-02 16:36",
+          "releaseVersion": "1.44.10"
+        },
+        {
+          "id": "fb-20261130-qqg-02",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "追加章节后重导保留笔记与进度",
+          "title": "连载书追加章节后重导保留划线想法",
+          "desc": "2026-11-30 提出：同一本书书名不变、前面内容一字未改，只在末尾多了新章节，重做 epub 再导入后被当成一本新书，之前的划线、想法和读到哪里都接不上，原来的书被归档。作者回复：书按指纹判定，动一个字就是新书，追更场景没考虑过；只追加章节的情况可以做特殊处理，先放采纳。",
+          "href": "",
+          "reply": "追加，这是一个比较复杂的功能，我先放到采纳里，后续有时间我还要和 AI 讨论一下算法相关的问题",
+          "replyDigest": "群主先采纳：只追加章节的追更可做特殊处理，算法较复杂，后续跟进。",
+          "verify": "现状：书按整本指纹识别，任何改动都算新书，追更（只追加章节）没有单独处理，划线、想法与阅读进度不会迁移到新导入的同一本书。需求成立，先采纳，暂不排期。",
+          "state": "accepted",
+          "submittedAt": "2026-11-30",
+          "doneAt": "",
+          "rejectedAt": "",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": ""
+        },
+        {
+          "id": "fb-20261129-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "划词工具条可自定义顺序与显隐",
+          "title": "划词工具条自定义",
+          "desc": "群友希望自己排划词条那几个按钮，并想把「复习」换成「AI」。设置里加了顺序与三态（条上 / ⋯ / 关闭）：桌面可拖动或箭头排序；手机两态（条上 / 关闭）、固定露前三颗，桌面与手机各存一份。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "",
+          "verify": "实现：设置 → 外观 → 划词工具条，桌面三态 + 拖动 / 箭头排序；手机两态（条上 / 关闭）与箭头同一行，固定露前三颗、其余进 ⋯；桌面与手机各存一份 prefs。真机桌面 + 手机验证通过。",
+          "state": "done",
+          "submittedAt": "2026-11-29 14:23",
+          "doneAt": "2026-12-03",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "7d90131e",
+          "commitDate": "2026-11-29 16:35",
+          "releaseVersion": "1.7.4"
+        },
+        {
+          "id": "fb-20261129-qqg-02",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "选中文字松手即划线（桌面端开关）",
+          "title": "选中自动划线",
+          "desc": "2026-11-29 在群里 @ 作者，问能不能加「选中自动划线」。作者回复可以后续跟进，会在设置面板增加一个开关、默认为关。后来定成只做桌面端：鼠标拖选、松手那一刻就落线，工具条同时弹出；移动端不提供——选中之后还要拖两端手柄扩选，没有明确的终点。",
+          "href": "",
+          "reply": "可以后续跟进，会在设置面板增加一个开关，默认为关。",
+          "replyDigest": "作者采纳：设置面板加开关、默认关。",
+          "verify": "已实现并合并（d6bc44a7）：「设置 · 标注」加「选中自动划线」，默认关；桌面端鼠标拖选松手即按当前笔色落线，工具条同步切成「已划线」、可直接改色；关掉后行为与原来一致。真机桌面与移动端验证通过（移动端设置里不出现这一行）。PDF 的文字划词与框选接了同一条上报路径，测试环境未复现。",
+          "state": "done",
+          "submittedAt": "2026-11-29",
+          "doneAt": "2026-12-03",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "d6bc44a7",
+          "commitDate": "2026-11-29 19:26",
+          "releaseVersion": "1.7.4"
+        },
+        {
+          "id": "fb-20261128-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz",
+          "domain": "剪藏本",
+          "summary": "AI 书摘改名可关闭，保留剪藏原标题",
+          "title": "AI 标题改名可关闭",
+          "desc": "QQ 群用户「Panda」2026-11-28 10:30 反馈：用 AI 自动书摘时，生成的书摘标题会把剪藏文章原本的标题替换掉，而且每次重跑标题还会变。作者先建议在设置里关闭，用户说明关掉就不能用 AI 书摘，随后问能否加个开关，作者回复可以。",
+          "href": "",
+          "reply": "那这个能不能加个开关呢 → 可以",
+          "replyDigest": "群主同意加开关：默认行为不变，用户可以自己选保留原标题。",
+          "verify": "已实现：剪藏本设置「自动摘要」组新增「AI 标题改名」，默认开（与原来一致）；关掉后只补摘要与标签，不生成标题、不改文件名，剪藏时的原文件名原样保留。真机桌面与移动端验证通过。尚未发版，状态进行中。",
+          "state": "done",
+          "submittedAt": "2026-11-28 10:30",
+          "doneAt": "2026-12-01",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "6c4bb8ad",
+          "commitDate": "2026-11-28 11:42",
+          "releaseVersion": "1.44.9"
+        },
+        {
+          "id": "fb-20261128-qqc-01",
+          "source": "qq-channel",
+          "plugin": "bz-reader",
+          "summary": "PDF 阅读支持暗色模式并可调节明暗",
+          "title": "PDF 阅读支持暗色模式",
+          "desc": "QQ 频道「功能建议」板块一位用户 2026-11-28 09:10 提出，希望 PDF 阅读支持暗色模式，并能像 PDF toggle dark mode 插件那样自己调节明暗程度。",
+          "href": "",
+          "nick": "未记录",
+          "reply": "采纳",
+          "replyDigest": "频道主采纳。",
+          "verify": "已实现：设置 → PDF 里新增「暗色模式」（跟随主题 / 开 / 关）与「暗色亮度」滑块；深色主题下 PDF 页面自动反色变暗，嫌亮可以往下调。只作用于页面画布，划线、批注与反链不受影响。",
+          "state": "done",
+          "submittedAt": "2026-11-28 09:10",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "0ccc7aeb",
+          "commitDate": "2026-12-07 19:45",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261127-qqg-04",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "读完改为确认制并支持写读后感",
+          "title": "读完改为确认制并支持读后感",
+          "desc": "2026-11-27 01:37 提出，滑到最后一页时不自动视为已读完，希望加一个确认弹窗，确认后才算读完，顺带能写读后感。",
+          "href": "",
+          "reply": "09:32「翻到最后一页再往后翻时才会弹出结束阅读等界面，但是只有用户点击确认才会真的已读完」",
+          "replyDigest": "群主答复改成翻到最后一页再往后翻才弹结束界面，用户确认后才算读完。",
+          "verify": "已实现：滑到最后一页不再自动算读完，要再往后翻一次才弹结束界面；点保存才写读完时间，跳过不算读完。读后感输入放开成多行。剪藏本不弹。尚未发版，状态进行中。",
+          "state": "done",
+          "submittedAt": "2026-11-27 01:37",
+          "doneAt": "2026-11-29",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "734ed49d",
+          "commitDate": "2026-11-27 17:03",
+          "releaseVersion": "1.7.3"
+        },
+        {
+          "id": "fb-20261127-qqg-05",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "记录每次重读的开始与读完时间",
+          "title": "重读记录每次开始与读完时间",
+          "desc": "2026-11-27 01:37 同一条里提出的第二个诉求，一本书读完后重读、再读完，希望在某处看到全部时间记录，几次开始读、几次读完。",
+          "href": "",
+          "reply": "暂时都先放采纳中，后续跟进",
+          "replyDigest": "群主回复暂时先放采纳中，后续跟进。",
+          "verify": "已实现：书籍详情新增「阅读记录」，按轮列出每一次的开始时间、读完时间与本轮时长；上一轮读完后再打开会自动开新一轮。老数据按原来的第一次打开 / 读完时间补一条历史。尚未发版，状态进行中。",
+          "state": "done",
+          "submittedAt": "2026-11-27 01:37",
+          "doneAt": "2026-11-29",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "734ed49d",
+          "commitDate": "2026-11-27 17:03",
+          "releaseVersion": "1.7.3"
+        },
+        {
+          "id": "fb-20261127-qqg-03",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "EPUB 按页数或百分比跳转",
+          "title": "EPUB 支持按页数 / 百分比跳转",
+          "desc": "2026-11-27 01:27 提出，EPUB 除目录跳转外想直接跳到某页；场景是遇到目录只有一章、且放在文章末尾的自制书，点目录直接到全书末尾，想回开头只能一页页翻。09:27 补充说明这个场景，并问会不会影响运行速度。",
+          "href": "",
+          "reply": "07:50「书签不可以吗？epub 书籍是没有页数概念的，也就是说实时生成的，只有百分比概念」；09:32「我可以提供一个页数或百分比转跳的功能」",
+          "replyDigest": "群主先问书签是否可行，了解场景后答复可以提供页数或百分比跳转。",
+          "verify": "已实现：阅读器点右下角页码（或 ⋮ 菜单「跳到百分比」）调出输入条，输入 0–100 直接定位；EPUB / MOBI / AZW3 / FB2 / TXT 都可用。PDF 与漫画本身有真实页码浮条，不重复给入口。尚未发版，状态进行中。",
+          "state": "done",
+          "submittedAt": "2026-11-27 01:27",
+          "doneAt": "2026-11-29",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "734ed49d",
+          "commitDate": "2026-11-27 17:03",
+          "releaseVersion": "1.7.3"
+        },
+        {
+          "id": "fb-20261127-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "搜索支持书名与内容双条件并取",
+          "title": "书架搜索支持书名与内容双条件",
+          "desc": "QQ 群用户「小透明」2026-11-27 00:54 提出，书架笔记搜索希望先按书名筛，再在结果里搜想法、划线的内容，两个条件是与的关系。",
+          "href": "",
+          "nick": "小透明",
+          "reply": "暂时都先放采纳中，后续跟进",
+          "replyDigest": "群主回复暂时先放采纳中，后续跟进。",
+          "verify": "已实现：笔记页新增「范围」，可先圈一个分类或指定几本书，再在范围内搜划线、想法，两个条件同时满足；选过的范围会记住。",
+          "state": "done",
+          "submittedAt": "2026-11-27 00:54",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "0ccc7aeb",
+          "commitDate": "2026-12-07 19:45",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261127-qqg-02",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "全书搜索可限定某几本或某个分类",
+          "title": "书籍全局搜索支持指定范围",
+          "desc": "同一用户 2026-11-27 00:54 提出，全局搜索时希望能灵活指定范围：可以只搜某几本，也可以只搜某个书籍分类。",
+          "href": "",
+          "reply": "暂时都先放采纳中，后续跟进",
+          "replyDigest": "群主回复暂时先放采纳中，后续跟进。",
+          "verify": "已实现：书架搜索页新增范围选择，可按某个分类或指定几本收窄，选过的分类会记住；正文搜索只扫范围内的书，命中数与命中书数跟着变。尚未发版，状态进行中。",
+          "state": "done",
+          "submittedAt": "2026-11-27 00:54",
+          "doneAt": "2026-11-29",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "734ed49d",
+          "commitDate": "2026-11-27 17:03",
+          "releaseVersion": "1.7.3"
+        },
+        {
+          "id": "fb-20261127-qqg-06",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "想法支持 #标签与按标签检索",
+          "title": "想法支持自定义标签并按标签检索",
+          "desc": "QQ 群用户「小透明」2026-11-27 晚提出，希望 bz-reader 的「想法」支持自定义标签、标签库维护与按标签检索，给了两版方案：简单版是添加想法时可勾选或新建标签、标签集中维护、笔记页可按标签筛选与搜索；复杂版是把标签分两级（如「对话」下含「父亲视角对话」「孩子说话」等），按父标签筛选时一并带出所有子标签内容，并问两级是否够用。当晚 7:30 群主回复。",
+          "href": "",
+          "nick": "小透明",
+          "reply": "在文本后面添加 #标签；如果需要父子 #父/子；就可以实现。后续我会写一个文本解析，来支持。",
+          "replyDigest": "群主建议直接在想法文本后写 #标签、父子用 #父/子，由文本解析实现，不单独做标签库维护界面。",
+          "verify": "已实现：想法正文里写 #标签 就算归类，#父/子 自动分层；笔记页顶部可按标签筛，点父标签会带出所有子标签；打 # 时自动列出已有标签，点一下就补上。不建标签库，标签只活在正文里。",
+          "state": "done",
+          "submittedAt": "2026-11-27",
+          "doneAt": "2026-12-10",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "0ccc7aeb",
+          "commitDate": "2026-12-07 19:45",
+          "releaseVersion": "1.8.0"
+        },
+        {
+          "id": "fb-20261126-qqc-01",
+          "source": "qq-channel",
+          "plugin": "bz-reader",
+          "summary": "给 PDF 扫描识别增加百度云 OCR 接口",
+          "title": "PDF 扫描接入百度云 OCR",
+          "desc": "QQ 频道「功能建议」板块用户「Pluto」2026-11-26 13:53 建议给 PDF 扫描的识别功能增加百度云 OCR API 接口，频道主回复后续跟进。",
+          "href": "",
+          "reply": "后续跟进",
+          "replyDigest": "频道主回复后续跟进，已记入待排期。",
+          "verify": "查过可用的 OCR 库：没有能同时对接多家云 OCR 的现成库，各家鉴权方式不同且都要走宿主的网络通道；百度 OCR 的接口与鉴权可直接在插件内实现，按供应商逐家适配即可。",
+          "state": "accepted",
+          "submittedAt": "2026-11-26 13:53",
+          "doneAt": "",
+          "rejectedAt": "",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": ""
+        },
+        {
+          "id": "fb-20261126-qqg-02",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "加划线排序开关（按时间 / 按原文）",
+          "title": "划线列表按时间或按原文排",
+          "desc": "群友发来侧栏划线页截图，说标注是按添加时间排的，同一章里后划的排在先划的前面，看着乱，建议按原文先后位置排。作者定成设置项：默认按时间不变，另给一档按原文。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "作者在群里回复 OK，随后把排序做成设置项：默认按时间，可切按原文。",
+          "verify": "侧栏划线本来按章节分组、组内按添加时间；现在组内可选按书内位置（从 CFI / PDF 定位串读先后），两档都保留章节分组。",
+          "state": "done",
+          "submittedAt": "2026-11-26 11:05",
+          "doneAt": "2026-11-26",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "6b29d5b4",
+          "commitDate": "2026-11-26 12:05",
+          "releaseVersion": "1.7.1"
+        },
+        {
+          "id": "fb-20261125-qqg-02",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "书籍信息与封面支持编辑替换",
+          "title": "书籍信息可编辑、封面可替换",
+          "desc": "QQ 群用户「小透明」2026-11-25 提交 Reader 插件问题反馈清单第 6 条：TXT 书籍详情没有编辑入口，无法配置作者、简介与封面。作者回复「6 这个可以」，并要求扩到所有书籍：书名、作者、简介都可改，封面可上传替换、也可还原原版。",
+          "href": "",
+          "reply": "6 这个可以",
+          "replyDigest": "作者同意实现；实际按作者要求扩到所有书籍：书名、作者、简介可编辑，封面可上传替换与还原。",
+          "verify": "反馈属实：书籍详情只读展示，书菜单只有改名，没有作者/简介/封面编辑入口。已实现并合并：书卡菜单与详情统一「编辑书籍信息」，手改过的字段会保留、打开书时不被原书信息覆盖；封面走本地图片，大图自动等比压缩后存进数据目录，可一键还原原版封面（EPUB 回原书封面、TXT 回占位），详情显示封面来源。桌面与移动端真机验证通过；该提交（0d686af8）已进入 tag 1.7.1，随 1.7.1 发布生效。",
+          "state": "done",
+          "submittedAt": "2026-11-25",
+          "doneAt": "2026-11-26",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "0d686af8",
+          "commitDate": "2026-11-25 20:09",
+          "releaseVersion": "1.7.1"
+        },
+        {
+          "id": "fb-20261124-qqc-01",
+          "source": "qq-channel",
+          "plugin": "bz-reader",
+          "summary": "给阅读器工具栏按钮加悬停气泡提示",
+          "title": "阅读器工具栏按钮加悬停气泡提示",
+          "desc": "QQ 频道用户「天道酬勤」建议给阅读器顶部工具栏的功能按钮增加气泡提示信息，配图用红箭头指向「更多选项」按钮并配文「如 obsidian 原功能一样」，理由是对新用户友好、方便快速入门和使用。",
+          "href": "",
+          "reply": "频道主回复：好的，下个版本根据",
+          "replyDigest": "频道主回复表示会在下个版本根据这条建议处理。",
+          "verify": "已实现并合并：只给阅读器头栏工具栏那批图标按钮加悬停气泡（如目录/搜索/书签/朗读等），不做成全插件 UI 都有；气泡文案按作者要求去掉快捷键（「目录（s）」显示为「目录」），保留「复制链接（页 / 视图 / 嵌入 / 标注）」这类说明性括号；出现时机用 Obsidian 默认。气泡只在头栏按钮上出现，设置页/侧栏/弹窗等不受影响。真机桌面端悬停目录、朗读均弹出去键位气泡，移动端工具栏布局正常。未发版，状态记进行中。",
+          "state": "done",
+          "submittedAt": "2026-11-24 13:16",
+          "doneAt": "2026-11-24",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "4d8063e5",
+          "commitDate": "2026-11-24 16:01",
+          "releaseVersion": "1.7.0"
+        },
+        {
+          "id": "fb-20261123-qqg-02",
+          "source": "qq-group",
+          "plugin": "bz",
+          "domain": "日记本",
+          "summary": "固化台历面板大小防误触",
+          "title": "台历面板尺寸固定",
+          "desc": "QQ 交流群有人建议把日记台历面板大小固定下来：现在面板高度随月份行数变化，切月忽高忽低；入场动画期间手快点空会落到遮罩上关掉面板，下一击误触正文。作者 Panda 补充说这条必做，不然用日历视图时挺头大的。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "（数据里没有记录）",
+          "verify": "已修并合并（commit e274b7d6，时间 2026-11-23 14:25）：台历网格恒补满 6 行并固定行高，切月高度恒定；入场 300ms 内点弹层外不再关面板；日期格点击区加大。真机桌面与移动端逐月翻测高度一致。未发版，状态记进行中。",
+          "state": "done",
+          "submittedAt": "2026-11-23",
+          "doneAt": "2026-11-23",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "e274b7d6",
+          "commitDate": "2026-11-23 14:25",
+          "releaseVersion": "1.44.7"
+        },
+        {
+          "id": "fb-20261123-qqg-03",
+          "source": "qq-group",
+          "plugin": "bz",
+          "domain": "日记本",
+          "summary": "日历支持年份月份级联快速跳转",
+          "title": "日记日历快速定位多年前日期",
+          "desc": "整理往年旧笔记时，日历只能靠左右箭头逐月切换，跳到多年前很繁琐。建议点击年份唤起年份列表、选年份后展开月份列表、再选日期，快速定位目标日期。与「笔记页加快捷按钮」是二选一方案。",
+          "href": "",
+          "reply": "",
+          "replyDigest": "（数据里没有记录）",
+          "verify": "查两仓 git 历史与源码：现为年/月/日滚轮连续滚动、台历头部仅左右箭头逐月翻，没有年份/月份级联列表。作者点单只登记采纳、不修代码，状态采纳。",
+          "state": "accepted",
+          "submittedAt": "2026-11-23",
+          "doneAt": "",
+          "rejectedAt": "",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": ""
+        },
+        {
+          "id": "fb-20261123-blg-01",
+          "source": "bili-comment",
+          "plugin": "bz-reader",
+          "summary": "目录放正文页避免占用侧栏",
+          "title": "书籍目录放到正文页",
+          "desc": "B 站用户「超级无敌霸王龙」2026-11-23 在视频评论区提了两点，其一是书籍目录最好能放到正文页，放侧边栏影响浏览笔记库。",
+          "href": "",
+          "reply": "UP 主回复：书籍目录你可以拖到右侧放。",
+          "replyDigest": "作者说明目录侧栏可以拖到右侧放，给出用现有功能解决的替代办法。",
+          "verify": "查两仓 git log 无「目录放到正文页」的实现。目录侧栏是 Obsidian 的 leaf，本就能拖动到右侧栏，作者回复的现成办法可解决用户「占侧栏影响浏览笔记」的困扰，判定否决、不改插件。",
+          "state": "rejected",
+          "submittedAt": "2026-11-23",
+          "doneAt": "",
+          "rejectedAt": "2026-11-23",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": ""
+        },
+        {
+          "id": "fb-20261123-blg-02",
+          "source": "bili-comment",
+          "plugin": "bz-reader",
+          "summary": "双链展示更多信息并支持自定义模板",
+          "title": "双链信息更丰富、支持自定义模板",
+          "desc": "同一用户同一条评论的另一诉求：双向链接太简陋，希望同时显示书名+章节名+页数+链接时间+引用块摘录才有意义。",
+          "href": "",
+          "reply": "UP 主回复：双链后续我会增加一个导出模板，让用户自定义，感谢反馈。",
+          "replyDigest": "作者承诺后续增加导出模板让用户自定义；核查后按此实现，并把复制双链也升级成与导出完全相同的模板。",
+          "verify": "已实现并合并 master：整本导出与复制划线共用完全相同的四档模板（简洁 / callout 引文 / callout 详细 / 自定义），都支持多行 Markdown、callout 与 {双链} 变量，粘进笔记就是模板原样的内容；两套配置各自独立，互不干扰。老版本 aliasTemplate 自动迁到复制档的自定义模板并补回双链，不会退化成纯文本。默认导出格式逐字不变，无时间不编造 1970。真机桌面与移动端验证通过，报告见 docs/verify-copy-full-template.md。尚未发版，状态记进行中。",
+          "state": "done",
+          "submittedAt": "2026-11-23",
+          "doneAt": "2026-11-24",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "771c2e36",
+          "commitDate": "2026-11-23 16:58",
+          "releaseVersion": "1.7.0"
+        },
+        {
+          "id": "fb-20261121-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "支持自定义看书背景图片",
+          "title": "自定义阅读背景图片",
+          "desc": "2026-11-21 上午，群里一位用户说之前手机上用 QQ 阅读时把背景图提取出来了，电脑上有些阅读器也能换背景，问 bz reader 能否实现这个自定义功能，并强调只想更改看书时的背景。作者追问背景是不是指图片，用户确认。",
+          "href": "",
+          "reply": "字体能改，背景色写一个 CSS，或者找一个主题。因为我觉得背景色改了，Obsidian 的左右侧边栏、顶部状态栏，感觉会比较违和，很难受，所以就没设计这个功能。背景是指图片吗？可以，我先采纳一下。可能要放一放，后续再跟进。最近在忙新的插件。",
+          "replyDigest": "作者说明字体可改、背景色需写 CSS 或换主题，因担心与 Obsidian 侧边栏、状态栏违和故未内置；追问确认是指背景图片后表示先采纳，但近期在忙新插件，可能要放一放、后续跟进。",
+          "verify": "查 bz 与 bz-reader 两仓 git log，未见自定义阅读背景图片的实现；bz-reader 底色跟随 Obsidian 主题背景变量，目前没有单独的背景图设置。作者已采纳，因在忙新插件暂缓跟进。",
+          "state": "accepted",
+          "submittedAt": "2026-11-21 08:52",
+          "doneAt": "",
+          "rejectedAt": "",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": ""
+        },
+        {
+          "id": "fb-20261121-qqg-02",
+          "source": "qq-group",
+          "plugin": "bz",
+          "domain": "影院",
+          "summary": "影评支持在笔记正文用标记编辑并双向同步",
+          "title": "影评支持在 Markdown 笔记正文用标记编辑并与界面双向同步",
+          "desc": "2026-11-21 上午 10:53，QQ 群用户 Panda 提出：影评目前记在笔记属性栏，不能用格式，在 md 笔记页面看起来也难受，希望在 Markdown 笔记正文留出区域记录影评，格式更丰富、引用别的内容更方便。中午 12:23 他给出方案：用 <BZ-MOVIE> 与 </BZ-MOVIE> 标记包住影评，在正文中直接编辑、正常使用 markdown 语法。",
+          "href": "",
+          "reply": "作者同意实现：在影院设置面板增加一个默认关的开关，打开时二次确认后批量把影评写进笔记正文；界面与笔记标记写的影评双向同步，正文影评默认放在笔记顶部、海报上面。关闭时同样二次确认，统计已有影评篇数并问是否批量清除、只在属性中保留。",
+          "replyDigest": "作者同意：加默认关的开关，双向同步，影评放笔记顶部，开关各一次二次确认。",
+          "verify": "已在影院设置面板加影评写入笔记正文开关（默认关）。打开前实时统计可搬篇数并弹影院风格确认框，确认后批量把属性影评写入正文 <BZ-MOVIE> 标记区；无影评的影片不插空块，已有标记不重复插。关闭前统计正文影评篇数并二次确认，确认后清除标记、正文改动并回属性保留，属性始终留备份。界面改影评同步写正文，正文改影评同步回属性；标记固定在笔记顶部、海报上方。真机验证通过。",
+          "state": "done",
+          "submittedAt": "2026-11-21",
+          "doneAt": "2026-11-23",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "df282d9a",
+          "commitDate": "2026-11-21 16:27",
+          "releaseVersion": "1.44.7"
+        },
+        {
+          "id": "fb-20261120-qqg-03",
+          "source": "qq-group",
+          "plugin": "bz",
+          "domain": "界面",
+          "summary": "功能面板可拖拽放大或固定成页",
+          "title": "希望功能面板能拖拽放大或固定成独立页",
+          "desc": "QQ 群用户依米于 17:55 发截图问：功能面板没办法拖拽放大，或者能固定成页面吗。18:00 作者回复：先设置成快捷键即用即开；等有时间，后续这些功能都会出独立插件、放到 Obsidian 的原生页中。",
+          "href": "",
+          "reply": "18:00「设置成一个快捷键呗，即用即开」；「等我有时间了，后续这些功能都会出独立插件」；「都会放到 obsidian 的原生页中」。",
+          "replyDigest": "作者建议先用快捷键即用即开，说明后续功能会出独立插件、放到 Obsidian 原生页中。",
+          "verify": "查 bz 与 bz-reader 两仓 git log --all，无「功能面板固定成原生页 / 独立插件」相关实现。桌面端主面板早在 a48e93b3（09-30）已接入拖拽缩放与尺寸记忆，3c791a02 补意图尺寸记忆，与「没办法拖拽放大」有出入（可能问的是移动端或其它场景）。作者看过诉求后决定当前 bz 面板不实现，归入未来独立插件 / 原生页规划，判否决。",
+          "state": "rejected",
+          "submittedAt": "2026-11-20 17:55",
+          "doneAt": "",
+          "rejectedAt": "2026-11-20",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": ""
+        },
+        {
+          "id": "fb-20261120-qqg-01",
+          "source": "qq-group",
+          "plugin": "bz",
+          "domain": "界面",
+          "summary": "插件菜单树常驻 Obsidian 左侧命令栏",
+          "title": "插件菜单树全部塞进左侧命令栏",
+          "desc": "QQ 群用户 Jacky 于 13:07 提出，希望加载插件后左侧菜单树都在 Obsidian 左侧显示全，不用每次进入插件才能操作，快捷入口也要点进去才能用；群里 lain 建议在右上角做快捷入口。",
+          "href": "",
+          "reply": "Bz 只主动往左侧命令栏注入了日记和备忘录，番茄钟和工具屋在右下角的状态栏，其他功能由用户自行决定，因为命令太多了，全部塞在左侧栏爆炸了。",
+          "replyDigest": "作者说明只主动往左侧命令栏注入日记和备忘录，番茄钟和工具屋放在右下角状态栏，因命令太多全塞左侧栏会爆炸，其余由用户自行决定。",
+          "verify": "查 bz 与 bz-reader 两仓 git log --all，无『菜单树常驻左侧命令栏』相关实现。作者看过诉求后明确不采纳。作者更正：原话『右键菜单』实指 Obsidian 左侧命令栏。",
+          "state": "rejected",
+          "submittedAt": "2026-11-20 13:07",
+          "doneAt": "",
+          "rejectedAt": "2026-11-20",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": ""
+        },
+        {
+          "id": "fb-20261118-blg-01",
+          "source": "bili-dm",
+          "plugin": "bz-reader",
+          "summary": "移植多模型接口逻辑到 bz-reader",
+          "title": "bz-reader 接入其他厂商模型接口",
+          "desc": "2026-11-18 01:16 对方反馈 bz 中只有 deepseek 官方接口能连，kimi 及其他自营、非官方网站接口接不进去。作者回复会先把 bz 的接口逻辑移植到 bz-reader；bz 侧已用 896eac6d 扩展服务商，bz-reader 侧尚未实现。",
+          "href": "",
+          "reply": "作者表示：bz 尚未上架市场、bz-review 本周上架，自己没有其他厂商 key 无法测试；已请对方在 bz 试用其他模型或自营站点，可行就把 bz 的接口逻辑移植到 bz-reader。对方 13:04 确认 bz 正常，作者 13:21 表示下个版本跟上。",
+          "replyDigest": "作者表示暂无其他厂商 key 无法测试，已请对方先在 bz 试用，确认可行后把接口逻辑移植到 bz-reader，下个版本跟上。",
+          "verify": "已实现并合并 master：96dd385 把 18 家服务商注册表、密钥测试、获取模型名整套从 bz 移植到 bz-reader，后续提交补齐。尚未发版，待随下个版本发布后转已完成。",
+          "state": "done",
+          "submittedAt": "2026-11-18 01:16",
+          "doneAt": "2026-11-21",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "96dd385",
+          "commitDate": "2026-11-19 13:24",
+          "releaseVersion": "1.6.0"
+        },
+        {
+          "id": "fb-20261118-qqg-02",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "摘录导出保留阅读追踪数据",
+          "title": "导出保留阅读追踪数据",
+          "desc": "用户希望导出整本摘录时，同时保留帮助追踪的数据，包括阅读时间、中间是否中断、每章时长等，以便更好地追踪。作者回复 OK，采纳。",
+          "href": "",
+          "reply": "OK",
+          "replyDigest": "作者回复 OK，采纳。",
+          "verify": "已实现并随 1.5.3 发布：导出的书摘末尾新增「阅读记录」一节，把阅读时长与每次会话一起带走。",
+          "state": "done",
+          "submittedAt": "2026-11-18",
+          "doneAt": "2026-11-18 20:06",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "c61ee07a",
+          "commitDate": "2026-11-18 17:24",
+          "releaseVersion": "1.5.3"
+        },
+        {
+          "id": "fb-20261118-qqg-03",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "支持彻底删除书籍全部记录",
+          "title": "彻底删除书籍记录",
+          "desc": "用户希望支持完全删除记录，连曾经在书架中存在过的书剩下的信息也一并删除。作者回复 OK，采纳。",
+          "href": "",
+          "reply": "OK",
+          "replyDigest": "作者回复 OK，采纳。",
+          "verify": "已实现并随 1.5.3 发布：移出书架时可以选择「彻底删除」，连记录与阅读数据一起清掉，源文件不动。",
+          "state": "done",
+          "submittedAt": "2026-11-18",
+          "doneAt": "2026-11-18 20:06",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "c61ee07a",
+          "commitDate": "2026-11-18 17:24",
+          "releaseVersion": "1.5.3"
+        },
+        {
+          "id": "fb-20261118-qqg-04",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "不同版本书籍的摘录匹配疑问",
+          "title": "书籍版本与摘录匹配",
+          "desc": "用户问如果书的版本不同，摘录是否还符合。作者答复：书是根据文件的指纹来判断是不是一本书的，不同版本的就是不同的书。",
+          "href": "",
+          "reply": "书是根据文件的指纹来判断是不是一本书的，不同版本的就是不同的书",
+          "replyDigest": "作者说明书按文件指纹判定，不同版本算不同的书，摘录各自独立。",
+          "verify": "已实现并合并 master：指纹升级为 v2 全书 SHA-256（消除 v1 头尾取样的边界），同一路径换成不同版本现在会归档旧书、新书另起，进度划线不再串到新版本；老数据 v1 指纹后台平滑升级、进度划线全留。尚未发版，待随下个版本发布后转已完成。",
+          "state": "done",
+          "submittedAt": "2026-11-18",
+          "doneAt": "2026-11-21",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "25d42a1",
+          "commitDate": "2026-11-21 09:23",
+          "releaseVersion": "1.6.0"
+        },
+        {
+          "id": "fb-20261118-qqg-05",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "导出不应包含书籍本体文件",
+          "title": "书摘导出不含书籍本体",
+          "desc": "用户提出若导出不包含书本体，希望导出的版本能在书库上做标注，便于整体转移包含书、记录、阅读信息的仓库。作者明确：导出不包含本体，bz Reader 严格禁止对书籍文件做任何的处理。",
+          "href": "",
+          "reply": "导出不包含本体，Bz Reader 严格禁止对书籍文件做任何的处理",
+          "replyDigest": "作者明确导出不含书籍本体，插件严格禁止对书籍文件做任何处理。",
+          "verify": "核查确认：书摘导出只写一份 Markdown 到 exportDir，epub／pdf 本体另存于 bz-reader/books，导出过程不读、不写、不移动书籍源文件，与设计红线一致。派生的「在书库标注导出版本以便整体迁移」随主诉求一并否决。",
+          "state": "rejected",
+          "submittedAt": "2026-11-18",
+          "doneAt": "",
+          "rejectedAt": "2026-11-18",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": ""
+        },
+        {
+          "id": "fb-20261118-qqg-06",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "记录长期未读的空窗状态",
+          "title": "阅读空窗与久未打开提示",
+          "desc": "用户希望记录阅读的时间空窗，例如三个月前看过、三个月后再打开，中间的空窗是否会被记录。作者答复：数据统计里面本身就有。",
+          "href": "",
+          "reply": "数据统计里面本身就有",
+          "replyDigest": "作者表示数据统计里已有相关记录。",
+          "verify": "核查确认：统计页自 0.4.0 起按 reading.stats.lastReadTime 距今天数计算 idleDays，标出 longIdle（≥7 天）／idle（≥3 天）与「久未打开／搁置／沉寂」及「搁置 n 本」洞察。注意这是按书计算的即时状态，不是把空窗当作历史事件永久留档；两次会话之间的间隔没有独立字段。",
+          "state": "done",
+          "submittedAt": "2026-11-18",
+          "doneAt": "2026-11-09 12:38",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "f720ed6f",
+          "commitDate": "2026-11-09 12:38",
+          "releaseVersion": "0.4.0"
+        },
+        {
+          "id": "fb-20261118-qqg-07",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "划线标注带创建时间戳",
+          "title": "划线创建时间戳",
+          "desc": "用户希望书内划线标注在信息上有对应的时间标签，划线创建时应有时间戳。作者回复 OK，采纳。",
+          "href": "",
+          "reply": "OK",
+          "replyDigest": "作者回复 OK，采纳。",
+          "verify": "已实现并随 1.5.3 发布：导出的书摘里，每条划线下面标注它是什么时候划的。",
+          "state": "done",
+          "submittedAt": "2026-11-18",
+          "doneAt": "2026-11-18 20:06",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "c61ee07a",
+          "commitDate": "2026-11-18 17:24",
+          "releaseVersion": "1.5.3"
+        },
+        {
+          "id": "fb-20261118-qqg-08",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "加强阅读时间与中断记录",
+          "title": "阅读时间记录加强",
+          "desc": "用户强调看书的时间很重要，希望记录一本书什么时候打开、阅读多久、中间是否中断、每章看了多久、划线创建时间戳等。作者答复：数据统计本身支持一部分，可以在这方面进行加强。",
+          "href": "",
+          "reply": "数据统计本身支持一部分，可以在这方面进行加强",
+          "replyDigest": "作者表示统计已有部分支持，将在此基础上加强。",
+          "verify": "已实现并随 1.5.3 发布：阅读会话开始记录中断次数。",
+          "state": "done",
+          "submittedAt": "2026-11-18",
+          "doneAt": "2026-11-18 20:06",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "c61ee07a",
+          "commitDate": "2026-11-18 17:24",
+          "releaseVersion": "1.5.3"
+        },
+        {
+          "id": "fb-20261118-qqg-09",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "一本书可加入多个分类",
+          "title": "支持多分类替代标签系统",
+          "desc": "用户认为书的分类标准很重要，问一本书能否同时分到两个文件夹，或干脆通过标签做分类（文件夹是书的实际位置，标签是关键词找书）。作者采纳：一本书可以加入多个分类，不使用标签系统。",
+          "href": "",
+          "reply": "采纳一本书可以加入多个分类，不使用标签系统",
+          "replyDigest": "作者采纳一本书可加入多个分类，明确不采用标签系统。",
+          "verify": "已实现并随 1.5.3 发布：数据里新增 shelves 数组存完整归属、主分类恒等于第一格，书架菜单里点一下加进去、再点一下移出来；按作者决定不采用标签系统。",
+          "state": "done",
+          "submittedAt": "2026-11-18",
+          "doneAt": "2026-11-18 20:06",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "c61ee07a",
+          "commitDate": "2026-11-18 17:24",
+          "releaseVersion": "1.5.3"
+        },
+        {
+          "id": "fb-20261118-qqg-10",
+          "source": "qq-group",
+          "plugin": "bz-reader",
+          "summary": "通过 API 导入微信读书内容",
+          "title": "微信读书内容 API 导入",
+          "desc": "用户问能否通过 API 导入微信读书上别人留下的竖屏和划线之类的内容，自己也认为比较困难。作者明确：这个做不到。",
+          "href": "",
+          "reply": "这个做不到",
+          "replyDigest": "作者明确该需求做不到。",
+          "verify": "核查确认：微信读书没有开放的第三方 API，划线与竖屏内容受账号体系与版权限制；插件侧无对应接口、无实现路径，作者决定不实现。",
+          "state": "rejected",
+          "submittedAt": "2026-11-18",
+          "doneAt": "",
+          "rejectedAt": "2026-11-18",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": ""
+        },
+        {
+          "id": "fb-20261118-ghi-01",
+          "source": "github-issue",
+          "plugin": "bz-reader",
+          "summary": "希望 EPUB 内置图片能点击放大",
+          "title": "EPUB 内置图片放大查看",
+          "desc": "读史料类书籍时 EPUB 内置图片往往很重要，比如当时的报刊、论文等资料。市面上只有 omni book reader 能点开放大，但放大后的操作非常蹩脚、很难受。希望在以后的更新中支持放大 EPUB 内置图片。",
+          "href": "https://github.com/yeshimei/bz-reader/issues/3",
+          "reply": "2026-11-17 22:52「感谢建议。1 下个版本跟上」",
+          "replyDigest": "作者回复下个版本跟上。",
+          "verify": "已实现并随 1.5.3 发布：书内图片点一下放大查看，支持缩放、拖动、复制与保存，设置里默认关。",
+          "state": "done",
+          "submittedAt": "2026-11-17 14:47",
+          "doneAt": "2026-11-18 20:06",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "0e0cdba5",
+          "commitDate": "2026-11-17 23:54",
+          "releaseVersion": "1.5.3"
+        },
+        {
+          "id": "fb-20261118-ghi-02",
+          "source": "github-issue",
+          "plugin": "bz-reader",
+          "summary": "希望 EPUB 支持 Obsidian 字体或自选字体",
+          "title": "EPUB 跟随 Obsidian 字体",
+          "desc": "很多阅读器支持 EPUB 使用 Obsidian 正在使用的字体，或者支持自选字体，这样整体 Obsidian 会很一体、更美观。从阅读体验上希望能支持这功能。",
+          "href": "https://github.com/yeshimei/bz-reader/issues/3",
+          "reply": "2026-11-17 22:52「感谢建议。2 同上」",
+          "replyDigest": "作者回复同一版本跟上。",
+          "verify": "已实现并随 1.5.3 发布：字体设置新增「跟随 Obsidian」一档，跟宿主主题字体栈走。",
+          "state": "done",
+          "submittedAt": "2026-11-17 14:47",
+          "doneAt": "2026-11-18 20:06",
+          "rejectedAt": "",
+          "commitRepo": "bz-reader",
+          "commitId": "e1131e2e",
+          "commitDate": "2026-11-17 23:10",
+          "releaseVersion": "1.5.3"
+        },
+        {
+          "id": "fb-20261118-ghi-03",
+          "source": "github-issue",
+          "plugin": "bz-reader",
+          "summary": "建议朗读复用 Edge 浏览器 TTS",
+          "title": "朗读接入 Edge TTS",
+          "desc": "qiaomu reader 的朗读功能，支持用 Edge 浏览器的功能，免费且效果不错，不知道能不能也复用一下。",
+          "href": "https://github.com/yeshimei/bz-reader/issues/3",
+          "reply": "2026-11-17 22:52「感谢建议。3 我可能更加倾向优化本地语音合成模型，它效果更好，并且可以预生成离线听书」",
+          "replyDigest": "作者更倾向优化本地语音合成模型，暂不走 Edge。",
+          "verify": "作者回复明确倾向优化本地语音合成模型（效果更好、可预生成离线听书），决定不接 Edge TTS。",
+          "state": "rejected",
+          "submittedAt": "2026-11-17 14:47",
+          "doneAt": "",
+          "rejectedAt": "2026-11-17 22:52",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": ""
+        },
+        {
+          "id": "fb-20261115-blg-03",
+          "source": "bili-dm",
+          "plugin": "bz",
+          "domain": "界面",
+          "summary": "放大插件首页显示比例",
+          "title": "插件首页显示偏小",
+          "desc": "常规使用插件的首页有点小、看不是很清，问能不能放大一点。",
+          "href": "",
+          "reply": "23:13「obsidian 中放大界面比例试试」",
+          "replyDigest": "作者建议用 Obsidian 自带的界面缩放解决，不改插件。",
+          "verify": "作者看过这个要求，决定不采纳：用 Obsidian 自带的界面缩放就能放大，不改插件。",
+          "state": "rejected",
+          "submittedAt": "2026-11-15 23:09",
+          "doneAt": "",
+          "rejectedAt": "2026-11-15 23:13",
+          "commitRepo": "",
+          "commitId": "",
+          "commitDate": ""
+        },
+        {
+          "id": "fb-20261108-ghi-02",
+          "source": "github-issue",
+          "plugin": "bz",
+          "summary": "希望关闭模块后自动返回首页",
+          "title": "关闭模块后返回首页",
+          "desc": "从首页点进日记本、番茄钟等模块，关掉后整个窗口消失，得重新打开插件再进下一个模块，连续看几个模块很麻烦；用户让 Claude 改过但被告知插件更新会被覆盖。希望关闭模块后自动回首页，或加「返回首页」按钮。（2026-11-08 09:35 提出）",
+          "href": "https://github.com/yeshimei/bz/issues/2",
+          "reply": "2026-11-10 15:22「感谢你的建议。在这个教程视频中推荐用法是，给常用功能绑定快捷键，或者设置成 obsidian 快捷按钮。下个版本，我会为所有注册了 Obsidian 的 bz 命令增加一个前缀，方便查找。」；2026-11-10 15:32「另外，我可以在设置-首页中增加一个开关（默认关），打开后从首页进入某个功能关闭后，还会再次打开首页。如果是直接打开某个功能，且不会打开首页。」",
+          "replyDigest": "作者承诺下个版本加命令前缀，并在设置-首页加「关闭后回到首页」开关（默认关）。",
+          "verify": "已实现并提交：9e2e5c7b（2026-11-10 16:08），另有 1fc55c50 修复回首页延迟。发布在 v1.43.0，changelog 写明「设置里可打开『关闭后回到首页』」与「全部命令统一加上 bz 前缀」。",
+          "state": "done",
+          "submittedAt": "2026-11-08 09:35",
+          "doneAt": "2026-11-10 16:08",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "9e2e5c7b",
+          "commitDate": "2026-11-10 16:08",
+          "releaseVersion": "1.43.0"
+        },
+        {
+          "id": "fb-20261108-ghi-01",
+          "source": "github-issue",
+          "plugin": "bz",
+          "summary": "希望主窗口能放大到接近全屏",
+          "title": "主窗口放大到接近全屏",
+          "desc": "Windows 11 上窗口是居中卡片，拖边缘最大约 1280×880，大屏留白多、局促。希望在设置里加「桌面端默认全屏」选项，或右上角加「最大化」按钮，点一下铺满、再点恢复。涉及首页 / 今日回顾 / 设置面板 / 数据体检。（2026-11-08 09:32 提出）",
+          "href": "https://github.com/yeshimei/bz/issues/1",
+          "reply": "2026-11-10 15:26「感谢你的建议。交流群里有人反馈了这个问题，我会在下个版本中增加一个命令（可以自行绑定快捷键）让当前界面全屏（覆盖整个 obsidian），通过 esc 或再次使用全屏命令返回正常大小。之所以如此设计，是因为 BZ UI 美学是克制，为了保持最佳观感，无法为每个界面都添加一个重复的按钮。」",
+          "replyDigest": "作者承诺下个版本加通用全屏命令，可绑快捷键；出于 UI 克制不加重复按钮。",
+          "verify": "已实现并提交：9e2e5c7b（2026-11-10 16:08）「命令面板统一前缀、通用全屏与首页返回」。发布在 v1.43.0，changelog 写明「加了一条通用全屏命令，各域主面板都能铺满窗口」。",
+          "state": "done",
+          "submittedAt": "2026-11-08 09:32",
+          "doneAt": "2026-11-10 16:08",
+          "rejectedAt": "",
+          "commitRepo": "bz",
+          "commitId": "9e2e5c7b",
+          "commitDate": "2026-11-10 16:08",
+          "releaseVersion": "1.43.0"
+        }
       ]
     }
   ],
   "stats": {
     "reward": 7,
-    "pro": 119,
-    "patrons": 46
+    "pro": 129,
+    "patrons": 53
   },
   "links": {
     "support": "https://wzyp.cn/shop/IFCEI5I3",
