@@ -2,6 +2,7 @@
   "version": 1,
   "updatedAt": "2026-12-14",
   "patrons": [
+    { "name": "陈先生", "amount": "patron", "date": "2026-12-14" },
     { "name": "Minatsu", "amount": "patron", "date": "2026-12-13" },
     { "name": "曹栩萌", "amount": "patron", "date": "2026-12-13" },
     { "name": "iolo", "amount": "patron", "date": "2026-12-13", "customName": "bz壹号" },
