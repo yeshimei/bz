@@ -416,6 +416,9 @@
 
 /* ---------- StPageFlip 书:容器与页纸(翻页动画由库渲染) ---------- */
 .bz-diary-flipbook { position: absolute; inset: 0; }
+/* 日卷档要压过库挂上来的 stf__parent(position:relative)：库不还宿主布局，
+   相对定位的宿主没有内联高度就塌成 0，日卷正文整个看不见。按档拉回绝对定位。 */
+.bz-diary-scene.bz-diary-single .bz-diary-flipbook { position: absolute; inset: 0; }
 .bz-diary-page-item {
   position: relative;
   width: 100%; height: 100%; overflow: hidden;

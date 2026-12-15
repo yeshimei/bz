@@ -218,6 +218,18 @@ async function openBook(): Promise<DiaryAppController> {
   return c;
 }
 
+/** 同上，但让书盒跟着窗口量出真实宽高：jsdom 里 `clientWidth/Height` 恒为 0，
+    不收口的几何快照认不出「窗口变窄」，收起态重排的路径就永远走不到。 */
+async function openBookWithGeometry(): Promise<DiaryAppController> {
+  const c = DiaryAppController.getInstance();
+  c.show();
+  const bookEl = document.querySelector<HTMLElement>('.bz-diary-book')!;
+  Object.defineProperty(bookEl, 'clientWidth', { configurable: true, get: () => Math.max(0, window.innerWidth - 40) });
+  Object.defineProperty(bookEl, 'clientHeight', { configurable: true, get: () => Math.max(0, window.innerHeight - 80) });
+  await vi.waitFor(() => expect(document.querySelectorAll('.bz-diary-page-item').length).toBeGreaterThan(0));
+  return c;
+}
+
 const q = <T extends HTMLElement = HTMLElement>(sel: string): T => document.querySelector<T>(sel)!;
 const qa = (sel: string): HTMLElement[] => Array.from(document.querySelectorAll<HTMLElement>(sel));
 
@@ -807,6 +819,64 @@ describe('DiaryAppController · 首屏与建书', () => {
     expect(second.host).toBe(host); // 同一个容器被放回书芯
     expect(second.host.isConnected).toBe(true);
     expect(qa('.bz-diary-page-item').length).toBe(3);
+  });
+
+  it('收起态窗口改了不重排：书盒此时是 0×0，建出来的书整页会挪到书外', async () => {
+    const c = await openBookWithGeometry();
+    const built = flipRecords.length;
+    c.hide();
+    expect(q('.bz-diary-scene').style.display).toBe('none');
+    expect(qa('.bz-diary-page-item').length).toBe(0); // 收起即拆书芯（上锁语义）
+    window.innerWidth = 900; // 拖动窗口：书盒跟着变窄，几何真的变了
+    window.dispatchEvent(new Event('resize'));
+    await new Promise((r) => setTimeout(r, 600)); // 让 380ms 防抖真的走完
+    expect(flipRecords.length).toBe(built); // 收起后一次都不许建书
+    expect(qa('.bz-diary-page-item').length).toBe(0); // 书芯也不许被重新填回来
+    window.innerWidth = 1024;
+  });
+
+  it('收起态改过尺寸，再翻开按新几何整本重排（不吃快路复用那本坏书）', async () => {
+    const c = await openBookWithGeometry();
+    c.hide();
+    window.innerWidth = 900;
+    window.dispatchEvent(new Event('resize'));
+    await new Promise((r) => setTimeout(r, 600));
+    const beforeShow = flipRecords.length;
+    c.show();
+    await vi.waitFor(() => expect(flipRecords.length).toBeGreaterThan(beforeShow)); // 翻开必须重建，不许吃快路
+    expect(qa('.bz-diary-page-item').length).toBeGreaterThan(0);
+    expect(lastFlip().opts.usePortrait).toBe(false); // 900 仍是跨页档
+    window.innerWidth = 1024;
+  });
+
+  it('收起态换了窗口尺寸，翻开时整本书的缩放要对到当前窗口', async () => {
+    const c = await openBook(); // 1024：书要缩一点才进得去
+    const zoomBefore = q('.bz-diary-scene').style.getPropertyValue('--bz-diary-book-zoom');
+    expect(zoomBefore).not.toBe('');
+    expect(zoomBefore).not.toBe('1.0000');
+    c.hide();
+    window.innerWidth = 700; // 收起后换到窄屏（重开在 380ms 防抖走完之前）
+    window.dispatchEvent(new Event('resize'));
+    c.show();
+    await vi.waitFor(() => expect(q('.bz-diary-scene').style.display).toBe('flex'));
+    // 单页档恒为 1：缩放变量必须已经跟上，不能停在上一次的 0.9 几
+    expect(q('.bz-diary-scene').style.getPropertyValue('--bz-diary-book-zoom')).toBe('1.0000');
+    window.innerWidth = 1024;
+  });
+
+  it('从跨页拉窄到单页：日卷不许继承翻页库钉在宿主上的宽度', async () => {
+    await openBook();
+    const host = q('.bz-diary-flipbook');
+    // 真库建跨页书时会给宿主写这组内联值（jsdom 替身不写，这里手造）
+    host.style.minWidth = '1040px';
+    host.style.maxWidth = '1040px';
+    host.style.minHeight = '700px';
+    window.innerWidth = 600;
+    window.dispatchEvent(new Event('resize'));
+    await vi.waitFor(() => expect(qa('.bz-diary-day').length).toBeGreaterThan(0));
+    expect(host.style.minWidth).toBe(''); // 宿主必须还回 CSS，日卷才按 100vw 铺
+    expect(host.style.maxWidth).toBe('');
+    window.innerWidth = 1024;
   });
 
   it('窄屏（≤720px）改走日卷、不再建 StPageFlip；宽回来再建跨页书', async () => {

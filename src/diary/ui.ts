@@ -1210,6 +1210,11 @@ export class DiaryAppController {
     this.blockEl.innerHTML = '';
     if (host) this.blockEl.appendChild(host);
     host.innerHTML = '';
+    /* 跨页档的翻页库会把宿主钉成 `min-width/min-height/max-width` 的内联值，destroy 不还；
+       日卷铺进这只宿主会被撑到上一次的书宽（1024 档 = 1040），而 ≤720 档整本不缩放
+       （zoom 恒 1），纸面就整体溢出到屏幕外 —— QQ 群 2026-12-14 报的「整页被拉到屏幕外」
+       除了收起态重排那条，从跨页拉窄到单页也会撞上同款版面。宿主样式还给 CSS。 */
+    host.removeAttribute('style');
 
     const wrap = document.createElement('div');
     wrap.className = 'bz-diary-days';
@@ -1824,6 +1829,13 @@ export class DiaryAppController {
     this.resizeTimer = setTimeout(() => {
       this.resizeTimer = null;
       this.applyBookZoom();
+      /* 册子收着（display:none）时窗口尺寸变化不该重排（2026-12-14 QQ 群反馈）：
+         书盒此刻量到的宽高是 0，离屏量高把一天的正文全压成一页，翻页库再按 0×0 宿主
+         算 `left = 0/2 − 页宽` / `top = 0/2 − 页高/2`，整页被挪到书外；而 relayout 末尾
+         无条件置 bookFresh，下一次 show 走快路复用这本坏书 —— 就是「每次打开有概率整页
+         错位，重开就好」。收起态只更新缩放变量，翻开时按当时的真实几何整本重排
+         （lockOnHide 已把 bookFresh 清掉）。 */
+      if (this.root?.style.display !== 'flex') return;
       const s = window.innerWidth <= SINGLE_MAX_W;
       /* 写作内页摊着（移动端软键盘开着）时，这一屏的几何抖动不该拿重排去接：
          纸是盖在书页上的一层浮层，底下那本册子这几十毫秒里没人看，而一卷重排（块重建 +
@@ -4385,6 +4397,9 @@ export class DiaryAppController {
     this._hideMotion = false;
     this.root!.style.display = 'flex';
     topifyZ(this.root!); // ADR-0067：域根层级动态发号
+    /* 收起期间窗口换过尺寸（缩放变量那时没人跟着改，见 onResize 的闸门）：翻开先对一次，
+       否则整本书还按上一次窗口的大小缩，窄窗口里会顶出遮罩 */
+    this.applyBookZoom();
     this._allowCacheNext = true;
     /* 上次没写完的纸先摊回来（重启 / 强杀之后内存态已不在）：放在读册之前，
        不依赖成册快路，也不占用读盘那一拍。
@@ -4627,6 +4642,12 @@ export class DiaryAppController {
       clearTimeout(this.modifyTimer);
       this.modifyTimer = null;
     }
+    /* 收起后不该再有一拍 resize 重排（与正文改动防抖同款）：那一刻书盒已是 0×0，
+       重排出来的书是坏的，还会把 bookFresh 置真喂给下一次 show 的快路 */
+    if (this.resizeTimer !== null) {
+      clearTimeout(this.resizeTimer);
+      this.resizeTimer = null;
+    }
     this.setToolsShown(false);
     this._hideMotion = false;
     this.root.style.display = 'none';
@@ -4767,3 +4788,5 @@ function cssEscape(s: string): string {
 
 // 便捷导入（供 index.ts / 测试）
 export type { WallEntry, WallMedia } from './data';
+
+
