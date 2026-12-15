@@ -4,9 +4,9 @@
 
 Obsidian 插件。域 = `src/<域>/`，`core` 是共享层。中文输出。
 
-## 动手之前：先读，再说，等回话
+## 开发流程
 
-先分清轻重：只动文档 / 注释 / 文案 / 错别字 / 排版格式，或用户已把改法说死、照做即可且只碰一个文件、不改行为、无取舍的小修，直接做。其余情况先勘察代码，不要直接改，统一按 `D:\Obsidian\skills\_shared\first-say-then-do.md` 的格式输出：怎么理解、怎么做各一段话；忽略的 / 增强和优化的 / 不确认的三组统一从 1 编号的列表（忽略项标「推荐」也只是建议，必须用户明确报序号才生效，不报则照做）；倒数第二步跑真机（跑法与证据见 `obsidian-visual-test`）；最后一步不合并主分支（worktree 里改、只部署测试库）。等用户确认后再动手。
+一律按 skill `bz-dev-workflow`。本文件只写本仓硬约束与差异。
 
 ## 硬约束（看见就是错）
 
@@ -32,18 +32,13 @@ Obsidian 插件。域 = `src/<域>/`，`core` 是共享层。中文输出。
 - **步骤器（自动播，肉眼看）**：往 `<插件目录>/storage/debug-flow.json` 写 `{"flow":"<流程 id>","auto":true}`，插件启动后自动把 `core/dev-flows` 里那条流程一步步播到底，每步停一会儿——作用是**替人点、替人滚**，人盯着屏幕判断流程对不对（不做自动断言、不写报告）。现成范例 `changelog-note`。跑完删文件，否则每次启动都会重播。
 - 门禁口径不变：改完在 worktree 跑 `node scripts/test-affected.mjs --since master`；测试库只管「人眼看效果」，不算验证。
 
-## 改完代码的固定顺序：门禁 → 自审 → 自修 → 真机
+## 门禁与真机
 
-**代码改完、门禁绿，不算完成**。每次改完（功能、修 bug、反馈闭环都算）固定再走三步，走完才许停在「等合并指令」：
-
-1. **自审**：用 `code-review` skill 过一遍本次改动，固定点用分叉点（通常是 `master`），命令口径 `git diff master...HEAD`。两面都看：**Standards**（本文件「硬约束」+ 域文件头注释 + 社区目录那三条）与 **Spec**（这次要解决的那件事）。issue 出处走 `docs/agents/issue-tracker.md`；拿不到就退回对话与提交信息，**不许因为没有 issue 就跳过自审**。
-2. **自修**：查出来的问题**当场改掉**，不挑号、不把清单丢给用户选。改完**重跑门禁**（`node scripts/test-affected.mjs --since master`，改了代码就重跑）。误判的核实后保留，提交信息里写一句为什么保留。
-3. **真机**：按 skill `obsidian-visual-test` 的 `references/scenarios.md`「改完代码后的常规真机」起独立实例，`--plugin "D:/ob/bz/.obsidian/plugins/bz"`（日常构建的产物就在测试库那处），**重建产物后先 `reload`**，改动路径从头走到尾、桌面 + 移动各一套过程截图、逐张打开看。
-
-- 「提交」节里的合入流程也写了自审 + diff 审查——那是**合并前的复核**，本条是**每次改完的常规动作**，两处用同一个 skill、同一套判据，别只做其中一次。
-- **测试库不算验证**：`D:/ob/bz` 那套步骤器（`debug-flow.json`）只是替人点、替人滚，人眼看流程对不对；要算「验过」得走上面第 3 步的独立实例 + 逐张截图。
-- 三段任一段没结论就说「没过」，不要用「应该没问题」代替。
-- **例外只有一条**：发版前的「上一个 tag → 当前代码」版本区间真机走 `bz-release` 的 A2（报告 `docs/verify-release-v<版本>.md`），不重复跑常规真机；自审那一步照旧。
+- 门禁：`node scripts/test-affected.mjs --since master` + `node node_modules/typescript/bin/tsc --noEmit`；测试库 `debug-flow.json` 只替人点，不算验证。
+- 自审：`code-review` 两轴，`git diff master...HEAD`；Spec 出处走 `docs/agents/issue-tracker.md`，拿不到就退回对话与提交信息。
+- 自修：查出的问题当场改，重跑门禁；不把清单丢给用户挑。
+- 真机：`obsidian-visual-test`，`--plugin "D:/ob/bz/.obsidian/plugins/bz"`，重建后先 `reload`，桌面 + 移动各一套过程截图。
+- 发版前的版本区间真机走 `bz-release` A2（`docs/verify-release-v<版本>.md`），不重复跑常规真机。
 
 ## 提交
 
@@ -79,7 +74,7 @@ Obsidian 插件。域 = `src/<域>/`，`core` 是共享层。中文输出。
 | 分发仓库怎么重建（已退役，仅手动） | `scripts/push-assets.mjs`（保留份数 / 压平阈值）· ADR-0269 |
 | 资源地址、通道顺序 | `src/core/remote-base.ts`（唯一事实源；别在别处再写一份 slug 或域名）· ADR-0269 |
 | 支持者名单（加人 / 改名 / 删除） | `docs/patrons.json`（唯一源，格式见 `docs/patrons.md`）· `node scripts/patron-add.mjs` · skill `bz-reward`。**不再改代码、不再发版**：两个插件都在运行期读它 |
-| 用户反馈（已停用，2026-12-13） | 更新日志已移除路线图 / 功能建议 / 问题反馈三个模块；不再写 bzr-data 的 feedback / roadmap，不再发 QQ 频道反馈帖。收到反馈按普通开发流程处理 |
-| 发版后反馈联动（已停用，2026-12-13） | 不挂来源角标、不回写频道帖；只按实际情况回复 / 关闭 GitHub issue。见 skill `bz-release` 第 5 节 |
+| 用户反馈 | 按 skill `bz-reader-feedback-roadmap`（2026-12-14 增强版）；作者本人不列审核清单、不回群，外部反馈先只读预审再出清单。更新日志不挂反馈模块与来源角标 |
+| 发版后反馈联动 | 按 `bz-release-topics` 在发版停点②汇总；GitHub issue 按实际情况回复 / 关闭 |
 
 本文与代码冲突时以代码为准，并顺手改这里。历史注释里的「铁律 N」是旧编号，按内容找，别按号找。
