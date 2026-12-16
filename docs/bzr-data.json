@@ -1479,6 +1479,194 @@
   ],
   "billChangelog": [
     {
+      "version": "1.3.0",
+      "date": "2026-12-16",
+      "added": [
+        {
+          "domain": {
+            "zh": "商户图标",
+            "en": "Merchant icons"
+          },
+          "text": {
+            "zh": "内置 198 个国内外商户图标，认得出的自动配图，认不出回落首字。",
+            "en": "198 built-in icons for domestic and overseas merchants: recognised ones are matched automatically, the rest fall back to the first character."
+          }
+        },
+        {
+          "domain": {
+            "zh": "付款方式",
+            "en": "Payment methods"
+          },
+          "text": {
+            "zh": "设置页统一管理付款方式，记一笔、详情与批量修改都能选。",
+            "en": "Payment methods are managed in one place in Settings and selectable when adding an entry, in details and in bulk edits."
+          }
+        },
+        {
+          "domain": {
+            "zh": "分析页方案卡",
+            "en": "Advice cards"
+          },
+          "text": {
+            "zh": "AI 复盘给出可优化空间清单、优先级卡与 4 周后的复盘条。",
+            "en": "The AI recap now lists what can be improved, with a priority card and a check-in bar for four weeks later."
+          }
+        }
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "分析页图表",
+            "en": "Insight charts"
+          },
+          "text": {
+            "zh": "分类改环形、收支改横条、月度改竖柱，图例带金额和占比。",
+            "en": "Insight charts move to a category donut, flow bars and monthly columns, with amounts and shares in the legends."
+          }
+        },
+        {
+          "domain": {
+            "zh": "固定支出",
+            "en": "Recurring costs"
+          },
+          "text": {
+            "zh": "自动续费改气泡，月化合计置顶，过期项用虚线且不计入。",
+            "en": "Subscriptions become bubbles with the monthly total on top; expired ones are dashed and left out of the total."
+          }
+        },
+        {
+          "domain": {
+            "zh": "商户集中度",
+            "en": "Merchant concentration"
+          },
+          "text": {
+            "zh": "改逐商户点阵，前 10% 染色，最大一家加光晕。",
+            "en": "Concentration now shows one dot per merchant: the top 10% are coloured and the largest gets a halo."
+          }
+        },
+        {
+          "domain": {
+            "zh": "商户深潜",
+            "en": "Merchant deep dive"
+          },
+          "text": {
+            "zh": "点表格任一行切换聚焦卡，窄屏长商户名省略号截断。",
+            "en": "Tap any row to switch the focus card; long merchant names truncate on narrow screens."
+          }
+        },
+        {
+          "domain": {
+            "zh": "分类漂移",
+            "en": "Category drift"
+          },
+          "text": {
+            "zh": "改多线折线，新增分类用虚线，图例带涨跌。",
+            "en": "Category drift becomes a multi-line chart with dashed lines for new categories and gains in the legend."
+          }
+        },
+        {
+          "domain": {
+            "zh": "月底预测",
+            "en": "Month-end forecast"
+          },
+          "text": {
+            "zh": "多一张折线，已走实线与外推虚线分开画。",
+            "en": "The forecast adds a line chart, drawing actual spending solid and the projection dashed."
+          }
+        },
+        {
+          "domain": {
+            "zh": "报销账龄",
+            "en": "Reimbursement age"
+          },
+          "text": {
+            "zh": "每档显示笔数。",
+            "en": "Each reimbursement age bucket now shows its transaction count."
+          }
+        },
+        {
+          "domain": {
+            "zh": "AI 复盘",
+            "en": "AI recap"
+          },
+          "text": {
+            "zh": "四段长答配四张图，分类环形中心显示净支出与笔数。",
+            "en": "The AI recap gives a four-part answer with four charts, and the category donut shows net spending and count at its centre."
+          }
+        },
+        {
+          "domain": {
+            "zh": "重复导入",
+            "en": "Duplicate imports"
+          },
+          "text": {
+            "zh": "直接说清本次已入库多少笔，不再只弹一句提示。",
+            "en": "Duplicate imports now state how many rows were already stored instead of showing a vague notice."
+          }
+        },
+        {
+          "domain": {
+            "zh": "提交入库",
+            "en": "Commit progress"
+          },
+          "text": {
+            "zh": "显示实时进度。",
+            "en": "Committing to the ledger now shows live progress."
+          }
+        },
+        {
+          "domain": {
+            "zh": "分析页手机端",
+            "en": "Insight on mobile"
+          },
+          "text": {
+            "zh": "工具栏按行换行不裁按钮，起止区间独占一行。",
+            "en": "On phones the insight toolbar wraps without clipping buttons, and the date range gets a full line."
+          }
+        },
+        {
+          "domain": {
+            "zh": "审核页",
+            "en": "Review page"
+          },
+          "text": {
+            "zh": "顶部与底部汇总条留白收紧，已改分类只在审核页提醒。",
+            "en": "Top and bottom summary bars are tighter, and changed categories are flagged only in review."
+          }
+        },
+        {
+          "domain": {
+            "zh": "组合支付",
+            "en": "Combined payments"
+          },
+          "text": {
+            "zh": "「花呗&红包」标「金额未拆」，详情与审核统一显示。",
+            "en": "Combined payments such as Huabei plus red packets are marked “amount not split” in details and review."
+          }
+        },
+        {
+          "domain": {
+            "zh": "退款配对",
+            "en": "Refund matching"
+          },
+          "text": {
+            "zh": "按商家订单号强配，跨月也能冲销原支出。",
+            "en": "Refunds match by merchant order number, so cross-month refunds still offset the original expense."
+          }
+        },
+        {
+          "domain": {
+            "zh": "概括页",
+            "en": "Home overview"
+          },
+          "text": {
+            "zh": "头部更干净，列表改分类徽章。",
+            "en": "The home header is cleaner and list rows now use category badges."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.2.2",
       "date": "2026-12-14",
       "added": [
@@ -1899,6 +2087,7 @@
         }
       ]
     }
+
   ],
   "roadmap": [
     {
