@@ -56,6 +56,7 @@ import type { BelongingsDatabase, BelongingsItem } from './types';
 import { aiSuggestCategory } from './ai';
 import { loadCategoryTable } from '../core/category-table';
 import { buildCatSuggest } from './catalog-suggest';
+import { openIconPicker } from './icon-picker';
 import {
   motionBeforePaint, motionRendered, motionCellFlow, motionCellStamp, motionCellStrike,
   motionDetailIn, motionDropOpen, motionFormIn, motionPanelIn, motionPanelOut,
@@ -1053,12 +1054,20 @@ export function openForm(it: BelongingsItem | null): void {
   const catInput = mask.querySelector('#bm-cat') as HTMLInputElement;
   let formIcon: string | null = it?.icon || null;
   const iconChip = mask.querySelector('#bm-icon') as HTMLElement;
+  // 未设图标时的占位图标（中性、可点；不落进条目）——钮常驻，点开图标选择面板手动更换
+  const PLACEHOLDER_ICON = 'image-plus';
   const drawIconChip = () => {
     iconChip.replaceChildren();
-    iconChip.hidden = !formIcon;
-    if (formIcon) iconChip.appendChild(uiIconSpan(formIcon));
+    iconChip.appendChild(uiIconSpan(formIcon || PLACEHOLDER_ICON));
+    iconChip.classList.toggle('is-empty', !formIcon);
   };
   drawIconChip();
+  iconChip.addEventListener('click', () => {
+    openIconPicker({
+      current: formIcon,
+      onPick: (name) => { formIcon = name; drawIconChip(); },
+    });
+  });
   const historyIconOf = (cat: string): string => (M.db?.categoryIcons?.[cat] as string) || '';
   let catSrc = buildCatSuggest(M.db?.categories ?? [], historyIconOf, null);
   void loadCategoryTable(getApp())

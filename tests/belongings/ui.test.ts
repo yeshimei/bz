@@ -24,7 +24,7 @@ import { closeItemMenu } from '../../src/core/item-actions';
 import { onDomainEvent } from '../../src/core/domain-bus';
 import { resetAIProviderCache, setAISettingsProvider } from '../../src/core/ai';
 import { MockVault } from '../mock-vault';
-import { resetObsidianMocks, hasNotice, clearNotices, Platform } from '../mock-obsidian-entry';
+import { resetObsidianMocks, hasNotice, clearNotices, Platform, getIconIds } from '../mock-obsidian-entry';
 
 /** 假钟推进（文件级 beforeEach 已装假钟）：等一拍 / 等防抖 / 等滚动动画一律走它——真实等待归零 */
 const tick = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
@@ -132,6 +132,12 @@ const formTitle = () => formMask().querySelector('.bz-bel-form-title')!.textCont
 function openAddForm(overlayEl: HTMLElement) {
   (overlayEl.querySelector('.bz-bel-toolrow [data-bel-add]') as HTMLElement).click();
 }
+
+/** 表单分类行常驻图标钮（问题清单 1216：点开图标选择面板） */
+const iconChip = () => formMask().querySelector('#bm-icon') as HTMLButtonElement;
+const picker = () => document.querySelector('.bz-bel-iconpicker') as HTMLElement | null;
+const pickerItems = () => [...document.querySelectorAll('.bz-bel-iconpicker-item')] as HTMLElement[];
+const pickerSearch = () => picker()!.querySelector('.bz-search input') as HTMLInputElement;
 
 /** 每用例前戏（清 DOM/通知/浮层/mock 计数） */
 function setupDom() {
@@ -1632,6 +1638,73 @@ describe('归物本表单（记一笔 / 编辑）', () => {
     expect(saved.items.item_1.name).toBe('本地改名');
     expect(saved.items.item_1.created_date).toBe('2024-06-01T10:00:00.000Z'); // 当前库对象字段保留（非新建）
     expect(events).toEqual([{ kind: 'edit', title: '本地改名', changes: ['改了名称'] }]);
+  });
+
+  it('图标选择面板：新记表单常驻占位钮 → 搜索过滤 → 点选更换 → 保存落盘 → 重开回填', async () => {
+    await open(vault);
+    openAddForm(panel()!);
+    // 常驻钮：未设图标显占位图标，is-empty 弱化
+    expect(iconChip().type).toBe('button');
+    expect(iconChip().classList.contains('is-empty')).toBe(true);
+    expect(iconChip().querySelector('[data-icon]')!.getAttribute('data-icon')).toBe('image-plus');
+
+    getIconIds.mockReturnValue(['lucide-smartphone', 'laptop', 'battery-charging', 'sofa', 'watch']);
+    iconChip().click();
+    expect(picker()).not.toBeNull();
+    expect(pickerItems().map((b) => b.dataset.icon)).toEqual(['smartphone', 'laptop', 'battery-charging', 'sofa', 'watch']);
+    expect(pickerItems().some((b) => b.classList.contains('is-on'))).toBe(false);
+
+    // 搜索过滤
+    pickerSearch().value = 'phone';
+    pickerSearch().dispatchEvent(new Event('input', { bubbles: true }));
+    expect(pickerItems().map((b) => b.dataset.icon)).toEqual(['smartphone']);
+
+    // 点选：面板关，钮换上所选图标，脱离空态
+    pickerItems()[0].click();
+    expect(picker()).toBeNull();
+    expect(iconChip().classList.contains('is-empty')).toBe(false);
+    expect(iconChip().querySelector('[data-icon]')!.getAttribute('data-icon')).toBe('smartphone');
+
+    // 保存落盘
+    nameInp().value = '新物品';
+    catInp().value = '数码';
+    priceInp().value = '100';
+    saveBtn().click();
+    await flush();
+    const saved = Object.values(JSON.parse(vault.files.get(DATA_PATH)!).items) as any[];
+    expect(saved[0].icon).toBe('smartphone');
+
+    // 重开表单回填所选图标
+    rightClick(cells()[0]);
+    clickAction('编辑');
+    await flush();
+    expect(iconChip().querySelector('[data-icon]')!.getAttribute('data-icon')).toBe('smartphone');
+  });
+
+  it('图标选择面板：编辑条目当前图标高亮；ESC / 点遮罩只关面板，不改图标', async () => {
+    seed(vault, { item_1: makeItem({ id: 'item_1', icon: 'sofa' }) });
+    await open(vault);
+    rightClick(cells()[0]);
+    clickAction('编辑');
+    await flush();
+    expect(iconChip().querySelector('[data-icon]')!.getAttribute('data-icon')).toBe('sofa');
+
+    getIconIds.mockReturnValue(['lucide-smartphone', 'sofa', 'watch']);
+    iconChip().click();
+    expect(pickerItems().find((b) => b.dataset.icon === 'sofa')!.classList.contains('is-on')).toBe(true);
+
+    // ESC 关面板：图标不变，表单仍在
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(picker()).toBeNull();
+    expect(document.querySelector('.bz-overlay-popup.bz-bel-form')).not.toBeNull();
+    expect(iconChip().querySelector('[data-icon]')!.getAttribute('data-icon')).toBe('sofa');
+
+    // 点遮罩关面板：同样不改图标
+    iconChip().click();
+    expect(picker()).not.toBeNull();
+    (picker()!.closest('.bz-overlay-mask') as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(picker()).toBeNull();
+    expect(iconChip().querySelector('[data-icon]')!.getAttribute('data-icon')).toBe('sofa');
   });
 });
 
