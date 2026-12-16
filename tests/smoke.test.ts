@@ -39,6 +39,7 @@ function makeMockApp() {
       getActiveViewOfType: () => null,
       activeEditor: null,
       on: () => ({ ref: 'ref' }),
+      offref: () => {},
     },
     commands: {
       addCommand: (c: any) => {
@@ -50,7 +51,7 @@ function makeMockApp() {
       listCommands: () => [],
       executeCommandById: () => {},
     },
-    metadataCache: { getFileCache: () => null, getBacklinksForFile: () => null, on: () => ({ ref: 'ref' }) },
+    metadataCache: { getFileCache: () => null, getBacklinksForFile: () => null, on: () => ({ ref: 'ref' }), offref: () => {} },
     fileManager: { processFrontMatter: () => Promise.resolve() },
   };
 }
