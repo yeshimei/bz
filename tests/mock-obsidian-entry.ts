@@ -408,6 +408,9 @@ export const getIcon = vi.fn((name: string) =>
   name && /^[\x20-\x7E]+$/.test(name) ? {} : undefined
 );
 
+/** getIconIds mock：运行期已注册内置图标名表（图标选择面板列表来源）；缺省空表，用例按需注入 */
+export const getIconIds = vi.fn((): string[] => []);
+
 export const requestUrl = vi.fn(async (opts: any) => ({
   status: 200,
   text: '',
@@ -433,6 +436,7 @@ export const obsidianMock = {
   requestUrl,
   setIcon,
   getIcon,
+  getIconIds,
   Platform,
 };
 
@@ -441,6 +445,7 @@ export function resetObsidianMocks() {
   mockMarkdownRenderer.render.mockClear();
   setIcon.mockClear();
   getIcon.mockClear();
+  getIconIds.mockClear();
   // 自绘通知（ticket 25）：清存活/去重记录，防 dedupeKey 窗口跨测试残留
   __resetNoticeForTests();
 }
