@@ -2,6 +2,7 @@
   "version": 1,
   "updatedAt": "2026-12-17",
   "patrons": [
+    { "name": "匿名", "amount": "patron", "date": "2026-12-17" },
     { "name": "REGEDIT", "amount": "patron", "date": "2026-12-17", "customName": "Regedit_D" },
     { "name": "陈先生", "amount": "patron", "date": "2026-12-14" },
     { "name": "Minatsu", "amount": "patron", "date": "2026-12-13" },
