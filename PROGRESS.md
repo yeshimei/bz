@@ -2,6 +2,19 @@
 
 > 进度同步总表（AGENTS.md）。每票一节，状态：计划中 → 进行中 → 门禁 → 已交付。
 
+## Issue 576 — 自动更新只更新已安装的配套插件（卸载后不装回）
+
+**状态：进行中**（2026-12-17，worktree `bz-update-installed-only`，分支 `fix/update-installed-only`；来自 QQ 交流群反馈，只部署测试库）
+
+- [x] 契约页 `.scratch/update-installed-only/spec.md`
+- [x] 测试（红）：未装/半装跳过、force 不装回、整趟不装回、未装不查最新版、全未装时「全部更新」禁用、全部更新只更已装
+- [x] 实现：`autoUpdatePlugin` 健康安装检查；设置面板 `healthy` 过滤刷新/全部更新；注释同步
+- [x] 文档：ADR-0306、issue 576、`CONTEXT.md`
+- [ ] 门禁：`test-affected --since master` + `tsc --noEmit`
+- [ ] 自审：`code-review` 两轴 + `git diff master...HEAD`
+- [ ] 真机：桌面 + 移动（未装不查最新版、卸载后不装回、已装照常更新、手动安装可用）
+- [ ] 外部反馈闭环：合并 master、写 `bzr-data.json`、推 JSON、QQ 频道反馈看板跟踪帖、QQ 群回复 @睡觉时不困
+
 ## Issue 574 — 首页「读书」入口：指向 bz reader，副题与书库同口径
 
 **状态：进行中**（2026-12-01，复用 issue 573 的外部入口机制；只部署测试库）

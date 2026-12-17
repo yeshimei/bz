@@ -3,7 +3,7 @@
  *
  * 2026-11-05 用户要求：在「外部工具」上面加一组「插件」，组首「全部更新」，
  * 每个配套插件一行显示版本号，右侧两个按钮 —— GitHub（跳仓库）+ 安装/更新。
- * 「自动更新」开着时，启动链会顺带把它们更到最新（core/update-pass 整趟，24 小时缓存）；
+ * 「自动更新」开着时，启动链会顺带把已安装的配套插件更到最新（core/update-pass 整趟，24 小时缓存）；
  * 面板打开时先用缓存里的最新版，缓存过期才现查；用户点「更新」永远现查现装。
  *
  * 2026-11-22 用户要求把 bz review 也纳进来：一组里的插件（reader → review），
@@ -68,10 +68,12 @@ export interface PluginEntry {
 /** 一行的全部运行期状态（每插件一份） */
 interface EntryState {
   spec: PluginSpec;
-  /** 已确认的最新版（查询失败/未完成 → null） */
+  /** 已确认的最新版（查询失败/未完成/未安装 → null） */
   latest: string | null;
   checked: boolean;
   failed: boolean;
+  /** 本机是否已安装且健康（未安装/半装不算；只更新已安装的插件） */
+  healthy: boolean;
   /** 构建期建一次；syncRows 就地改写，下次重渲即新值 */
   row: InfoRow | null;
 }
@@ -92,7 +94,7 @@ let busy = false;
 function entryOf(spec: PluginSpec): EntryState {
   let entry = stateOf.get(spec.id);
   if (!entry) {
-    entry = { spec, latest: null, checked: false, failed: false, row: null };
+    entry = { spec, latest: null, checked: false, failed: false, healthy: false, row: null };
     stateOf.set(spec.id, entry);
   }
   return entry;
@@ -169,19 +171,21 @@ function buildInfoRow(entry: EntryState, state: PluginInstallState): InfoRow {
 }
 
 /**
- * 组首「全部更新」：只要还有插件可能要做点什么就可点。
- * 最新版还没查回来的插件按「可点」算（点下去现查），与行内按钮同一口径。
+ * 组首「全部更新」：只把已安装的插件更新到最新版。
+ * 已安装且还没查完/查失败 → 按「可点」算（点下去现查）；已安装且有新版按钮露出 → 可点；
+ * 未安装 / 半装的插件不算待办（它们只在各自行保留「安装」入口）。
  */
 function buildAllRow(): BtnRow {
   const work = COMPANION_SPECS.some((spec) => {
     const entry = entryOf(spec);
+    if (!entry.healthy) return false;
     if (!entry.checked || entry.failed) return true;
     return entry.row?.actions?.[1]?.hidden === false;
   });
   return {
     type: 'button',
     name: '全部更新',
-    desc: `把插件更新到最新版（上次自动检查：${autoUpdateAgoText()}）`,
+    desc: `把已安装的插件更新到最新版（上次自动检查：${autoUpdateAgoText()}）`,
     buttonText: '全部更新',
     disabled: !work,
     onClick: (ctx) => void runUpdateAll(ctx),
@@ -198,13 +202,15 @@ export async function pluginResourcesGroup(): Promise<GroupDecl> {
   for (const spec of COMPANION_SPECS) {
     const entry = entryOf(spec);
     const state = await readPluginInstall(app, spec);
+    entry.healthy = isPluginHealthy(state);
     rows.push(buildInfoRow(entry, state));
   }
   currentAllRow = buildAllRow();
 
   // 后台核对最新版（不阻塞面板）；失败静默，行里继续显示本机版本。
+  // 未安装/半装的插件不查最新版（不发网络请求），只在行里保留「安装」入口。
   // catch 兜住尾部的 syncRows：面板关掉/测试环境拆除后 getApp() 会抛，不能变成 unhandled rejection。
-  void refreshLatest().catch((e) => {
+  void refreshLatest(app).catch((e) => {
     console.warn('[bz] 插件组刷新失败（已静默）:', (e as Error)?.message || e);
   });
   // 缓存命中（刚刚查过）时把「收起 / 露出」同步到已渲染按钮上——
@@ -214,17 +220,27 @@ export async function pluginResourcesGroup(): Promise<GroupDecl> {
 }
 
 /**
- * 核对所有插件的最新版（打开面板 / 后台刷新共用）。
+ * 核对已安装插件的最新版（打开面板 / 后台刷新共用）。
  *
  * 2026-12-03 起先吃 24 小时本地缓存：缓存还新鲜就只补行状态，不联网；
  * 过期或没有记录才现查（查到后写回缓存，供下次打开面板直接用）。
+ * 未安装 / 半装的插件直接跳过（不读缓存、不联网），界面保持「未安装」+「安装」。
  * 「更新 / 全部更新」按钮不走这里——手动动作永远现查（updateOnce）。
  */
-async function refreshLatest(): Promise<void> {
+async function refreshLatest(app: unknown): Promise<void> {
   const token = ++latestToken;
   await Promise.all(
     COMPANION_SPECS.map(async (spec) => {
       const entry = entryOf(spec);
+      const state = await readPluginInstall(app, spec);
+      if (token !== latestToken) return;
+      entry.healthy = isPluginHealthy(state);
+      if (!entry.healthy) {
+        entry.latest = null;
+        entry.checked = true;
+        entry.failed = false;
+        return;
+      }
       const cached = cachedPluginLatest(spec.id);
       if (cached && isCachedLatestFresh(cached)) {
         entry.latest = cached.version;
@@ -262,6 +278,7 @@ async function syncRows(): Promise<void> {
   const app = getApp();
   for (const entry of stateOf.values()) {
     const state = await readPluginInstall(app, entry.spec);
+    entry.healthy = isPluginHealthy(state);
     if (entry.row) {
       entry.row.desc = pluginDescOf(state, confirmedLatest(entry));
       const act = entry.row.actions?.[1];
@@ -369,15 +386,21 @@ async function runUpdateRow(ctx: SettingsRowContext, spec: PluginSpec): Promise<
   if (updateBtn) updateBtn.style.display = actionVisible(entry, state) ? '' : 'none';
 }
 
-/** 组级「全部更新」：按 COMPANION_SPECS 顺序逐个跑（reader 在前，review 在后） */
+/**
+ * 组级「全部更新」：按 COMPANION_SPECS 顺序逐个跑（reader 在前，review 在后），
+ * 只处理当下仍安装且健康的插件；未安装 / 半装的直接跳过（不装回、不查最新版、不报失败）。
+ */
 async function runUpdateAll(ctx: SettingsRowContext): Promise<void> {
   if (busy) return;
   busy = true;
   const btn = ctx.rowEl.querySelector<HTMLButtonElement>('.bz-sp-btn') ?? undefined;
   setRowBtnState(btn, 'busy', '全部更新');
+  const app = getApp();
   try {
     for (const spec of COMPANION_SPECS) {
       try {
+        const state = await readPluginInstall(app, spec);
+        if (!isPluginHealthy(state)) continue;
         await updateOnce(spec);
       } catch (e) {
         notice(`${spec.name} 更新失败：${String((e as Error)?.message || e)}`, 'error');

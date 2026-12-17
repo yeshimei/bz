@@ -832,9 +832,14 @@ export async function ensurePluginFromLatest(
  *
  * 2026-12-03 起三端同口径：
  *  - 桌面端与移动端都动手（移动端写插件目录本来就走 adapter，只是没有 Node 的原子写）；
- *  - 没装也装（用户拍板「缺装就装」）——首页灰化入口仍保留，装不上时还能点它重试；
  *  - 24 小时节流不在这里，在编排层（core/update-pass）：这里只负责「查一次、按需更」，
  *    手动入口调进来永远现查。
+ *
+ * 2026-12-17 起（QQ 反馈，作者定）：**只自动更新当下已安装且健康的插件**。
+ *  - 未安装 / 卸载后 → 直接跳过，连最新版都不查（不发请求），也不计失败；
+ *  - 半装 / 损坏（broken）不算已安装 → 同样跳过，留给用户手动点「安装」修复；
+ *  - 单个「安装」按钮、首页入口、引导/环境自检仍走 ensurePluginFromLatest / installPlugin，
+ *    手动安装能力不受影响；卸载后不记历史，手动装回就自然恢复自动更新。
  *
  * 已是最新 → 返回 false，不白下一次 0.8 MB。
  */
@@ -844,6 +849,8 @@ export async function autoUpdatePlugin(
   opts: { force?: boolean } = {},
 ): Promise<boolean> {
   if (!opts.force && tryGetSettings()?.autoUpdate !== true) return false;
+  const state = await readPluginInstall(app, spec);
+  if (!isPluginHealthy(state)) return false;
   const r = await ensurePluginFromLatest(app, spec);
   return !r.alreadyLatest;
 }
@@ -865,10 +872,11 @@ export interface CompanionUpdateResult {
 }
 
 /**
- * 一组配套插件依次自动更新（按 COMPANION_SPECS 顺序：reader → review → bill）。
+ * 一组配套插件依次自动更新（按 COMPANION_SPECS 顺序：reader → review → bill → bz home）。
  *
- * 串行而不是并发：三个插件各要下 ~0.7 MB，并发在慢网下互相拖慢；
- * 顺序也保证「reader 先就位，review 再装」。单个失败不阻断后面的，
+ * 串行而不是并发：各插件都要下 ~0.7 MB，并发在慢网下互相拖慢；
+ * 顺序也保证「reader 先就位，review 再装」。只处理当下已安装且健康的插件：
+ * 未安装/卸载掉的直接跳过（不查最新版、不写盘、不计失败）；单个失败不阻断后面的，
  * 返回真正更新了的 id 与失败清单——编排层只有「零失败」才盖 24 小时时间戳。
  */
 export async function autoUpdateCompanionPlugins(

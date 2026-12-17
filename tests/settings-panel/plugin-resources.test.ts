@@ -360,6 +360,50 @@ describe('点「安装」真的装', () => {
   });
 });
 
+describe('只更新已安装的插件（2026-12-17）', () => {
+  it('没有任何已安装插件 → 「全部更新」禁用（未安装的不算待更新）', async () => {
+    const vault = new MockVault();
+    setApp({ vault, workspace: {} } as any);
+    routeBoth(MANIFEST);
+    const { el } = await renderGroup();
+    await vi.waitFor(() => expect(rowBtns(el, 0)[0].disabled).toBe(true));
+  });
+
+  it('未安装的插件不查最新版：只给已安装的插件发请求', async () => {
+    newVault(); // review / bill 已装；reader / bz home 未装
+    route([
+      ['/bz-review/releases/latest/download/manifest.json', REVIEW_MANIFEST],
+      ['/bz-bill/releases/latest/download/manifest.json', BILL_MANIFEST],
+    ]);
+    await renderGroup();
+    await tick(60);
+    const urls = vi.mocked(requestUrl).mock.calls.map(([arg]) => String((arg as { url?: string }).url || ''));
+    expect(urls.some((u) => u.includes('bz-review'))).toBe(true);
+    expect(urls.some((u) => u.includes('bz-reader'))).toBe(false);
+    expect(urls.some((u) => u.includes('bz-home'))).toBe(false);
+  });
+
+  it('「全部更新」只更新已安装的插件，不装回卸载掉的', async () => {
+    const vault = newVault();
+    vault.files.set(`${PLUGIN_DIR}/manifest.json`, JSON.stringify({ id: 'bz-reader', version: '0.2.0' }));
+    const newer = JSON.stringify({ id: 'bz-reader', name: 'bz Reader', version: '0.2.1' });
+    routeBoth(newer, [
+      ['/bz-reader/releases/latest/download/main.js', MAIN_JS],
+      ['/bz-reader/releases/latest/download/styles.css', STYLES],
+    ]);
+    const { el } = await renderGroup();
+    await vi.waitFor(() => expect(rowDesc(el, 1)).toBe('已安装 0.2.0 · 新版 0.2.1'));
+    vi.mocked(requestUrl).mockClear();
+    rowBtns(el, 0)[0].click();
+    await vi.waitFor(() => expect(vault.files.get(`${PLUGIN_DIR}/main.js`)).toBe(MAIN_JS));
+    await vi.waitFor(() => expect(rowDesc(el, 1)).toBe('已安装 0.2.1'));
+    const urls = vi.mocked(requestUrl).mock.calls.map(([arg]) => String((arg as { url?: string }).url || ''));
+    expect(urls.some((u) => u.includes('bz-home'))).toBe(false);
+    expect(vault.files.has(`${BZ_HOME_DIR}/main.js`)).toBe(false);
+    expect(vault.files.has(`${BZ_HOME_DIR}/manifest.json`)).toBe(false);
+  });
+});
+
 describe('pluginDescOf', () => {
   const base = {
     id: 'bz-reader',

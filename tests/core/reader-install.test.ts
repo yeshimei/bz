@@ -10,6 +10,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Platform, requestUrl } from 'obsidian';
 import { MockVault } from '../mock-vault';
 import {
+  autoUpdateCompanionPlugins,
   autoUpdatePlugin,
   autoUpdateReaderPlugin,
   BILL_SPEC,
@@ -415,30 +416,35 @@ describe('autoUpdateReaderPlugin：跟 bz 的自动更新开关走', () => {
 });
 
 /**
- * 2026-12-03 用户拍板：三个配套插件都「缺装就装」，桌面端与移动端同口径。
- * 首页灰化入口仍保留（装失败 / 用户手动删掉时还能点它重试），但不再靠
- * 「启动链不装」来制造那条灰路。
+ * 2026-12-17（QQ 反馈，作者定）：自动更新只更新已安装的插件；卸载后不再装回，
+ * 也不再为它请求最新版。半装/损坏不算已安装（留给用户手动点安装修复）；桌面与移动同一口径。
  */
 describe.each([
   { spec: READER_SPEC, dir: PLUGIN_DIR, version: '0.2.0', next: '0.2.1', repo: 'bz-reader' },
   { spec: REVIEW_SPEC, dir: '.obsidian/plugins/bz-review', version: '1.0.3', next: '1.0.4', repo: 'bz-review' },
   { spec: BILL_SPEC, dir: '.obsidian/plugins/bz-bill', version: '1.0.0', next: '1.0.1', repo: 'bz-bill' },
-])('$spec.name：缺装也自动装（2026-12-03）', ({ spec, dir, version, next, repo }) => {
+  { spec: BZ_HOME_SPEC, dir: '.obsidian/plugins/bz-home', version: '0.1.0', next: '0.1.1', repo: 'bz-home' },
+])('$spec.name：只自动更新已安装的插件（2026-12-17）', ({ spec, dir, version, next, repo }) => {
   const releaseManifest = (v: string) =>
     JSON.stringify({ id: spec.id, name: spec.name, version: v, minAppVersion: '1.8.7' });
 
-  it('开关开着 + 没装 → true，三件套落盘并启用', async () => {
+  it('开关开着 + 没装 → false，一个请求都不发、三件套不落盘', async () => {
     setSettingsProvider(() => ({ autoUpdate: true }) as any);
     const vault = new MockVault();
     const { app, enabled } = appOf(vault);
-    route([
-      ['/releases/latest/download/manifest.json', releaseManifest(version)],
-      [`github.com/yeshimei/${repo}/releases/latest/download/main.js`, MAIN_JS],
-      [`github.com/yeshimei/${repo}/releases/latest/download/styles.css`, STYLES],
-    ]);
-    await expect(autoUpdatePlugin(app, spec)).resolves.toBe(true);
-    expect(vault.files.get(`${dir}/main.js`)).toBe(MAIN_JS);
-    expect(enabled.has(spec.id)).toBe(true);
+    await expect(autoUpdatePlugin(app, spec)).resolves.toBe(false);
+    expect(requestUrl).not.toHaveBeenCalled();
+    expect(vault.files.get(`${dir}/main.js`)).toBeUndefined();
+    expect(enabled.has(spec.id)).toBe(false);
+  });
+
+  it('半装（目录在、manifest 读不出）→ false，一个请求都不发', async () => {
+    setSettingsProvider(() => ({ autoUpdate: true }) as any);
+    const vault = new MockVault();
+    vault.files.set(`${dir}/manifest.json`, '{broken');
+    const { app } = appOf(vault);
+    await expect(autoUpdatePlugin(app, spec)).resolves.toBe(false);
+    expect(requestUrl).not.toHaveBeenCalled();
   });
 
   it('装了就照常更（有新版 → true）', async () => {
@@ -466,21 +472,52 @@ describe.each([
   });
 });
 
-describe('移动端与桌面端同一口径（2026-12-03）', () => {
-  it('移动端缺装也照常装（不再跳过）', async () => {
+describe('autoUpdateCompanionPlugins：只动已安装的（2026-12-17）', () => {
+  it('混合状态 → 只更新已安装的那一个，没装的不请求、不记失败', async () => {
+    setSettingsProvider(() => ({ autoUpdate: true }) as any);
+    const vault = new MockVault();
+    vault.files.set(
+      '.obsidian/plugins/bz-review/manifest.json',
+      JSON.stringify({ id: 'bz-review', version: '1.0.3' }),
+    );
+    const { app } = appOf(vault);
+    route([
+      [
+        'bz-review/releases/latest/download/manifest.json',
+        JSON.stringify({ id: 'bz-review', name: 'bz review', version: '1.0.4' }),
+      ],
+      ['bz-review/releases/latest/download/main.js', MAIN_JS],
+      ['bz-review/releases/latest/download/styles.css', STYLES],
+    ]);
+    const r = await autoUpdateCompanionPlugins(app);
+    expect(r.updated).toEqual(['bz-review']);
+    expect(r.failed).toEqual([]);
+    expect(vault.files.get('.obsidian/plugins/bz-review/main.js')).toBe(MAIN_JS);
+    const urls = vi.mocked(requestUrl).mock.calls.map(([arg]) => String((arg as { url?: string }).url || ''));
+    expect(urls.length).toBeGreaterThan(0);
+    expect(urls.every((u) => u.includes('bz-review'))).toBe(true);
+  });
+
+  it('force（手动检查并更新）也不装回没装的插件', async () => {
+    setSettingsProvider(() => ({ autoUpdate: false }) as any);
+    const vault = new MockVault();
+    const { app } = appOf(vault);
+    await expect(autoUpdatePlugin(app, READER_SPEC, { force: true })).resolves.toBe(false);
+    expect(requestUrl).not.toHaveBeenCalled();
+  });
+});
+
+describe('移动端与桌面端同一口径（2026-12-17）', () => {
+  it('移动端没装同样跳过，不发请求', async () => {
     setSettingsProvider(() => ({ autoUpdate: true }) as any);
     const prev = Platform.isMobile;
     Platform.isMobile = true;
     try {
       const vault = new MockVault();
       const { app } = appOf(vault);
-      route([
-        ['/releases/latest/download/manifest.json', MANIFEST],
-        ['github.com/yeshimei/bz-reader/releases/latest/download/main.js', MAIN_JS],
-        ['github.com/yeshimei/bz-reader/releases/latest/download/styles.css', STYLES],
-      ]);
-      await expect(autoUpdatePlugin(app, READER_SPEC)).resolves.toBe(true);
-      expect(vault.files.get(`${PLUGIN_DIR}/main.js`)).toBe(MAIN_JS);
+      await expect(autoUpdatePlugin(app, READER_SPEC)).resolves.toBe(false);
+      expect(requestUrl).not.toHaveBeenCalled();
+      expect(vault.files.get(`${PLUGIN_DIR}/main.js`)).toBeUndefined();
     } finally {
       Platform.isMobile = prev;
     }

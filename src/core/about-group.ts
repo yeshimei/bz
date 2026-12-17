@@ -164,7 +164,7 @@ export async function runCheckAndUpdate(ctx?: SettingsRowContext): Promise<void>
   // 常驻 + 不确定态进度：至少让人看见「在跑」，而不是一个不动的按钮
   const h = notify('正在检查更新…', { type: 'progress', duration: 0, dedupeKey: 'bz-selfupdate-check' });
   try {
-    // 手动入口：force 绕过 24 小时缓存；本体现查现装，三个配套插件跟着同一趟走
+    // 手动入口：force 绕过 24 小时缓存；本体现查现装，已安装的配套插件跟着同一趟走（未装的不装回）
     const pass = await runUpdatePass(app, {
       force: true,
       applySelf: true,

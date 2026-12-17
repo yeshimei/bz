@@ -1,13 +1,18 @@
 /* ============================================================
  * bz · 自动更新整趟编排（core/update-pass.ts）——ADR-0305
  *
- * 一趟 = bz 本体自更新 + 三个配套插件（reader → review → bill）。
+ * 一趟 = bz 本体自更新 + 已安装的配套插件（reader → review → bill → bz home）。
  * 2026-12-03 用户拍板：
  *  - 启动时这趟最多 24 小时跑一次（本地缓存，core/update-cache）；
- *  - 「查」与「装」的条件不变：bz 本体发现新版就装，配套插件缺装就装、旧了就更新；
- *  - 手动入口（关于组「检查并更新」、设置「插件」组、首页点击安装）一律 force，
+ *  - bz 本体发现新版就装，配套插件旧了就更新；
+ *  - 手动入口（关于组「检查并更新」、设置「插件」组）一律 force，
  *    不受 24 小时缓存限制，成功后刷新时间戳；
  *  - 只有整趟零失败才盖时间戳——断网那一次不算，下次启动还能重试。
+ *
+ * 2026-12-17 修正（QQ 反馈，作者定）：配套插件自动更新**只更新当下已安装且健康的插件**。
+ * 用户卸载后不再自动装回、不查最新版、不发请求、不计失败；设置「全部更新」与关于页
+ * 「检查并更新」（force）同一口径。手动安装入口（单行「安装」、首页入口、引导/环境自检）
+ * 仍走 ensurePluginFromLatest / installPlugin，未装时照样能装。
  *
  * 为什么把「在线资源维护」放在本体检查之后、配套插件之前：
  * 皮肤包的版本区间校验吃 manifest.json 的版本号，本体刚覆写过它，资源链必须串在
@@ -19,7 +24,7 @@ import { autoUpdateCompanionPlugins, type CompanionUpdateResult } from './reader
 import { isAutoUpdateDue, markAutoUpdateChecked } from './update-cache';
 
 export interface UpdatePassOptions {
-  /** true = 手动入口：绕过 24 小时缓存，配套插件也不看 autoUpdate 开关 */
+  /** true = 手动入口：绕过 24 小时缓存，配套插件也不看 autoUpdate 开关（未安装的仍跳过） */
   force?: boolean;
   /** 本体发现新版时是否直接装；缺省跟随设置（面板手动入口传 true） */
   applySelf?: boolean;

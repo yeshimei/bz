@@ -167,9 +167,17 @@ describe('24 小时缓存（ADR-0305）', () => {
       vi.mocked(requestUrl).mock.calls.filter(([arg]) => String((arg as { url?: string }).url).includes('downloads-manifest')).length;
     expect(pointerCalls()).toBe(1);
 
-    // 手动再点一次：即使 24 小时内也要真查（配套插件会跟着 force 各查一次，这里只盯本体指针）
+    // 手动再点一次：即使 24 小时内也要真查（配套插件只更新已安装的，没装的不再发请求）
     const r = await runUpdatePass(app, { force: true });
     expect(r.skipped).toBe(false);
     expect(pointerCalls(), '本体又查了一次').toBe(2);
+  });
+
+  it('整趟与手动 force 都不把没装的配套插件装回来', async () => {
+    mockCurrentPointer();
+    const app = appWithPlugin();
+    const r = await runUpdatePass(app, { force: true });
+    expect(r.plugins).toEqual({ updated: [], failed: [] });
+    expect(r.ok, '没装的插件跳过，不算失败').toBe(true);
   });
 });
