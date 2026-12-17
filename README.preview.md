@@ -190,5 +190,5 @@ pnpm test       # 跑测试
 ---
 
 <p align="center">
-  <sub>MIT License · QQ 群 1130883117 · 用 Obsidian 打开你的第二大脑</sub>
+  <sub>GPL-3.0 · QQ 群 1130883117 · 用 Obsidian 打开你的第二大脑</sub>
 </p>

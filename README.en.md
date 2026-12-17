@@ -203,4 +203,4 @@ Donations appear in the thank-you list across all bz plugins (see Settings → G
 
 ## License
 
-[MIT](LICENSE)
+[GPL-3.0](LICENSE)
