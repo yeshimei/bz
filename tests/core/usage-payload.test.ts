@@ -40,6 +40,26 @@ describe('usage · 发送内容', () => {
     );
   });
 
+  it('companions 随日汇总带出；旧路径没带就不出现这个键（2026-12-17）', () => {
+    const withComp: UsageMeta = {
+      ...META,
+      companions: {
+        reader: {
+          state: 'active',
+          version: '1.9.0',
+          tier: 'paid',
+          minutes: 30,
+          daysSince: 0,
+          license: { id: 'BZR-0001', plan: 'lifetime', exp: 0, checkedAt: 1 },
+        },
+        bill: { state: 'none', version: '', tier: 'unknown' },
+      },
+    };
+    const payload = buildDailyPayload(withComp, [DAY]);
+    expect(payload.companions).toEqual(withComp.companions);
+    expect('companions' in buildDailyPayload(META, [DAY])).toBe(false);
+  });
+
   it('考古没结果时不发 since 这个键（不是发空串）', () => {
     const payload = buildDailyPayload(META, [DAY]);
     expect('since' in payload).toBe(false);
