@@ -328,7 +328,9 @@
 @keyframes bz-memo-ring-count { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 53.4; } }
 
 /* ---- 折叠区高度过渡：容器常驻、收起时 0 行高，展开把下面的内容整体推开 ---- */
-.bz-memo-donearea { display: grid; grid-template-rows: 1fr; overflow: hidden; }
+/* flex-shrink:0 必带：父级 .bz-memo-content 是纵向 flex 滚动容器，本块 overflow:hidden
+   的最小尺寸会被算成 0，未完成条目撑满时它会被压成 0 高、外层也撑不出滚动（2026-12-17 群反馈）。 */
+.bz-memo-donearea { display: grid; grid-template-rows: 1fr; overflow: hidden; flex-shrink: 0; }
 .bz-memo-donearea > div { overflow: hidden; min-height: 0; }
 /* 点开的这一次：从 0 行高长出来（收起态根本不渲染这个容器，所以只演展开这一段） */
 .bz-memo-donearea.bz-memo-areain { animation: bz-memo-area-open 240ms var(--bz-ease-out); }
