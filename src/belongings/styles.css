@@ -134,14 +134,16 @@
 /* 输入聚焦去轮廓（海报皮肤下浏览器/core 默认 focus ring 与纸面风格冲突） */
 .bz-bel-panel .bz-input:focus,
 .bz-bel-form .bz-input:focus,
-.bz-bel-detail .bz-input:focus { outline: none; box-shadow: none; }
+.bz-bel-detail .bz-input:focus,
+.bz-bel-iconpicker .bz-input:focus { outline: none; box-shadow: none; }
 
 /* 呈报#12-B2：表单/详情输入框焦点视觉替代——上方「去轮廓」未给替代致键盘焦点不可见。
    :focus-visible 仅键盘焦点出现（鼠标点击不弹环，兼顾纸面顾虑）；形态与全域焦点口径一致
    （core components.css .bz-btn 等先例），色取域强调色贴海报皮。须置于去轮廓规则之后
    （同特异性靠源序取胜，tests/belongings/bd-b2-focus-visible.test.ts 守卫） */
 .bz-bel-form .bz-input:focus-visible,
-.bz-bel-detail .bz-input:focus-visible { outline: 2px solid var(--bz-bel-accent); outline-offset: 1px; }
+.bz-bel-detail .bz-input:focus-visible,
+.bz-bel-iconpicker .bz-input:focus-visible { outline: 2px solid var(--bz-bel-accent); outline-offset: 1px; }
 
 /* ---- 筛选 chips（p20 .chip 逐字：方角墨框、on=墨底纸字、计数弱化；组件库 .bz-chip 皮） ---- */
 .bz-bel-chips { display: flex; flex-wrap: wrap; gap: var(--bz-space-sm); padding: var(--bz-space-md) 22px 0; flex-shrink: 0; }
@@ -652,11 +654,29 @@
 .bz-bel-aibtn { flex: none; }
 .bz-bel-aibtn.is-busy { opacity: 0.5; pointer-events: none; }
 
-/* ---- 图标选择面板（问题清单 1216）：搜索框 + 图标网格；皮随表单 token 组 ---- */
-.bz-bel-iconpicker-body { display: flex; flex-direction: column; gap: var(--bz-space-md); }
+/* ---- 图标选择面板（问题清单 1216）：搜索框 + 图标网格；皮随表单 token 组 ----
+   壳皮同源 .bz-overlay-popup.bz-bel-form（纸面 / 2px 墨框 / 方角 / 硬偏移阴影）；
+   标题档同源 .bz-bel-form-title；搜索行在纵向 flex 内取消组件库 flex:1 拉伸；
+   网格内部滚动（min-height: 0 + overflow-y: auto），底部不被弹窗级滚动裁掉。 */
+.bz-overlay-popup.bz-bel-iconpicker {
+  background: var(--bz-bel-paper); color: var(--bz-bel-ink);
+  border-radius: 0;
+  border: 2px solid var(--bz-bel-ink); box-shadow: 10px 10px 0 var(--bz-bel-shadow-strong);
+  width: 420px; max-width: calc(100vw - 32px);
+  padding: var(--bz-space-lg);
+}
+.bz-bel-iconpicker-body { display: flex; flex-direction: column; gap: var(--bz-space-md); flex: 1 1 auto; min-height: 0; }
+.bz-bel-iconpicker-title {
+  font-size: 22px; font-weight: 800; letter-spacing: -0.3px; color: var(--bz-text-1);
+  border-bottom: 4px solid var(--bz-bel-ink); padding-bottom: 10px;
+}
+/* 搜索行：组件库 .bz-search 为横向工具行设计（flex:1）；纵向面板内取消拉伸，
+   输入控件贴海报皮（墨框 / 透明底），口径同 .bz-bel-form .bz-input */
+.bz-bel-iconpicker-body .bz-search { flex: 0 0 auto; }
+.bz-bel-iconpicker .bz-input { border-color: var(--bz-bel-ink); background: transparent; }
 .bz-bel-iconpicker-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-  gap: var(--bz-space-sm); max-height: 48vh; overflow-y: auto;
+  gap: var(--bz-space-sm); flex: 1 1 auto; min-height: 0; overflow-y: auto;
 }
 .bz-bel-iconpicker-item {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -664,7 +684,7 @@
   background: none; color: var(--bz-bel-ink); cursor: pointer;
 }
 .bz-bel-iconpicker-item .bz-ic { width: 18px; height: 18px; }
-.bz-bel-iconpicker-name { font-size: 11px; line-height: 1.2; text-align: center; word-break: break-all; color: var(--bz-text-3); }
+.bz-bel-iconpicker-name { font-size: 11px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; color: var(--bz-text-3); }
 .bz-bel-iconpicker-item.is-on { border-color: var(--bz-bel-accent); background: var(--bz-brand-soft); }
 @media (hover: hover) {
 .bz-bel-iconpicker-item:hover { background: var(--bz-surface-hover); }

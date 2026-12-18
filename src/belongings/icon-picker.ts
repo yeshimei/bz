@@ -68,6 +68,11 @@ export function openIconPicker(opts: IconPickerOpts): void {
   const root = document.createElement('div');
   root.className = 'bz-bel-iconpicker-body';
 
+  const title = document.createElement('div');
+  title.className = 'bz-bel-iconpicker-title';
+  title.textContent = '选择图标';
+  root.appendChild(title);
+
   const search = uiSearch({
     placeholder: '搜索图标…',
     onInput: () => render(),
