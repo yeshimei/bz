@@ -45,6 +45,16 @@ describe('图标选择面板海报皮', () => {
     expect(search!).not.toContain('flex: 1');
   });
 
+  it('搜索框输入控件覆盖宿主 input[type=text] 默认样式：海报墨框、控件高度、8px 圆角与左右让位', () => {
+    const input = rule(/\.bz-bel-iconpicker-body \.bz-search input\.bz-input\s*\{[^}]*\}/);
+    expect(input, '存在高特异性的面板搜索输入框规则').not.toBeNull();
+    expect(input!).toContain('height: var(--bz-control-h)');
+    expect(input!).toContain('border: 1px solid var(--bz-bel-ink)');
+    expect(input!).toContain('border-radius: var(--bz-radius-sm)');
+    expect(input!).toContain('padding: 0 26px 0 30px');
+    expect(input!).toContain('background: transparent');
+  });
+
   it('图标名不再 break-all 硬断：改用 overflow-wrap: anywhere 在词/连字符边界换行', () => {
     const name = rule(/\.bz-bel-iconpicker-name\s*\{[^}]*\}/);
     expect(name, '存在 .bz-bel-iconpicker-name 规则').not.toBeNull();
