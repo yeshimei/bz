@@ -670,10 +670,19 @@
   font-size: 22px; font-weight: 800; letter-spacing: -0.3px; color: var(--bz-text-1);
   border-bottom: 4px solid var(--bz-bel-ink); padding-bottom: 10px;
 }
-/* 搜索行：组件库 .bz-search 为横向工具行设计（flex:1）；纵向面板内取消拉伸，
-   输入控件贴海报皮（墨框 / 透明底），口径同 .bz-bel-form .bz-input */
+/* 搜索行：组件库 .bz-search 为横向工具行设计（flex:1）；纵向面板内取消拉伸。
+   输入控件 uiInput 带 type="text"，宿主 app.css 的 input[type="text"] 规则（高 30px /
+   5px 圆角 / 灰描边 / 4px 内边距）比单类 .bz-input 特异性高——用三选择器 + 元素名
+   压过宿主，贴齐 .bz-bel-form .bz-input 的海报墨框口径（高度 / 8px 圆角 / 左右让位）。 */
 .bz-bel-iconpicker-body .bz-search { flex: 0 0 auto; }
-.bz-bel-iconpicker .bz-input { border-color: var(--bz-bel-ink); background: transparent; }
+.bz-bel-iconpicker-body .bz-search input.bz-input {
+  height: var(--bz-control-h);
+  padding: 0 26px 0 30px;
+  border: 1px solid var(--bz-bel-ink);
+  border-radius: var(--bz-radius-sm);
+  background: transparent;
+  font-size: var(--bz-font-label);
+}
 .bz-bel-iconpicker-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
   gap: var(--bz-space-sm); flex: 1 1 auto; min-height: 0; overflow-y: auto;
