@@ -136,6 +136,12 @@ const LOADING_SHOW_DELAY_MS = 120;
  * 再窄就不缩了，宁可整块换到下一页——一枚邮票大小的照片还不如让它下页好好摊开。
  */
 const MEDIA_FIT_MIN_RATIO = 0.6;
+/** 触屏长按便签的时长；照片轻点判定同用这条线（按到开菜单就不该再开灯箱） */
+const LONG_PRESS_MS = 500;
+/** 触屏轻点允许的手指位移：超过就按滑动/拖拽算，不触发照片灯箱 */
+const TOUCH_TAP_SLOP_PX = 12;
+/** 轻点照片后压掉浏览器补发兼容 click 的窗口（iOS 最迟约 300ms 补发） */
+const PHOTO_TAP_CLICK_GUARD_MS = 600;
 
 // ===== 纯函数（可单测）=====
 
@@ -553,6 +559,10 @@ export class DiaryAppController {
   private photoRefs: PhotoRef[] = [];
   private photoIndex = new Map<string, number>();
   private lbIdx = 0;
+  /** 触屏轻点照片的候选起点（touchstart 记、touchend 判） */
+  private photoTap: { x: number; y: number; lb: number; at: number } | null = null;
+  /** 上一次触屏轻点开灯箱的时刻：压掉浏览器随后补发的兼容 click */
+  private lastPhotoTapAt = 0;
   private flip: PageFlip | null = null;
   private menuEid: string | null = null;
   private bookRect: DOMRect | null = null;
@@ -1953,6 +1963,7 @@ export class DiaryAppController {
       }
       const ph = t.closest<HTMLElement>('.bz-diary-photo');
       if (ph && ph.dataset.lb != null) {
+        if (Date.now() - this.lastPhotoTapAt < PHOTO_TAP_CLICK_GUARD_MS) return; // 触屏轻点已开过
         this.openLightbox(Number(ph.dataset.lb));
         return;
       }
@@ -1963,6 +1974,56 @@ export class DiaryAppController {
       }
       const ex = t.closest<HTMLElement>('.bz-diary-exlibris');
       if (ex) this.openReviewSheet(this.byEid.get(ex.dataset.eid || ''));
+    });
+
+    /* 触屏轻点照片：iPad/跨页档的翻页库在 `mobileScrollSupport:false` 时会对 `touchstart`
+       调 `preventDefault`，合成 click 被吞，所以照片必须自己在 touchend 认轻点。
+       超过长按时长（便签菜单已开）、位移超阈值（滑动/拖拽）、多指或 touchcancel 都不算轻点。 */
+    this.blockEl.addEventListener(
+      'touchstart',
+      (ev: TouchEvent) => {
+        this.photoTap = null;
+        if (ev.touches.length !== 1) return;
+        const f = ev.touches[0];
+        if (!f) return;
+        const photo = (ev.target as HTMLElement).closest<HTMLElement>('.bz-diary-photo');
+        if (photo && photo.dataset.lb != null) {
+          this.photoTap = { x: f.clientX, y: f.clientY, lb: Number(photo.dataset.lb), at: Date.now() };
+        }
+      },
+      { passive: true }
+    );
+    this.blockEl.addEventListener(
+      'touchmove',
+      (ev: TouchEvent) => {
+        const cand = this.photoTap;
+        if (!cand) return;
+        const f = ev.touches[0];
+        if (!f || Math.abs(f.clientX - cand.x) > TOUCH_TAP_SLOP_PX || Math.abs(f.clientY - cand.y) > TOUCH_TAP_SLOP_PX) {
+          this.photoTap = null;
+        }
+      },
+      { passive: true }
+    );
+    this.blockEl.addEventListener(
+      'touchend',
+      (ev: TouchEvent) => {
+        const cand = this.photoTap;
+        this.photoTap = null;
+        if (!cand || ev.touches.length > 0) return;
+        const f = ev.changedTouches[0];
+        if (!f) return;
+        const moved =
+          Math.abs(f.clientX - cand.x) > TOUCH_TAP_SLOP_PX || Math.abs(f.clientY - cand.y) > TOUCH_TAP_SLOP_PX;
+        if (moved || Date.now() - cand.at >= LONG_PRESS_MS) return;
+        if (ev.cancelable) ev.preventDefault(); // 压掉会补发的兼容 click（否则灯箱可能刚开就被关）
+        this.lastPhotoTapAt = Date.now();
+        this.openLightbox(cand.lb);
+      },
+      { passive: false }
+    );
+    this.blockEl.addEventListener('touchcancel', () => {
+      this.photoTap = null;
     });
   }
 
@@ -2249,8 +2310,9 @@ export class DiaryAppController {
         if (!f) return;
         lpPos = { x: f.clientX, y: f.clientY };
         lpTimer = setTimeout(() => {
+          this.photoTap = null; // 已按成长按菜单：抬手不再开灯箱
           if (lpPos) this.openMenu(lpPos, t.dataset.eid || '');
-        }, 500);
+        }, LONG_PRESS_MS);
       },
       { passive: true }
     );
@@ -2259,7 +2321,7 @@ export class DiaryAppController {
       (ev: TouchEvent) => {
         if (!lpTimer || !lpPos) return;
         const f = ev.touches[0];
-        if (f && (Math.abs(f.clientX - lpPos.x) > 12 || Math.abs(f.clientY - lpPos.y) > 12)) {
+        if (f && (Math.abs(f.clientX - lpPos.x) > TOUCH_TAP_SLOP_PX || Math.abs(f.clientY - lpPos.y) > TOUCH_TAP_SLOP_PX)) {
           clearTimeout(lpTimer);
           lpTimer = null;
         }

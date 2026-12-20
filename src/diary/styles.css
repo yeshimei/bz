@@ -649,6 +649,10 @@
    白色块面自带 4px 宽的过渡,同样的旋转下边沿是软的。所以不是"少描一条线",
    是描边这条路在旋转元素上本来就走不通。 */
 .bz-diary-ph-media img, .bz-diary-ph-media video {
+  /* 绝对定位退出流内布局：盒高只由 aspect-ratio:4/3 决定，竖图/长图不能把盒撑高
+     （否则分页量到的是 4/3 高，图片加载后盒子被内容拉高，后面的照片就被页底裁掉）。
+     inset:0 + margin:auto 在盒内居中，百分比 max-height 此时对着确定高的包含块生效。 */
+  position: absolute; inset: 0; margin: auto;
   max-width: 100%; max-height: 100%; width: auto; height: auto;
   display: block; object-fit: contain; cursor: inherit;
   padding: 9px;

@@ -401,6 +401,21 @@ describe('可缩媒体块（图一：照片放不下 → 页尾大片留白）·
     expect(block, '没找到 .bz-diary-b-photo 规则').toBeTruthy();
     expect(block![1]).toContain('var(--bz-diary-ph-w');
   });
+
+  it('照片媒体盒高度只由 4/3 比例定：媒体移出文档流并受盒内 max-width/max-height 约束，竖图不能把它撑高', () => {
+    // 真机（iPad 跨页档）：竖图在流内按容器宽等比长高，把 4/3 盒撑高，分页按旧高排好的后续照片被页底裁掉。
+    const css = read('src/diary/styles.css');
+    const box = css.match(/\.bz-diary-ph-media\s*\{([^}]*)\}/);
+    expect(box, '没找到 .bz-diary-ph-media 规则').toBeTruthy();
+    expect(box![1]).toContain('aspect-ratio: 4 / 3');
+    const media = css.match(/\.bz-diary-ph-media img,\s*\.bz-diary-ph-media video\s*\{([^}]*)\}/);
+    expect(media, '没找到 .bz-diary-ph-media img/video 规则').toBeTruthy();
+    expect(media![1]).toContain('position: absolute');
+    expect(media![1]).toContain('inset: 0');
+    expect(media![1]).toContain('margin: auto');
+    expect(media![1]).toContain('max-width: 100%');
+    expect(media![1]).toContain('max-height: 100%');
+  });
 });
 
 describe('pageDateOf（跳日/定位口径）', () => {
@@ -1322,6 +1337,15 @@ describe('DiaryAppController · 正文里的外链', () => {
   });
 });
 
+/** 造一条带坐标的触摸事件（jsdom 的 TouchEvent 不接构造参数，坐标得自己挂） */
+function diaryTouch(type: string, x: number, y: number): TouchEvent {
+  const ev = new TouchEvent(type, { bubbles: true, cancelable: true });
+  const pt = [{ clientX: x, clientY: y }];
+  Object.defineProperty(ev, 'touches', { value: type === 'touchend' || type === 'touchcancel' ? [] : pt });
+  Object.defineProperty(ev, 'changedTouches', { value: pt });
+  return ev;
+}
+
 describe('DiaryAppController · 条目动作走真写层', () => {
   it('「收进信封」：二次确认 → 反查真实条目入库 → 摘除原文件（磁盘实变），并广播域事件', async () => {
     await openBook();
@@ -1531,6 +1555,57 @@ describe('DiaryAppController · 条目动作走真写层', () => {
     expect(document.querySelector('.bz-diary-lb-count')).toBeNull();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(q('.bz-diary-lightbox').hidden).toBe(true);
+  });
+
+  it('触屏轻点照片：合成 click 被吞也能开灯箱，轻点后的补发 click 不重复渲染', async () => {
+    Platform.isMobile = true;
+    try {
+      const c = await openBook();
+      const photo = q('.bz-diary-photo');
+      const target = photo.querySelector<HTMLElement>('img') || photo;
+      target.dispatchEvent(diaryTouch('touchstart', 100, 100));
+      const end = diaryTouch('touchend', 103, 101);
+      target.dispatchEvent(end);
+      expect(end.defaultPrevented).toBe(true); // 取消默认，压掉补发的兼容 click
+      expect(q('.bz-diary-lightbox').hidden).toBe(false);
+      const renderSpy = vi.spyOn(c as unknown as { renderLightbox: () => void }, 'renderLightbox');
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: 103, clientY: 101 }));
+      expect(renderSpy).not.toHaveBeenCalled();
+    } finally {
+      Platform.isMobile = false;
+    }
+  });
+
+  it('触屏滑走 / 取消 / 长按照片：不开灯箱；长按仍开便签菜单', async () => {
+    Platform.isMobile = true;
+    try {
+      await openBook();
+      const photo = q('.bz-diary-photo');
+      const target = photo.querySelector<HTMLElement>('img') || photo;
+      // 滑走（纵向拖动浏览）不算轻点
+      target.dispatchEvent(diaryTouch('touchstart', 100, 100));
+      target.dispatchEvent(diaryTouch('touchmove', 100, 160));
+      target.dispatchEvent(diaryTouch('touchend', 100, 160));
+      expect(q('.bz-diary-lightbox').hidden).toBe(true);
+      // 触摸被系统取消不算轻点
+      target.dispatchEvent(diaryTouch('touchstart', 100, 100));
+      target.dispatchEvent(diaryTouch('touchcancel', 100, 100));
+      target.dispatchEvent(diaryTouch('touchend', 100, 100));
+      expect(q('.bz-diary-lightbox').hidden).toBe(true);
+      // 长按到开菜单：只开便签，不顺手开灯箱
+      vi.useFakeTimers();
+      try {
+        target.dispatchEvent(diaryTouch('touchstart', 100, 100));
+        vi.advanceTimersByTime(560);
+        target.dispatchEvent(diaryTouch('touchend', 100, 100));
+        expect(q('.bz-diary-menu').hidden).toBe(false);
+        expect(q('.bz-diary-lightbox').hidden).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    } finally {
+      Platform.isMobile = false;
+    }
   });
 
   it('hide() 关掉所有浮层但保住域根，cleanup() 才拆 DOM', async () => {
