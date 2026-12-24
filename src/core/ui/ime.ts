@@ -64,7 +64,7 @@ export function bindImeSafeInput(root: HTMLElement, opts: BzImeSafeInputOpts): B
   const safetyMs = opts.safetyMs ?? 15000;
   let composing = false;
   let composeEl: BzTextField | null = null;
-  let safety: ReturnType<typeof setTimeout> | null = null;
+  let safety: number | null = null;
   /** 定字后浏览器还会补一个同值的 input，别让同一次上屏回调两遍 */
   let trailingValue: string | null = null;
 
@@ -72,13 +72,13 @@ export function bindImeSafeInput(root: HTMLElement, opts: BzImeSafeInputOpts): B
 
   const clearSafety = (): void => {
     if (safety !== null) {
-      clearTimeout(safety);
+      window.clearTimeout(safety);
       safety = null;
     }
   };
   const armSafety = (): void => {
     clearSafety();
-    safety = setTimeout(() => {
+    safety = window.setTimeout(() => {
       safety = null;
       if (!composing) return;
       // 输入法没正常收尾（崩溃 / 面板被切走）：按最后一次值补一发，别让重画永远押着
@@ -110,7 +110,7 @@ export function bindImeSafeInput(root: HTMLElement, opts: BzImeSafeInputOpts): B
     clearSafety();
     trailingValue = e.target.value;
     // 只挡「紧接着」的那一个同值 input；下一拍放开，不误吞后来的键入
-    setTimeout(() => {
+    window.setTimeout(() => {
       trailingValue = null;
     }, 0);
     opts.onValue(e.target.value, e.target);

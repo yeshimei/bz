@@ -17,7 +17,8 @@ const STATIC_POOL: string[] = poolJson.names;
 
 /** 规范图标名：剥离运行期表自带的 `lucide-` 前缀，与既有条目存图标的裸名口径一致；空串返回 null */
 function normalizeIconName(id: unknown): string | null {
-  const raw = String(id ?? '').trim();
+  if (typeof id !== 'string') return null;
+  const raw = id.trim();
   if (!raw) return null;
   return raw.startsWith('lucide-') ? raw.slice(7) : raw;
 }
@@ -104,7 +105,12 @@ export function openIconPicker(opts: IconPickerOpts): void {
       item.type = 'button';
       item.className = 'bz-bel-iconpicker-item' + (name === opts.current ? ' is-on' : '');
       item.dataset.icon = name;
-      item.innerHTML = `<i data-lucide="${name}"></i><span class="bz-bel-iconpicker-name">${name}</span>`;
+      const glyph = document.createElement('i');
+      glyph.setAttribute('data-lucide', name);
+      const label = document.createElement('span');
+      label.className = 'bz-bel-iconpicker-name';
+      label.textContent = name;
+      item.append(glyph, label);
       item.addEventListener('click', () => {
         opts.onPick(name);
         close();

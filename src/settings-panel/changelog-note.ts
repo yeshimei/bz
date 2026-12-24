@@ -24,35 +24,14 @@ import { normalizeVersion } from '../core/version';
 import { releaseEntryCount, type ChangelogEntry, type ChangelogRelease } from '../core/changelog-data';
 import { bindChangelogLinks, changelogLinksHtml } from './changelog-links';
 import { refreshPatrons } from '../core/patron-list';
-import {
-  currentBzrData,
-  feedbackCommitUrl,
-  onBzrDataChange,
-  refreshBzrData,
-  safeFeedbackUrl,
-  type BzrData,
-  type BzrFeedback,
-  type FeedbackSource,
-  type FeedbackState,
-  type RoadmapFeedback,
-} from '../core/bzr-data';
+import { safeFeedbackUrl } from '../core/bzr-data';
 
-/** bz 主仓地址：反馈里的 issue 链接与路线图徽标都指这里 */
+/** bz 主仓地址：条目尾部的 #N 角标指这里 */
 const BZ_REPO_URL = 'https://github.com/yeshimei/bz';
 
-/** 更新日志框架文案（bz 弹窗是中文的，和 bz-reader 同一套口径） */
+/** 统计卡文案（bz 弹窗是中文的，和 bz-reader 同一套口径） */
 const U = {
   reward: '打赏', patrons: '赞助人',
-  roadmap: '路线图', feature: '功能建议', bug: '问题反馈',
-  emptyRoadmap: '路线图暂无条目',
-  statePlan: '计划中', stateDoing: '进行中', stateDone: '已完成',
-  srcBuiltin: '内置', srcGithub: 'GitHub',
-  fbDone: '已完成', fbRejected: '否决', fbDoing: '进行中', fbInvalid: '不成立',
-  fbReply: '作者回复', fbVerify: '核查结论', fbRelease: '发布版本', fbEmpty: '暂无',
-  fbSubmitted: '提交', fbDoneAt: '完成',
-  fbSrcGithub: 'GitHub issue', fbSrcQqGroup: 'QQ 交流群', fbSrcQqChannel: 'QQ 频道',
-  fbSrcQqFriend: 'QQ 好友', fbSrcBili: 'B 站私信', fbSrcBiliComment: 'B 站评论区',
-  fbSrcXhsComment: '小红书评论区',
 };
 
 /** 三段定义（顺序即渲染顺序；标签与线上日志文档同一套措辞） */
@@ -67,15 +46,10 @@ function fmtDate(date?: string): string {
   return escapeHtml((date || '').replace(/-/g, '.'));
 }
 
-/* ── bz-reader 同款：统计卡 / 三入口 / 三视图 ──────────────
+/* ── bz-reader 同款：统计卡 ─────────────────────────────
    与 bz-reader 共用 bzs-chgn-* 样式（已聚合进 styles.css），外观一致；
-   唯一差别：bz 不显示「高级用户」那颗统计卡（用户要求）。 */
-const RM_ICON =
-  '<svg class="bzs-chgn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
-  'stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="18" cy="19" r="2"/></svg>';
-const EXT_ICON =
-  '<svg class="bzs-chgn-ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" ' +
-  'aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 5 7"/><path d="M8 8.5v1h-6v-6h1"/></svg>';
+   唯一差别：bz 不显示「高级用户」那颗统计卡（用户要求）。
+   2026-12-12 起弹窗去掉路线图 / 功能建议 / 问题反馈三视图（作者要求），只留打赏 + 赞助人两格。 */
 const STAT_ICON_HEART =
   '<svg class="bzs-chgn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -87,10 +61,10 @@ const STAT_ICON_SHIELD =
 
 /** 统计卡：打赏 + 赞助人（去掉 bz-reader 的高级用户那颗）
  *  数字固定写死、不读在线 stats（2026-11-19 用户要求）：随版本发版冻结，
- *  每次发版由发版流程更新这两个常量。当前 = v1.44.10（打赏 7 / 赞助人 41）。 */
+ *  每次发版由发版流程更新这两个常量。当前 = v1.44.12（打赏 7 / 赞助人 55）。 */
 const PIN_REWARD = 7;
-const PIN_PATRONS = 46;
-function statsHtml(_data: BzrData | null): string {
+const PIN_PATRONS = 55;
+function statsHtml(): string {
   const reward = PIN_REWARD.toLocaleString();
   const patrons = PIN_PATRONS.toLocaleString();
   const chev = '<i class="bzs-chgn-mini-chev" aria-hidden="true">›</i>';
@@ -100,115 +74,6 @@ function statsHtml(_data: BzrData | null): string {
     `<button class="bzs-chgn-mini-stat reward" type="button" data-stat="reward">${STAT_ICON_HEART}<b>${escapeHtml(String(reward))}</b><span>${U.reward}</span>${chev}</button>` +
     `<button class="bzs-chgn-mini-stat sponsor" type="button" data-stat="patrons">${STAT_ICON_SHIELD}<b>${escapeHtml(String(patrons))}</b><span>${U.patrons}</span>${chev}</button>`
   );
-}
-
-/** 一条反馈链接：issue 用本仓地址拼，其余走白名单校验 */
-function feedbackLinkHtml(fb: RoadmapFeedback): string {
-  const href = fb.kind === 'issue' ? BZ_REPO_URL + '/issues/' + String(fb.n ?? '') : safeFeedbackUrl(fb.href);
-  const cls = 'bzs-chgn-fb ' + escapeHtml(fb.kind);
-  if (!href) return '<span class="' + cls + '">' + escapeHtml(fb.label) + '</span>';
-  return '<a class="' + cls + '" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">' + EXT_ICON + escapeHtml(fb.label) + '</a>';
-}
-
-function roadmapRowsHtml(data: BzrData | null): string {
-  const themes = (data?.roadmap ?? []).slice().sort((a, b) => a.order - b.order);
-  const rank: Record<string, number> = { doing: 0, plan: 1, done: 2 };
-  const blocks = themes.map((t) => ({ ...t, items: t.items.slice().sort((a, b) => (rank[a.state] ?? 9) - (rank[b.state] ?? 9)) })).filter((t) => t.items.length);
-  if (!blocks.length) return `<div class="bzs-chgn-rmempty">${U.emptyRoadmap}</div>`;
-  return blocks.map((t, ti) => {
-    const done = t.items.filter((i) => i.state === 'done').length;
-    const pct = Math.round((done / t.items.length) * 100);
-    const rows = t.items.map((it) =>
-      '<div class="bzs-chgn-rmitem"><div class="bzs-chgn-rmhd">' +
-      `<i class="bzs-chgn-dot ${escapeHtml(it.state)}"></i><div class="bzs-chgn-rmtitle">${escapeHtml(it.title)}</div></div>` +
-      '<div class="bzs-chgn-rmmeta">' +
-      `<span class="bzs-chgn-src ${escapeHtml(it.src)}">${it.src === 'builtin' ? U.srcBuiltin : U.srcGithub}</span>` +
-      `<span>${it.state === 'plan' ? U.statePlan : it.state === 'doing' ? U.stateDoing : U.stateDone}</span>` +
-      feedbackLinkHtml(it.fb) + '</div></div>').join('');
-    return `<section class="bzs-chgn-rmtheme${ti > 1 ? ' fold' : ''}">` +
-      `<div class="bzs-chgn-rmthemehd" data-rm-theme><span class="bzs-chgn-chev">▾</span>` +
-      `<i class="bzs-chgn-bar" style="background:${escapeHtml(t.color)}"></i><b>${escapeHtml(t.theme)}</b>` +
-      `<span class="bzs-chgn-prog"><span class="bzs-chgn-track"><i style="width:${pct}%"></i></span><small>${done}/${t.items.length}</small></span></div>` +
-      `<div class="bzs-chgn-rmitems">${rows}</div></section>`;
-  }).join('');
-}
-function roadmapPanelHtml(data: BzrData | null): string {
-  return `<div class="bzs-chgn-rmlist" data-rm-list>${roadmapRowsHtml(data)}</div>`;
-}
-
-function feedbackSourceLabel(s: FeedbackSource, custom?: string): string {
-  // 内置渠道用代码里的固定文案；非内置渠道用数据里的 sourceLabel（再没有就退回代号）。
-  // 配色不必跟着改：styles.css 只给内置几条上色，未知代号落在 .bzs-chgn-fbsrc 的中性底。
-  const map: Partial<Record<FeedbackSource, string>> = {
-    'github-issue': U.fbSrcGithub, 'qq-group': U.fbSrcQqGroup, 'qq-channel': U.fbSrcQqChannel,
-    'qq-friend': U.fbSrcQqFriend, 'bili-comment': U.fbSrcBiliComment, 'bili-dm': U.fbSrcBili,
-    'xhs-comment': U.fbSrcXhsComment,
-  };
-  return map[s] || custom || s;
-}
-function feedbackStateOf(it: BzrFeedback): FeedbackState {
-  const s = it.state;
-  if (s === 'accepted' || s === 'rejected' || s === 'invalid' || s === 'done' || s === 'doing') return s;
-  return it.rejectedAt ? 'rejected' : it.doneAt ? 'done' : 'accepted';
-}
-export function feedbackItemHtml(it: BzrFeedback): string {
-  const state = feedbackStateOf(it);
-  const endAt = it.rejectedAt || it.doneAt;
-  const dates = endAt
-    ? `${U.fbSubmitted} ${fmtDate(it.submittedAt)} → ${state === 'rejected' ? U.fbRejected : U.fbDoneAt} ${fmtDate(endAt)}`
-    : `${U.fbSubmitted} ${fmtDate(it.submittedAt)}`;
-  const label = state === 'rejected' ? U.fbRejected : state === 'done' ? U.fbDone
-    : state === 'doing' ? U.fbDoing : state === 'invalid' ? U.fbInvalid : '采纳';
-  const src = feedbackSourceLabel(it.source, it.sourceLabel);
-  const srcHtml = it.href
-    ? `<a class="bzs-chgn-fbsrc ${escapeHtml(it.source)}" href="${escapeHtml(it.href)}" target="_blank" rel="noopener">${EXT_ICON}${escapeHtml(src)}</a>`
-    : `<span class="bzs-chgn-fbsrc ${escapeHtml(it.source)}">${escapeHtml(src)}</span>`;
-  const url = feedbackCommitUrl(it);
-  const commitHtml = url ? `<a class="bzs-chgn-fbcommit" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(it.commitId ?? '')} ↗</a>` : '';
-  /* 归属：bz 带功能域，bz reader 不带；只展示已知插件名，远端值先过白名单 */
-  const pluginText = it.plugin
-    ? [it.plugin === 'bz-reader' ? 'bz reader' : 'bz', it.plugin === 'bz' && it.domain ? it.domain : '']
-      .filter(Boolean).join(' · ')
-    : '';
-  const pluginHtml = pluginText ? `<span class="bzs-chgn-fbplugin">${escapeHtml(pluginText)}</span>` : '';
-  const releaseHtml = state === 'done' && it.releaseVersion
-    ? `<span class="bzs-chgn-fbrelease">${U.fbRelease} ${escapeHtml(it.releaseVersion)}</span>`
-    : '';
-  return (
-    `<div class="bzs-chgn-fbit ${state}"><div class="bzs-chgn-fbhd">` +
-    `<i class="bzs-chgn-fbdot ${state}"></i>${pluginHtml}<div class="bzs-chgn-fbtitle">${escapeHtml(it.title)}</div></div>` +
-    (it.desc ? `<div class="bzs-chgn-fbdesc">${escapeHtml(it.desc)}</div>` : '') +
-    (it.reply ? `<div class="bzs-chgn-fbreply">${U.fbReply}：${escapeHtml(it.reply)}</div>` : '') +
-    '<div class="bzs-chgn-fbmeta">' + srcHtml + releaseHtml + commitHtml + `<span>${dates}</span>` +
-    `<span class="bzs-chgn-fbstate ${state}">${escapeHtml(label)}</span></div></div>`
-  );
-}
-/** 反馈显示所有插件的条目（2026-11-19 作者要求去掉插件隔离）；卡片上仍标出各自归属 */
-export function feedbackRowsHtml(data: BzrData | null, key: 'bug' | 'feature'): string {
-  const items = (data?.feedback ?? []).find((x) => x.key === key)?.items ?? [];
-  return items.length ? items.map(feedbackItemHtml).join('') : `<div class="bzs-chgn-fbempty">${U.fbEmpty}</div>`;
-}
-export function rmTabCounts(data: BzrData | null): Record<'roadmap' | 'feature' | 'bug', number> {
-  const groups = data?.feedback ?? [];
-  return {
-    roadmap: (data?.roadmap ?? []).reduce((n, t) => n + t.items.length, 0),
-    feature: (groups.find((g) => g.key === 'feature')?.items ?? []).length,
-    bug: (groups.find((g) => g.key === 'bug')?.items ?? []).length,
-  };
-}
-function toolsHtml(data: BzrData | null): string {
-  const n = rmTabCounts(data);
-  /* 同 statsHtml：模板里的 [data-tools] 已经是 .bzs-chgn-tools 容器，别再包一层。 */
-  return `<button class="bzs-chgn-toolbtn bzs-chgn-rm-roadmap" type="button" data-view-btn="roadmap" aria-pressed="false">${RM_ICON}<b>${U.roadmap}</b><span class="bzs-chgn-tooln">${n.roadmap}</span></button>` +
-    `<button class="bzs-chgn-toolbtn bzs-chgn-rm-feature" type="button" data-view-btn="feature" aria-pressed="false">${RM_ICON}<b>${U.feature}</b><span class="bzs-chgn-tooln">${n.feature}</span></button>` +
-    `<button class="bzs-chgn-toolbtn bzs-chgn-rm-bug" type="button" data-view-btn="bug" aria-pressed="false">${RM_ICON}<b>${U.bug}</b><span class="bzs-chgn-tooln">${n.bug}</span></button>`;
-}
-function viewsHtml(data: BzrData | null): string {
-  return '<div class="bzs-chgn-views" data-views>' +
-    `<div class="bzs-chgn-view" data-view-page="roadmap">${roadmapPanelHtml(data)}</div>` +
-    `<div class="bzs-chgn-view" data-view-page="feature"><div class="bzs-chgn-fblist" data-fb-list="feature">${feedbackRowsHtml(data, 'feature')}</div></div>` +
-    `<div class="bzs-chgn-view" data-view-page="bug"><div class="bzs-chgn-fblist" data-fb-list="bug">${feedbackRowsHtml(data, 'bug')}</div></div>` +
-    '</div>';
 }
 
 function countText(n: number): string {
@@ -380,13 +245,13 @@ export function openChangelogNote(
   const links = changelogLinksHtml();
   const content =
     // 桌面：时间轴 + 单版正文 + 页脚（关闭钮与页脚留在固定层，切版本不重建，省得反复绑事件）
-    /* 双类名：bz-chgn-* 保留原有版式，bzs-chgn 让移植来的反馈/路线图 CSS 命中 */
+    /* 双类名：bz-chgn-* 保留原有版式，bzs-chgn 让沿用自 bz-reader 的统计卡 CSS 命中 */
     '<div class="bz-chgn bzs-chgn">' +
     '<aside class="bz-chgn-rail"></aside>' +
     '<main class="bz-chgn-pane">' +
     '<div class="bz-chgn-hd"></div>' +
     '<div class="bzs-chgn-topbar" data-topbar><div class="bzs-chgn-toolbar">' +
-    `<div class="bzs-chgn-mini" data-stats>${statsHtml(null)}</div>` +
+    `<div class="bzs-chgn-mini" data-stats>${statsHtml()}</div>` +
     '</div></div>' +
     '<div class="bz-chgn-wrap">' +
     '<div class="bz-chgn-fade-top"></div>' +
@@ -403,7 +268,7 @@ export function openChangelogNote(
     `<button class="bz-chgn-close" type="button" aria-label="关闭更新日志" title="关闭">${CLOSE_SVG}</button>` +
     '</div>' +
     '<div class="bzs-chgn-mtop" data-topbar><div class="bzs-chgn-toolbar">' +
-    `<div class="bzs-chgn-mini" data-stats>${statsHtml(null)}</div>` +
+    `<div class="bzs-chgn-mini" data-stats>${statsHtml()}</div>` +
     '</div></div>' +
     `<div class="bz-chgn-mpage">${mobPageHtml(list)}</div>` +
     `<div class="bz-chgn-mtools">${links}</div>` +

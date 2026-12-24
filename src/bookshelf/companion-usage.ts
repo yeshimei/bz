@@ -60,7 +60,7 @@ async function readJson(app: App, path: string): Promise<Record<string, unknown>
   try {
     const raw = await diskReadText(app, path);
     if (typeof raw !== 'string' || !raw.trim()) return null;
-    const parsed = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
       ? (parsed as Record<string, unknown>)
       : null;
@@ -173,7 +173,9 @@ export async function probeCompanions(app: App): Promise<CompanionMap> {
     const snap: CompanionSnapshot = { state: r.state, version: r.version, tier: r.tier, minutes: r.minutes, daysSince: r.daysSince };
     if (r.state === 'idle' || r.state === 'active') {
       const cfg = (await readReaderPluginConfig(app)) as Record<string, unknown> | null;
-      const code = String((cfg as { entitlement?: { license?: unknown } } | null)?.entitlement?.license || '');
+      const ent = cfg?.entitlement;
+      const rawLic = ent && typeof ent === 'object' ? (ent as Record<string, unknown>).license : undefined;
+      const code = typeof rawLic === 'string' ? rawLic : '';
       const lic = licenseOf(code, READER_PREFIXES, entitlementFlags(cfg));
       if (lic) snap.license = lic;
     }
