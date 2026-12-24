@@ -859,7 +859,10 @@ export class DiaryAppController {
    */
   private relayout(land: Land = {}): number {
     const root = this.root;
-    if (!root) return 0;
+    /* 收起态不排（2026-12-24 QQ 群反馈）：书盒此刻是 0×0，翻页库按 `left = 0/2 − 页宽` /
+       `top = 0/2 − 页高/2` 把整页挪到书外；末尾还会把 bookFresh 置真，喂给下一次 show 的快路。
+       跟 onResize 那条守卫同源，这里再兜最后一道——异步回刷可能在 await 回来时册子已经收起。 */
+    if (!root || root.style.display !== 'flex') return 0;
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     this.epoch++;
 
@@ -4033,6 +4036,9 @@ export class DiaryAppController {
   /** 重新读盘 + 重排当前这一卷（事件回刷路径；保阅读位置） */
   private async loadAndRelayout(): Promise<void> {
     await this.loadEntries(false);
+    /* 读盘在途时可能已经按 Esc 收起（2026-12-24 QQ 群反馈：收起后再排，整页会挪到书外，
+       还被 bookFresh 记成好书喂给下次快路）。数据已经读进内存，留着给下次 show 的慢路用。 */
+    if (this.root?.style.display !== 'flex') return;
     this.relayout({ keepRatio: true, volume: this.volIndex + 1 });
     this.startBackgroundFill();
   }
@@ -4120,12 +4126,14 @@ export class DiaryAppController {
     if (this.root?.style.display !== 'flex' || this._loadError) return;
     try {
       const fresh = await loadWallEntries(this.app()); // 命中缓存，不再读盘
+      if (this.root?.style.display !== 'flex') return; // 在途时已收起：不落地、不重排
       this.entries = [...fresh];
     } catch {
       return;
     }
     this.hasMore = wallHasMore(this.app());
     await this.mergeEncryptedEntries();
+    if (this.root?.style.display !== 'flex') return; // 合并加密条目也在等：收起态不再往下排
     const before = this.volumes[this.volIndex];
     this.planVolumes();
     const after = this.volumes[this.volIndex];

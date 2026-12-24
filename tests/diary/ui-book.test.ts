@@ -879,6 +879,68 @@ describe('DiaryAppController · 首屏与建书', () => {
     window.innerWidth = 1024;
   });
 
+  it('回刷读盘在途时收起：读完不许在隐藏态重排，也不许把 bookFresh 置真', async () => {
+    const c = await openBookWithGeometry();
+    const built = flipRecords.length;
+    // 整册回刷的读盘卡在闸上：等按 Esc 收起之后再放行，复现「回刷在途时收起」
+    let release!: () => void;
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    mocks.loadWallEntries.mockImplementationOnce(async (app: any, real: (a: any) => Promise<any[]>) => {
+      await gate;
+      return real(app);
+    });
+    const p = (c as unknown as { loadAndRelayout: () => Promise<void> }).loadAndRelayout();
+    c.hide();
+    expect(q('.bz-diary-scene').style.display).toBe('none');
+    release();
+    await p;
+
+    // 隐藏态书盒是 0×0：这一刻排出来的书整页会被挪到书外，不许排、也不许记成「书是新的」
+    expect(flipRecords.length).toBe(built);
+    expect(qa('.bz-diary-page-item').length).toBe(0);
+    expect((c as unknown as { bookFresh: boolean }).bookFresh).toBe(false);
+
+    // 再翻开按当前真实几何整本重排，不吃快路复用那本坏书
+    c.show();
+    await vi.waitFor(() => expect(flipRecords.length).toBeGreaterThan(built));
+    expect(qa('.bz-diary-page-item').length).toBeGreaterThan(0);
+  });
+
+  it('后台续读落地时已经收起：不许在隐藏态重排，也不许把 bookFresh 置真', async () => {
+    const c = await openBookWithGeometry();
+    const built = flipRecords.length;
+    const late = mk({
+      date: '2024-01-01',
+      time: '08:00',
+      kind: 'diary',
+      tags: ['日记'],
+      content: '更早的一篇',
+      text: '更早的一篇',
+      filename: '我的/日记/2401010800.md',
+      lineNumber: 1,
+      id: 'late-old',
+    });
+    let release!: () => void;
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    mocks.loadWallEntries.mockImplementationOnce(async (app: any, real: (a: any) => Promise<any[]>) => {
+      const base = await real(app);
+      await gate;
+      return [...base, late]; // 续读补到更旧的一天：第 1 卷卷尾变长
+    });
+    const p = (c as unknown as { syncEntriesFromStream: () => Promise<void> }).syncEntriesFromStream();
+    c.hide();
+    release();
+    await p;
+
+    expect(flipRecords.length).toBe(built);
+    expect(qa('.bz-diary-page-item').length).toBe(0);
+    expect((c as unknown as { bookFresh: boolean }).bookFresh).toBe(false);
+  });
+
   it('从跨页拉窄到单页：日卷不许继承翻页库钉在宿主上的宽度', async () => {
     await openBook();
     const host = q('.bz-diary-flipbook');
