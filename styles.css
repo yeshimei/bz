@@ -7037,6 +7037,9 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
 
 /* ---------- StPageFlip 书:容器与页纸(翻页动画由库渲染) ---------- */
 .bz-diary-flipbook { position: absolute; inset: 0; }
+/* 日卷档要压过库挂上来的 stf__parent(position:relative)：库不还宿主布局，
+   相对定位的宿主没有内联高度就塌成 0，日卷正文整个看不见。按档拉回绝对定位。 */
+.bz-diary-scene.bz-diary-single .bz-diary-flipbook { position: absolute; inset: 0; }
 .bz-diary-page-item {
   position: relative;
   width: 100%; height: 100%; overflow: hidden;
@@ -7267,6 +7270,10 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
    白色块面自带 4px 宽的过渡,同样的旋转下边沿是软的。所以不是"少描一条线",
    是描边这条路在旋转元素上本来就走不通。 */
 .bz-diary-ph-media img, .bz-diary-ph-media video {
+  /* 绝对定位退出流内布局：盒高只由 aspect-ratio:4/3 决定，竖图/长图不能把盒撑高
+     （否则分页量到的是 4/3 高，图片加载后盒子被内容拉高，后面的照片就被页底裁掉）。
+     inset:0 + margin:auto 在盒内居中，百分比 max-height 此时对着确定高的包含块生效。 */
+  position: absolute; inset: 0; margin: auto;
   max-width: 100%; max-height: 100%; width: auto; height: auto;
   display: block; object-fit: contain; cursor: inherit;
   padding: 9px;
@@ -9201,7 +9208,9 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
 @keyframes bz-memo-ring-count { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 53.4; } }
 
 /* ---- 折叠区高度过渡：容器常驻、收起时 0 行高，展开把下面的内容整体推开 ---- */
-.bz-memo-donearea { display: grid; grid-template-rows: 1fr; overflow: hidden; }
+/* flex-shrink:0 必带：父级 .bz-memo-content 是纵向 flex 滚动容器，本块 overflow:hidden
+   的最小尺寸会被算成 0，未完成条目撑满时它会被压成 0 高、外层也撑不出滚动（2026-12-17 群反馈）。 */
+.bz-memo-donearea { display: grid; grid-template-rows: 1fr; overflow: hidden; flex-shrink: 0; }
 .bz-memo-donearea > div { overflow: hidden; min-height: 0; }
 /* 点开的这一次：从 0 行高长出来（收起态根本不渲染这个容器，所以只演展开这一段） */
 .bz-memo-donearea.bz-memo-areain { animation: bz-memo-area-open 240ms var(--bz-ease-out); }
@@ -19880,7 +19889,8 @@ canvas { display: block; }
 .bz-bel-detail,
 .bz-bel-menu,
 .bz-bel-report,
-.bz-bel-flow-dialog {
+.bz-bel-flow-dialog,
+.bz-bel-iconpicker {
   --bz-bel-paper: #f5f2ec;
   --bz-bel-ink: #171512;
   --bz-bel-accent: #e8481f;
@@ -19916,7 +19926,8 @@ canvas { display: block; }
 .theme-dark .bz-bel-detail,
 .theme-dark .bz-bel-menu,
 .theme-dark .bz-bel-report,
-.theme-dark .bz-bel-flow-dialog {
+.theme-dark .bz-bel-flow-dialog,
+.theme-dark .bz-bel-iconpicker {
   --bz-bel-paper: #1a1815;
   --bz-bel-ink: #ece7da;
   --bz-bel-accent: #f0603a;
@@ -19989,14 +20000,16 @@ canvas { display: block; }
 /* 输入聚焦去轮廓（海报皮肤下浏览器/core 默认 focus ring 与纸面风格冲突） */
 .bz-bel-panel .bz-input:focus,
 .bz-bel-form .bz-input:focus,
-.bz-bel-detail .bz-input:focus { outline: none; box-shadow: none; }
+.bz-bel-detail .bz-input:focus,
+.bz-bel-iconpicker .bz-input:focus { outline: none; box-shadow: none; }
 
 /* 呈报#12-B2：表单/详情输入框焦点视觉替代——上方「去轮廓」未给替代致键盘焦点不可见。
    :focus-visible 仅键盘焦点出现（鼠标点击不弹环，兼顾纸面顾虑）；形态与全域焦点口径一致
    （core components.css .bz-btn 等先例），色取域强调色贴海报皮。须置于去轮廓规则之后
    （同特异性靠源序取胜，tests/belongings/bd-b2-focus-visible.test.ts 守卫） */
 .bz-bel-form .bz-input:focus-visible,
-.bz-bel-detail .bz-input:focus-visible { outline: 2px solid var(--bz-bel-accent); outline-offset: 1px; }
+.bz-bel-detail .bz-input:focus-visible,
+.bz-bel-iconpicker .bz-input:focus-visible { outline: 2px solid var(--bz-bel-accent); outline-offset: 1px; }
 
 /* ---- 筛选 chips（p20 .chip 逐字：方角墨框、on=墨底纸字、计数弱化；组件库 .bz-chip 皮） ---- */
 .bz-bel-chips { display: flex; flex-wrap: wrap; gap: var(--bz-space-sm); padding: var(--bz-space-md) 22px 0; flex-shrink: 0; }
@@ -20495,15 +20508,63 @@ canvas { display: block; }
  * svg 尺寸走 .bz-ic svg 百分比，宿主须块级（inline 宿主会让 svg 膨胀到容器宽） */
 .bz-bel-cell-em .bz-ic, .bz-item-sheet-emoji .bz-ic, .bz-suggest-ic .bz-ic { display: block; }
 
-/* ---- 表单分类行（issue 231/ADR-0102）：图标 chip + 输入 + AI 归类钮 ---- */
+/* ---- 表单分类行（issue 231/ADR-0102）：常驻图标钮 + 输入 + AI 归类钮 ---- */
 .bz-bel-catrow { display: flex; align-items: center; gap: var(--bz-space-sm); min-width: 0; }
 .bz-bel-catrow .bz-input { flex: 1; min-width: 0; }
 .bz-bel-form-icon { display: inline-flex; align-items: center; justify-content: center;
-  width: 26px; height: 26px; flex: none; color: var(--bz-bel-ink); }
+  width: 26px; height: 26px; flex: none; padding: 0; border: none; background: none;
+  border-radius: 0; cursor: pointer; color: var(--bz-bel-ink); }
 .bz-bel-form-icon .bz-ic { width: 16px; height: 16px; }
-.bz-bel-form-icon[hidden] { display: none; }
+.bz-bel-form-icon.is-empty { color: var(--bz-bel-ink-muted); }
+.bz-bel-form-icon.is-empty .bz-ic { opacity: 0.55; }
 .bz-bel-aibtn { flex: none; }
 .bz-bel-aibtn.is-busy { opacity: 0.5; pointer-events: none; }
+
+/* ---- 图标选择面板（问题清单 1216）：搜索框 + 图标网格；皮随表单 token 组 ----
+   壳皮同源 .bz-overlay-popup.bz-bel-form（纸面 / 2px 墨框 / 方角 / 硬偏移阴影）；
+   标题档同源 .bz-bel-form-title；搜索行在纵向 flex 内取消组件库 flex:1 拉伸；
+   网格内部滚动（min-height: 0 + overflow-y: auto），底部不被弹窗级滚动裁掉。 */
+.bz-overlay-popup.bz-bel-iconpicker {
+  background: var(--bz-bel-paper); color: var(--bz-bel-ink);
+  border-radius: 0;
+  border: 2px solid var(--bz-bel-ink); box-shadow: 10px 10px 0 var(--bz-bel-shadow-strong);
+  width: 420px; max-width: calc(100vw - 32px);
+  padding: var(--bz-space-lg);
+}
+.bz-bel-iconpicker-body { display: flex; flex-direction: column; gap: var(--bz-space-md); flex: 1 1 auto; min-height: 0; }
+.bz-bel-iconpicker-title {
+  font-size: 22px; font-weight: 800; letter-spacing: -0.3px; color: var(--bz-text-1);
+  border-bottom: 4px solid var(--bz-bel-ink); padding-bottom: 10px;
+}
+/* 搜索行：组件库 .bz-search 为横向工具行设计（flex:1）；纵向面板内取消拉伸。
+   输入控件 uiInput 带 type="text"，宿主 app.css 的 input[type="text"] 规则（高 30px /
+   5px 圆角 / 灰描边 / 4px 内边距）比单类 .bz-input 特异性高——用三选择器 + 元素名
+   压过宿主，贴齐 .bz-bel-form .bz-input 的海报墨框口径（高度 / 8px 圆角 / 左右让位）。 */
+.bz-bel-iconpicker-body .bz-search { flex: 0 0 auto; }
+.bz-bel-iconpicker-body .bz-search input.bz-input {
+  height: var(--bz-control-h);
+  padding: 0 26px 0 30px;
+  border: 1px solid var(--bz-bel-ink);
+  border-radius: var(--bz-radius-sm);
+  background: transparent;
+  font-size: var(--bz-font-label);
+}
+.bz-bel-iconpicker-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: var(--bz-space-sm); flex: 1 1 auto; min-height: 0; overflow-y: auto;
+}
+.bz-bel-iconpicker-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 4px; border: 1.5px solid var(--bz-bel-line); border-radius: 0;
+  background: none; color: var(--bz-bel-ink); cursor: pointer;
+}
+.bz-bel-iconpicker-item .bz-ic { width: 18px; height: 18px; }
+.bz-bel-iconpicker-name { font-size: 11px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; color: var(--bz-text-3); }
+.bz-bel-iconpicker-item.is-on { border-color: var(--bz-bel-accent); background: var(--bz-brand-soft); }
+@media (hover: hover) {
+.bz-bel-iconpicker-item:hover { background: var(--bz-surface-hover); }
+}
+.bz-bel-iconpicker-empty { text-align: center; color: var(--bz-text-3); padding: var(--bz-space-md) 0; }
 /* ==================== 影院域样式（src/cinema/styles.css） ====================
    全部视觉走「风格化框架」锚类体系（.bz-cinema--midnight，1:1 回灌探索稿）；
    面板挂载/图标等基建消费组件库（.bz-panel-overlay 等）。旧组件库时代的
@@ -31909,6 +31970,9 @@ button.bz-bs-guide-link {
   }
   .bz-dock-panel .bz-dock-close { display: inline-flex; }
   .bz-dock-panel .bz-panel-head { height: 52px; padding: 0 var(--bz-space-md); }
+  /* 顶栏多了教程钮，390 宽下标题会被挤到两行：标题保字宽，副题让位省略 */
+  .bz-dock-panel .bz-panel-title { flex-shrink: 0; white-space: nowrap; }
+  .bz-dock-panel .bz-panel-head-sub { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   /* KPI 挤成两列（四格在 390 宽里会各自被压到读不出数） */
   .bz-dock-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--bz-space-sm) var(--bz-space-md) 0; }
   .bz-dock-kpi-tile { border-bottom: 1px solid var(--bz-border); }

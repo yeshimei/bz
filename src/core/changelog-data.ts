@@ -63,6 +63,21 @@ export function releaseEntryCount(release: ChangelogRelease): number {
  */
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    version: '1.44.12',
+    date: '2026-12-24',
+    // 条目与 docs/note-v1.44.12.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）
+    added: [
+      { domain: '归物本', text: '记一笔与编辑表单的分类旁常驻图标钮，点开可搜索并手动更换条目图标。', qq: 'https://pd.qq.com/s/2k0xlqjqjk' },
+    ],
+    fixed: [
+      { domain: '配套插件', text: '自动更新只更新已安装的插件，卸载后不再被装回。', qq: 'https://pd.qq.com/s/5wtezibtf7', qqLabel: '交流群反馈' },
+      { domain: '备忘录', text: '已完成折叠区展开后不再被压成 0 高。', qq: 'https://pd.qq.com/s/chvb9mkeam', qqLabel: '交流群反馈' },
+      { domain: '日记本', text: '收起状态下改窗口尺寸不再重排，重开整本不再错位。', qq: 'https://pd.qq.com/s/0jzg1jejgn', qqLabel: '交流群反馈' },
+      { domain: '日记本', text: 'iPad 上轻点照片进灯箱，竖图不再撑高并裁掉后续照片。', qq: 'https://pd.qq.com/s/6ef38b9rdp', qqLabel: '交流群反馈' },
+      { domain: '密码本', text: '首次设置主密码的弹窗不再被解锁层样式串味。' },
+    ],
+  },
+  {
     version: '1.44.11',
     date: '2026-12-11',
     // 条目与 docs/note-v1.44.11.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）
