@@ -2,6 +2,7 @@
   "version": 1,
   "updatedAt": "2026-12-24",
   "patrons": [
+    { "name": "金鸣", "amount": "patron", "date": "2026-12-24" },
     { "name": "盐焗萝卜丁", "amount": "patron", "date": "2026-12-22" },
     { "name": "匿名", "amount": "patron", "date": "2026-12-21" },
     { "name": "匿名", "amount": "patron", "date": "2026-12-21" },
