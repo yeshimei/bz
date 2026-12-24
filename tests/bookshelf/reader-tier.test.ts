@@ -8,7 +8,9 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  BILL_PREFIXES,
   licenseIdOf,
+  parseLicenseFacts,
   parseReaderLicense,
   readerLicenseIdOf,
   readerRevokedFlags,
@@ -63,6 +65,18 @@ describe('reader-tier · 拆码', () => {
 
   it('版本号不认识（v:3）→ null，不猜', () => {
     expect(parseReaderLicense(code({ v: 3 }))).toBeNull();
+  });
+
+  it('2026-12-17：拆码时带出 plan（激活码档案要用），旧码没有 plan 就是空串', () => {
+    expect(parseLicenseFacts(code({ ...PERM, plan: 'year' }))?.plan).toBe('year');
+    expect(parseLicenseFacts(code({ v: 1, name: '老用户' }, 'BZR1'))?.plan).toBe('');
+    // 不认识的计划不往下传，也不把原名带出去
+    expect(parseLicenseFacts(code({ ...PERM, plan: 'forever' }))?.plan).toBe('');
+  });
+
+  it('bill 的 BZB* 码也能拆出码号 / 计划 / 到期', () => {
+    const f = parseLicenseFacts(code({ v: 2, id: 'BZB-001', plan: 'lifetime' }, 'BZB2'), BILL_PREFIXES);
+    expect(f).toMatchObject({ id: 'BZB-001', plan: 'lifetime' });
   });
 });
 

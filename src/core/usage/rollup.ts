@@ -59,6 +59,7 @@ export function buildDailyPayload(
      只在有值时才写键：PATCH 里不传的字段保持服务端旧值，不会被空值冲掉。 */
   if (meta.reader) payload.reader = meta.reader;
   if (meta.review) payload.review = meta.review;
+  if (meta.companions) payload.companions = meta.companions;
   if (meta.guideDone !== undefined) payload.guideDone = meta.guideDone;
   if (meta.updateAuto !== undefined) payload.updateAuto = meta.updateAuto;
   // 只有考古拿到日子才带这个键：查不到就让服务端按 firstSeen 兜底，别发空串占位

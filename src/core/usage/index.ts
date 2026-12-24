@@ -7,6 +7,7 @@ import { earlierDay, probeSince, readSinceLocal, writeSinceLocal } from './since
 import {
   usageFileName,
   emptyLedger,
+  type CompanionMap,
   type DailyPayload,
   type Ledger,
   type ReaderSnapshot,
@@ -17,6 +18,8 @@ import {
 const INSTALL_KEY = 'bz.usage.installId';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const READER_FIRST_DELAY_MS = 45_000;
+/** 配套插件的首查要赶在第一次上报（20 秒）之前完成，否则第一份快照要等 24 小时 */
+const COMPANION_FIRST_DELAY_MS = 8_000;
 const READER_REFRESH_MS = 6 * 60 * 60_000;
 
 let handle: UsageHandle | null = null;
@@ -24,11 +27,14 @@ let cachedInstallId = '';
 let cachedMeta: UsageMeta | null = null;
 let readerSnapshot: ReaderSnapshot | null = null;
 let reviewSnapshot: ReviewSnapshot | null = null;
+let companionSnapshot: CompanionMap | null = null;
 let flagsGetter: (() => { guideDone: boolean; updateAuto: boolean }) | null = null;
 let readerFirstTimer = 0;
 let readerTimer = 0;
 let reviewFirstTimer = 0;
 let reviewTimer = 0;
+let companionFirstTimer = 0;
+let companionTimer = 0;
 let ledgerPath = '';
 
 interface RandomUuidCrypto {
@@ -135,6 +141,7 @@ function metaOf(pluginVersion: string): UsageMeta {
   const out: UsageMeta = { ...cachedMeta };
   if (readerSnapshot) out.reader = readerSnapshot;
   if (reviewSnapshot) out.review = reviewSnapshot;
+  if (companionSnapshot) out.companions = companionSnapshot;
   // 每次刷新快照前现读：用户中途改了自动更新开关，不用等下次重启才反映
   if (flagsGetter) {
     try {
@@ -340,6 +347,9 @@ function installFields(payload: DailyPayload, at: string): Record<string, unknow
     ...reviewFields(payload.review),
     ...flagFields(payload),
   };
+  // 四个配套插件的完整快照：JSON 字符串，Appwrite 一个属性就装得下。
+  // 不拆成几十个平铺属性，省得每加一项就得改一次集合结构。
+  if (payload.companions) out.companions = JSON.stringify(payload.companions);
   // 「最早使用日」只写不删：考古没查到时整个键不发，服务端的旧值也就不会被空值冲掉
   if (payload.since) out.since = payload.since;
   // 同理：第一次见到的版本只写一次，别拿后来的新版本去覆盖它
@@ -385,6 +395,9 @@ async function sendDaily(payload: DailyPayload): Promise<boolean> {
       pluginVersion: payload.pluginVersion,
       platform: payload.platform,
       updatedAt: at,
+      // 当天这台设备上四个配套插件的状态（紧凑 JSON）。之后按天对比就能看出
+      // 「哪天还在用 → 哪天没了」＝卸载事件，以及版本有没有跟上。
+      ...(payload.companions ? { companions: JSON.stringify(payload.companions) } : {}),
     });
     if (!saved) ok = false;
   }
@@ -402,6 +415,7 @@ function scheduleProbe<T>(
   probe: () => Promise<T>,
   apply: (snap: T) => void,
   fallback: T,
+  firstDelayMs = READER_FIRST_DELAY_MS,
 ): { first: number; repeat: number } {
   const idle = (fn: () => void): void => {
     const w = window as unknown as {
@@ -418,7 +432,7 @@ function scheduleProbe<T>(
       apply(fallback);
     }
   };
-  const first = window.setTimeout(() => idle(() => void refresh()), READER_FIRST_DELAY_MS);
+  const first = window.setTimeout(() => idle(() => void refresh()), firstDelayMs);
   const repeat = window.setInterval(() => idle(() => void refresh()), READER_REFRESH_MS);
   return { first, repeat };
 }
@@ -428,6 +442,8 @@ export interface UsageInitOptions {
   reader?: () => Promise<ReaderSnapshot>;
   /** bz review 的使用快照；取不到就别传 */
   review?: () => Promise<ReviewSnapshot>;
+  /** 四个配套插件（阅读器 / 复习 / 记账 / 首页）的装机与授权快照 */
+  companions?: () => Promise<CompanionMap>;
   /** 首用引导完成与自动更新开关（首启读一次，之后不追） */
   flags?: () => { guideDone: boolean; updateAuto: boolean };
 }
@@ -461,6 +477,19 @@ export function initUsage(manifestVersion: string, opts?: UsageInitOptions): voi
     );
     reviewFirstTimer = slots.first;
     reviewTimer = slots.repeat;
+  }
+
+  if (opts?.companions) {
+    const slots = scheduleProbe(
+      opts.companions,
+      (snap) => {
+        companionSnapshot = snap;
+      },
+      {},
+      COMPANION_FIRST_DELAY_MS,
+    );
+    companionFirstTimer = slots.first;
+    companionTimer = slots.repeat;
   }
 
   handle = createUsage({
@@ -515,9 +544,13 @@ export async function disposeUsage(): Promise<void> {
   if (readerTimer) window.clearInterval(readerTimer);
   if (reviewFirstTimer) window.clearTimeout(reviewFirstTimer);
   if (reviewTimer) window.clearInterval(reviewTimer);
+  if (companionFirstTimer) window.clearTimeout(companionFirstTimer);
+  if (companionTimer) window.clearInterval(companionTimer);
   readerFirstTimer = 0;
   readerTimer = 0;
   reviewFirstTimer = 0;
   reviewTimer = 0;
+  companionFirstTimer = 0;
+  companionTimer = 0;
   if (cur) await cur.stop();
 }

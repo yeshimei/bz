@@ -127,6 +127,7 @@ import {
 import { initUsage, trackCommand, disposeUsage } from './core/usage';
 import { probeReaderUsage } from './bookshelf/reader-usage';
 import { probeReviewUsage } from './bookshelf/review-usage';
+import { probeCompanions } from './bookshelf/companion-usage';
 import { isRetiredReviewCommand, REVIEW_DOMAIN_RETIRED } from './core/retired-domains';
 
 /** 命令名统一前缀（2026-11-10 用户拍板，承接 GitHub issue #2）：
@@ -488,6 +489,7 @@ export default class BzPlugin extends Plugin {
     initUsage(String(this.manifest?.version || ''), {
       reader: () => probeReaderUsage(this.app),
       review: () => probeReviewUsage(this.app),
+      companions: () => probeCompanions(this.app),
       flags: () => ({
         guideDone: this.settings?.setupDone === true,
         updateAuto: this.settings?.autoUpdate === true,

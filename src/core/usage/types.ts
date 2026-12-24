@@ -35,16 +35,23 @@ export const TICK_MS = 60_000;
  */
 export const UPLOAD_FIRST_DELAY_MS = 20_000;
 
-export const UPLOAD_INTERVAL_MS = 6 * 60 * 60_000;
+/**
+ * 两次上报的间隔（2026-12-17 由 6 小时改为 24 小时）。
+ *
+ * 每次上报都要 1 次读 installs + 1 次写 installs + 每天一条 dailies 写；
+ * 每 6 小时一次 × 400 多台设备一个月就是十几万次请求，把免费额度吃干。
+ * 一天一次、跨重启也按这个间隔节流，量级落到原来的四分之一。
+ */
+export const UPLOAD_INTERVAL_MS = 24 * 60 * 60_000;
 
 /**
  * 两次上报之间的最小间隔（跨重启生效）。
  *
  * 日汇总每次都要重发「今天」（水位只认已经过完的日子），而上传计时器是**进程内**的：
  * 用户反复重载插件就会反复发同一份。账本里的 `lastAttemptAt` 是落盘的，用它挡掉
- * 一小时内的重复——一天重启十次也只发一次。
+ * 间隔内的重复——与 UPLOAD_INTERVAL_MS 对齐，一天只发一次。
  */
-export const MIN_UPLOAD_GAP_MS = 60 * 60_000;
+export const MIN_UPLOAD_GAP_MS = 24 * 60 * 60_000;
 
 export const SESSION_GAP_MS = 30 * 60_000;
 
@@ -186,6 +193,48 @@ export interface ReviewSnapshot {
   activateFailAt?: number;
 }
 
+/**
+ * 激活码的详细事实（2026-12-17）。
+ *
+ * 只放标量：码号、计划、到期、激活时刻、验签/封禁结论。**绝不带码原文**，
+ * 也不带购买者署名——码号本身不能用来激活，出了门也只够对账。
+ */
+export interface LicenseDetail {
+  /** 码号（payload.id）；旧码没有就没有这个键 */
+  id?: string;
+  /** 计划：lifetime / year / trial，内测/赞助人码由各插件自己的 kind 填 */
+  plan?: string;
+  /** 到期毫秒戳；0 / 缺省 = 永久或不知道 */
+  exp?: number;
+  patron?: boolean;
+  /** 本机激活时刻（毫秒）；插件没记过就不带 */
+  activatedAt?: number;
+  /** 最近一次验签 / 核对的时刻（毫秒） */
+  checkedAt?: number;
+  revoked?: boolean;
+  revokedAt?: number;
+  tierReason?: TierReason;
+  activateFail?: ActivateFail;
+  activateFailAt?: number;
+}
+
+/** 一个配套插件的整体快照（bz 主插件代采，写进 installs.companions 与日汇总） */
+export interface CompanionSnapshot {
+  /** 口径同 PluginRuntimeState：none 没装 / broken 装坏 / disabled 没启用 / idle 启用了没用 / active 在用 */
+  state: PluginRuntimeState;
+  version: string;
+  tier: PluginTier;
+  /** reader=累计阅读分钟；bill/home 不填 */
+  minutes?: number;
+  /** review=复习条目数；bill/home 不填 */
+  items?: number;
+  daysSince?: number;
+  license?: LicenseDetail;
+}
+
+/** 四个配套插件各一份；没装也有一份 state='none'（「没装」也是要看的统计） */
+export type CompanionMap = Partial<Record<'reader' | 'review' | 'bill' | 'home', CompanionSnapshot>>;
+
 export interface UsageMeta {
   installId: string;
   pluginVersion: string;
@@ -197,6 +246,8 @@ export interface UsageMeta {
   reader?: ReaderSnapshot;
   /** bz review 的快照（这台设备没装就不带） */
   review?: ReviewSnapshot;
+  /** 四个配套插件的装机 + 授权快照（2026-12-17 起） */
+  companions?: CompanionMap;
   /** 首次引导走完了没 */
   guideDone?: boolean;
   /** 自动更新开关（缺省开） */

@@ -151,7 +151,7 @@ describe('usage · 同步时序', () => {
     expect(handle.snapshot().lastSentDate).toBe(localDayKey(BASE - 86_400_000));
   });
 
-  it('一小时内重载插件不重发同一份（跨重启节流，账本里的 lastAttemptAt 是判据）', async () => {
+  it('一天内重载插件不重发同一份（跨重启节流，账本里的 lastAttemptAt 是判据）', async () => {
     const h = makeHarness({ ledger: ledgerWithYesterday() });
     const first = createUsage(h.host);
     await h.advance(21_000);
@@ -166,9 +166,24 @@ describe('usage · 同步时序', () => {
     await again.advance(30 * 60_000);
     expect(again.dailies).toHaveLength(0);
 
-    // 再过一小时（总间隔超过 MIN_UPLOAD_GAP_MS）：放行
-    await again.advance(60 * 60_000);
+    // 再过两小时仍在节流期内（2026-12-17 起最小间隔 24 小时）
+    await again.advance(2 * 60 * 60_000);
+    expect(again.dailies).toHaveLength(0);
+
+    // 总间隔超过 MIN_UPLOAD_GAP_MS（24 小时）：放行
+    await again.advance(22 * 60 * 60_000);
     expect(again.dailies.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('成功发一次后 24 小时内不再发第二次（一天一次）', async () => {
+    const h = makeHarness({ ledger: ledgerWithYesterday() });
+    createUsage(h.host);
+    await h.advance(21_000);
+    expect(h.dailies).toHaveLength(1);
+    await h.advance(6 * 60 * 60_000);
+    expect(h.dailies).toHaveLength(1);
+    await h.advance(18 * 60 * 60_000);
+    expect(h.dailies.length).toBeGreaterThanOrEqual(2);
   });
 
   it('端点没配（enabled=false）时一条请求都不发，但本地照记', async () => {

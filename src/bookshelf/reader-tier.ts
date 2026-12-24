@@ -30,12 +30,16 @@ export interface LicenseFacts {
   exp: number;
   /** 码号（payload.id），没有或形状不对时为空串 */
   id: string;
+  /** 计划：lifetime / year / trial；旧码没有这个字段时为空串 */
+  plan: string;
 }
 
 /** bz reader 只认自己的 BZR* 码 */
-const READER_PREFIXES = ['BZR1', 'BZR2'] as const;
+export const READER_PREFIXES = ['BZR1', 'BZR2'] as const;
 /** bz review 认自己的 BZP*，也认 Reader 的通用 BZR*（赞助人码跨插件可用） */
 export const REVIEW_PREFIXES = ['BZP1', 'BZP2', 'BZR1', 'BZR2'] as const;
+/** bz bill 认自己的 BZB*，也认 Reader 的通用 BZR* */
+export const BILL_PREFIXES = ['BZB1', 'BZB2', 'BZR1', 'BZR2'] as const;
 
 /** 一段 base64url（无填充）解成字节 */
 function bytesOf(s: string): Uint8Array | null {
@@ -70,7 +74,10 @@ export function parseLicenseFacts(
     // 码号只留字母数字与横线/下划线：防止手改坏的文件把奇怪字符带进统计
     const id =
       typeof doc.id === 'string' ? doc.id.trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) : '';
-    return { patron: doc.patron === true, exp, id };
+    // 计划只有三种已知值，别的（脏数据 / 新计划）一律空串，不往下传不认识的字
+    const planRaw = typeof doc.plan === 'string' ? doc.plan.trim().toLowerCase() : '';
+    const plan = planRaw === 'lifetime' || planRaw === 'year' || planRaw === 'trial' ? planRaw : '';
+    return { patron: doc.patron === true, exp, id, plan };
   } catch {
     return null;
   }
