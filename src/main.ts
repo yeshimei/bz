@@ -44,6 +44,7 @@ import BzSettings, { DEFAULT_SETTINGS, migrateAutoUpdateDefault, migrateMemoSett
 // 备忘录（memo 域，ADR-0092 旧备忘录域退役后 memo.json 唯一属主，ADR-0117 正名：UI/交互/写盘/引用同步归本域；
 // 被动捕获入口——启动自动弹出/file-open 提醒/侧栏图标——落点=备忘录面板）
 import { openMemoPanel, addMemoItem, addMemoForActiveNote, unloadMemo, ensureMemoReminders, ensureFileSync, unloadFileSync } from './memo';
+import { memoApiList, memoApiAdd, memoApiToggle, memoApiRemove } from './memo/external-api';
 // 15 域（懒加载：首次命令/事件触发时 ensureXxx 幂等初始化）
 import { addBelongingsItem, openBelongings, openBelongingsReport, unloadBelongings } from './belongings';
 // 剪藏本融合域（clipbook，ADR-0082/issue 177）：聚合讯+剪藏本合一
@@ -79,7 +80,7 @@ import {
   ensureSecondBrain,
   ensureRemoteOllamaUrl,
 } from './secondbrain';
-import { openPomodoro, unloadPomodoro, ensurePomodoro, toggleFocus, skipBreak, togglePause } from './pomodoro';
+import { openPomodoro, unloadPomodoro, ensurePomodoro, toggleFocus, skipBreak, togglePause, pomodoroLiveSnapshot } from './pomodoro';
 import { mountPomodoroStatusBar, unmountPomodoroStatusBar } from './pomodoro/statusbar';
 // 知识盒（knowledge 域，ADR-0072 自 bili-downloader 迁出、ADR-0112 三部重构；网页版已移除，见 tools/bili-downloader）
 import { openKnowledgePanel, openTermNote, openPassageNote, openImageNote, openKnowledgeAddTask, openKnowledgePreview, unloadKnowledge, relinkActiveNote, linkAllInBoxes, ensureKnowledgeFileSync, unloadKnowledgeFileSync } from './knowledge';
@@ -388,6 +389,29 @@ export default class BzPlugin extends Plugin {
       return api ? api.embedQuery(text, signal) : Promise.reject(new Error('第二大脑还没就绪，稍后再试'));
     },
   };
+  /**
+   * 跨插件联动门面（2026-12-26，bz home 工作台等）：番茄钟实时状态与控制、备忘录快捷读写。
+   * 与 knowledge / clipbook 同一跨插件约定：挂在插件实例上（app.plugins.plugins.bz.bzApi），
+   * 不设 window 全局；老版本没有此字段时调用方按「未启用」诚实降级。
+   */
+  readonly bzApi = {
+    version: 1,
+    pomodoro: {
+      snapshot: () => pomodoroLiveSnapshot(),
+      toggleFocus: () => toggleFocus(getApp()),
+      togglePause: () => togglePause(getApp()),
+      skipBreak: () => skipBreak(getApp()),
+      open: () => openPomodoro(getApp()),
+    },
+    memo: {
+      list: () => memoApiList(getApp()),
+      add: (text: string, scene?: string) => memoApiAdd(getApp(), text, scene),
+      toggle: (id: string, done: boolean) => memoApiToggle(getApp(), id, done),
+      remove: (id: string) => memoApiRemove(getApp(), id),
+      open: () => openMemoPanel(getApp()),
+    },
+  };
+
   /** 小橘域开关上次落到运行时的值（ADR-0254）：saveSettings 里比对，拨动即挂/卸，
    *  不靠面板 onChange 钩子——命令面板外部调用 saveSettings 的路径也一样生效 */
   private smartcatDomainOn = true;

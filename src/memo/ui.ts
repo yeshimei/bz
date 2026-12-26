@@ -204,6 +204,11 @@ async function refresh(): Promise<void> {
   M.renderFn?.();
 }
 
+/** 跨插件 API 写盘后同步面板：面板开着才重读重渲，没开就留给下次打开时 loadData */
+export async function reloadMemoView(): Promise<void> {
+  if (M.overlay) await refresh();
+}
+
 // ---------- T1：同源 memo.json 跨域同步（旧 memo 面板/后台任务改动 → 已开 memo 面板重读） ----------
 let vaultSyncRef: EventRef | null = null;
 let vaultSyncTimer: ReturnType<typeof setTimeout> | null = null;

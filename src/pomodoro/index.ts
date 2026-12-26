@@ -6,5 +6,6 @@
  */
 export {
   openPomodoro, unloadPomodoro, ensurePomodoro, startFocusForTask, toggleFocus,
-  isFocusing, menuPhase, skipBreak, togglePause,
+  isFocusing, menuPhase, skipBreak, togglePause, pomodoroLiveSnapshot,
 } from './ui';
+export type { PomodoroLiveState } from './ui';

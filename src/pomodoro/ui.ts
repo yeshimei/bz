@@ -75,6 +75,7 @@ import type { PomodoroPhase } from '../core/pomodoro-phase';
 import { isFocusingPhase } from '../core/pomodoro-phase';
 import { pad2 } from '../core/utils';
 import { emitDomainEvent } from '../core/domain-bus';
+import { broadcastExternalChange } from '../core/external-change';
 
 let dataManager: PomodoroDataManager | null = null;
 let state: PomodoroState = createInitialState();
@@ -624,6 +625,10 @@ function applyAction(action: PomodoroAction): void {
   if (action === 'reset' && r.state !== prev) motionRewind(popupEl);
   ensureTick();
   render();
+  /* 跨插件联动：只在外在可见状态变化时广播（每秒 tick 不滥发），工作台据此即时刷新 */
+  if (r.event.type !== 'none' || prev.phase !== state.phase || prev.paused !== state.paused) {
+    broadcastExternalChange('bz', 'pomodoro');
+  }
 }
 
 function onTick(): void {
@@ -1090,6 +1095,54 @@ export async function startFocusForTask(app: App, taskTitle: string): Promise<vo
  */
 export function isFocusing(): boolean {
   return isFocusingPhase(menuPhase());
+}
+
+/** 跨插件联动（bz home 工作台）：番茄钟内存实时快照，不读盘、无副作用 */
+export interface PomodoroLiveState {
+  phase: Phase;
+  paused: boolean;
+  endTime: number | null;
+  /** 当前阶段剩余秒（计时中按 endTime 现算；暂停取冻结值；空闲给整段专注时长） */
+  leftSec: number;
+  /** 当前阶段整段时长（秒） */
+  totalSec: number;
+  cycleFocusCount: number;
+  task: string;
+  workMin: number;
+  shortBreakMin: number;
+  longBreakMin: number;
+  longBreakInterval: number;
+  todayCount: number;
+  todayMinutes: number;
+  loaded: boolean;
+}
+
+export function pomodoroLiveSnapshot(now = Date.now()): PomodoroLiveState {
+  const d = durations();
+  /* reset 后 state.phase 仍留着 focus / 休息名，但 endTime 为 null 且未暂停 = 空闲
+     （与 menuPhase 同口径）；对外统一报 idle，否则工作台会显示「专注中/暂停」 */
+  const rawPhase = state.phase;
+  const phase = rawPhase === 'focus' && state.endTime === null && !state.paused ? 'idle' : rawPhase;
+  const totalSec = phaseDurationSec(phase === 'idle' ? 'focus' : phase, d);
+  const leftSec = state.endTime !== null
+    ? Math.max(0, Math.ceil((state.endTime - now) / 1000))
+    : (phase === 'idle' ? d.workMin * 60 : Math.max(0, Math.round(state.remaining)));
+  return {
+    phase,
+    paused: state.paused,
+    endTime: state.endTime,
+    leftSec,
+    totalSec,
+    cycleFocusCount: state.cycleFocusCount,
+    task: state.task ?? '',
+    workMin: d.workMin,
+    shortBreakMin: d.shortBreakMin,
+    longBreakMin: d.longBreakMin,
+    longBreakInterval: d.longBreakInterval,
+    todayCount: todayCount(history, now),
+    todayMinutes: todayMinutes(history, now),
+    loaded,
+  };
 }
 
 /**
