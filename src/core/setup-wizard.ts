@@ -56,6 +56,7 @@ import {
   readReaderInstall,
   readReviewInstall,
   BILL_SPEC,
+  BZ_HOME_SPEC,
   READER_SPEC,
   REVIEW_SPEC,
   readerActionOf,
@@ -77,7 +78,7 @@ const NODE_SIZE_HINT = 36.4 * 1024 * 1024;
 const MANIFEST_TIMEOUT_MS = 12000;
 
 /** 下载项的种类（决定 ③ 屏怎么分组、排序） */
-export type SetupKind = 'node' | 'reader' | 'review' | 'bill' | 'bundle' | 'doc' | 'skins';
+export type SetupKind = 'node' | 'reader' | 'review' | 'bill' | 'home' | 'bundle' | 'doc' | 'skins';
 
 /** 一个可下载项 */
 export interface SetupItem {
@@ -109,7 +110,13 @@ export function sizeText(bytes: number | null): string {
 export function buildSetupTasks(
   app: unknown,
   manifest: DownloadManifest | null,
-  opts: { nodeMissing: boolean; readerMissing?: boolean; reviewMissing?: boolean; billMissing?: boolean },
+  opts: {
+    nodeMissing: boolean;
+    readerMissing?: boolean;
+    reviewMissing?: boolean;
+    billMissing?: boolean;
+    homeMissing?: boolean;
+  },
 ): SetupItem[] {
   const mk = (i: Omit<SetupItem, 'ready'>): SetupItem => ({ ...i, ready: false });
   const items: SetupItem[] = [];
@@ -194,6 +201,24 @@ export function buildSetupTasks(
     );
   }
 
+  // bz home（超级首页，2026-12-27 作者拍板进首装队列）：第四个配套插件，与另外三个走同一套链路。
+  // 它按现有口径「装好默认不启用」（manualEnable，点首页入口才启用并弹激活卡），
+  // 所以装完不要求它已在启用态——那不叫失败。
+  if (opts.homeMissing) {
+    items.push(
+      mk({
+        id: 'home',
+        kind: 'home',
+        label: 'bz home',
+        desc: '超级首页 · 工作台',
+        size: 1280 * 1024,
+        run: async (report) => {
+          await installPlugin(app, BZ_HOME_SPEC, { onStage: (stage) => report?.(stage) });
+        },
+      }),
+    );
+  }
+
   // Python / ffmpeg 不在这里装（2026-11-01 改）：它们是**系统级运行时**，而这条队列只会
   // 往插件目录搬东西——装出来的便携副本换个仓库、重装插件就没了，还会把那个会消失的路径
   // 写进设置。装法统一交给完成屏的「安装外部工具」（core/deps-guide 出清单与提示词）。
@@ -273,6 +298,9 @@ async function isReady(
   if (kind === 'bill') {
     return isPluginHealthy(await readPluginInstall(app, BILL_SPEC));
   }
+  if (kind === 'home') {
+    return isPluginHealthy(await readPluginInstall(app, BZ_HOME_SPEC));
+  }
   if (!manifest) return false;
   if (kind === 'skins') {
     const st = await skinStatus(app, manifest);
@@ -288,7 +316,13 @@ async function isReady(
 export async function planSetupItems(
   app: unknown,
   manifest: DownloadManifest | null,
-  opts: { nodeMissing: boolean; readerMissing?: boolean; reviewMissing?: boolean; billMissing?: boolean },
+  opts: {
+    nodeMissing: boolean;
+    readerMissing?: boolean;
+    reviewMissing?: boolean;
+    billMissing?: boolean;
+    homeMissing?: boolean;
+  },
 ): Promise<SetupItem[]> {
   const items = buildSetupTasks(app, manifest, opts);
   const out: SetupItem[] = [];
@@ -462,7 +496,18 @@ export function resourceDocsOf<T extends { kind?: string; id?: string }>(manifes
   return manifest.docs.filter((d) => d.kind !== 'bundle' && docListedInResources(String(d.id || '')));
 }
 
-/** bz reader 行的句柄：外部查到最新版后 setLatest 重算按钮，装完后 refresh 重读磁盘 */
+/** 环境检查里的配套插件行 id（检测屏「Obsidian 插件」组另挂带安装/更新按钮的行） */
+const COMPANION_ROW_IDS: readonly string[] = [READER_SPEC.id, REVIEW_SPEC.id, BILL_SPEC.id, BZ_HOME_SPEC.id];
+
+/**
+ * 剔掉环境检查里的配套插件行：检测屏在「Obsidian 插件」组单列它们（带状态与按钮），
+ * 留在「本机」组会同一件事出现两次。完成屏（自检）照常展示全部行。
+ */
+export function excludeCompanionRows<T extends { id?: string }>(rows: T[]): T[] {
+  return rows.filter((r) => !COMPANION_ROW_IDS.includes(String(r.id || '')));
+}
+
+/** 配套插件行（reader / review / bill / home 共用）的句柄：外部查到最新版后 setLatest 重算按钮，装完后 refresh 重读磁盘 */
 interface ReaderRowHandle {
   refresh: () => Promise<void>;
   setLatest: (version: string | null) => void;
@@ -473,7 +518,8 @@ interface ReaderRowHandle {
  *
  * 状态来自磁盘（core/reader-install.readPluginInstall），最新版由调用方异步查——
  * 不在这里发请求，检测屏可以让它跟清单拉取并发，完成屏则干脆不查（只补缺口）。
- * 2026-11-22 起按 PluginSpec 分派：reader 与 review 各挂一行，判定与文案全走同一套。
+ * 2026-11-22 起按 PluginSpec 分派：reader / review / bill / home 各挂一行（2026-12-27 补 home），
+ * 判定与文案全走同一套。
  */
 function mountPluginRow(
   ctx: WizardCtx,
@@ -523,12 +569,18 @@ function mountPluginRow(
       latest = r.version;
       busy = false;
       await refresh();
-      notice(
-        r.enabled
-          ? `${spec.name} 已安装并启用（${r.version}）`
-          : `${spec.name} 已安装（${r.version}），到「设置 → 第三方插件」里启用`,
-        r.enabled ? 'success' : 'warning',
-      );
+      if (spec.manualEnable) {
+        // bz home：装好默认不启用（点首页入口才启用并弹激活卡）——不能照搬另外三个
+        // 「到第三方插件里启用」那句，它本来就不该在安装时被启用
+        notice(`${spec.name} 已安装（${r.version}），点首页的「${spec.name}」入口启用`, 'success');
+      } else {
+        notice(
+          r.enabled
+            ? `${spec.name} 已安装并启用（${r.version}）`
+            : `${spec.name} 已安装（${r.version}），到「设置 → 第三方插件」里启用`,
+          r.enabled ? 'success' : 'warning',
+        );
+      }
     } catch (e) {
       busy = false;
       const msg = String((e as Error)?.message || e);
@@ -638,26 +690,28 @@ async function stageProbe(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void
   //  ③ **在线资源**（只列文档与皮肤）
   const rows = st.rows.length ? st.rows : await environmentCheck(ctx.app);
   st.rows = rows;
-  // bz reader 那一行要带「安装」按钮，单独一组渲染（environmentCheck 给的是纯文本行，
-  // 留给完成屏；这里按 id 摘掉，免得同一件事在一屏里出现两次）。
-  const { env: envRows, tools: toolRows } = splitProbeRows(rows.filter((r) => r.id !== 'bz-reader'));
+  // bz reader / bz review / bz bill / bz home 这几行要带「安装」按钮，单独一组渲染
+  // （environmentCheck 给的是纯文本行，留给完成屏；这里按 id 摘掉，免得同一件事在一屏里出现两次）。
+  const { env: envRows, tools: toolRows } = splitProbeRows(excludeCompanionRows(rows));
 
   const env = setupGroup('本机');
   ui.body.appendChild(env.group);
   for (const r of envRows) paint(addRow(r.key, env.card), r.ok, r.value);
 
-  // bz reader / bz review / bz bill：本机状态立刻显示，最新版异步查（GitHub 主 → 码云备），不阻塞这一屏。
+  // bz reader / bz review / bz bill / bz home：本机状态立刻显示，最新版异步查（GitHub 主 → 码云备），不阻塞这一屏。
   // 两条通道都不通时静默——按钮照常可点，点安装时再把具体原因给人看。
   const readerGroup = setupGroup('Obsidian 插件');
   ui.body.appendChild(readerGroup.group);
   const readerHandle = mountPluginRow(ctx, readerGroup.card, READER_SPEC);
   const reviewHandle = mountPluginRow(ctx, readerGroup.card, REVIEW_SPEC);
   const billHandle = mountPluginRow(ctx, readerGroup.card, BILL_SPEC);
+  const homeHandle = mountPluginRow(ctx, readerGroup.card, BZ_HOME_SPEC);
   if (probe?.github || probe?.gitee) {
     const handles: Array<[PluginSpec, ReaderRowHandle]> = [
       [READER_SPEC, readerHandle],
       [REVIEW_SPEC, reviewHandle],
       [BILL_SPEC, billHandle],
+      [BZ_HOME_SPEC, homeHandle],
     ];
     for (const [spec, handle] of handles) {
       void fetchLatestPluginRelease(spec)
@@ -829,16 +883,18 @@ async function beginInstall(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<vo
     st.manifest = fetched.manifest;
   }
   const nodeMissing = probeNodeRuntime(ctx.app, { fresh: true }).kind === 'none';
-  // bz reader / bz review / bz bill 不进在线资源清单（它们是另外三个插件），单独问一次磁盘
+  // bz reader / bz review / bz bill / bz home 不进在线资源清单（它们是另外四个插件），单独问一次磁盘
   const readerState = await readReaderInstall(ctx.app);
   const readerMissing = !isReaderHealthy(readerState);
   const reviewMissing = !isPluginHealthy(await readReviewInstall(ctx.app));
   const billMissing = !isPluginHealthy(await readPluginInstall(ctx.app, BILL_SPEC));
+  const homeMissing = !isPluginHealthy(await readPluginInstall(ctx.app, BZ_HOME_SPEC));
   const items = await planSetupItems(ctx.app, st.manifest ?? null, {
     nodeMissing,
     readerMissing,
     reviewMissing,
     billMissing,
+    homeMissing,
   });
   const tasks = selectedTasks(items, defaultSelection(items));
   if (!tasks.length) {
