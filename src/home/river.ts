@@ -23,7 +23,7 @@
  *    （今天未写不断签；ADR-0130 一目一文件口径）。
  */
 import type { App, TFile } from 'obsidian';
-import { collectRecap, settingDir, readJsonIfExists } from '../recap/aggregate';
+import { collectRecapRange, settingDir, readJsonIfExists } from '../recap/aggregate';
 import { collectTimelineEvents, type TimelineEvent } from './timeline-collect';
 import type { RecapSummary } from '../recap/aggregate';
 import { tryGetSettings } from '../core/settings-provider';
@@ -287,10 +287,10 @@ export async function collectRiver(app: App, now: number = Date.now()): Promise<
   } catch {
     mdFiles = []; // 目录读取失败：knowledge/diary 计数回落 0（同旧各自容错口径）
   }
+  const anchors = Array.from({ length: DAYS_N }, (_, i) => now - i * DAY_MS);
   const [dayRecaps, timelineEvents] = await Promise.all([
-    Promise.all(
-      Array.from({ length: DAYS_N }, (_, i) => collectRecap(app, now - i * DAY_MS).catch(() => null))
-    ),
+    // 多天一次采集（共享源只扫一轮）；失败整天回落 null，摘要按全 0、时间线仍走痕迹源
+    collectRecapRange(app, anchors).catch((): null[] => anchors.map(() => null)),
     // 时间线痕迹源 = 各域数据文件现算（不再读小橘行为流）
     collectTimelineEvents(app, { now, days: DAYS_N, mdFiles }).catch(() => [] as TimelineEvent[]),
   ]);

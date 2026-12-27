@@ -278,99 +278,130 @@ export function localDayStr(anchor: number): string {
   return localDayKey(anchor);
 }
 
-/** 采集当天五域痕迹（各源独立容错，失败该域记入 failed 不炸整面板；全程只读不建文件/目录） */
-export async function collectRecap(app: App, now: number = Date.now()): Promise<RecapData> {
-  const range = todayRange(now);
-  const failed: RecapDomain[] = [];
-  const sources: RecapSources = {
+/**
+ * 一次采集多天的五域痕迹（活动河预热一次要采 2~7 天，逐天调 collectRecap 会把同样的活重复 N 遍：
+ * 全库 md 遍历、每个日记文件名的 5 种格式日期解析、memo.json / pomodoro.json 读取、书架 md+EPUB 扫描）。
+ * 这里共享源只扫一轮，再按 anchor 分组汇总；每个 anchor 的结果与 collectRecap(app, anchor) 口径一致
+ * （各源独立容错：某源失败该域记入该天 failed，其余域不受牵连；全程只读不建文件 / 目录）。
+ */
+export async function collectRecapRange(app: App, anchors: number[]): Promise<RecapData[]> {
+  const n = anchors.length;
+  const ranges = anchors.map((a) => todayRange(a));
+  const dateStrs = anchors.map((a) => localDayStr(a));
+  const failedByDay: RecapDomain[][] = Array.from({ length: n }, () => []);
+  const sourcesByDay: RecapSources[] = Array.from({ length: n }, () => ({
     diaryTimes: [],
     movies: [],
     books: [],
     memos: [],
     pomodoros: [],
+  }));
+  const failAll = (domain: RecapDomain): void => {
+    for (const f of failedByDay) f.push(domain);
   };
 
-  // 日记：当天两种格式都认——entry 逐篇解析；day 文件按块拆（日期取文件名）。
-  // R1/N2：过滤口径对齐墙（ui.ts「加密」chip 只认标签）——只滤「加密」标签。
+  // 全库 md 列表一轮取一次，日记 / 影视复用。
+  let mdFiles: TFile[] = [];
+  let mdThrew = false;
   try {
-    // 目录用 diary 域应用后的快照（设置留空时已跟随 Obsidian 日记的新日记存放位置）
+    mdFiles = app.vault.getMarkdownFiles() || [];
+  } catch {
+    mdThrew = true; // 同逐天口径：影视源把列表读取失败记入 failed，日记源按空列表降级
+  }
+
+  // 日记：两种格式都认——entry 逐篇解析；day 文件按块拆（日期取文件名）。
+  // 每个文件只解析一次日期，再分派给日期串命中的那一天（同一天只命中一个 anchor）。
+  try {
     const dir = DIARY_DIRECTORY;
     const prefix = dir ? `${dir}/` : '';
-    const dateStr = localDayStr(now);
-    const times: string[] = [];
-    for (const f of app.vault.getMarkdownFiles?.() || []) {
+    const formats = diaryDayFormats();
+    for (const f of mdFiles) {
       if (!prefix || !f.path.startsWith(prefix)) continue;
-      const legacyDate = diaryDayDateFromPath(f.path, dir, diaryDayFormats());
+      const legacyDate = diaryDayDateFromPath(f.path, dir, formats);
       const entryDate = diaryDateFromEntryPath(f.path) || legacyDate;
-      if (entryDate !== dateStr) continue;
+      if (!entryDate) continue;
+      const days: number[] = [];
+      for (let i = 0; i < n; i++) if (dateStrs[i] === entryDate) days.push(i);
+      if (days.length === 0) continue;
       const content = await app.vault.read(f as TFile);
       if (legacyDate) {
         const day = parseLegacyDayFile(content, f.path, legacyDate);
         for (const b of day?.blocks ?? []) {
-          if (!b.tags.includes('加密')) times.push(b.time);
+          if (b.tags.includes('加密')) continue;
+          for (const i of days) sourcesByDay[i]!.diaryTimes.push(b.time);
         }
         continue;
       }
       const e = parseEntryFile(content, f.path);
       if (!e) continue;
-      // N2：只滤「加密」标签（对齐墙 ui.ts 加密 chip 口径）——条目文件化后正文 🔐 只是普通字符
-      //（保险箱加密条目本就不在 getMarkdownFiles 里），连查正文会把手打 🔐 的普通条目从回顾滤掉、
-      // 墙上却照常显示，摘要对不上。
+      // N2：只滤「加密」标签（对齐墙 ui.ts 加密 chip 口径）
       if (e.tags.includes('加密')) continue;
-      times.push(e.time);
+      for (const i of days) sourcesByDay[i]!.diaryTimes.push(e.time);
     }
-    sources.diaryTimes = times;
   } catch {
-    failed.push('diary');
+    failAll('diary');
   }
 
-  // 影视：观影日期=今天 → 已看；无观影日期而创建在今天 → 加入片单
+  // 影视：观影日期=当天 → 已看；无观影日期而创建在当天 → 加入片单
+  if (mdThrew) {
+    failAll('cinema');
+  } else {
+    try {
+      const folder = settingDir(['cinemaFolderPath'], '');
+      const folderPrefix = folder + '/';
+      for (const f of mdFiles) {
+        if (!f.path.startsWith(folderPrefix)) continue;
+        const item = parseMovieFile(f as TFile, app);
+        if (!item) continue;
+        const stat = (item.file as { stat?: { ctime?: unknown; mtime?: unknown } } | null)?.stat;
+        const wd = parseLocalDay(item.watchDate);
+        const ctime = numOr0(stat?.ctime);
+        for (let i = 0; i < n; i++) {
+          const range = ranges[i]!;
+          if (item.status === STATUS_WATCHED && wd === range.start) {
+            sourcesByDay[i]!.movies.push({
+              name: item.name,
+              watched: true,
+              rating: item.rating,
+              ts: numOr0(stat?.mtime),
+            });
+          } else if (inRange(ctime, range)) {
+            sourcesByDay[i]!.movies.push({ name: item.name, watched: false, rating: null, ts: ctime });
+          }
+        }
+      }
+    } catch {
+      failAll('cinema');
+    }
+  }
+
+  // 读书：md + EPUB 读完；在读且笔记改动在当天 → 读到 N%（mtime 从宽口径）
   try {
-    const folder = settingDir(['cinemaFolderPath'], '');
-    for (const f of app.vault.getMarkdownFiles()) {
-      if (!f.path.startsWith(folder + '/')) continue;
-      const item = parseMovieFile(f as TFile, app);
-      if (!item) continue;
-      const stat = (item.file as { stat?: { ctime?: unknown; mtime?: unknown } } | null)?.stat;
-      const wd = parseLocalDay(item.watchDate);
-      if (item.status === STATUS_WATCHED && wd === range.start) {
-        // 标记已看的时刻无独立记录，mtime 是最近一次改动（通常是标记动作）的近似；
-        // 窗外时刻由 buildRecap 统一钳回当天 0 点
-        sources.movies.push({
-          name: item.name,
-          watched: true,
-          rating: item.rating,
-          ts: numOr0(stat?.mtime),
-        });
-      } else if (inRange(numOr0(stat?.ctime), range)) {
-        sources.movies.push({ name: item.name, watched: false, rating: null, ts: numOr0(stat?.ctime) });
+    const mdBooks = scanMarkdownBooks(app);
+    const epubBooks = await loadEpubItems(app);
+    for (let i = 0; i < n; i++) {
+      const range = ranges[i]!;
+      const books = sourcesByDay[i]!.books;
+      for (const b of mdBooks) {
+        const finished = parseLocalDay(b.completionDate) === range.start;
+        const mtime = numOr0((b.file as { stat?: { mtime?: unknown } } | null)?.stat?.mtime);
+        if (finished) {
+          books.push({ title: b.title, finished: true, progress: null, ts: mtime });
+        } else if (b.status === '在读' && b.progress > 0 && inRange(mtime, range)) {
+          books.push({ title: b.title, finished: false, progress: b.progress, ts: mtime });
+        }
+      }
+      for (const b of epubBooks) {
+        if (parseLocalDay(b.completionDate) === range.start) {
+          books.push({ title: b.title, finished: true, progress: null, ts: range.start });
+        }
       }
     }
   } catch {
-    failed.push('cinema');
+    failAll('bookshelf');
   }
 
-  // 读书：md + EPUB 读完；在读且笔记改动在今天 → 读到 N%（mtime 从宽口径）
-  try {
-    for (const b of scanMarkdownBooks(app)) {
-      const finished = parseLocalDay(b.completionDate) === range.start;
-      const mtime = numOr0((b.file as { stat?: { mtime?: unknown } } | null)?.stat?.mtime);
-      if (finished) {
-        sources.books.push({ title: b.title, finished: true, progress: null, ts: mtime });
-      } else if (b.status === '在读' && b.progress > 0 && inRange(mtime, range)) {
-        sources.books.push({ title: b.title, finished: false, progress: b.progress, ts: mtime });
-      }
-    }
-    for (const b of await loadEpubItems(app)) {
-      if (parseLocalDay(b.completionDate) === range.start) {
-        sources.books.push({ title: b.title, finished: true, progress: null, ts: range.start });
-      }
-    }
-  } catch {
-    failed.push('bookshelf');
-  }
-
-  // 备忘录：memo.json 直读（memo 同源；不依赖 DataManager 单例初始化，文件缺失不建）
+  // 备忘录：memo.json 直读（只读一次，按天分派）
   try {
     const raw = await readJsonIfExists(app, storageFile('memo.json'));
     const all = Array.isArray(raw) ? (raw as Array<Record<string, unknown>>) : [];
@@ -378,15 +409,23 @@ export async function collectRecap(app: App, now: number = Date.now()): Promise<
       const title = typeof it?.title === 'string' ? it.title : '';
       if (!title) continue;
       const done = parseLocalDateTime(it.completed);
-      if (done !== null && inRange(done, range)) sources.memos.push({ title, done: true, ts: done });
+      if (done !== null) {
+        for (let i = 0; i < n; i++) {
+          if (inRange(done, ranges[i]!)) sourcesByDay[i]!.memos.push({ title, done: true, ts: done });
+        }
+      }
       const created = parseLocalDateTime(it.created);
-      if (created !== null && inRange(created, range)) sources.memos.push({ title, done: false, ts: created });
+      if (created !== null) {
+        for (let i = 0; i < n; i++) {
+          if (inRange(created, ranges[i]!)) sourcesByDay[i]!.memos.push({ title, done: false, ts: created });
+        }
+      }
     }
   } catch {
-    failed.push('memo');
+    failAll('memo');
   }
 
-  // 番茄：pomodoro.json history（文件缺失不建文件；直读不走 DataManager 防坏文件触发留档重建）
+  // 番茄：pomodoro.json history（只读一次，按天分派）
   try {
     const raw = await readJsonIfExists(app, storageFile('pomodoro.json'));
     const history = Array.isArray((raw as { history?: unknown })?.history)
@@ -394,17 +433,25 @@ export async function collectRecap(app: App, now: number = Date.now()): Promise<
       : [];
     for (const h of history) {
       const ts = numOr0(h?.ts);
-      if (!ts || !inRange(ts, range)) continue;
-      sources.pomodoros.push({
-        task: typeof h?.task === 'string' && h.task ? h.task : null,
-        duration: numOr0(h?.duration),
-        ts,
-      });
+      if (!ts) continue;
+      const task = typeof h?.task === 'string' && h.task ? h.task : null;
+      const duration = numOr0(h?.duration);
+      for (let i = 0; i < n; i++) {
+        if (inRange(ts, ranges[i]!)) sourcesByDay[i]!.pomodoros.push({ task, duration, ts });
+      }
     }
   } catch {
-    failed.push('pomodoro');
+    failAll('pomodoro');
   }
 
-  const { summary, items } = buildRecap(sources, range);
-  return { summary, items, failed };
+  return sourcesByDay.map((sources, i) => {
+    const { summary, items } = buildRecap(sources, ranges[i]!);
+    return { summary, items, failed: failedByDay[i]! };
+  });
+}
+
+/** 采集当天五域痕迹（各源独立容错，失败该域记入 failed 不炸整面板；全程只读不建文件/目录） */
+export async function collectRecap(app: App, now: number = Date.now()): Promise<RecapData> {
+  const [one] = await collectRecapRange(app, [now]);
+  return one!;
 }
