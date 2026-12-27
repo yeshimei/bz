@@ -28,7 +28,7 @@ import { runtimeDiagnostics, vaultBasePathOf } from './tool-runtime';
 import { PYTHON_VERSION_RE } from './dep-runtime';
 import { getApp } from './app';
 import { DEFAULT_STORAGE_DIR, normalizeStorageDir } from './storage-path';
-import { readReaderInstall, readerStateText } from './reader-install';
+import { BILL_SPEC, BZ_HOME_SPEC, REVIEW_SPEC, pluginStateText, readPluginInstall, readReaderInstall, readerStateText } from './reader-install';
 
 /** 缺项的可补方式（见文件头） */
 export type EnvFix = 'tools' | 'docs' | 'ai' | 'reader';
@@ -294,6 +294,19 @@ export async function environmentCheck(app: unknown): Promise<EnvCheckRow[]> {
     ok: reader.broken ? false : reader.installed ? true : null,
     fix: reader.installed && !reader.broken ? null : 'reader',
   });
+
+  // 2026-12-27 作者拍板：完成屏 / 环境自检把另外三个配套插件也列上（此前只有 bz reader 一行）。
+  // 口径与 bz reader 一致：没装是灰行（可选增强，不计红），目录在却读不出 manifest 才标红。
+  for (const spec of [REVIEW_SPEC, BILL_SPEC, BZ_HOME_SPEC]) {
+    const state = await readPluginInstall(app, spec);
+    rows.push({
+      id: spec.id,
+      key: spec.name,
+      value: pluginStateText(state),
+      ok: state.broken ? false : state.installed ? true : null,
+      fix: null,
+    });
+  }
 
   if (!mobile) {
     // 三个工具的状态由 runtimeDiagnostics 统一给（与面板同一口径）；前两行不是工具，跳过。

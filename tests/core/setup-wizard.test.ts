@@ -3,11 +3,14 @@
  * 这里只测纯函数（buildSetupTasks / sizeText）——DOM 与真实下载不在单测里跑，
  * 但「下哪些、按什么顺序下、体积怎么算」是这里的责任，也最容易写错。
  */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { requestUrl } from 'obsidian';
+import { MockVault } from '../mock-vault';
 import {
   buildSetupTasks,
   defaultSelection,
+  excludeCompanionRows,
   resourceDocsOf,
   selectedTasks,
   setupAlreadyDone,
@@ -112,6 +115,68 @@ describe('首次准备：补齐队列', () => {
   it('已装 bz bill → 不进队列', () => {
     const ids = buildSetupTasks({}, manifest, { nodeMissing: false, billMissing: false }).map((t) => t.id);
     expect(ids).not.toContain('bill');
+  });
+
+  it('bz home 进队列（2026-12-27 作者拍板：像 reader / review / bill 一样），排在 bill 之后', () => {
+    const tasks = buildSetupTasks({}, null, {
+      nodeMissing: false,
+      readerMissing: true,
+      reviewMissing: true,
+      billMissing: true,
+      homeMissing: true,
+    });
+    expect(tasks.map((t) => t.id)).toEqual(['reader', 'review', 'bill', 'home']);
+    const home = tasks.find((t) => t.id === 'home')!;
+    expect(home.kind).toBe('home');
+    expect(home.label).toBe('bz home');
+    expect(home.size).toBeGreaterThan(0);
+  });
+
+  it('已装 bz home → 不进队列', () => {
+    const ids = buildSetupTasks({}, manifest, { nodeMissing: false, homeMissing: false }).map((t) => t.id);
+    expect(ids).not.toContain('home');
+  });
+
+  it('bz home 任务：manualEnable 装好即成功（不要求它被启用，也不调启用）', async () => {
+    const vault = new MockVault();
+    const app = {
+      vault: { adapter: vault.adapter, configDir: '.obsidian' },
+      plugins: {
+        manifests: {},
+        enabledPlugins: new Set<string>(),
+        plugins: {},
+        loadManifests: async () => {},
+        enablePluginAndSave: vi.fn(async () => {}),
+      },
+    };
+    const HOME_MANIFEST = JSON.stringify({ id: 'bz-home', name: 'bz home', version: '0.2.1' });
+    const MAIN = 'console.log("bz home");\n' + 'x'.repeat(2000);
+    const STYLES = '.bz-home{color:red}\n' + 'x'.repeat(200);
+    vi.mocked(requestUrl).mockReset();
+    vi.mocked(requestUrl).mockImplementation((async (opts: { url: string }) => {
+      if (opts.url.includes('bz-home/releases/latest/download/manifest.json')) return { status: 200, text: HOME_MANIFEST };
+      if (opts.url.includes('bz-home/releases/latest/download/main.js')) return { status: 200, text: MAIN };
+      if (opts.url.includes('bz-home/releases/latest/download/styles.css')) return { status: 200, text: STYLES };
+      throw new Error(`unmocked url: ${opts.url}`);
+    }) as never);
+    const tasks = buildSetupTasks(app, null, { nodeMissing: false, homeMissing: true });
+    const home = tasks.find((t) => t.id === 'home')!;
+    await expect(home.run()).resolves.toBeUndefined();
+    expect(vault.files.get('.obsidian/plugins/bz-home/main.js')).toBe(MAIN);
+    expect(JSON.parse(vault.files.get('.obsidian/plugins/bz-home/manifest.json') as string).version).toBe('0.2.1');
+    expect(app.plugins.enablePluginAndSave).not.toHaveBeenCalled();
+  });
+
+  it('检测屏「本机」组剔除四个配套插件行（它们在「Obsidian 插件」组另挂带按钮的行，不重复列）', () => {
+    const rows = [
+      { id: 'runtime', key: '运行环境' },
+      { id: 'bz-reader', key: 'bz reader' },
+      { id: 'bz-review', key: 'bz review' },
+      { id: 'bz-bill', key: 'bz bill' },
+      { id: 'bz-home', key: 'bz home' },
+      { id: 'ai', key: 'AI 服务' },
+    ];
+    expect(excludeCompanionRows(rows).map((r) => r.key)).toEqual(['运行环境', 'AI 服务']);
   });
 
   it('清单拉不到 → 只剩 Node 任务（不静默当成「没有要下的」）', () => {

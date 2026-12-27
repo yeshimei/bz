@@ -106,6 +106,40 @@ describe('environmentCheck', () => {
     expect(badRow.value).toBe('未安装');
     setFsProbe(null);
   });
+
+  // 2026-12-27 作者拍板：完成屏 / 环境自检把另外三个配套插件也列上（此前只有 bz reader 一行）
+  it('bz review / bz bill / bz home 也有状态行：未装=灰行，已装=绿行，坏目录=红行', async () => {
+    resetNodeRuntimeCache();
+    setFsProbe(() => false);
+    const rows = await environmentCheck(appOf(new MockVault()));
+    for (const [id, key] of [
+      ['bz-review', 'bz review'],
+      ['bz-bill', 'bz bill'],
+      ['bz-home', 'bz home'],
+    ] as const) {
+      const row = rows.find((r) => r.id === id)!;
+      expect(row.key).toBe(key);
+      expect(row.value).toBe('未安装');
+      expect(row.ok).toBeNull();
+    }
+
+    const installed = new MockVault();
+    installed.files.set('.obsidian/plugins/bz-review/manifest.json', JSON.stringify({ id: 'bz-review', version: '1.2.0' }));
+    installed.files.set('.obsidian/plugins/bz-bill/manifest.json', JSON.stringify({ id: 'bz-bill', version: '1.2.2' }));
+    installed.files.set('.obsidian/plugins/bz-home/manifest.json', JSON.stringify({ id: 'bz-home', version: '0.2.1' }));
+    const okRows = await environmentCheck(appOf(installed));
+    expect(okRows.find((r) => r.id === 'bz-review')!.ok).toBe(true);
+    expect(okRows.find((r) => r.id === 'bz-bill')!.ok).toBe(true);
+    expect(okRows.find((r) => r.id === 'bz-home')!.ok).toBe(true);
+    expect(okRows.find((r) => r.id === 'bz-home')!.value).toBe('已安装 0.2.1 · 未启用');
+
+    const broken = new MockVault();
+    broken.dirs.add('.obsidian/plugins/bz-home');
+    const badRow = (await environmentCheck(appOf(broken))).find((r) => r.id === 'bz-home')!;
+    expect(badRow.ok).toBe(false);
+    expect(badRow.value).toBe('未安装');
+    setFsProbe(null);
+  });
 });
 
 describe('Python 探测的真实性判据', () => {
