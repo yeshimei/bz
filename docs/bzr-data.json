@@ -1,7 +1,361 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "changelog": [
+    {
+      "version": "1.10.7",
+      "date": "2026-12-29",
+      "improved": [
+        {
+          "domain": {
+            "zh": "录入失败提示",
+            "en": "Entry failure wording"
+          },
+          "text": {
+            "zh": "bz 录入没接住请求时，错误信息为空也不再露出花括号占位符，改用通用未知错误提示。",
+            "en": "When a bz entry fails and the error carries no message, the card falls back to the generic unknown-error wording instead of showing a raw {message} placeholder."
+          }
+        },
+        {
+          "domain": {
+            "zh": "浮层底色阴影",
+            "en": "Panel surface tokens"
+          },
+          "text": {
+            "zh": "工具条、菜单等深色浮层的底色与阴影收到表面令牌，换主题时同类浮层表现一致，不用逐处改色。",
+            "en": "Dark panel backgrounds and shadows in toolbars and menus now share one set of surface tokens, so floating layers stay consistent when the theme changes instead of being recolored one by one."
+          }
+        },
+        {
+          "domain": {
+            "zh": "分类与状态色",
+            "en": "Category & status colors"
+          },
+          "text": {
+            "zh": "翻译、总结、追书等分类色与完成状态色挂到语义令牌并补齐暗色档，深色主题下暖色对比更清楚。",
+            "en": "Category colors for translate, summarize and follow, plus the done state color, now use semantic tokens with a dark-theme variant, so warm colors read more clearly on dark backgrounds."
+          }
+        },
+        {
+          "domain": {
+            "zh": "剪藏书页配色",
+            "en": "Clipbook palette"
+          },
+          "text": {
+            "zh": "剪藏本书页的文字与边框按明暗两套配色，深色主题下不再出现文字方向反过来的情况。",
+            "en": "Clipped-book pages now get light and dark palettes for secondary text and borders, so dark mode no longer inverts the text direction."
+          }
+        }
+      ]
+    },
+    {
+      "version": "1.10.6",
+      "date": "2026-12-29",
+      "improved": [
+        {
+          "domain": {
+            "zh": "画像缓存",
+            "en": "Portrait cache"
+          },
+          "text": {
+            "zh": "建过画像的书在会话期常驻内存不再只增不减，两处画像缓存按最近使用上限淘汰，移动端内存更稳。",
+            "en": "Books whose portrait is built stay in memory for the session instead of growing without bound; both portrait caches evict least-recently-used entries at a fixed cap, keeping mobile memory steadier."
+          }
+        },
+        {
+          "domain": {
+            "zh": "开书速度",
+            "en": "Faster opening"
+          },
+          "text": {
+            "zh": "base 书各章笔记改为并发读取并保留并发上限，章节越多开书等待越短。",
+            "en": "Base-book chapter notes now load concurrently with a fixed concurrency cap, so opening a book takes less time as chapters pile up."
+          }
+        },
+        {
+          "domain": {
+            "zh": "字数统计",
+            "en": "Character count"
+          },
+          "text": {
+            "zh": "改一处划线后只按改动章差量更新总字数，不再整本各章重新扫一遍。",
+            "en": "After a highlight edit, the total character count is refreshed only from the changed chapter delta instead of rescanning every chapter."
+          }
+        },
+        {
+          "domain": {
+            "zh": "书架扫描",
+            "en": "Shelf scan"
+          },
+          "text": {
+            "zh": "打开 base 书时快照只收本子目录内文件，不再把整个库白扫一圈。",
+            "en": "Opening a base book now snapshots only files under its own folder, instead of scanning the whole vault."
+          }
+        },
+        {
+          "domain": {
+            "zh": "PDF 页标签",
+            "en": "PDF page labels"
+          },
+          "text": {
+            "zh": "取 PDF 页标签的后台请求失败时安静退回默认页号，不再留下未处理报错。",
+            "en": "If the background request for PDF page labels fails, the reader falls back to default page numbers quietly instead of leaving an unhandled error."
+          }
+        },
+        {
+          "domain": {
+            "zh": "对话记录",
+            "en": "Chat log"
+          },
+          "text": {
+            "zh": "对话记录损坏读不回时先把坏文件留档并提示，不再静默变成空白页。",
+            "en": "When the AI conversation record is corrupt and cannot be read back, the bad file is archived and a notice is shown, instead of silently showing an empty page."
+          }
+        },
+        {
+          "domain": {
+            "zh": "PDF 重试",
+            "en": "PDF retry"
+          },
+          "text": {
+            "zh": "PDF 渲染失败的页面上多一颗重试按钮，点一下重新渲染这一页，不用翻走再翻回。",
+            "en": "A failed PDF page now shows a retry button that re-renders just that page, so you no longer have to navigate away and back to retry."
+          }
+        }
+      ]
+    },
+    {
+      "version": "1.10.5",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "domain": {
+            "zh": "回到全部书",
+            "en": "Back to all books"
+          },
+          "text": {
+            "zh": "筛选或搜索词把书过滤空时，空态多一颗「回到全部书」按钮，点一下清空关键词并复位分类分组，不用挨个手动关。",
+            "en": "When a filter or search keyword leaves the shelf empty, the empty state now offers a back-to-all-books button that clears the keyword and resets the categories in one click."
+          }
+        }
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "摘录关键词高亮",
+            "en": "Highlight search hits"
+          },
+          "text": {
+            "zh": "跨书全文搜索结果的摘录里，命中的关键词会标成高亮，和书内、书架搜索的显示一致。",
+            "en": "In cross-book full-text search, matched keywords in excerpts are now highlighted, matching how in-book and shelf search render hits."
+          }
+        },
+        {
+          "domain": {
+            "zh": "失联书可点直达",
+            "en": "Broken-book entry"
+          },
+          "text": {
+            "zh": "正文搜索里打不开的书那一行可以直接点，进到该书的失联故障页重试或重新定位文件。",
+            "en": "The row for a book that cannot be opened in full-text search is now clickable, taking you to that book’s missing-file page to retry or relocate the file."
+          }
+        },
+        {
+          "domain": {
+            "zh": "图片保存反馈",
+            "en": "Save feedback"
+          },
+          "text": {
+            "zh": "图片查看器保存图片按下载结果区分提示，失败时如实告知并给出可重试路径，不再无论成败都提示已保存。",
+            "en": "The image viewer now reports save success or failure separately, telling you when the save fails and offering a retry path instead of always saying it was saved."
+          }
+        },
+        {
+          "domain": {
+            "zh": "向量解码复用",
+            "en": "Vector decode cache"
+          },
+          "text": {
+            "zh": "跨书按意思搜索时候选块的向量解码结果会缓存复用，大库重复搜索不再每块现场重解一次。",
+            "en": "Decoded vectors for candidate blocks in semantic search are cached and reused, so repeated searches in a large library no longer decode every block from scratch."
+          }
+        }
+      ]
+    },
+    {
+      "version": "1.10.4",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "domain": {
+            "zh": "历史卡单条复制",
+            "en": "Copy one history turn"
+          },
+          "text": {
+            "zh": "AI 对话历史卡每条问答下面多一颗复制按钮，点一下把这一条的提问和回答拷到剪贴板，不用连整段记录一起复制。",
+            "en": "Every turn in the AI history list has its own copy button; one click puts that question and answer on your clipboard instead of the whole record."
+          }
+        },
+        {
+          "domain": {
+            "zh": "详情复制源文件",
+            "en": "Copy source path"
+          },
+          "text": {
+            "zh": "书籍详情弹层的文件路径一行多一颗复制按钮，点一下把这本书的源文件路径拷到剪贴板。",
+            "en": "The file path row in the book details pop-up has a copy button that puts the source path on your clipboard in one click."
+          }
+        },
+        {
+          "domain": {
+            "zh": "直达 AI 问答",
+            "en": "Jump to AI chat"
+          },
+          "text": {
+            "zh": "命令面板多一条命令，执行后直接拉开侧栏并切到 AI 对话页签，不用先找侧栏再翻页签。",
+            "en": "The command palette gained an entry that opens the sidebar straight to the AI chat tab, no hunting for the sidebar or switching tabs."
+          }
+        }
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "圆角统一",
+            "en": "Radius tokens"
+          },
+          "text": {
+            "zh": "弹窗、菜单、胶囊等各处的裸圆角数字收进同一组尺度令牌，同类控件的圆角一致了。",
+            "en": "Hard-coded corner radii across pop-ups, menus and pills were folded into one set of scale tokens, so similar controls now share the same corner shape."
+          }
+        },
+        {
+          "domain": {
+            "zh": "界面文案补齐",
+            "en": "UI strings localized"
+          },
+          "text": {
+            "zh": "跨书搜索、导入页、书架卡片与侧栏等处的标题、按钮和空态文案迁入语言包，外语界面不再夹着中文。",
+            "en": "Titles, buttons and empty-state strings in cross-book search, the import page, book cards and sidebar moved into the language pack, so foreign-language interfaces no longer mix in Chinese."
+          }
+        }
+      ]
+    },
+    {
+      "version": "1.10.3",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "domain": {
+            "zh": "书架按作者排序",
+            "en": "Sort shelf by author"
+          },
+          "text": {
+            "zh": "书架排序多了一档按作者，同一个作者的书挨在一起，窄屏自动收进排序下拉。",
+            "en": "The shelf can now be sorted by author, keeping books from the same author together; on narrow screens the option folds into the sort menu."
+          }
+        },
+        {
+          "domain": {
+            "zh": "书卡显示划线数",
+            "en": "Highlight count on cards"
+          },
+          "text": {
+            "zh": "每张书卡多一个划线数标识，一眼看出哪本摘得多。",
+            "en": "Each book card now shows how many highlights the book has, so you can see at a glance which books you have annotated most."
+          }
+        },
+        {
+          "domain": {
+            "zh": "书卡菜单复制书名作者",
+            "en": "Copy title and author"
+          },
+          "text": {
+            "zh": "书卡菜单多一条复制，点一下把书名和作者一起拷到剪贴板并给出提示。",
+            "en": "The book card menu gained a copy entry that puts the title and author on your clipboard in one click, with a confirmation notice."
+          }
+        }
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "字号层级",
+            "en": "Font size scale"
+          },
+          "text": {
+            "zh": "散落的半像素字号并入现有字号档，细节层级靠令牌而不是手调。",
+            "en": "Stray half-pixel font sizes were folded into the existing size scale, so hierarchy comes from tokens rather than hand tuning."
+          }
+        },
+        {
+          "domain": {
+            "zh": "窄屏断点",
+            "en": "Narrow-screen breakpoints"
+          },
+          "text": {
+            "zh": "各面板的窄屏换布局宽度收成同一组断点，同类面板不再各换各的。",
+            "en": "Panel breakpoints now share one set of widths, so similar panels no longer switch layout at different points."
+          }
+        }
+      ]
+    },
+    {
+      "version": "1.10.2",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "domain": {
+            "zh": "浮框单条复制",
+            "en": "Copy one answer"
+          },
+          "text": {
+            "zh": "划词 AI 浮框里每条回答下面多一颗复制按钮，点一下只拷走这一条，不用连整段一起复制。",
+            "en": "Every answer in the selection AI card now has its own copy button, so one click copies just that answer instead of the whole thread."
+          }
+        },
+        {
+          "domain": {
+            "zh": "标注卡复制原文",
+            "en": "Copy highlight text"
+          },
+          "text": {
+            "zh": "标注列表每张卡能直接复制划线原文，点一下就把摘录拷到剪贴板，不用跳回阅读页重新划。",
+            "en": "Each card in the annotation list can copy the highlighted text directly — one click puts the excerpt on your clipboard, with no trip back to the page."
+          }
+        }
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "删除确认",
+            "en": "Delete confirmation"
+          },
+          "text": {
+            "zh": "AI 对话记录删除前先二次确认，记录没能写回时也会如实提示，不再点一下就当真删了。",
+            "en": "Deleting an AI conversation now asks for confirmation first, and if the record cannot be written back you are told so instead of being told it is gone."
+          }
+        },
+        {
+          "domain": {
+            "zh": "键盘操作",
+            "en": "Keyboard access"
+          },
+          "text": {
+            "zh": "统计热力格、目标卡、设置里的快捷卡片与试听按钮都能用键盘聚焦和回车触发，读屏也能把名字读出来。",
+            "en": "The stats heatmap, goal card, quick cards in settings and the voice preview button can now be reached from the keyboard and triggered with Enter, with names read out by screen readers."
+          }
+        },
+        {
+          "domain": {
+            "zh": "过渡节奏",
+            "en": "Motion pacing"
+          },
+          "text": {
+            "zh": "各面板的过渡时长与缓动统一到同一组节奏，同类悬停反馈的快慢一致了。",
+            "en": "Transition durations and easing across panels now share one set of tokens, so similar hover feedback moves at the same pace."
+          }
+        }
+      ]
+    },
     {
       "version": "1.10.1",
       "date": "2026-12-28",
@@ -1755,6 +2109,32 @@
   ],
   "billChangelog": [
     {
+      "version": "1.3.1",
+      "date": "2026-12-29",
+      "improved": [
+        {
+          "domain": {
+            "zh": "启动提速",
+            "en": "Faster startup"
+          },
+          "text": {
+            "zh": "打开库时的初始化更紧凑，进入主页更快。",
+            "en": "Vault startup initialisation is leaner and the home screen opens faster."
+          }
+        },
+        {
+          "domain": {
+            "zh": "移动端键盘",
+            "en": "Mobile keyboard"
+          },
+          "text": {
+            "zh": "底部抽屉弹窗自动避让键盘，聚焦的输入框会滚进可视区。",
+            "en": "Bottom-sheet modals move out of the keyboard's way, and the focused input scrolls into view."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.3.0",
       "date": "2026-12-16",
       "added": [
@@ -2891,6 +3271,7 @@
     {
       "key": "bug",
       "items": [
+        { "id": "fb-20261230-ghi-01", "source": "github-issue", "plugin": "bz-reader", "summary": "暗色模式下书内图片色彩反相", "title": "暗色模式书内图片反色", "desc": "2026-12-30 18:46 提出：macOS 黑暗模式下，书里的图片显示出来色彩反相；点一下图片，单独弹出图片查看界面时，图片色彩才正常，并附了一张反色后的书内截图。", "href": "https://github.com/yeshimei/bz-reader/issues/6", "nick": "wind4art", "reply": "暗色模式下书内图片改为按原色显示，不再整张反色。", "replyDigest": "暗色模式下书内图片按原色显示，不再反色", "verify": "属实：暗色主题下书页里的图片、SVG、视频会被整体反相，所以书内图片颜色反了；点开大图时查看器不受这层处理，颜色是正常的。现已让暗色主题下书内图片按原色显示（墨水屏仍保持转灰），桌面端与移动端真机确认书页内图片与点开大图颜色一致、浅色主题不受影响。", "state": "doing", "submittedAt": "2026-12-30 18:46", "doneAt": "", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "87aef4c3", "commitDate": "2026-12-30 19:31" },
         { "id": "fb-20261221-qqg-01", "source": "qq-group", "plugin": "bz-home", "summary": "第三方插件 open 命令被自动收成不可编辑入口", "title": "第三方插件 open 命令被自动收成不可编辑入口", "desc": "12-21 下午 4:41 左右，群里一位用户发截图：bz home 的设置 → 入口里自动出现一批 Maomu Reader、Carrot Home 等第三方插件的 open 类命令，默认立方体图标，只能开关、不能编辑和删除；他原本只是想把它们变成可自定义图标的入口。作者回复“下个版本解决”，并怀疑名字带 Reader 被宽泛识别成了内置命令。", "href": "", "nick": "未记录", "reply": "好的，下个版本解决；应该是这个插件有 Reader，这个识别有点太过于宽泛了 / 当成内置命令了", "replyDigest": "已修复，第三方插件命令不再自动收入口；需要时可在添加入口里手动添加并自定义名称与图标。", "verify": "属实。bz home 启动时会扫描 Obsidian 命令表，只按命令名是否命中 open / *-open / open-* 自动收入口，且只对 bz 系列加了主入口白名单，导致第三方插件的 open 类命令被批量收为自动入口；不是按插件名称里的 Reader 识别。自动入口只能开关、不能改名、换图标或删除，所以表现为不可编辑的内置项。", "state": "done", "submittedAt": "2026-12-21 16:41", "doneAt": "2026-12-28", "rejectedAt": "", "commitRepo": "bz-home", "commitId": "365fd523", "commitDate": "2026-12-21 17:25", "releaseVersion": "0.3.0" },
         { "id": "fb-20261219-qqf-01", "source": "qq-friend", "plugin": "bz-reader", "summary": "修复大扫描 PDF 打开白屏", "title": "大扫描 PDF 打开白屏", "desc": "12-19 21:56，QQ 好友「车前草」反馈：在 bz reader 里打开 551.72MB 的《3.方剂学》PDF 白屏、epub 正常；他自己排查后认为插件打包的 pdf.js 5.5.207 把资源路径指向了 Obsidian 1.15.1 内置的 /lib/pdfjs/（5.3.34），worker 也用自己的，组合起来渲染失败，已排除授权问题。作者回复「好的，收到」。", "href": "", "nick": "车前草", "reply": "好的，收到", "replyDigest": "已修复：大扫描 PDF 改为整页解码图用完即还、只保留屏幕上的页并让当前页单独先画完；实测翻到第 336 页内存约 0.9GB（原峰值 2.2GB），打开、翻页、缩放正常。", "verify": "核查：桌面端（1.13.4 / 1.15.1）bz reader 打开这本书本身正常，不是文件太大打不开；会白屏的是 Obsidian 自带的 PDF 阅读器——用过 bz reader 后内置阅读器报 pdf.js 版本不匹配（API 5.3.34 / Worker 5.5.207），显示 0/0 白屏（这项另行跟进）。另确认这本书是 336 页整页扫描件（每页一张约 5055×6874 的大图），旧版开书内存约 1.3GB、翻页峰值 2.2GB。已改：整页解码图画完即释放、滑出屏幕立刻回收、当前页优先解码并给回翻旧页预热；实测打开到第 336 页稳定约 0.9GB、无失败页，缩放重绘约 0.2 秒。", "state": "done", "submittedAt": "2026-12-19 21:56", "doneAt": "2026-12-28", "rejectedAt": "", "commitRepo": "bz-reader", "commitId": "ca08e5c6", "commitDate": "2026-12-23 00:24", "releaseVersion": "1.10.0" },
         { "id": "fb-20261219-qqg-01", "source": "qq-group", "plugin": "bz", "domain": "日记本", "summary": "iPad 日记照片点不开且被页底裁切", "title": "iPad 日记照片点击与完整显示", "desc": "2026-12-19 凌晨 1:39，QQ 交流群用户反馈在 iPad 移动端打开日记本时，点击日记里的图片没有反应，无法查看大图；同一条日记里的部分图片藏在下面，没有完整显示出来。", "href": "", "nick": "～ 前面有雾～", "reply": "兼容问题，没有 iPad 设备，后续只能盲修", "replyDigest": "已修复：iPad 轻点日记照片可进灯箱，竖图不再撑高相片块把后续照片挤到页底。", "verify": "属实：跨页档的翻页组件会拦截触摸后的兼容点击，照片点击没有进入灯箱；竖图又会把相片盒撑高，分页后后续照片被页底裁掉。已修复：触屏轻点照片直接打开灯箱，长按与滑动不误触；照片按 4:3 框等比缩放完整显示。", "state": "done", "submittedAt": "2026-12-19 01:39", "doneAt": "2026-12-24", "rejectedAt": "", "commitRepo": "bz", "commitId": "acb6231b", "commitDate": "2026-12-20 19:06", "releaseVersion": "1.44.12" },
