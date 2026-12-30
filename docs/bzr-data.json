@@ -3,6 +3,64 @@
   "updatedAt": "2026-12-29",
   "changelog": [
     {
+      "version": "1.10.2",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "domain": {
+            "zh": "浮框单条复制",
+            "en": "Copy one answer"
+          },
+          "text": {
+            "zh": "划词 AI 浮框里每条回答下面多一颗复制按钮，点一下只拷走这一条，不用连整段一起复制。",
+            "en": "Every answer in the selection AI card now has its own copy button, so one click copies just that answer instead of the whole thread."
+          }
+        },
+        {
+          "domain": {
+            "zh": "标注卡复制原文",
+            "en": "Copy highlight text"
+          },
+          "text": {
+            "zh": "标注列表每张卡能直接复制划线原文，点一下就把摘录拷到剪贴板，不用跳回阅读页重新划。",
+            "en": "Each card in the annotation list can copy the highlighted text directly — one click puts the excerpt on your clipboard, with no trip back to the page."
+          }
+        }
+      ],
+      "improved": [
+        {
+          "domain": {
+            "zh": "删除确认",
+            "en": "Delete confirmation"
+          },
+          "text": {
+            "zh": "AI 对话记录删除前先二次确认，记录没能写回时也会如实提示，不再点一下就当真删了。",
+            "en": "Deleting an AI conversation now asks for confirmation first, and if the record cannot be written back you are told so instead of being told it is gone."
+          }
+        },
+        {
+          "domain": {
+            "zh": "键盘操作",
+            "en": "Keyboard access"
+          },
+          "text": {
+            "zh": "统计热力格、目标卡、设置里的快捷卡片与试听按钮都能用键盘聚焦和回车触发，读屏也能把名字读出来。",
+            "en": "The stats heatmap, goal card, quick cards in settings and the voice preview button can now be reached from the keyboard and triggered with Enter, with names read out by screen readers."
+          }
+        },
+        {
+          "domain": {
+            "zh": "过渡节奏",
+            "en": "Motion pacing"
+          },
+          "text": {
+            "zh": "各面板的过渡时长与缓动统一到同一组节奏，同类悬停反馈的快慢一致了。",
+            "en": "Transition durations and easing across panels now share one set of tokens, so similar hover feedback moves at the same pace."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.10.7",
       "date": "2026-12-29",
       "improved": [
@@ -294,64 +352,6 @@
           "text": {
             "zh": "各面板的窄屏换布局宽度收成同一组断点，同类面板不再各换各的。",
             "en": "Panel breakpoints now share one set of widths, so similar panels no longer switch layout at different points."
-          }
-        }
-      ]
-    },
-    {
-      "version": "1.10.2",
-      "date": "2026-12-29",
-      "added": [
-        {
-          "domain": {
-            "zh": "浮框单条复制",
-            "en": "Copy one answer"
-          },
-          "text": {
-            "zh": "划词 AI 浮框里每条回答下面多一颗复制按钮，点一下只拷走这一条，不用连整段一起复制。",
-            "en": "Every answer in the selection AI card now has its own copy button, so one click copies just that answer instead of the whole thread."
-          }
-        },
-        {
-          "domain": {
-            "zh": "标注卡复制原文",
-            "en": "Copy highlight text"
-          },
-          "text": {
-            "zh": "标注列表每张卡能直接复制划线原文，点一下就把摘录拷到剪贴板，不用跳回阅读页重新划。",
-            "en": "Each card in the annotation list can copy the highlighted text directly — one click puts the excerpt on your clipboard, with no trip back to the page."
-          }
-        }
-      ],
-      "improved": [
-        {
-          "domain": {
-            "zh": "删除确认",
-            "en": "Delete confirmation"
-          },
-          "text": {
-            "zh": "AI 对话记录删除前先二次确认，记录没能写回时也会如实提示，不再点一下就当真删了。",
-            "en": "Deleting an AI conversation now asks for confirmation first, and if the record cannot be written back you are told so instead of being told it is gone."
-          }
-        },
-        {
-          "domain": {
-            "zh": "键盘操作",
-            "en": "Keyboard access"
-          },
-          "text": {
-            "zh": "统计热力格、目标卡、设置里的快捷卡片与试听按钮都能用键盘聚焦和回车触发，读屏也能把名字读出来。",
-            "en": "The stats heatmap, goal card, quick cards in settings and the voice preview button can now be reached from the keyboard and triggered with Enter, with names read out by screen readers."
-          }
-        },
-        {
-          "domain": {
-            "zh": "过渡节奏",
-            "en": "Motion pacing"
-          },
-          "text": {
-            "zh": "各面板的过渡时长与缓动统一到同一组节奏，同类悬停反馈的快慢一致了。",
-            "en": "Transition durations and easing across panels now share one set of tokens, so similar hover feedback moves at the same pace."
           }
         }
       ]
