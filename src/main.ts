@@ -396,22 +396,39 @@ export default class BzPlugin extends Plugin {
    */
   readonly bzApi = {
     version: 2,
-    /** 本插件全部已注册命令（bz:*）；工作台新组件可直接 command 触发，不必再改 bz */
+    /** 本插件全部已注册命令（bz-*）；工作台新组件可直接 command 触发，不必再改 bz */
     commands: (): Array<{ id: string; name: string }> => {
-      const app = getApp() as unknown as { commands?: { listCommands?: () => Array<{ id: string; name: string }> } };
-      return (app.commands?.listCommands?.() ?? [])
-        .filter((c) => c.id.startsWith('bz:'))
+      const app = getApp() as unknown as {
+        commands?: {
+          commands?: Record<string, { id?: string; name?: string }>;
+          listCommands?: () => Array<{ id: string; name: string }>;
+        };
+      };
+      const reg = app.commands?.commands;
+      const list = reg && typeof reg === 'object'
+        ? Object.values(reg).map((c) => ({ id: String(c?.id ?? ''), name: String(c?.name ?? '') }))
+        : (app.commands?.listCommands?.() ?? []);
+      // 其他 bz 系列插件的命令形如 bz-reader:xxx（带冒号），只保留 bz 自己的 bz-xxx
+      const owned = (id: string): boolean => id.startsWith('bz-') && !id.includes(':');
+      return list
+        .filter((c) => owned(c.id))
         .map((c) => ({ id: c.id, name: c.name }));
     },
-    /** 执行一条本插件命令；接受完整 id（bz:xxx）或短 id（bz-xxx） */
+    /** 执行一条本插件命令；接受完整 id（bz-xxx）或短 id（memo-open） */
     command: (id: string): boolean => {
       const raw = String(id ?? '').trim();
       if (!raw) return false;
       const app = getApp() as unknown as { commands?: { executeCommandById?: (id: string) => boolean } };
       if (!app.commands?.executeCommandById) return false;
-      const full = raw.startsWith('bz:') ? raw : `bz:${raw}`;
-      if (app.commands.executeCommandById(full)) return true;
-      return app.commands.executeCommandById(raw) === true;
+      const owned = (full: string): boolean => full.startsWith('bz-') && !full.includes(':');
+      const candidates = raw.startsWith('bz-') || raw.startsWith('bz:')
+        ? [raw]
+        : [`bz-${raw}`];
+      for (const full of candidates) {
+        if (!owned(full)) continue;
+        if (app.commands.executeCommandById(full) === true) return true;
+      }
+      return false;
     },
     pomodoro: {
       snapshot: () => pomodoroLiveSnapshot(),
