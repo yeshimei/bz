@@ -63,6 +63,20 @@ export function releaseEntryCount(release: ChangelogRelease): number {
  */
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    version: '1.44.13',
+    date: '2026-12-30',
+    // 条目与 docs/note-v1.44.13.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）
+    added: [
+      { domain: '备忘录到期日', text: '备忘录可以设置到期日，bz home 工作台也能直接读取和修改到期信息。' },
+      { domain: '统一联动', text: '开放 bzApi 主插件命令与动作接口，番茄钟、备忘录等状态可由 bz home 工作台直接调用。' },
+    ],
+    improved: [
+      { domain: '首次引导', text: '首次进入设置向导时可以直接安装 bz home，完成页会补齐配套插件的安装状态。' },
+      { domain: '启动提速', text: '活动河预热时多天回顾一次采集，共享数据源只扫描一轮，打开首页更快。' },
+      { domain: '日记本', text: '收起状态下后台回写不再触发整本重排，日记保持原来的位置。' },
+    ],
+  },
+  {
     version: '1.44.12',
     date: '2026-12-24',
     // 条目与 docs/note-v1.44.12.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）
