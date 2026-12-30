@@ -405,7 +405,7 @@ export default class BzPlugin extends Plugin {
     },
     memo: {
       list: () => memoApiList(getApp()),
-      add: (text: string, scene?: string) => memoApiAdd(getApp(), text, scene),
+      add: (text: string, scene?: string, due?: string) => memoApiAdd(getApp(), text, scene, due),
       toggle: (id: string, done: boolean) => memoApiToggle(getApp(), id, done),
       remove: (id: string) => memoApiRemove(getApp(), id),
       open: () => openMemoPanel(getApp()),

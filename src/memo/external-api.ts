@@ -60,7 +60,7 @@ export async function memoApiList(app: App): Promise<MemoItem[]> {
 }
 
 /** 快捷新增一条备忘录（空标题拒收，返回 null）；场景缺省走设置默认场景 */
-export async function memoApiAdd(app: App, text: string, scene?: string): Promise<MemoItem | null> {
+export async function memoApiAdd(app: App, text: string, scene?: string, due?: string): Promise<MemoItem | null> {
   const title = String(text ?? '').trim();
   if (!title) return null;
   initMemo(app);
@@ -78,6 +78,9 @@ export async function memoApiAdd(app: App, text: string, scene?: string): Promis
     moment().format('YYYY-MM-DD HH:mm:ss'),
     generateId(),
   );
+  /* 可选到期日（bz home 待办卡传入）：合法日期才写入，非法忽略 */
+  const dueOk = typeof due === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : '';
+  if (dueOk) item.due = dueOk;
   await MemoData.addItem(item);
   emitDomainEvent('memo', { kind: 'added', title: item.title, scene: item.scene, priority: item.priority, due: item.due });
   await afterWrite();
