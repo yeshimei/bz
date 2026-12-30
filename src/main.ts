@@ -395,7 +395,24 @@ export default class BzPlugin extends Plugin {
    * 不设 window 全局；老版本没有此字段时调用方按「未启用」诚实降级。
    */
   readonly bzApi = {
-    version: 1,
+    version: 2,
+    /** 本插件全部已注册命令（bz:*）；工作台新组件可直接 command 触发，不必再改 bz */
+    commands: (): Array<{ id: string; name: string }> => {
+      const app = getApp() as unknown as { commands?: { listCommands?: () => Array<{ id: string; name: string }> } };
+      return (app.commands?.listCommands?.() ?? [])
+        .filter((c) => c.id.startsWith('bz:'))
+        .map((c) => ({ id: c.id, name: c.name }));
+    },
+    /** 执行一条本插件命令；接受完整 id（bz:xxx）或短 id（bz-xxx） */
+    command: (id: string): boolean => {
+      const raw = String(id ?? '').trim();
+      if (!raw) return false;
+      const app = getApp() as unknown as { commands?: { executeCommandById?: (id: string) => boolean } };
+      if (!app.commands?.executeCommandById) return false;
+      const full = raw.startsWith('bz:') ? raw : `bz:${raw}`;
+      if (app.commands.executeCommandById(full)) return true;
+      return app.commands.executeCommandById(raw) === true;
+    },
     pomodoro: {
       snapshot: () => pomodoroLiveSnapshot(),
       toggleFocus: () => toggleFocus(getApp()),
@@ -410,6 +427,70 @@ export default class BzPlugin extends Plugin {
       remove: (id: string) => memoApiRemove(getApp(), id),
       open: () => openMemoPanel(getApp()),
     },
+    /** 通用动作入口：支持命名空间路径（memo.add / pomodoro.toggleFocus）或单层方法名；
+     * 参数用 payload.args 传数组，常用动作支持命名参数。 */
+    invoke: async (action: string, payload: Record<string, unknown> = {}) => {
+      const p = payload && typeof payload === 'object' ? payload : {};
+      const raw = String(action ?? '').trim();
+      const path = raw.replace(/-([a-z])/g, (_m, c: string) => c.toUpperCase()).split('.').filter(Boolean);
+      let target: unknown = this.bzApi;
+      for (const part of path) {
+        if (!target || typeof target !== 'object' || !(part in (target as Record<string, unknown>))) {
+          return { ok: false, message: `不支持的动作：${raw}` };
+        }
+        target = (target as Record<string, unknown>)[part];
+      }
+      if (typeof target !== 'function' || path[0] === 'invoke') {
+        return { ok: false, message: `不支持的动作：${raw}` };
+      }
+      let args: unknown[];
+      switch (raw) {
+        case 'command': args = [String(p.id ?? p.shortId ?? '')]; break;
+        case 'memo.add':
+        case 'memo-add': args = [String(p.text ?? ''), p.scene, p.due]; break;
+        case 'memo.toggle':
+        case 'memo-toggle': args = [String(p.id ?? ''), p.done !== false]; break;
+        case 'memo.remove':
+        case 'memo-remove': args = [String(p.id ?? '')]; break;
+        case 'call': {
+          const method = String(p.method ?? '').trim();
+          const parts = method.split('.').filter(Boolean);
+          let obj: unknown = this.bzApi;
+          for (const part of parts) {
+            if (!obj || typeof obj !== 'object') return { ok: false, message: `不支持的动作：${raw}` };
+            obj = (obj as Record<string, unknown>)[part];
+          }
+          if (typeof obj !== 'function' || method === 'invoke') return { ok: false, message: `不支持的动作：${raw}` };
+          args = Array.isArray(p.args) ? p.args : [];
+          try {
+            const value = await Promise.resolve((obj as (...a: unknown[]) => unknown)(...args));
+            return value === undefined ? { ok: true } : { ok: true, data: value };
+          } catch (e: unknown) {
+            return { ok: false, message: e instanceof Error && e.message ? e.message : '操作失败' };
+          }
+        }
+        default:
+          if (Array.isArray(p.args)) args = p.args;
+          else if ('arg' in p) args = [p.arg];
+          else args = Object.keys(p).length ? [p] : [];
+      }
+      try {
+        const value = await Promise.resolve((target as (...a: unknown[]) => unknown).apply(this.bzApi, args));
+        if (value && typeof value === 'object' && typeof (value as { ok?: unknown }).ok === 'boolean') {
+          const r = value as { ok: boolean; message?: string; data?: unknown };
+          return { ok: r.ok, ...(r.message ? { message: r.message } : {}), ...(r.data !== undefined ? { data: r.data } : {}) };
+        }
+        if (typeof value === 'boolean') return { ok: value, data: value };
+        return value === undefined ? { ok: true } : { ok: true, data: value };
+      } catch (e: unknown) {
+        return { ok: false, message: e instanceof Error && e.message ? e.message : '操作失败' };
+      }
+    },
+    manifest: (): string[] => [
+      'commands', 'command', 'pomodoro.snapshot', 'pomodoro.toggleFocus', 'pomodoro.togglePause',
+      'pomodoro.skipBreak', 'pomodoro.open', 'memo.list', 'memo.add', 'memo.toggle', 'memo.remove',
+      'memo.open', 'call',
+    ],
   };
 
   /** 小橘域开关上次落到运行时的值（ADR-0254）：saveSettings 里比对，拨动即挂/卸，
