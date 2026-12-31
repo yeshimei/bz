@@ -55,6 +55,20 @@ function die(msg) {
   process.exit(1);
 }
 
+/** 名单变更后把支持者（赞助人/打赏）同步到授权后台；失败只提示，不回滚已写入的名单。 */
+function syncAdminAfterChange() {
+  const script = process.env.BZ_ADMIN_SYNC_SCRIPT || 'D:\\Obsidian\\skills\\bz-patron\\scripts\\sync-admin-sales.mjs';
+  if (!fs.existsSync(script)) return;
+  try {
+    const out = execFileSync(process.execPath, [script], { encoding: 'utf8', timeout: 60000 });
+    const last = String(out).trim().split(/\r?\n/).pop() || '';
+    console.log(`· 授权后台已同步：${last.slice(0, 240)}`);
+  } catch (e) {
+    const line = String(e.message || e).split(/\r?\n/)[0].slice(0, 200);
+    console.error(`· 授权后台同步失败（名单已写入，可手动跑 sync-admin-sales.mjs）：${line}`);
+  }
+}
+
 function cleanText(v, max) {
   return String(v ?? '')
     .replace(/[\u0000-\u001f\u007f]+/g, ' ')
@@ -148,6 +162,7 @@ if (flag('--remove')) {
   console.log(`✓ 已删除 ${name} · ${p.amount === 'patron' ? '赞助人' : `¥${p.amount}`} · ${p.date}`);
   console.log(`  现在共 ${doc.patrons.length} 位`);
   commitAndPush(`chore(patrons): 名单删一位——${name}`);
+  syncAdminAfterChange();
   process.exit(0);
 }
 
@@ -198,6 +213,7 @@ console.log(`✓ 已写入 ${path.relative(ROOT, FILE)}：${name} · ${amount ==
 console.log(`  现在共 ${doc.patrons.length} 位`);
 
 commitAndPush(`chore(patrons): 名单加一位——${name}`);
+syncAdminAfterChange();
 
 function git(args, quiet = false) {
   return execFileSync('git', args, {
