@@ -17,7 +17,6 @@ import { DOMAIN_ICONS } from '../src/core/domain-icons';
 import { setSettingsProvider } from '../src/core/settings-provider';
 import { buildConfig } from '../src/secondbrain/config';
 import { cinemaSettingsSchema } from '../src/cinema/settings';
-import { bookshelfSettingsSchema } from '../src/bookshelf/settings';
 import { lintDesc } from './core/settings-copy-lint-engine';
 
 /** 读仓库内文件（相对本测试文件定位，避免依赖 cwd） */
@@ -68,15 +67,8 @@ describe('enh-sweep-a：设置子项层级降级', () => {
 });
 
 describe('enh-sweep-a：图标单一事实源', () => {
-  it('两对历史重复图标错开；三份分析报告图标互异', () => {
-    // 读书笔记类（日记本 notebook-pen）vs 书架墙（book-open 独占）
+  it('值域自检：映射无空值，日记本图标保持 notebook-pen', () => {
     expect(DOMAIN_ICONS.diary).toBe('notebook-pen');
-    expect(DOMAIN_ICONS.diary).not.toBe(DOMAIN_ICONS.bookshelf);
-    expect(DOMAIN_ICONS.bookshelf).toBe('book-open');
-    // 分析报告：阅读 bar-chart-3 / 复习（命令侧 calendar-check）/ 影视（命令侧 pie-chart）互异
-    expect(DOMAIN_ICONS['reading-report']).toBe('bar-chart-3');
-    const reportIcons = new Set([DOMAIN_ICONS['reading-report'], 'calendar-check', 'pie-chart']);
-    expect(reportIcons.size).toBe(3);
     // 值域自检：映射无空值
     for (const [id, icon] of Object.entries(DOMAIN_ICONS)) {
       expect(icon, `域 ${id} 图标非空`).toBeTruthy();
@@ -94,11 +86,5 @@ describe('enh-sweep-a：术语与描述', () => {
     // 与日记本组「影视目录」同名混淆消除：描述不带旧通用措辞
     expect(desc).not.toBe('存放影视笔记的文件夹路径');
     expect(lintDesc(desc)).toEqual([]);
-  });
-
-  it('书架墙「书库文件夹」设置项已退役（2026-11-12 书库只由 bz Reader 供书）', () => {
-    const schema = bookshelfSettingsSchema();
-    const row = schema.groups.flatMap((g) => g.rows).find((r) => (r as { name?: string }).name === '书库文件夹');
-    expect(row).toBeUndefined();
   });
 });

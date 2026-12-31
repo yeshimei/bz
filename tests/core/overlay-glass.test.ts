@@ -80,7 +80,7 @@ describe('域遮罩 blur 全量在位', () => {
       // review stats/history / pomodoro / knowledge .bz-kb-mask / encrypt 体检遮罩已收编
       // .bz-overlay-mask 单源（issue 365），blur 随 core 组断言，域断言迁入下方收编组
       // .bz-vault-dlg-mask（密码添加/编辑弹窗遮罩）随 ADR-0158 密码视图退役，断言一并清退
-      ['src/review/styles.css', '#quiz-mask'],
+      // 2026-12-31：复习域随退役删除，原 review #quiz-mask 断言一并清退
       // diary 写日记/标签选择器两遮罩已随一致#2 收编 core uiModal 壳（issue 365 同款）：
       // 遮罩底色/blur 归 .bz-overlay-mask 单源（core 组断言覆盖），diary 域手绘 mask 退役；
       // 书页界面的拟物浮层（纸条/贴纸册/台历/抽出的纸）走**有意例外**，见下方 diary 组
@@ -128,8 +128,6 @@ describe('域遮罩 blur 全量在位', () => {
 describe('遮罩三件套收编 .bz-overlay-mask 单源（issue 365）', () => {
   /** TS 挂类锚点：域遮罩底色/blur 归 core 单源，blur 由上方 core 组断言守卫 */
   const TS_ANCHORS: Array<[file: string, anchor: string]> = [
-    ['src/review/stats-ui.ts', "statsMask.className = 'bz-overlay-mask'"],
-    ['src/review/stats-ui.ts', "histMask.className = 'bz-overlay-mask'"],
     ['src/pomodoro/ui.ts', "mask.className = 'bz-overlay-mask'"],
     ['src/encrypt/ui.ts', "'bz-overlay-mask bz-encrypt-health-mask'"],
     ['src/knowledge/mount-canvas.ts', "'bz-overlay-mask bz-kb-mask bz-kb-mt-mask'"],
@@ -142,10 +140,7 @@ describe('遮罩三件套收编 .bz-overlay-mask 单源（issue 365）', () => {
   });
 
   it('域 CSS 不再重复声明遮罩底/blur（防回潮）', () => {
-    // review×2 / knowledge .bz-kb-mask：三件套规则整条退役（选择器应不存在）
-    for (const sel of ['#review-stats-mask', '#review-history-mask']) {
-      expect(repo('src/review/styles.css').includes(sel + ' {'), `${sel} 三件套应已退役`).toBe(false);
-    }
+    // knowledge .bz-kb-mask：三件套规则整条退役（选择器应不存在）；review 域已随退役删除
     expect(repo('src/knowledge/styles.css').includes('.bz-kb-mask {'), '.bz-kb-mask 三件套应已退役').toBe(false);
     // pomodoro / encrypt 体检遮罩：域块仅剩 padding 覆写，不得回潮底色/blur
     expect(rule(repo('src/pomodoro/styles.css'), '#pomodoro-mask.bz-overlay-mask')).toEqual(

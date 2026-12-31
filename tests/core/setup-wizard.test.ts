@@ -137,16 +137,21 @@ describe('首次准备：补齐队列', () => {
     expect(ids).not.toContain('home');
   });
 
-  it('bz home 任务：manualEnable 装好即成功（不要求它被启用，也不调启用）', async () => {
+  it('bz home 任务：装好并自动启用才算成功（不启用即失败，与 reader / review / bill 同口径）', async () => {
     const vault = new MockVault();
+    const enabled = new Set<string>();
+    const loaded: Record<string, unknown> = {};
     const app = {
       vault: { adapter: vault.adapter, configDir: '.obsidian' },
       plugins: {
         manifests: {},
-        enabledPlugins: new Set<string>(),
-        plugins: {},
+        enabledPlugins: enabled,
+        plugins: loaded,
         loadManifests: async () => {},
-        enablePluginAndSave: vi.fn(async () => {}),
+        enablePluginAndSave: vi.fn(async (id: string) => {
+          enabled.add(id);
+          loaded[id] = {};
+        }),
       },
     };
     const HOME_MANIFEST = JSON.stringify({ id: 'bz-home', name: 'bz home', version: '0.2.1' });
@@ -164,7 +169,7 @@ describe('首次准备：补齐队列', () => {
     await expect(home.run()).resolves.toBeUndefined();
     expect(vault.files.get('.obsidian/plugins/bz-home/main.js')).toBe(MAIN);
     expect(JSON.parse(vault.files.get('.obsidian/plugins/bz-home/manifest.json') as string).version).toBe('0.2.1');
-    expect(app.plugins.enablePluginAndSave).not.toHaveBeenCalled();
+    expect(app.plugins.enablePluginAndSave).toHaveBeenCalledWith('bz-home');
   });
 
   it('检测屏「本机」组剔除四个配套插件行（它们在「Obsidian 插件」组另挂带按钮的行，不重复列）', () => {

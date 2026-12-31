@@ -144,13 +144,9 @@ const WIRING: Array<[string, string]> = [
   ['src/favorites/ui.ts', ".querySelector<HTMLElement>('.bz-fav-panel') ?? overlay"],
   ['src/belongings/ui.ts', ".querySelector<HTMLElement>('.bz-bel-panel') ?? overlay"],
   ['src/cinema/ui.ts', 'trapPanelFocus(root);'],
-  ['src/bookshelf/ui.ts', ".querySelector<HTMLElement>('.bz-bs-panel') ?? overlay"],
-  ['src/home/ui.ts', 'trapPanelFocus(overlay);'],
   ['src/gameshelf/ui.ts', 'trapPanelFocus(frame);'],
   ['src/clipbook/ui.ts', ".querySelector<HTMLElement>('.bz-clip-frame') ?? overlayEl!"],
   ['src/clipbook/report-ui.ts', ".querySelector<HTMLElement>('.bz-clip-report-frame') ?? overlayEl!"],
-  ['src/review/ui.ts', 'trapPanelFocus(this.popup);'],
-  ['src/review/quiz-panel.ts', 'trapPanelFocus(this.popup);'],
   ['src/encrypt/ui.ts', 'trapPanelFocus(this.popup!);'],
   ['src/pomodoro/ui.ts', 'trapPanelFocus(panel);'],
   ['src/checkup/ui.ts', 'trapPanelFocus'],
@@ -159,7 +155,7 @@ const WIRING: Array<[string, string]> = [
 ];
 
 describe('呈报#13 接线契约：全域大面板逐域在册', () => {
-  it('十四个面板接线在位（打开/show 路径各一行，core trapPanelFocus 单源）', () => {
+  it('十个面板接线在位（打开/show 路径各一行，core trapPanelFocus 单源；首页/书库/复习域已删）', () => {
     for (const [file, anchor] of WIRING) {
       const src = repo(file);
       expect(src.includes('trapPanelFocus(') || file === 'src/settings-panel/ui.ts', `${file} 缺 trapPanelFocus 接线`).toBe(true);

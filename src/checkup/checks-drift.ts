@@ -3,7 +3,7 @@
  *
  * 各域数据 normalize 后都有约定字段集；这里对磁盘原文做「约定外字段 / 约定字段缺失」统计：
  * - 条目级：memo.json（备忘录条目）、favorites.json（收藏条目）、pomodoro.json（history 条目）；
- * - 段级：clipbook / news / home / belongings / quiz / pomodoro 根段。
+ * - 段级：clipbook / news / belongings / pomodoro 根段。
  * 只报告不修（铁律：体检只读；缺失字段多数是旧数据常态，域读取时会自动补默认值）。
  */
 import type { App } from 'obsidian';
@@ -67,12 +67,9 @@ export const SEGMENT_FIELDS: Record<string, string[]> = {
     'articles', 'stats', 'bilibiliUps', 'bilibiliUpInfo', 'bilibiliMaxItems', 'bilibiliCookie', 'sources', 'rssFeeds',
     'lastFetchAt', 'fetchIntervalMin', 'rsshubInstance', 'droppedKeys',
   ],
-  // home v3 五键 = home/order.ts emptyHomeOrder()（home 批 1d26c797 已修）
-  'home.json': ['version', 'desk', 'mob', 'hiddenDesk', 'hiddenMob'],
   // belongings 3 段 = belongings/data.ts belongingsSaveShape 落盘键集（ADR-0102：categories/
   // categoryIcons 为内存派生段设计上不落盘——func P2-4/A1：此前多列 2 键致恒报「缺少数据段」info）
   'belongings.json': ['version', 'last_updated', 'items'],
-  'quiz.json': ['notes'],
 };
 
 /** 条目字段漂移统计（纯函数，node 可测）：rawItems 非数组时 scanned=0 */

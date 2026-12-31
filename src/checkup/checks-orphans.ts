@@ -30,7 +30,6 @@ import { resolveCinemaFolderPath } from '../cinema/state';
 import { resolveGameshelfFolderPath } from '../gameshelf/state';
 import { GS_FM } from '../gameshelf/constants';
 import { parseMovieFile } from '../cinema/data';
-import { scanMarkdownBooks, loadEpubItems } from '../bookshelf/data';
 
 /** 本地 vault 路径判定：非空且非远端地址（http/https/data 开头视为远端，本地缺失不适用） */
 function isLocalPath(v: unknown): v is string {
@@ -63,39 +62,7 @@ export async function checkOrphans(app: App, opts: CheckOpts = {}): Promise<Chec
     }
   }
 
-  // 2) 书架墙：md 书封面缺失 / EPUB 文件缺失
-  {
-    const mdBooks = scanMarkdownBooks(app);
-    for (let i = 0; i < mdBooks.length; i++) {
-      if (opts.isCancelled?.()) return null;
-      const b = mdBooks[i];
-      scanned += 1;
-      const cover = (b.cover || '').trim();
-      if (cover && !fileExists(app, cover)) {
-        issues.push({
-          severity: 'warn',
-          title: `书目《${b.title}》的封面文件不存在`,
-          detail: `笔记：${(b.file as any)?.path || '(未知)'}\n封面路径：${cover}\n书库会显示占位封面；请补回文件或清空笔记的 cover 字段。`,
-        });
-      }
-      await opts.tick?.(`书库 · ${b.title}`, { done: i + 1, total: mdBooks.length });
-    }
-    const epubs = await loadEpubItems(app);
-    for (let i = 0; i < epubs.length; i++) {
-      if (opts.isCancelled?.()) return null;
-      const b = epubs[i];
-      scanned += 1;
-      const p = (b.epubVaultPath || '').trim();
-      if (p && !fileExists(app, p)) {
-        issues.push({
-          severity: 'warn',
-          title: `EPUB 书目《${b.title}》指向的文件不存在`,
-          detail: `EPUB 路径：${p}\n该条目来自 bz 阅读数据（bz-reader.json，外部插件数据，体检不改动）；请重新导入或清理 bz 阅读插件数据。`,
-        });
-      }
-      await opts.tick?.(`书库 · ${b.title}`, { done: mdBooks.length + i + 1, total: mdBooks.length + epubs.length });
-    }
-  }
+  // 2) 书架墙已随书库域删除（2026-12-31），不再检查书目封面/EPUB 文件。
 
   // 2b) 游戏库：封面 / 截图本地路径缺失（func P3-4；frontmatter 本地引用，只报告不可修）
   {

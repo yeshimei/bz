@@ -24,9 +24,9 @@ export const REPO = {
   testsSetup: 'tests/setup.ts',
   testDomainScript: 'scripts/test-domain.mjs',
   rootMainJs: 'main.js',
-  /** 依赖图外但**有守卫在读**（tests/core/skin-pack-catalog.test.ts 用字符串字面量指着它） */
+  /** 依赖图外但**有守卫在读**（皮肤/清单守卫用字面量指着 downloads；书库皮肤随退役删除，改用 memo 皮肤） */
   downloadsManifest: 'downloads/manifest.json',
-  downloadsSkinCss: 'downloads/skins/bookshelf/kraft.css',
+  downloadsSkinCss: 'downloads/skins/memo/paper.css',
   toolsRecCore: 'tools/obsidian-face/lib/rec-core.js',
   fakeObsidianHelper: 'tests/helpers/fake-obsidian.ts',
   docChangelog: 'docs/changelog.md',
@@ -50,10 +50,10 @@ export const PREFIX = {
 export const GUARD = {
   memoSkinDark: 'tests/memo/skin-dark.test.ts',
   uiScrollbar: 'tests/core/ui-scrollbar.test.ts',
-  depsDirection: 'tests/home/deps-direction.test.ts',
 
   cssAggregationManifest: 'tests/core/css-aggregation-manifest.test.ts',
-  skinPackCatalog: 'tests/core/skin-pack-catalog.test.ts',
+  /** 2026-12-31：skin-pack-catalog 与 home/deps-direction 两守卫已随退役域删除，改由皮肤包守卫承担 downloads 扫描面 */
+  skinPackCatalog: 'tests/core/skin-pack-split-guard.test.ts',
   skinPackSplitGuard: 'tests/core/skin-pack-split-guard.test.ts',
   /** 更新日志定稿守卫：2026-11-02 起日志产物落 docs/changelog.html，它用字面量指着那个目录 */
   changelogTruthGuard: 'tests/scripts/changelog-note-truth-guard.test.ts',

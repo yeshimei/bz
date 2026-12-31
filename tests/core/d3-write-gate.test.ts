@@ -142,10 +142,6 @@ const WHITELIST: Array<{ file: RegExp; reason: string; /** 防回归哨兵：预
     reason: '海报图片二进制附件写（ADR-0129 adapter.writeBinary 至 CONFIG/MOVIE POSTER，用户附件非插件私有数据，同 vector-store 先例）',
   },
   {
-    file: /^src\/bookshelf\/notes\.ts$/,
-    reason: '书评/划线 md 用户笔记写，vault.process 原子读改写（audit D 已收口，Obsidian 内建单步语义）',
-  },
-  {
     file: /^src\/clipbook\/image-save\.ts$/,
     reason: '剪藏正文图片落盘（issue 329）：图片二进制附件写（writeUniqueBinary 范式，用户附件非插件私有数据，同 douban-queue 先例）+ 已存剪藏 md 图片换链直写（用户文档写，口径同 clipbook/save）',
   },

@@ -43,15 +43,11 @@ const SOURCES = [
   // 必须排在本域 styles.css 之前，域样式才能覆盖它（ADR-0230）
   "src/diary/vendor/stPageFlip.css",
   "src/diary/styles.css",
-  "src/home/styles.css",
   "src/memo/styles.css",
   "src/clipbook/styles.css",
   "src/favorites/styles.css",
   // 脸谱本（people 域，issue 435/436；issue 437 补录——首版漏登清单致域样式从未进产物）
   "src/people/styles.css",
-  "src/review/styles.css",
-  // 记忆分析特刊（analysis/ 全屏逐幕层）：随复习域聚合
-  "src/review/analysis/styles.css",
   "src/pomodoro/styles.css",
   "src/attach/styles.css",
   "src/encrypt/styles.css",
@@ -60,8 +56,6 @@ const SOURCES = [
   "src/belongings/styles.css",
   "src/cinema/styles.css",
   "src/gameshelf/styles.css",
-  "src/bookshelf/styles.css",
-  "src/reading-report/styles.css",
   "src/knowledge/styles.css",
   "src/secondbrain/styles.css",
   "src/smartcat/styles.css",

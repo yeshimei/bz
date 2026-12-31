@@ -47,7 +47,6 @@ describe('未配置空态「打开设置」', () => {
       { domain: 'diary' as const, id: 'diary', key: 'diaryDirectory' },
       { domain: 'clipbook' as const, id: 'clipping', key: 'articleDirectory' },
       { domain: 'cinema' as const, id: 'cinema', key: 'cinemaFolderPath' },
-      { domain: 'bookshelf' as const, id: 'bookshelf', key: 'bookshelfFolderPath' },
       { domain: 'gameshelf' as const, id: 'gameshelf', key: 'gameshelfFolderPath' },
       { domain: 'knowledge' as const, id: 'knowledge', key: 'knowledgeDirectory' },
     ];

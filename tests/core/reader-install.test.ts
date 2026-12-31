@@ -260,8 +260,8 @@ describe('安装：下载 → 写盘 → 启用', () => {
     expect(app.plugins.enablePluginAndSave).toHaveBeenCalledWith(READER_PLUGIN_ID);
   });
 
-  // 2026-12-11 用户口径：bz home 随 bz 更新自动装，但默认不启用，等用户点首页入口
-  it('bz home：三件套落盘但默认不启用（manualEnable）', async () => {
+  // 2026-12-31 用户口径：bz home 是 bz 必须安装的配套插件，装好直接启用（不再 manualEnable 等手动启用）
+  it('bz home：装好直接启用（与 reader / review / bill 同口径）', async () => {
     const vault = new MockVault();
     const { app, enabled } = appOf(vault);
     const HOME_MANIFEST = JSON.stringify({ id: 'bz-home', name: 'bz home', version: '0.1.0' });
@@ -272,10 +272,10 @@ describe('安装：下载 → 写盘 → 启用', () => {
     ]);
 
     const r = await installPlugin(app, BZ_HOME_SPEC);
-    expect(r).toMatchObject({ version: '0.1.0', enabled: false, via: 'github' });
+    expect(r).toMatchObject({ version: '0.1.0', enabled: true, via: 'github' });
     expect(vault.files.get('.obsidian/plugins/bz-home/main.js')).toBe(MAIN_JS);
-    expect(enabled.has('bz-home')).toBe(false);
-    expect(app.plugins.enablePluginAndSave).not.toHaveBeenCalled();
+    expect(enabled.has('bz-home')).toBe(true);
+    expect(app.plugins.enablePluginAndSave).toHaveBeenCalledWith('bz-home');
   });
 
   it('GitHub 资产 404 → 码云同 tag 的资产顶上（via=gitee）', async () => {

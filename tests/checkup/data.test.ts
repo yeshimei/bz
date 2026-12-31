@@ -360,38 +360,6 @@ describe('检查三：孤儿条目', () => {
     expect(sec2!.issues.find((i) => i.title.includes('影视《T》'))).toBeUndefined();
   });
 
-  it('书架墙：md 封面缺失与 EPUB 文件缺失分别报告', async () => {
-    // 书库的 EPUB 数据源只剩 bz 阅读（ADR-0283；v1.39.4 起 weave-data.json 通道已删）：
-    // fileRef 而非 file、stats.totalReadTime 按**秒**记账（读侧归一 ×1000 成毫秒）
-    const reader = JSON.stringify({
-      version: 1,
-      schemaVersion: 2,
-      books: [
-        {
-          id: 'a',
-          meta: { title: 'E书', author: '某作者' },
-          fileRef: { vaultPath: 'Books/e.epub' },
-          reading: { position: { percent: 0.5 }, stats: { totalReadTime: 60, lastReadTime: 1700000000000 } },
-          notes: { highlights: [], excerpts: [], bookmarks: [] },
-          addedAt: 1699000000000,
-          updatedAt: 1700000000000,
-        },
-      ],
-    });
-    const { app } = makeApp(
-      {
-        '书库/B.md': '# B',
-        'bz-reader/storage/bz-reader.json': reader,
-      },
-      { '书库/B.md': { tags: ['book'], cover: 'CONFIG/BOOK/B/c.png' } },
-      // 书库目录缺省留空（ADR-0274）：不显式配置，scanMarkdownBooks 扫不到夹具里的书
-      { storagePath: DIR, bookshelfFolderPath: '书库' }
-    );
-    const sec = await checkOrphans(app);
-    expect(sec!.issues.some((i) => i.title.includes('书目《B》') && i.detail!.includes('CONFIG/BOOK/B/c.png'))).toBe(true);
-    expect(sec!.issues.some((i) => i.title.includes('EPUB 书目《E书》'))).toBe(true);
-  });
-
   it('剪藏本：savedArchive 残留指向不存在笔记 → 可修复项；url 命中剪藏（单源契约 url+created）则不报', async () => {
     const sidecar = JSON.stringify({ articleOverrides: {}, savedArchive: [{ url: 'https://x', title: '甲', savedAt: '1' }], order: [] });
     // 收编 clipbook 单源后扫描面/契约同 loader：剪藏笔记需 url + created（缺一拒收）

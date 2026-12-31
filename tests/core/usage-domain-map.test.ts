@@ -24,9 +24,10 @@ function commandsOfMain(): string[] {
 describe('usage · 命令 → 域', () => {
   it('main.ts 的命令表能被完整扫出（正则失效即红）', () => {
     const ids = commandsOfMain();
-    expect(ids.length).toBeGreaterThan(60);
+    expect(ids.length).toBeGreaterThanOrEqual(60);
     expect(ids).toContain('bz-memo-open');
     expect(ids).toContain('bz-data-checkup-open');
+    expect(ids).toContain('bz-home-open');
   });
 
   it('每条真实命令都解析出白名单域，且不是 other', () => {
@@ -41,8 +42,8 @@ describe('usage · 命令 → 域', () => {
     expect(domainOfCommand('bz-auto-summary-redo')).toBe('auto-summary');
     expect(domainOfCommand('bz-settings-panel-open')).toBe('settings-panel');
     expect(domainOfCommand('bz-data-checkup-open')).toBe('checkup');
-    // 阅读分析报告就是书库面板：合并到 bookshelf，才看得出「书库被用了几次」
-    expect(domainOfCommand('bz-reading-report-open')).toBe('bookshelf');
+    // 2026-12-31：首页改由 bz home 接管，bz 的入口命令归核心入口域（不再单列 home / bookshelf 域）
+    expect(domainOfCommand('bz-home-open')).toBe('core');
     expect(domainOfCommand('bz-dock-run-my-tool')).toBe('dock');
     expect(domainOfCommand('bz-core-fullscreen')).toBe('core');
     expect(domainOfCommand('bz-attach-move')).toBe('attach');
@@ -58,7 +59,7 @@ describe('usage · 命令 → 域', () => {
   it('白名单与 src 下的域目录对得上（新增域目录要登记）', () => {
     const dirs = readFileSync(path.join(ROOT, 'src/main.ts'), 'utf8');
     // 只做「白名单里没有明显漏项」的弱断言：核心域都在
-    for (const d of ['diary', 'memo', 'cinema', 'bookshelf', 'gameshelf', 'people', 'pomodoro', 'knowledge', 'dock']) {
+    for (const d of ['diary', 'memo', 'cinema', 'gameshelf', 'people', 'pomodoro', 'knowledge', 'dock']) {
       expect(USAGE_DOMAINS).toContain(d);
     }
     expect(dirs.length).toBeGreaterThan(0);

@@ -201,9 +201,8 @@ export function buildSetupTasks(
     );
   }
 
-  // bz home（超级首页，2026-12-27 作者拍板进首装队列）：第四个配套插件，与另外三个走同一套链路。
-  // 它按现有口径「装好默认不启用」（manualEnable，点首页入口才启用），
-  // 所以装完不要求它已在启用态——那不叫失败。
+  // bz home（超级首页，2026-12-27 作者拍板进首装队列；2026-12-31 起为必须安装的配套插件）：
+  // 第四个配套插件，与另外三个走同一套链路——装完直接启用，未启用即失败。
   if (opts.homeMissing) {
     items.push(
       mk({
@@ -213,7 +212,8 @@ export function buildSetupTasks(
         desc: '超级首页 · 工作台',
         size: 1280 * 1024,
         run: async (report) => {
-          await installPlugin(app, BZ_HOME_SPEC, { onStage: (stage) => report?.(stage) });
+          const r = await installPlugin(app, BZ_HOME_SPEC, { onStage: (stage) => report?.(stage) });
+          if (!r.enabled) throw new Error('已装好，但没能自动启用：到「设置 → 第三方插件」里启用');
         },
       }),
     );
@@ -569,18 +569,12 @@ function mountPluginRow(
       latest = r.version;
       busy = false;
       await refresh();
-      if (spec.manualEnable) {
-        // bz home：装好默认不启用（点首页入口才启用）——不能照搬另外三个
-        // 「到第三方插件里启用」那句，它本来就不该在安装时被启用
-        notice(`${spec.name} 已安装（${r.version}），点首页的「${spec.name}」入口启用`, 'success');
-      } else {
-        notice(
-          r.enabled
-            ? `${spec.name} 已安装并启用（${r.version}）`
-            : `${spec.name} 已安装（${r.version}），到「设置 → 第三方插件」里启用`,
-          r.enabled ? 'success' : 'warning',
-        );
-      }
+      notice(
+        r.enabled
+          ? `${spec.name} 已安装并启用（${r.version}）`
+          : `${spec.name} 已安装（${r.version}），到「设置 → 第三方插件」里启用`,
+        r.enabled ? 'success' : 'warning',
+      );
     } catch (e) {
       busy = false;
       const msg = String((e as Error)?.message || e);

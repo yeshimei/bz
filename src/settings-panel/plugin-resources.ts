@@ -24,6 +24,7 @@ import { openExternalUrl } from '../core/utils';
 import type { GroupDecl, InfoRow, SettingsRow, SettingsRowContext } from '../core/settings-schema';
 import { setRowBtnState } from '../core/settings-btn-state';
 import {
+  BZ_HOME_SPEC,
   COMPANION_SPECS,
   ensurePluginFromLatest,
   fetchLatestPluginRelease,
@@ -109,9 +110,15 @@ function confirmedLatest(entry: EntryState): string | null {
 }
 
 /** 版本文案（用户要的版本号就长在这句里） */
-export function pluginDescOf(state: PluginInstallState, latest: string | null): string {
-  if (!isPluginHealthy(state)) return '未安装';
-  const head = `已安装 ${state.version || '版本未知'}`;
+export function pluginDescOf(
+  state: PluginInstallState,
+  latest: string | null,
+  spec?: Pick<PluginSpec, 'id'>,
+): string {
+  // bz home 是 bz 的必需配套插件（2026-12-31 作者定）：卸载/禁用都会被 bz 自动装回、启回
+  const required = spec?.id === BZ_HOME_SPEC.id;
+  if (!isPluginHealthy(state)) return required ? '未安装 · 必需插件（稍后自动安装）' : '未安装';
+  const head = required ? `已安装 ${state.version || '版本未知'} · 必需插件` : `已安装 ${state.version || '版本未知'}`;
   if (pluginActionOf(state, latest) === 'update') return `${head} · 新版 ${latest}`;
   return head;
 }
@@ -150,7 +157,7 @@ function buildInfoRow(entry: EntryState, state: PluginInstallState): InfoRow {
     name: entry.spec.name,
     // 右列已有两个按钮，再挂一枚同名徽标只会把按钮挤窄（与关于组「版本」行同口径）
     hideBadge: true,
-    desc: pluginDescOf(state, confirmedLatest(entry)),
+    desc: pluginDescOf(state, confirmedLatest(entry), entry.spec),
     // 动作恒占两个位（补丁按位置对位），第二个按状态显隐：已装且没有新版 → 收起
     actions: [
       {
@@ -280,7 +287,7 @@ async function syncRows(): Promise<void> {
     const state = await readPluginInstall(app, entry.spec);
     entry.healthy = isPluginHealthy(state);
     if (entry.row) {
-      entry.row.desc = pluginDescOf(state, confirmedLatest(entry));
+      entry.row.desc = pluginDescOf(state, confirmedLatest(entry), entry.spec);
       const act = entry.row.actions?.[1];
       if (act) {
         act.text = actionTextOf(entry, state);

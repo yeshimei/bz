@@ -59,17 +59,11 @@ import { applyDirectories, migrateDiaryTypes } from './diary/config';
 import { openFavoritesPanel, addFavoriteItem, unloadFavorites } from './favorites';
 // 脸谱（people 域，issue 435/ADR-0191：留痕导出的微信聊天 → AI 提炼脸谱；原文不落盘）
 import { openPeople, importWechat, unloadPeople } from './people';
-// 阅读数据分析报告（读书报告内嵌化：独立弹窗退役，unloadReadingReport 只作废在途渲染/toast）
-import { unloadReadingReport } from './reading-report';
 // 影院（cinema 域，ADR-0087 起接管影视；旧 movie 域已退役。ADR-0090：openCinemaAnalysis
 // 直达影院面板分析页，独立报告窗退役）
 import { openCinema, addCinemaItem, openCinemaAnalysis, pickRandomCinema, unloadCinema } from './cinema';
 // 游戏库（gameshelf 域，issue 368：Steam 直连自动拉库，我的/游戏/*.md 一作一笔记）
 import { openGameshelf, openGameshelfStats, syncGameshelf, startupSyncGameshelf, unloadGameshelf } from './gameshelf';
-// 书架墙（bookshelf 域，新域与书库并存；不修改旧书库代码；读书报告内嵌为面板内视图）
-import { openBookshelf, openBookshelfReport, continueReading, unloadBookshelf } from './bookshelf';
-// 影视分析报告独立域已退役（ADR-0090：报告窗并入影院内嵌分析页，命令直达 bz-cinema-analysis）
-import { openReviewPanel, openReviewReport, openReviewAnalysis, openQuizPractice, reviewAddCurrent, reviewRemoveCurrent, reviewJumpOverdue, reviewMarkDialog, reviewMarkRating, reviewStart, ensureReview, unloadReview } from './review';
 import {
   openSecondBrainPanel,
   openSecondBrainReference,
@@ -92,12 +86,8 @@ import { openAttachMove, ensureAttachFileMenu, ATTACH_COMMAND_ID } from './attac
 import { openEncrypt, encryptCurrentNote, lockEncrypt, changeSafePassword, unloadEncrypt, mountEncryptStatusBar, unmountEncryptStatusBar } from './encrypt';
 // 密码本（password-vault 域，ADR-0109 自统一保险库拆回独立域；ADR-0078 成型版，共享保险箱锁与数据）
 import { openPasswordVault, unloadPasswordVault, copyGeneratedPassword, lockPasswordVault, quickGeneratePassword } from './password-vault';
-// 内容首页（home 域，ticket 177；旧入口页 launcher 已退役删除，ADR-0093）
-import { openHome, unloadHome, prewarmHome } from './home';
-// recap 域面板已退役（ADR-0157）：总结链路一度迁 home 时间线卡动作行，
-// 该入口 2026-09-17 也已去掉（用户点名：首页不留「生成今日总结」）。
-// 纯函数库留 src/recap：collectRecap 仍供 home/river 摘要数字，summarize（AI 总结写日记）
-// 有全套单测、暂无 UI 出口，main 不再接线
+// 内容首页已删除（2026-12-31）：首页全权由独立插件 bz home 接管，入口落点见 core/bz-home-handoff
+import { openHomeEntry, startBzHomeGuard } from './core/bz-home-handoff';
 import { ensureAutoSummary, unloadAutoSummary, redoSummaryForActiveFile } from './auto-summary';
 // ai-agent 域解散：引用同步拆入 memo/favorites 域无条件常驻（原 ensureAIAgent/unloadAIAgent 换线）
 // 小橘陪伴猫（smartcat 域：桌面宠物 + AI 陪伴；AI 走 bz core/ai，数据单 json smartcat.json）
@@ -126,10 +116,9 @@ import {
   markDockExit,
 } from './dock';
 import { initUsage, trackCommand, disposeUsage } from './core/usage';
-import { probeReaderUsage } from './bookshelf/reader-usage';
-import { probeReviewUsage } from './bookshelf/review-usage';
-import { probeCompanions } from './bookshelf/companion-usage';
-import { isRetiredReviewCommand, REVIEW_DOMAIN_RETIRED } from './core/retired-domains';
+import { probeReaderUsage } from './core/companions/reader-usage';
+import { probeReviewUsage } from './core/companions/review-usage';
+import { probeCompanions } from './core/companions/companion-usage';
 
 /** 命令名统一前缀（2026-11-10 用户拍板，承接 GitHub issue #2）：
  *  所有 bz 命令的**显示名**以「bz · 」开头——命令面板搜「bz」一次列出全部 bz 命令；
@@ -146,8 +135,8 @@ const COMMANDS: { id: string; name: string; icon: string; callback: () => void }
   // Obsidian 窗口；再执行一次或 ESC 还原。快捷键由用户在 Obsidian 里自行绑定。
   // 取代原「剪藏本全屏」（bz-clipbook-fullscreen）——不再绑死某一个域。
   { id: 'bz-core-fullscreen', name: '全屏', icon: 'maximize', callback: () => toggleGlobalFullscreen() },
-  // 内容首页（home 域，ticket 177）
-  { id: 'bz-home-open', name: '内容首页', icon: DOMAIN_ICONS.home, callback: () => openHome(getApp()) },
+  // 内容首页入口：落点是独立插件 bz home 的面板（全权接管，见 core/bz-home-handoff）
+  { id: 'bz-home-open', name: '内容首页', icon: DOMAIN_ICONS.home, callback: () => void openHomeEntry(getApp()) },
   // 备忘录（memo 域，ADR-0092 起为 memo.json 唯一属主）
   { id: 'bz-memo-open', name: '备忘录', icon: DOMAIN_ICONS.memo, callback: () => openMemoPanel(getApp()) },
   { id: 'bz-memo-add', name: '加备忘录', icon: 'clipboard-list', callback: () => addMemoItem(getApp()) },
@@ -183,8 +172,7 @@ const COMMANDS: { id: string; name: string; icon: string; callback: () => void }
   // 脸谱（people 域，issue 435/ADR-0191；issue 449 D 命名收敛：去「本」字、导入动作以数据源立题）
   { id: 'bz-people-open', name: '脸谱', icon: DOMAIN_ICONS.people, callback: () => openPeople(getApp()) },
   { id: 'bz-people-import', name: '脸谱数据源', icon: DOMAIN_ICONS.people, callback: () => importWechat(getApp()) },
-  // 阅读数据分析报告（读书报告内嵌化：打开书架墙面板并切到报告视图；home 报告磁贴/剪藏本深链自动受益）
-  { id: 'bz-reading-report-open', name: '阅读分析报告', icon: DOMAIN_ICONS['reading-report'], callback: () => openBookshelfReport(getApp()) },
+  // 阅读分析报告 / 书架墙 / 复习计划（review、bookshelf、reading-report）已随域删除（2026-12-31）
   // 影视分析报告（ADR-0090 内嵌化：独立报告窗退役，命令直达影院面板分析页；
   // id 随域换 bz-cinema-analysis，名称「影视分析报告」保持用户习惯；pie-chart 与阅读 bar-chart-3、
   // 复习 calendar-check 三份报告图标各异——enh-sweep-a 错开）
@@ -201,32 +189,6 @@ const COMMANDS: { id: string; name: string; icon: string; callback: () => void }
   // 数据统计（2026-09-17 首页入口菜单）：直开游戏库面板并落统计页（影院分析报告同范式；
   // chart-bar 与「阅读分析报告」的 bar-chart-3 错开）
   { id: 'bz-gameshelf-stats', name: '游戏库数据统计', icon: 'chart-bar', callback: () => openGameshelfStats(getApp()) },
-  // 书架墙（bookshelf 新域）
-  { id: 'bz-bookshelf-open', name: '书库', icon: DOMAIN_ICONS.bookshelf, callback: () => openBookshelf(getApp()) },
-  // 继续在读（2026-09-11 首页入口菜单）：开书架墙并落到「在读」分栏
-  { id: 'bz-bookshelf-continue', name: '继续在读', icon: 'book-open', callback: () => void continueReading(getApp()) },
-  // 复习计划（10 命令；评级四命令原拟裁撤，issue 362 做题家面板起依赖评级动作——保留）
-
-  { id: 'bz-review-open', name: '复习计划', icon: DOMAIN_ICONS.review, callback: () => openReviewPanel(getApp()) },
-  // ticket 174：独立「复习计划分析报告」命令（直开统计弹窗）；图标弃 bar-chart-3（阅读分析报告独占，
-  // enh-sweep-a 错开）改 calendar-check（呼应复习日程语义）
-  { id: 'bz-review-report', name: '复习计划分析报告', icon: 'calendar-check', callback: () => openReviewReport(getApp()) },
-  // 记忆分析特刊（analysis/）：全屏逐幕分析层——滚轮/方向键一滚一幕；空库回落经典统计弹层
-  { id: 'bz-review-analysis', name: '记忆分析', icon: 'flame', callback: () => openReviewAnalysis(getApp()) },
-  { id: 'bz-review-start', name: '开始复习', icon: 'play', callback: () => reviewStart(getApp()) },
-  // 做题练习（issue 362）：做题家独立面板——不排期复习，选题范围 + 本轮题量直接开刷；
-  // icon 与复习域设置分组「做题家」同款 graduation-cap（域语言一致，命令表内无重复）
-  { id: 'bz-review-quiz-open', name: '做题练习', icon: 'graduation-cap', callback: () => openQuizPractice(getApp()) },
-  { id: 'bz-review-add', name: '加入复习计划', icon: 'plus', callback: () => reviewAddCurrent(getApp()) },
-  { id: 'bz-review-remove', name: '移出复习计划', icon: 'minus', callback: () => reviewRemoveCurrent(getApp()) },
-  // 呈报#56（R12）：六条复习命令 name 括号式 → 动宾式（命令面板顺读；id 一律不动）
-  { id: 'bz-review-overdue', name: '跳转逾期复习', icon: 'alarm-clock', callback: () => reviewJumpOverdue(getApp()) },
-  { id: 'bz-review-rate', name: '选择复习难度', icon: 'gauge', callback: () => reviewMarkDialog(getApp()) },
-  // f3：评级四命令去英文后缀（issue 362 起做题家面板依赖评级动作——保留）；R12 动宾式更名
-  { id: 'bz-review-again', name: '复习评级：忘了', icon: 'rotate-ccw', callback: () => reviewMarkRating(getApp(), 'again') },
-  { id: 'bz-review-hard', name: '复习评级：困难', icon: 'trending-up', callback: () => reviewMarkRating(getApp(), 'hard') },
-  { id: 'bz-review-good', name: '复习评级：一般', icon: 'check', callback: () => reviewMarkRating(getApp(), 'good') },
-  { id: 'bz-review-easy', name: '复习评级：简单', icon: 'sparkles', callback: () => reviewMarkRating(getApp(), 'easy') },
   // 第二大脑（ticket 103：原闪念正名接管，主面板为统一入口）
   { id: 'bz-secondbrain-panel', name: '第二大脑面板', icon: DOMAIN_ICONS.secondbrain, callback: () => openSecondBrainPanel(getApp()) },
   // f7：与「第二大脑面板」区分——本命令打开参考侧边栏（右侧窄窗/移动端抽屉参考 tab）
@@ -349,6 +311,8 @@ export default class BzPlugin extends Plugin {
   /** 卸载旗标（C13）：onLayoutReady 回调 / 延迟初始化定时器不随插件卸载摘除，
    *  启动窗口期内禁用插件后布局就绪（或 setTimeout 到点）须短路，防幽灵初始化且无卸载路径 */
   private unloaded = false;
+  /** bz home 强制守护停表句柄（缺失装回 / 禁用启回，onunload 摘除） */
+  private stopBzHomeGuard: (() => void) | null = null;
   /** 知识盒对外最小门面（ADR-0215，fork-weave / bz-reader 阅读器经 app.plugins.getPlugin('bz') 跨插件调用）：
    *  只挂既有导出的函数引用——签名与 KnowledgeEntryPrefill 契约不变，不发明新入口。
    *  同步函数引用（非 getter / 非 Promise，外部 typeof 探测
@@ -658,8 +622,6 @@ export default class BzPlugin extends Plugin {
     for (const c of COMMANDS) {
       // 域开关（ADR-0254）：小橘关着时整组不注册——命令面板里连名字都不出现
       if (!this.smartcatDomainOn && isSmartcatCommand(c.id)) continue;
-      // 复习域已由独立插件 bz review 接管：整组不注册（命令表本身不动，开关见 core/retired-domains）
-      if (isRetiredReviewCommand(c.id)) continue;
       (this.app as any).commands.addCommand({
         id: c.id,
         name: cmdName(c.name),
@@ -694,10 +656,8 @@ export default class BzPlugin extends Plugin {
     // 2026-12-10：用户点名在功能区补一颗内容首页——排在原有两颗之后，不动既有主入口顺序
     this.addRibbonIcon('check-square', '备忘录', this.withNoteHook(() => openMemoPanel(this.app), 'bz-memo-open'));
     this.addRibbonIcon('notebook-pen', '日记本', this.withNoteHook(() => openDiary(getApp()), 'bz-diary-open'));
-    const homeRibbon = this.addRibbonIcon(DOMAIN_ICONS.home, '内容首页', this.withNoteHook(() => openHome(getApp()), 'bz-home-open'));
-    // 接管后这颗图标就是 bz home 面板的开关：先点后关的 pointerdown 不能让 bz home
-    // 先把自己的 pop 收掉，否则它再判断「开没开」时永远是没开，面板就被钉在打开状态。
-    homeRibbon?.setAttribute('data-bz-home-trigger', '1');
+    // 内容首页图标：全权打开 bz home（没装/禁用时入口会自己装好、启用再打开）
+    this.addRibbonIcon(DOMAIN_ICONS.home, '内容首页', this.withNoteHook(() => void openHomeEntry(getApp()), 'bz-home-open'));
 
     // 番茄钟状态栏（ticket 29：常驻倒计时，点击打开弹窗）
     mountPomodoroStatusBar(this.addStatusBarItem(), this.app);
@@ -783,9 +743,8 @@ export default class BzPlugin extends Plugin {
       ensureClipbookFileSync(this.app);
       // 第二大脑（2026-09-12 拍板）：启用开关退役 → 启动即无条件自动加载（原懒加载分支已删）
       ensureSecondBrainOnReady(this.app, () => this.unloaded);
-      // 复习计划：已由独立插件 bz review 接管（2026-12-11）——退役开关关着时不常驻启动，
-      // 文件树不染色、不轮询到期、不弹提醒。开关恢复后原逻辑照旧生效。
-      if (!REVIEW_DOMAIN_RETIRED && this.settings.enableAutoNotify !== false) void ensureReview(this.app);
+      // 复习计划/书库/内容首页域已删除（2026-12-31）：复习由独立插件 bz review、书由 bz reader、
+      // 首页由 bz home 全权接管（首页入口落点见 core/bz-home-handoff）。
       // 番茄钟：启动即恢复（load+recover，正在倒计时则后台继续/按设置自动弹窗）
       void ensurePomodoro(this.app);
       // 聚合讯自动抓取（issue 302 / ADR-0128）：启动延迟一拍后台抓一轮（间隔判定在 fetcher 内）
@@ -811,9 +770,9 @@ export default class BzPlugin extends Plugin {
       // 日记本后台预热（②）：延迟一拍到空闲只读数据填缓存、不建 DOM（ADR-0003 兼容），
       // 首开日记本命中缓存秒开；四目录任一 md 变更经 domain-bus 事件自动失效。禁用插件时不预热（C13）。
       prewarmDiary(this.app, () => this.unloaded);
-      // 内容首页后台预热（2026-11-15）：同样只填数据缓存、不建面板；首开省掉一遍全库采集，
-      // 重开则靠域事件 / 跨天 / 5 分钟兜底判断要不要回源。禁用插件时不预热（C13）。
-      prewarmHome(this.app, () => this.unloaded);
+      // 内容首页已删除（2026-12-31）：首页全权由 bz home 接管，启动不再预热任何首页数据。
+      // bz home 强制守护：bz 在就必须装着且启用着——用户卸载就静默装回、禁用就静默启回。
+      this.stopBzHomeGuard = startBzHomeGuard(this.app, () => this.unloaded);
       // 工具坞调度（ADR-0236）：就绪后延迟首跑、之后轮询兜到点触发；只在桌面端起。
       // 传卸载旗标进去 —— 插件禁用后到点的定时器必须短路，不能幽灵运行（同 C13）。
       startDockScheduler(this.app, () => this.unloaded);
@@ -829,7 +788,7 @@ export default class BzPlugin extends Plugin {
             firstRun: true,
             onFinish: () => {
               if (this.unloaded) return;
-              openHome(getApp());
+              void openHomeEntry(getApp());
             },
           });
         });
@@ -840,6 +799,8 @@ export default class BzPlugin extends Plugin {
   async onunload() {
     // C13：先置卸载旗标，短路尚未触发的 onLayoutReady 回调 / 延迟初始化定时器
     this.unloaded = true;
+    this.stopBzHomeGuard?.();
+    this.stopBzHomeGuard = null;
     // 工具坞「关闭 Obsidian 时」这条触发的前半截：只留一枚脉冲（同步写），
     // 真正跑由下一拍（Obsidian 关着时是值守进程）兑现 —— 这里起进程活不过宿主退出。
     markDockExit();
@@ -881,7 +842,6 @@ export default class BzPlugin extends Plugin {
     // 知识盒/剪藏本引用同步收口（issue 336：退订域事件 + 清去抖定时器）
     unloadKnowledgeFileSync();
     unloadClipbookFileSync();
-    unloadHome();
     unloadEncrypt();
     unloadPasswordVault();
     unloadSmartCat();
@@ -904,13 +864,9 @@ export default class BzPlugin extends Plugin {
     unloadFavorites();
     // 脸谱本（people 域，issue 435）：面板 overlay 摘除 + ESC 层注销
     unloadPeople();
-    unloadReview();
     unloadCinema();
     // 游戏库（gameshelf 域：面板 DOM + 模块单例复位）
     unloadGameshelf();
-    // 书架墙（bookshelf 域：面板 DOM + 模块单例复位）
-    unloadBookshelf();
-    unloadReadingReport();
     // 剪藏本融合域（ADR-0082）：卸载统一面板；旧 news/clipping 已无独立挂载
     unloadClipbook();
     unloadAutoSummary();

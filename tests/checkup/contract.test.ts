@@ -19,9 +19,7 @@ import { SEGMENT_FIELDS, MEMO_ITEM_FIELDS, FAVORITES_ITEM_FIELDS, OPTIONAL_SEGME
 import { jsonScanTargets } from '../../src/checkup/files';
 import { emptySidecar } from '../../src/clipbook/data';
 import { emptyData } from '../../src/clipbook/news-data';
-import { emptyHomeOrder, HOME_ORDER_VERSION } from '../../src/home/order';
 import { belongingsSaveShape } from '../../src/belongings/data';
-import { emptyQuiz } from '../../src/review/quiz-core/manager';
 import { defaultPomodoroData } from '../../src/pomodoro/data';
 import { normalizeItem } from '../../src/memo/data';
 import { normalizeItems } from '../../src/favorites/data';
@@ -46,19 +44,10 @@ describe('段级契约：SEGMENT_FIELDS × 域写侧形状', () => {
     for (const k of OPTIONAL_SEGMENTS['news.json']) expect(SEGMENT_FIELDS['news.json']).toContain(k);
   });
 
-  it('home.json = emptyHomeOrder() v3 五键（home 批 1d26c797 交接）', () => {
-    expect(sorted(SEGMENT_FIELDS['home.json'])).toEqual(sorted(Object.keys(emptyHomeOrder())));
-    expect(HOME_ORDER_VERSION).toBe(3);
-  });
-
   it('belongings.json = belongingsSaveShape 落盘 3 键（func P2-4/A1：categories/categoryIcons 为内存派生段，不落盘不入白名单）', () => {
     const shape = belongingsSaveShape({ version: '1.0', items: {} });
     expect(sorted(SEGMENT_FIELDS['belongings.json'])).toEqual(sorted(Object.keys(shape)));
     expect(SEGMENT_FIELDS['belongings.json']).toHaveLength(3);
-  });
-
-  it('quiz.json = emptyQuiz() 键集', () => {
-    expect(sorted(SEGMENT_FIELDS['quiz.json'])).toEqual(sorted(Object.keys(emptyQuiz())));
   });
 
   it('pomodoro.json：required ⊆ keys ⊆ required ∪ optional（archived 为 issue 357 可选段，PA-1 契约）', () => {

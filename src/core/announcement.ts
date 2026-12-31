@@ -186,7 +186,7 @@ async function hostLocale(): Promise<string> {
  */
 async function detectAnnouncementTier(): Promise<BzrAnnouncementTier> {
   try {
-    const { probeCompanions } = await import('../bookshelf/companion-usage');
+    const { probeCompanions } = await import('./companions/companion-usage');
     const map = await probeCompanions(getApp());
     const tiers = [map.reader?.tier, map.review?.tier, map.bill?.tier];
     if (tiers.includes('patron')) return 'sponsor';

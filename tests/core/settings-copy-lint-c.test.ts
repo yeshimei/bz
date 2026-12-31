@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * ticket 131 域组 C（cinema/review/pomodoro/encrypt/secondbrain/smartcat/knowledge）文案 lint（Q8 / ticket 100 规范）。
+ * ticket 131 域组 C（cinema/pomodoro/encrypt/secondbrain/smartcat/knowledge）文案 lint（Q8 / ticket 100 规范）。
  * 注册本组七域 schema 断言零违规；knowledge 由 issue 325 / ADR-0141 纳入（新增「自动关联」组随设置组迁移一并纳管）；违规按 ticket 100 修正（标题可改、描述可改自然句，
  * 键名/行为/通知文案不动）；无法整改的在本文件局部白名单豁免并注明理由。
  * 渲染回调（custom 插槽内 new Setting 的名称/描述）不在 schema 行声明中——lint 引擎只查
@@ -10,7 +10,6 @@
 import { describe, it, expect } from 'vitest';
 import { lintTargets } from './settings-copy-lint-engine';
 import { cinemaSettingsSchema } from '../../src/cinema/settings';
-import { reviewSettingsSchema } from '../../src/review/ui';
 import { pomodoroSettingsSchema } from '../../src/pomodoro/ui';
 import { encryptSettingsSchema } from '../../src/encrypt/ui';
 import { secondBrainSettingsSchema } from '../../src/secondbrain/panel';
@@ -26,7 +25,6 @@ const WHITELIST = new Set<string>([
 
 const TARGETS = [
   { source: 'cinema', schema: cinemaSettingsSchema() },
-  { source: 'review', schema: reviewSettingsSchema({ app: {} as any, dataManager: {} as any }) },
   { source: 'pomodoro', schema: pomodoroSettingsSchema() },
   { source: 'encrypt', schema: encryptSettingsSchema() },
   { source: 'secondbrain', schema: secondBrainSettingsSchema() },
@@ -43,7 +41,7 @@ const TARGETS = [
 ];
 
 describe('域组 C 文案 lint（ticket 131 / ticket 100）', () => {
-  it('cinema/review/pomodoro/encrypt/secondbrain/smartcat 已注册 schema 无未豁免违规', () => {
+  it('cinema/pomodoro/encrypt/secondbrain/smartcat 已注册 schema 无未豁免违规', () => {
     const violations = lintTargets(TARGETS, WHITELIST);
     expect(
       violations,
