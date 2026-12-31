@@ -1,0 +1,3757 @@
+{
+  "version": 1,
+  "note": "公告统一规格共用对照用例。输入：announcement（bzr-data.json 的 announcement 原始 JSON，可能为 null）+ 环境（now 为 ISO 时间串、plugin 插件 id、tier basic|pro|sponsor、locale 界面语言）。期望：parsed（解析后是否为一条有效公告）、show（是否展示）、以及展示时的 id / lang(zh|en) / title / summary / blocks（已过滤、已选文的块，结构见 announcement-spec.md 第 8 节）。",
+  "cases": [
+    {
+      "name": "base-zh-cn",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "base-en-us",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "en-US",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "en",
+        "title": "Happy New Year",
+        "summary": "Summary EN",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "English body"
+          },
+          {
+            "type": "link",
+            "text": "Visit the store",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ group",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "locale-zh-tw-takes-en",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-TW",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "en",
+        "title": "Happy New Year",
+        "summary": "Summary EN",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "English body"
+          },
+          {
+            "type": "link",
+            "text": "Visit the store",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ group",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "locale-ja-takes-en",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "ja",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "en",
+        "title": "Happy New Year",
+        "summary": "Summary EN",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "English body"
+          },
+          {
+            "type": "link",
+            "text": "Visit the store",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ group",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "locale-empty-takes-en",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "en",
+        "title": "Happy New Year",
+        "summary": "Summary EN",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "English body"
+          },
+          {
+            "type": "link",
+            "text": "Visit the store",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ group",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "locale-zh-hans-cn-takes-zh",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-Hans-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "locale-zh-plain-takes-zh",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "from-start-inclusive",
+      "now": "2026-12-31T00:00:00.000+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "from-not-yet",
+      "now": "2026-12-30T23:59:59.999+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "until-end-inclusive",
+      "now": "2027-01-03T23:59:59.999+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "until-expired",
+      "now": "2027-01-04T00:00:00.000+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "until-expired-utc-boundary",
+      "now": "2027-01-03T16:00:00.000Z",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "until-still-valid-utc-next-day",
+      "now": "2027-01-03T15:59:00.000Z",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "from-utc-boundary-not-yet",
+      "now": "2026-12-30T15:59:59.999Z",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "from-utc-boundary-ok",
+      "now": "2026-12-30T16:00:00.000Z",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only-until-expired",
+      "now": "2027-01-04T00:00:00.000+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "from-after-until-not-shown",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2027-01-05",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "invalid-date-ignored",
+      "now": "2030-06-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2027-13-01",
+        "until": "2027-02-30",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-window-always-in-time",
+      "now": "2099-01-01T00:00:00Z",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "plugins-match",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-bill",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "plugins": [
+          "bz-reader",
+          "bz-bill"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "plugins-mismatch",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-home",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "plugins": [
+          "bz-reader"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "plugins-empty-array-means-all",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-sync",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "plugins": []
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "plugins-unknown-dropped-match",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-home",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "plugins": [
+          "bz-home",
+          "nope"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "plugins-all-unknown-means-all",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "plugins": [
+          "nope",
+          42
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tiers-single-match",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "sponsor",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "tiers": [
+          "sponsor"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tiers-single-mismatch",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "pro",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "tiers": [
+          "sponsor"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "tiers-multi-match",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "tiers": [
+          "basic",
+          "pro"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tiers-multi-mismatch",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "sponsor",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "tiers": [
+          "basic",
+          "pro"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "tiers-default-means-all",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "pro",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tiers-empty-array-means-all",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "sponsor",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "tiers": []
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tiers-unknown-ignored-means-all",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "tiers": [
+          "vip"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "langs-zh-match",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "langs": [
+          "zh"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "langs-zh-mismatch",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "en-US",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "langs": [
+          "zh"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "langs-nonzh-match-tw",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-TW",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "langs": [
+          "non-zh"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "en",
+        "title": "Happy New Year",
+        "summary": "Summary EN",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "English body"
+          },
+          {
+            "type": "link",
+            "text": "Visit the store",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ group",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "langs-nonzh-mismatch",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "langs": [
+          "non-zh"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "langs-both",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "de",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "langs": [
+          "zh",
+          "non-zh"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "en",
+        "title": "Happy New Year",
+        "summary": "Summary EN",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "English body"
+          },
+          {
+            "type": "link",
+            "text": "Visit the store",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ group",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "en-missing-fallback-zh",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "en-US",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "只有中文标题"
+        },
+        "summary": {
+          "zh": "只有中文摘要"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "只有中文正文"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "en",
+        "title": "只有中文标题",
+        "summary": "只有中文摘要",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "只有中文正文"
+          }
+        ]
+      }
+    },
+    {
+      "name": "en-blank-fallback-zh",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "en-US",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "中文标题",
+          "en": "   "
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": ""
+            }
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "en",
+        "title": "中文标题",
+        "summary": null,
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-title-no-summary",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "en-US",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "en",
+        "title": null,
+        "summary": null,
+        "blocks": [
+          {
+            "type": "text",
+            "text": "English body"
+          },
+          {
+            "type": "link",
+            "text": "Visit the store",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ group",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "title-en-only-shown-in-both",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "en": "EN only title"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "EN only title",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text-en-only-invalid",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "en": "only english"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "parsed": false,
+        "show": false
+      }
+    },
+    {
+      "name": "link-http-dropped",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "正文",
+              "en": "body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "不安全链接",
+              "en": "insecure"
+            },
+            "href": "http://example.com/a"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "安全链接",
+              "en": "safe"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "正文"
+          },
+          {
+            "type": "link",
+            "text": "安全链接",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "link-qq-group-rules",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "link",
+            "text": {
+              "zh": "群 A",
+              "en": "group A"
+            },
+            "href": "qq-group:1130883117"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "群 B",
+              "en": "group B"
+            },
+            "href": "qq-group:1234"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "群 C",
+              "en": "group C"
+            },
+            "href": "qq-group:abcdef"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "link",
+            "text": "群 A",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "link-javascript-dropped",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "正文",
+              "en": "body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "脚本",
+              "en": "script"
+            },
+            "href": "javascript:alert(1)"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "正文"
+          }
+        ]
+      }
+    },
+    {
+      "name": "image-https-only",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "image",
+            "src": "https://cdn.example.com/a.png"
+          },
+          {
+            "type": "image",
+            "src": "http://cdn.example.com/b.png"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "image",
+            "src": "https://cdn.example.com/a.png"
+          }
+        ]
+      }
+    },
+    {
+      "name": "video-https-only",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "video",
+            "href": "https://cdn.example.com/ann/promo.mp4"
+          },
+          {
+            "type": "video",
+            "href": "http://cdn.example.com/b.mp4"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "video",
+            "href": "https://cdn.example.com/ann/promo.mp4"
+          }
+        ]
+      }
+    },
+    {
+      "name": "action-whitelist",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "en-US",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "action",
+            "action": "settings",
+            "text": {
+              "zh": "去设置",
+              "en": "Open settings"
+            }
+          },
+          {
+            "type": "action",
+            "action": "changelog",
+            "text": {
+              "zh": "看更新",
+              "en": "View changelog"
+            }
+          },
+          {
+            "type": "action",
+            "action": "open-url",
+            "text": {
+              "zh": "未知动作",
+              "en": "unknown"
+            }
+          },
+          {
+            "type": "action",
+            "action": "settings"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "en",
+        "title": "Happy New Year",
+        "summary": "Summary EN",
+        "blocks": [
+          {
+            "type": "action",
+            "action": "settings",
+            "text": "Open settings"
+          },
+          {
+            "type": "action",
+            "action": "changelog",
+            "text": "View changelog"
+          }
+        ]
+      }
+    },
+    {
+      "name": "blocks-over-8-truncated",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "第1段",
+              "en": "p1"
+            }
+          },
+          {
+            "type": "text",
+            "text": {
+              "zh": "第2段",
+              "en": "p2"
+            }
+          },
+          {
+            "type": "text",
+            "text": {
+              "zh": "第3段",
+              "en": "p3"
+            }
+          },
+          {
+            "type": "text",
+            "text": {
+              "zh": "第4段",
+              "en": "p4"
+            }
+          },
+          {
+            "type": "text",
+            "text": {
+              "zh": "第5段",
+              "en": "p5"
+            }
+          },
+          {
+            "type": "text",
+            "text": {
+              "zh": "第6段",
+              "en": "p6"
+            }
+          },
+          {
+            "type": "text",
+            "text": {
+              "zh": "第7段",
+              "en": "p7"
+            }
+          },
+          {
+            "type": "text",
+            "text": {
+              "zh": "第8段",
+              "en": "p8"
+            }
+          },
+          {
+            "type": "text",
+            "text": {
+              "zh": "第9段",
+              "en": "p9"
+            }
+          },
+          {
+            "type": "text",
+            "text": {
+              "zh": "第10段",
+              "en": "p10"
+            }
+          },
+          {
+            "type": "image",
+            "src": "not-a-url"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "第1段"
+          },
+          {
+            "type": "text",
+            "text": "第2段"
+          },
+          {
+            "type": "text",
+            "text": "第3段"
+          },
+          {
+            "type": "text",
+            "text": "第4段"
+          },
+          {
+            "type": "text",
+            "text": "第5段"
+          },
+          {
+            "type": "text",
+            "text": "第6段"
+          },
+          {
+            "type": "text",
+            "text": "第7段"
+          },
+          {
+            "type": "text",
+            "text": "第8段"
+          }
+        ]
+      }
+    },
+    {
+      "name": "blocks-invalid-between-kept",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "甲",
+              "en": "A"
+            }
+          },
+          {
+            "type": "html",
+            "html": "<b>x</b>"
+          },
+          null,
+          "oops",
+          {
+            "type": "text",
+            "text": {
+              "zh": "乙",
+              "en": "B"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "甲"
+          },
+          {
+            "type": "text",
+            "text": "乙"
+          }
+        ]
+      }
+    },
+    {
+      "name": "blocks-all-invalid",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "image",
+            "src": "http://x.example/a.png"
+          },
+          {
+            "type": "video",
+            "href": "ftp://x.example/a.mp4"
+          },
+          {
+            "type": "unknown"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": false,
+        "show": false
+      }
+    },
+    {
+      "name": "blocks-empty-array",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": []
+      },
+      "expect": {
+        "parsed": false,
+        "show": false
+      }
+    },
+    {
+      "name": "blocks-missing",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        }
+      },
+      "expect": {
+        "parsed": false,
+        "show": false
+      }
+    },
+    {
+      "name": "id-missing",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": false,
+        "show": false
+      }
+    },
+    {
+      "name": "id-uppercase-invalid",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "NewYear-2027",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": false,
+        "show": false
+      }
+    },
+    {
+      "name": "id-space-invalid",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "new year",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": false,
+        "show": false
+      }
+    },
+    {
+      "name": "id-too-long",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": false,
+        "show": false
+      }
+    },
+    {
+      "name": "id-trimmed",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "  ok-id_1.0  ",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "ok-id_1.0",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "id-max-length-ok",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "lang": "zh",
+        "title": "新年快乐",
+        "summary": "摘要中文",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "中文正文"
+          },
+          {
+            "type": "link",
+            "text": "进店看看",
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": "QQ 交流群",
+            "href": "qq-group:1130883117"
+          }
+        ]
+      }
+    },
+    {
+      "name": "raw-null",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": null,
+      "expect": {
+        "parsed": false,
+        "show": false
+      }
+    },
+    {
+      "name": "raw-array",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": [
+        {
+          "id": "case-1",
+          "from": "2026-12-31",
+          "until": "2027-01-03",
+          "title": {
+            "zh": "新年快乐",
+            "en": "Happy New Year"
+          },
+          "summary": {
+            "zh": "摘要中文",
+            "en": "Summary EN"
+          },
+          "blocks": [
+            {
+              "type": "text",
+              "text": {
+                "zh": "中文正文",
+                "en": "English body"
+              }
+            },
+            {
+              "type": "link",
+              "text": {
+                "zh": "进店看看",
+                "en": "Visit the store"
+              },
+              "href": "https://wzyp.cn/shop/IFCEI5I3"
+            },
+            {
+              "type": "link",
+              "text": {
+                "zh": "QQ 交流群",
+                "en": "QQ group"
+              },
+              "href": "qq-group:1130883117"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "parsed": false,
+        "show": false
+      }
+    },
+    {
+      "name": "combined-all-pass-en",
+      "now": "2027-01-02T08:00:00+08:00",
+      "plugin": "bz-review",
+      "tier": "sponsor",
+      "locale": "en-GB",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "组合正文",
+              "en": "Combined body"
+            }
+          },
+          {
+            "type": "action",
+            "action": "changelog",
+            "text": {
+              "zh": "看更新",
+              "en": "View changelog"
+            }
+          }
+        ],
+        "plugins": [
+          "bz-review",
+          "bz-bill"
+        ],
+        "tiers": [
+          "pro",
+          "sponsor"
+        ],
+        "langs": [
+          "zh",
+          "non-zh"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": true,
+        "id": "case-1",
+        "lang": "en",
+        "title": "Happy New Year",
+        "summary": "Summary EN",
+        "blocks": [
+          {
+            "type": "text",
+            "text": "Combined body"
+          },
+          {
+            "type": "action",
+            "action": "changelog",
+            "text": "View changelog"
+          }
+        ]
+      }
+    },
+    {
+      "name": "combined-tier-blocks",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-review",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "plugins": [
+          "bz-review"
+        ],
+        "tiers": [
+          "pro",
+          "sponsor"
+        ],
+        "langs": [
+          "zh",
+          "non-zh"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    },
+    {
+      "name": "combined-lang-blocks",
+      "now": "2027-01-01T12:00:00+08:00",
+      "plugin": "bz-reader",
+      "tier": "basic",
+      "locale": "zh-CN",
+      "announcement": {
+        "id": "case-1",
+        "from": "2026-12-31",
+        "until": "2027-01-03",
+        "title": {
+          "zh": "新年快乐",
+          "en": "Happy New Year"
+        },
+        "summary": {
+          "zh": "摘要中文",
+          "en": "Summary EN"
+        },
+        "blocks": [
+          {
+            "type": "text",
+            "text": {
+              "zh": "中文正文",
+              "en": "English body"
+            }
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "进店看看",
+              "en": "Visit the store"
+            },
+            "href": "https://wzyp.cn/shop/IFCEI5I3"
+          },
+          {
+            "type": "link",
+            "text": {
+              "zh": "QQ 交流群",
+              "en": "QQ group"
+            },
+            "href": "qq-group:1130883117"
+          }
+        ],
+        "plugins": [
+          "bz-reader"
+        ],
+        "tiers": [
+          "basic"
+        ],
+        "langs": [
+          "non-zh"
+        ]
+      },
+      "expect": {
+        "parsed": true,
+        "show": false
+      }
+    }
+  ]
+}

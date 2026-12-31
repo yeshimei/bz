@@ -72,8 +72,8 @@ async function writeClipboard(text: string): Promise<boolean> {
  * 复制群号到剪贴板 + 弹一条通知（成功/失败都给一句，正文带群号）。
  * 「关于」组行尾那颗群号小字、以及下面每次唤起加群，都走这里。
  */
-export async function copyQqNumber(): Promise<boolean> {
-  const id = currentQqGroupNumber();
+export async function copyQqNumber(explicitId?: string): Promise<boolean> {
+  const id = (explicitId && explicitId.trim()) || currentQqGroupNumber();
   const ok = await writeClipboard(id);
   notice(
     ok ? `群号 ${id} 已复制` : `复制失败，群号 ${id}`,

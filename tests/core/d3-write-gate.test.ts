@@ -167,6 +167,13 @@ const WHITELIST: Array<{ file: RegExp; reason: string; /** 防回归哨兵：预
       '日记格式互转（2026-11）：用户显式触发的整库迁移，按源文件逐个创建目标/回收原文件，' +
       '每份处理独立 try + 失败回滚，不属于单条日记的日常写（日常写仍走 diary/store.ts 的 enqueueFileTask），故豁免',
   },
+  {
+    file: /^src\/core\/announcement-seen\.ts$/,
+    reason:
+      '公告共用已读（2026-12-31 六插件统一规格 §2.3）：<configDir>/bz-announcement-seen.json 是**六个插件共用**的小文件，' +
+      '读写协议由规格钉死（vault.adapter.read / write / exists）；它不属于 bz 私有数据目录，不走 json 段写原语，' +
+      '单个 JSON 一次覆盖写（只追加 id、最多 50 条），写失败静默不拦弹窗',
+  },
   // 467：src/people/datasource.ts 的 writeBinary 豁免随「头像入库明文目录」一并退役——
   // 头像现在作为密文附件进保库记录（写路径全在 SafeManager 内，encrypt/data.ts 自有豁免）。
 ];

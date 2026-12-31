@@ -149,24 +149,68 @@ export interface BzrLinks {
   qqGroup: string;
 }
 
-/** 公告内容块：文字 / 图片 / 带链接的文字 / 视频 */
+/** 公告内容块：文字 / 图片 / 带链接的文字 / 视频 / 站内动作 */
 export type BzrAnnouncementBlock =
   | { type: 'text'; text: BzrL10n }
   | { type: 'image'; src: string }
   | { type: 'link'; text: BzrL10n; href: string }
-  | { type: 'video'; href: string };
+  | { type: 'video'; href: string }
+  | { type: 'action'; action: BzrAnnouncementAction; text: BzrL10n };
 
-/** 一条公告；`until` 当天过后不再显示，按 id 只弹一次 */
+/** 公告里的站内动作：settings 打开设置面板，changelog 打开更新日志 */
+export type BzrAnnouncementAction = 'settings' | 'changelog';
+
+/** 定向档位：basic 基础用户 / pro 高级版用户 / sponsor 赞助人用户 */
+export type BzrAnnouncementTier = 'basic' | 'pro' | 'sponsor';
+
+/** 定向语言：zh 简体中文界面 / non-zh 其他语言界面 */
+export type BzrAnnouncementLang = 'zh' | 'non-zh';
+
+/** 一条公告；from ~ until 按北京时间算，按 id 只弹一次（六插件共用已读，见 announcement-spec.md） */
 export interface BzrAnnouncement {
   id: string;
+  /** 开始日期 YYYY-MM-DD（北京时间当天 0 点起）；缺省 = 立即生效 */
+  from?: string;
+  /** 截止日期 YYYY-MM-DD（北京时间当天 24 点止）；缺省 = 不过期 */
   until?: string;
   /** 定向插件 id；缺省/空 = 全部插件都显示 */
   plugins?: string[];
+  /** 定向档位；缺省/空 = 所有档位都显示 */
+  tiers?: BzrAnnouncementTier[];
+  /** 定向语言；缺省/空 = 所有语言都显示 */
+  langs?: BzrAnnouncementLang[];
   /** 大标题；缺省时用通用「公告」 */
   title?: BzrL10n;
   /** 标题下的一句摘要 */
   summary?: BzrL10n;
   blocks: BzrAnnouncementBlock[];
+}
+
+/** resolveAnnouncement 的输出块：已过滤、已选文的扁平结构（弹窗只负责画） */
+export type ResolvedAnnouncementBlock =
+  | { type: 'text'; text: string }
+  | { type: 'image'; src: string }
+  | { type: 'link'; text: string; href: string }
+  | { type: 'video'; href: string }
+  | { type: 'action'; action: BzrAnnouncementAction; text: string };
+
+/** 一条公告在当前条件下解析出来的样子 */
+export interface ResolvedAnnouncement {
+  id: string;
+  /** 选中的文案语言：简体中文界面 zh，其余一律 en（缺英文回退中文） */
+  lang: 'zh' | 'en';
+  title: string | null;
+  summary: string | null;
+  blocks: ResolvedAnnouncementBlock[];
+}
+
+/** 展示判定需要的环境 */
+export interface AnnouncementContext {
+  now: Date;
+  plugin: string;
+  tier: BzrAnnouncementTier;
+  /** 界面语言码（obsidian getLanguage()）；空串按非中文 */
+  locale: string;
 }
 
 export interface BzrData {
@@ -457,11 +501,61 @@ export function parseQqGroup(raw: unknown): string {
   return /^\d{5,12}$/.test(s) ? s : '';
 }
 
+/* ── 公告（2026-12-31 统一规格：docs/announcement-spec.md 第 1/8 节） ──
+ * 六插件共用一套解析与过滤口径；对照用例在 docs/announcement-cases.json。 */
+
+const ANN_PLUGIN_IDS = ['bz', 'bz-reader', 'bz-review', 'bz-bill', 'bz-home', 'bz-sync'] as const;
+const ANN_TIERS: readonly BzrAnnouncementTier[] = ['basic', 'pro', 'sponsor'];
+const ANN_LANGS: readonly BzrAnnouncementLang[] = ['zh', 'non-zh'];
+const ANN_ACTIONS: readonly BzrAnnouncementAction[] = ['settings', 'changelog'];
+const ANN_MAX_BLOCKS = 8;
+const ANN_MAX_TEXT = 2000;
+const ANN_ID_RE = /^[a-z0-9._-]{1,60}$/;
+const QQ_GROUP_HREF_RE = /^qq-group:\d{5,12}$/;
+const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+/** 真实存在的日历日（2027-02-30 / 2027-13-01 不算） */
+function isRealDay(s: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (y < 2000 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+}
+
+/** 公告文案：块文案（requireZh）必须写中文；标题 / 摘要至少写一种语言 */
+function annL10n(raw: unknown, requireZh: boolean): BzrL10n | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const o = raw as Record<string, unknown>;
+  const zh = typeof o.zh === 'string' ? clean(o.zh, ANN_MAX_TEXT) : '';
+  const en = typeof o.en === 'string' ? clean(o.en, ANN_MAX_TEXT) : '';
+  if (requireZh) return zh ? { zh, en } : null;
+  return zh || en ? { zh, en } : null;
+}
+
+/** 枚举字段：只留白名单内的值并去重；过滤后为空 → 当没写（等于不限） */
+function annEnumList<T extends string>(raw: unknown, allowed: readonly T[]): T[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: T[] = [];
+  for (const x of raw) {
+    if (typeof x === 'string' && (allowed as readonly string[]).includes(x) && !out.includes(x as T)) out.push(x as T);
+  }
+  return out.length ? out : undefined;
+}
+
+function annLinkHref(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const h = raw.trim();
+  if (QQ_GROUP_HREF_RE.test(h)) return h;
+  return safeMediaUrl(raw);
+}
+
 function announcementBlock(raw: unknown): BzrAnnouncementBlock | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const o = raw as Record<string, unknown>;
   if (o.type === 'text') {
-    const text = l10n(o.text);
+    const text = annL10n(o.text, true);
     return text ? { type: 'text', text } : null;
   }
   if (o.type === 'image') {
@@ -469,47 +563,112 @@ function announcementBlock(raw: unknown): BzrAnnouncementBlock | null {
     return src ? { type: 'image', src } : null;
   }
   if (o.type === 'link') {
-    const text = l10n(o.text);
-    const href = safeMediaUrl(o.href);
+    const text = annL10n(o.text, true);
+    const href = annLinkHref(o.href);
     return text && href ? { type: 'link', text, href } : null;
   }
   if (o.type === 'video') {
     const href = safeMediaUrl(o.href);
     return href ? { type: 'video', href } : null;
   }
+  if (o.type === 'action') {
+    if (typeof o.action !== 'string' || !(ANN_ACTIONS as readonly string[]).includes(o.action)) return null;
+    const text = annL10n(o.text, true);
+    return text ? { type: 'action', action: o.action as BzrAnnouncementAction, text } : null;
+  }
   return null;
 }
 
+/** 一条公告：id 必填且合规；坏字段丢掉、坏块丢掉；一块不剩就当没有 */
 export function parseBzrAnnouncement(raw: unknown): BzrAnnouncement | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const o = raw as Record<string, unknown>;
-  const id = typeof o.id === 'string' ? clean(o.id, 60) : '';
-  if (!id) return null;
+  const id = typeof o.id === 'string' ? o.id.trim() : '';
+  if (!ANN_ID_RE.test(id)) return null;
   const out: BzrAnnouncement = { id, blocks: [] };
-  if (typeof o.until === 'string' && isIsoDate(o.until)) out.until = o.until;
-  const title = l10n(o.title);
+  if (typeof o.from === 'string' && isRealDay(o.from)) out.from = o.from;
+  if (typeof o.until === 'string' && isRealDay(o.until)) out.until = o.until;
+  const plugins = annEnumList(o.plugins, ANN_PLUGIN_IDS);
+  if (plugins) out.plugins = plugins;
+  const tiers = annEnumList(o.tiers, ANN_TIERS);
+  if (tiers) out.tiers = tiers;
+  const langs = annEnumList(o.langs, ANN_LANGS);
+  if (langs) out.langs = langs;
+  const title = annL10n(o.title, false);
   if (title) out.title = title;
-  const summary = l10n(o.summary);
+  const summary = annL10n(o.summary, false);
   if (summary) out.summary = summary;
-  if (Array.isArray(o.plugins)) {
-    const ps = o.plugins.filter((x): x is string => typeof x === 'string' && /^[a-z0-9-]{2,30}$/.test(x));
-    if (ps.length) out.plugins = ps.slice(0, 8);
-  }
   const list = Array.isArray(o.blocks) ? o.blocks : [];
   for (const it of list) {
-    if (out.blocks.length >= 8) break;
+    if (out.blocks.length >= ANN_MAX_BLOCKS) break;
     const v = announcementBlock(it);
     if (v) out.blocks.push(v);
   }
   return out.blocks.length ? out : null;
 }
 
+/** 某个 YYYY-MM-DD 在北京时间当天 0 点的毫秒时间戳 */
+function beijingDayStart(day: string): number {
+  const [y, m, d] = day.split('-').map(Number);
+  return Date.UTC(y, m - 1, d) - BEIJING_OFFSET_MS;
+}
+/** 某个 YYYY-MM-DD 在北京时间当天 23:59:59.999 的毫秒时间戳 */
+function beijingDayEnd(day: string): number {
+  return beijingDayStart(day) + 24 * 60 * 60 * 1000 - 1;
+}
+
+/** 是否已过截止日（北京时间当天结束前都算没过期；与机器本地时区无关） */
 export function announcementExpired(a: BzrAnnouncement, now: Date = new Date()): boolean {
-  if (!a.until) return false;
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(a.until);
-  if (!m) return false;
-  const end = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59, 999);
-  return now.getTime() > end.getTime();
+  if (!a.until || !isRealDay(a.until)) return false;
+  return now.getTime() > beijingDayEnd(a.until);
+}
+
+/** 简体中文界面才取中文；zh-TW / zh-HK / en / ja / 空串… 一律取英文 */
+export function isZhAnnouncementLocale(locale: string | null | undefined): boolean {
+  const l = String(locale ?? '').trim().toLowerCase().replace(/_/g, '-');
+  return (
+    l === 'zh' ||
+    l === 'zh-cn' ||
+    l === 'zh-hans' ||
+    l === 'zh-hans-cn' ||
+    l === 'zh-sg' ||
+    l === 'zh-hans-sg' ||
+    l === 'zh-cn-hans'
+  );
+}
+
+/**
+ * 公告 → 当前条件下该不该弹、弹什么（纯函数）。
+ * 过滤顺序：时间窗（北京时间）→ plugins → tiers → langs；不过返回 null。
+ */
+export function resolveAnnouncement(a: BzrAnnouncement, ctx: AnnouncementContext): ResolvedAnnouncement | null {
+  if (!a || !Array.isArray(a.blocks) || !a.blocks.length) return null;
+  const now = ctx.now instanceof Date ? ctx.now.getTime() : Number.NaN;
+  if (!Number.isFinite(now)) return null;
+  if (a.from && isRealDay(a.from) && now < beijingDayStart(a.from)) return null;
+  if (a.until && isRealDay(a.until) && now > beijingDayEnd(a.until)) return null;
+  if (a.plugins && a.plugins.length && !a.plugins.includes(ctx.plugin)) return null;
+  if (a.tiers && a.tiers.length && !a.tiers.includes(ctx.tier)) return null;
+  const zh = isZhAnnouncementLocale(ctx.locale);
+  if (a.langs && a.langs.length && !a.langs.includes(zh ? 'zh' : 'non-zh')) return null;
+  const lang: 'zh' | 'en' = zh ? 'zh' : 'en';
+  const pick = (t: BzrL10n): string => (lang === 'zh' ? t.zh || t.en : t.en || t.zh);
+  const blocks: ResolvedAnnouncementBlock[] = [];
+  for (const b of a.blocks) {
+    if (b.type === 'text') blocks.push({ type: 'text', text: pick(b.text) });
+    else if (b.type === 'image') blocks.push({ type: 'image', src: b.src });
+    else if (b.type === 'link') blocks.push({ type: 'link', text: pick(b.text), href: b.href });
+    else if (b.type === 'video') blocks.push({ type: 'video', href: b.href });
+    else if (b.type === 'action') blocks.push({ type: 'action', action: b.action, text: pick(b.text) });
+  }
+  if (!blocks.length) return null;
+  return {
+    id: a.id,
+    lang,
+    title: a.title ? pick(a.title) : null,
+    summary: a.summary ? pick(a.summary) : null,
+    blocks,
+  };
 }
 
 /**

@@ -1942,6 +1942,9 @@ button.bz-rowbtn--fail {
   cursor: pointer;
 }
 .bz-ann-link::after { content: '↗'; margin-left: auto; color: var(--bz-brand); font-size: 16px; }
+/* 复制群号是站内动作，不放外链箭头；button 版链接要有字色与左对齐 */
+.bz-ann-link--copy::after { content: none; }
+button.bz-ann-link { font-family: inherit; text-align: left; }
 .bz-ann-videolink {
   align-self: stretch;
   display: flex;
@@ -1955,6 +1958,23 @@ button.bz-rowbtn--fail {
   font-weight: 600;
   cursor: pointer;
 }
+/* 站内动作按钮（settings / changelog），版式跟「打开视频」卡片一致 */
+.bz-ann-action {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 11px 13px;
+  border: 1px solid var(--bz-border);
+  border-radius: 11px;
+  background: var(--bz-surface-2);
+  color: var(--bz-text-1);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bz-ann-action::after { content: '›'; margin-left: auto; color: var(--bz-brand); font-size: 16px; }
 .bz-ann-foot {
   flex: none;
   display: flex;
@@ -2016,6 +2036,7 @@ body.is-mobile .bz-ann-foot {
   .bz-ann-videolink:hover { background: var(--bz-surface-hover); }
   .bz-ann-link:hover { border-color: color-mix(in srgb, var(--bz-brand) 55%, var(--bz-border)); }
   .bz-ann-ok:hover { opacity: .9; }
+  .bz-ann-action:hover { background: var(--bz-surface-hover); }
 }
 /* ============================================================
  * bz design tokens（自绘，不依赖 Obsidian 变量）

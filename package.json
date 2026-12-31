@@ -38,6 +38,7 @@
     "gitee": "node scripts/push-gitee.mjs",
     "check:paid": "node scripts/check-paid-plugin-revoked.mjs",
     "check:paid:online": "node scripts/check-paid-plugin-revoked.mjs --online",
+    "check:announcement": "node scripts/check-announcement.mjs",
     "revoke:sponsor": "node scripts/revoke-sponsor-all.mjs"
   },
   "keywords": [
