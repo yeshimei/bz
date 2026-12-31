@@ -2211,7 +2211,7 @@
 /* 域名左对齐成一窄列，描述从同一条竖线起 */
 .bz-chgn-row {
   display: grid;
-  grid-template-columns: 74px 1fr;
+  grid-template-columns: 76px 1fr;
   gap: 16px;
   align-items: start;
   margin: 0 -8px;
@@ -2228,9 +2228,10 @@
   line-height: 1.68;
   letter-spacing: .02em;
   color: var(--sp-ink-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  word-break: break-word;
 }
 @media (hover: hover) {
   .bz-chgn .bz-chgn-row:hover .bz-chgn-k { color: var(--sp-ink-2); }
@@ -2403,14 +2404,15 @@ body.is-mobile .bz-chgn-mit:last-child { border-bottom: 0; }
 /* 70px 是 13px 字号下「QQ 交流群」五个字刚好装下的宽度，窄了会被 nowrap + ellipsis 截断 */
 body.is-mobile .bz-chgn-mdom {
   flex: none;
-  width: 70px;
+  width: 86px;
   padding-top: 1px;
   font-size: 13px;
   line-height: 1.5;
   color: var(--sp-ink-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  word-break: break-word;
 }
 body.is-mobile .bz-chgn-mtxt { flex: 1; min-width: 0; font-size: 14px; line-height: 1.65; color: var(--sp-ink); }
 /* 入口图标：放在抽屉最底部占位（flex 固定行），不再绝对定位浮在正文上——
@@ -2565,8 +2567,8 @@ body.is-mobile .bz-chgn-mtools .bz-chg-link.donate .bz-chg-count {
   flex:1 1 100%;min-width:0;display:grid;gap:4px;
   grid-template-columns:repeat(3,minmax(0,1fr));
 }
-/* bz 按作者早先要求不显示「高级用户」：统计行只有两颗，两等分 */
-.bzs-chgn-m .bzs-chgn-mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 三颗统计等分铺满手机统计行，与其余五插件一致 */
+.bzs-chgn-m .bzs-chgn-mini{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bzs-chgn-m .bzs-chgn-tools{margin-left:0}
 .bzs-chgn-m .bzs-chgn-mini-stat,
 .bzs-chgn-m .bzs-chgn-toolbtn{

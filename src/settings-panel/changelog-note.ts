@@ -31,7 +31,7 @@ const BZ_REPO_URL = 'https://github.com/yeshimei/bz';
 
 /** 统计卡文案（bz 弹窗是中文的，和 bz-reader 同一套口径） */
 const U = {
-  reward: '打赏', patrons: '赞助人',
+  reward: '打赏', pro: '高级用户', patrons: '赞助人',
 };
 
 /** 三段定义（顺序即渲染顺序；标签与线上日志文档同一套措辞） */
@@ -54,24 +54,31 @@ const STAT_ICON_HEART =
   '<svg class="bzs-chgn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>';
+const STAT_ICON_STAR =
+  '<svg class="bzs-chgn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>';
 const STAT_ICON_SHIELD =
   '<svg class="bzs-chgn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6Z"/><path d="m9 12 2 2 4-4"/></svg>';
 
-/** 统计卡：打赏 + 赞助人（去掉 bz-reader 的高级用户那颗）
+/** 统计卡：打赏 + 高级用户 + 赞助人（与其余五插件一致）
  *  数字固定写死、不读在线 stats（2026-11-19 用户要求）：随版本发版冻结，
- *  每次发版由发版流程更新这两个常量。当前 = v1.44.12（打赏 7 / 赞助人 62）。 */
+ *  每次发版由发版流程更新这三个常量。当前 = 打赏 7 / 高级用户 151 / 赞助人 62。 */
 const PIN_REWARD = 7;
+const PIN_PRO = 151;
 const PIN_PATRONS = 62;
 function statsHtml(): string {
   const reward = PIN_REWARD.toLocaleString();
+  const pro = PIN_PRO.toLocaleString();
   const patrons = PIN_PATRONS.toLocaleString();
   const chev = '<i class="bzs-chgn-mini-chev" aria-hidden="true">›</i>';
   /* 不再自带 .bzs-chgn-mini 包装：模板里的 [data-stats] 已经是那层容器，
      再包一层会让 grid 下内层被压窄、按钮文字挤成一团（2026-11-19 真机踩到）。 */
   return (
     `<button class="bzs-chgn-mini-stat reward" type="button" data-stat="reward">${STAT_ICON_HEART}<b>${escapeHtml(String(reward))}</b><span>${U.reward}</span>${chev}</button>` +
+    `<button class="bzs-chgn-mini-stat" type="button" data-stat="pro">${STAT_ICON_STAR}<b>${escapeHtml(String(pro))}</b><span>${U.pro}</span>${chev}</button>` +
     `<button class="bzs-chgn-mini-stat sponsor" type="button" data-stat="patrons">${STAT_ICON_SHIELD}<b>${escapeHtml(String(patrons))}</b><span>${U.patrons}</span>${chev}</button>`
   );
 }
@@ -352,6 +359,11 @@ export function openChangelogNote(
 
   popup.querySelectorAll<HTMLElement>('.bz-chgn-close').forEach((btn) => {
     btn.addEventListener('click', () => closeNote());
+  });
+  popup.addEventListener('click', (e) => {
+    const stat = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-stat]');
+    if (!stat) return;
+    void import('../core/reward-dialog').then((m) => m.openRewardDialog());
   });
   /* 名单是在线拉的：先按缓存画出人数，拉到后 bindChangelogLinks 的订阅原地补；
      打开时顺手拉一次（60 秒节流在 core/patron-list）。 */

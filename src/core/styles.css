@@ -1465,51 +1465,25 @@ button.bz-rowbtn--fail {
 .bz-ann-link {
   display: flex;
   align-items: center;
+  gap: 10px;
   width: 100%;
   padding: 11px 13px;
   border: 1px solid var(--bz-border);
   border-radius: 11px;
   background: var(--bz-surface-2);
   color: var(--bz-text-1);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-.bz-ann-link::after { content: '↗'; margin-left: auto; color: var(--bz-brand); font-size: 16px; }
-/* 复制群号是站内动作，不放外链箭头；button 版链接要有字色与左对齐 */
-.bz-ann-link--copy::after { content: none; }
-button.bz-ann-link { font-family: inherit; text-align: left; }
-.bz-ann-videolink {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  padding: 11px 13px;
-  border: 1px solid var(--bz-border);
-  border-radius: 11px;
-  background: var(--bz-surface-2);
-  color: var(--bz-text-1);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-/* 站内动作按钮（settings / changelog），版式跟「打开视频」卡片一致 */
-.bz-ann-action {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  padding: 11px 13px;
-  border: 1px solid var(--bz-border);
-  border-radius: 11px;
-  background: var(--bz-surface-2);
-  color: var(--bz-text-1);
-  font-size: 12.5px;
-  font-weight: 600;
-  font-family: inherit;
   text-align: left;
   cursor: pointer;
 }
-.bz-ann-action::after { content: '›'; margin-left: auto; color: var(--bz-brand); font-size: 16px; }
+@media (hover: hover) {
+  .bz-ann-link:hover { background: color-mix(in srgb, var(--bz-brand) 8%, var(--bz-surface-2)); }
+}
+.bz-ann-link-text { font-size: 12.5px; font-weight: 600; }
+.bz-ann-link-arrow { margin-left: auto; color: var(--bz-brand); font-size: 16px; }
+.bz-ann-play svg { width: 18px; height: 18px; display: block; color: var(--bz-brand); }
+.bz-ann-video-text { font-size: 12.5px; font-weight: 600; }
+button.bz-ann-link { font-family: inherit; }
+.bz-ann-action { font-family: inherit; }
 .bz-ann-foot {
   flex: none;
   display: flex;
@@ -1517,7 +1491,7 @@ button.bz-ann-link { font-family: inherit; text-align: left; }
   justify-content: flex-end;
   gap: 16px;
   padding: 12px 30px 16px;
-  background: color-mix(in srgb, var(--bz-brand) 4%, var(--bz-surface-1));
+  background: transparent;
 }
 .bz-ann-ok {
   flex: none;

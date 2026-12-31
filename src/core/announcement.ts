@@ -30,6 +30,9 @@ import { uiModal } from './ui/modal';
 const QQ_GROUP_PREFIX = 'qq-group:';
 /** 直链视频走内嵌播放器；其余链接走「打开视频」卡片 */
 const DIRECT_VIDEO_RE = /\.(mp4|webm|ogv|ogg|mov)(\?.*)?$/i;
+const PLAY_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 6 3.5-6 3.5Z"/></svg>';
 
 interface AnnStrings {
   defaultTitle: string;
@@ -40,8 +43,8 @@ interface AnnStrings {
 }
 
 const STRINGS: Record<'zh' | 'en', AnnStrings> = {
-  zh: { defaultTitle: '公告', kicker: 'BZ · 公告', close: '关闭', ok: '知道了', video: '▶ 打开视频' },
-  en: { defaultTitle: 'Notice', kicker: 'BZ · Notice', close: 'Close', ok: 'Got it', video: '▶ Watch video' },
+  zh: { defaultTitle: '公告', kicker: 'BZ · 公告', close: '关闭', ok: '知道了', video: '打开视频' },
+  en: { defaultTitle: 'Notice', kicker: 'BZ · Notice', close: 'Close', ok: 'Got it', video: 'Watch video' },
 };
 
 function blockHtml(b: ResolvedAnnouncementBlock, s: AnnStrings): string {
@@ -55,17 +58,26 @@ function blockHtml(b: ResolvedAnnouncementBlock, s: AnnStrings): string {
     const copy = b.href.startsWith(QQ_GROUP_PREFIX);
     return (
       `<button type="button" class="bz-ann-link${copy ? ' bz-ann-link--copy' : ''}" data-href="${escapeHtml(b.href)}">` +
-      `${escapeHtml(b.text)}</button>`
+      `<span class="bz-ann-link-text">${escapeHtml(b.text)}</span>` +
+      (copy ? '' : '<span class="bz-ann-link-arrow">↗</span>') +
+      '</button>'
     );
   }
   if (b.type === 'video') {
     if (DIRECT_VIDEO_RE.test(b.href)) {
       return `<video class="bz-ann-video" src="${escapeHtml(b.href)}" controls preload="metadata"></video>`;
     }
-    return `<button type="button" class="bz-ann-videolink" data-href="${escapeHtml(b.href)}">${escapeHtml(s.video)}</button>`;
+    return (
+      `<button type="button" class="bz-ann-link bz-ann-video-card" data-href="${escapeHtml(b.href)}">` +
+      `<span class="bz-ann-play">${PLAY_SVG}</span>` +
+      `<span class="bz-ann-video-text">${escapeHtml(s.video)}</span></button>`
+    );
   }
   /* action：站内动作按钮 */
-  return `<button type="button" class="bz-ann-action" data-action="${escapeHtml(b.action)}">${escapeHtml(b.text)}</button>`;
+  return (
+    `<button type="button" class="bz-ann-link bz-ann-action" data-action="${escapeHtml(b.action)}">` +
+    `<span class="bz-ann-link-text">${escapeHtml(b.text)}</span></button>`
+  );
 }
 
 async function openSettingsPanelAction(): Promise<void> {
