@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /**
- * 首页接替（core/bz-home-handoff.ts，2026-12-11）
+ * 首页接替（core/bz-home-handoff.ts，2026-12-11；2026-12-31 起 bz home 公开，不再要求激活记录）
  *
  * 只锁三件事，全部从对方插件现读：
- *  1. bz home 没启用 / 没激活 / 开关关着 → 不接替，bz 自己开首页（**不弹**它的激活卡）；
- *  2. 启用 + 已激活 + 开关没关 → 接替；
+ *  1. bz home 没启用 / 开关关着 → 不接替，bz 自己开首页；
+ *  2. 启用 + 开关没关 → 接替；
  *  3. 接替时执行的是 `bz-home:open`，命令没注册上给一句提示、不谎报成功。
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -12,7 +12,7 @@ import { bzHomeEnabled, bzHomeTakesOver, openBzHome, revealBzHome } from '../../
 
 interface FakeOptions {
   enabled?: boolean;
-  data?: { activation?: unknown; takeover?: unknown } | null;
+  data?: { takeover?: unknown } | null;
   commands?: string[];
   getDataThrows?: boolean;
 }
@@ -39,28 +39,28 @@ function appOf(opts: FakeOptions = {}): { app: any; run: ReturnType<typeof vi.fn
   };
 }
 
-const ACTIVATED = { activation: { kind: 'beta', code: 'x' }, takeover: true };
+const DEFAULT_DATA = { takeover: true };
 
 describe('bz home 首页接替', () => {
   it('bz home 没启用 → 不接替', () => {
-    const { app } = appOf({ enabled: false, data: ACTIVATED });
+    const { app } = appOf({ enabled: false, data: DEFAULT_DATA });
     expect(bzHomeEnabled(app)).toBe(false);
     expect(bzHomeTakesOver(app)).toBe(false);
   });
 
-  it('启用但没激活（刚装好的默认态）→ 不接替，bz 照常开自己的首页', () => {
-    const { app } = appOf({ data: null });
+  it('启用即接替（不再要求激活记录，刚装好的默认态也接替）', () => {
+    const { app } = appOf({ data: {} });
     expect(bzHomeEnabled(app)).toBe(true);
-    expect(bzHomeTakesOver(app)).toBe(false);
-  });
-
-  it('启用 + 已激活 → 接替', () => {
-    const { app } = appOf({ data: ACTIVATED });
     expect(bzHomeTakesOver(app)).toBe(true);
   });
 
-  it('激活但把开关关掉 → 不接替（随时能关回去）', () => {
-    const { app } = appOf({ data: { activation: ACTIVATED.activation, takeover: false } });
+  it('启用 + 开关开着 → 接替', () => {
+    const { app } = appOf({ data: DEFAULT_DATA });
+    expect(bzHomeTakesOver(app)).toBe(true);
+  });
+
+  it('把开关关掉 → 不接替（随时能关回去）', () => {
+    const { app } = appOf({ data: { takeover: false } });
     expect(bzHomeTakesOver(app)).toBe(false);
   });
 

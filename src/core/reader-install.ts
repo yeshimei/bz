@@ -117,11 +117,11 @@ export const BILL_SPEC: PluginSpec = {
  * 2026-12-11 晚用户定：bz home 转正发布 0.1.0（GitHub + Obsidian 商城），资源挂
  * `releases/latest/download/`——这里**不再钉 tag**（早先钉 `beta` 会让正式版 404）。
  * latest 与商城安装读同一份，Release tag 叫 `0.1.0` 还是 `v0.1.0` 都能装。
- * 装好默认不启用，点首页入口再开激活卡；激活后才接替首页。
+ * 装好默认不启用，点首页入口再启用；启用后接替首页（2026-12-31 起公开直接可用，不再要内测码）。
  *
  * 它跟 reader / review / bill 一样归配套插件、随 bz 自动更新（2026-12-17 起只更新
  * 已装好的，没装/半装的不碰，ADR-0306），但**默认不启用**
- * （manualEnable）——启用要用户自己点首页那条入口，点下去才会弹激活卡。既然是「超级首页」，
+ * （manualEnable）——启用要用户自己点首页那条入口。既然是「超级首页」，
  * 装完就亮着反而会和 bz 自己的首页抢视线。
  */
 export const BZ_HOME_SPEC: PluginSpec = {

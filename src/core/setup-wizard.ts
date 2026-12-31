@@ -202,7 +202,7 @@ export function buildSetupTasks(
   }
 
   // bz home（超级首页，2026-12-27 作者拍板进首装队列）：第四个配套插件，与另外三个走同一套链路。
-  // 它按现有口径「装好默认不启用」（manualEnable，点首页入口才启用并弹激活卡），
+  // 它按现有口径「装好默认不启用」（manualEnable，点首页入口才启用），
   // 所以装完不要求它已在启用态——那不叫失败。
   if (opts.homeMissing) {
     items.push(
@@ -570,7 +570,7 @@ function mountPluginRow(
       busy = false;
       await refresh();
       if (spec.manualEnable) {
-        // bz home：装好默认不启用（点首页入口才启用并弹激活卡）——不能照搬另外三个
+        // bz home：装好默认不启用（点首页入口才启用）——不能照搬另外三个
         // 「到第三方插件里启用」那句，它本来就不该在安装时被启用
         notice(`${spec.name} 已安装（${r.version}），点首页的「${spec.name}」入口启用`, 'success');
       } else {

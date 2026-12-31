@@ -1,16 +1,17 @@
 /**
  * 首页接替（core/bz-home-handoff.ts，2026-12-11）
  *
- * bz home 是自己的插件，面板本身就是「超级首页」。用户在它的激活卡里输对内测码、
- * 并且开关开着时，bz 的首页路由**直接指向 bz home**：命令 `bz-home-open`、
- * 侧栏图标、命令面板里那条「内容首页」，落到的地方都是 bz home 的面板。
+ * 2026-12-31 起 bz home 作为公开插件直接可用，不再有内测激活记录。
  *
- * 判断只看三件事，全部从对方插件现读（不缓存、不落盘）：
+ * bz home 是自己的插件，面板本身就是「超级首页」。用户启用它、并且开关开着时，
+ * bz 的首页路由**直接指向 bz home**：命令 `bz-home-open`、侧栏图标、命令面板里那条
+ * 「内容首页」，落到的地方都是 bz home 的面板。
+ *
+ * 判断只看两件事，全部从对方插件现读（不缓存、不落盘）：
  *  1. bz-home 已启用；
- *  2. 有激活记录（`getData().activation`，由它自己验签落地）；
- *  3. `takeover !== false`（激活卡上的开关，缺省为真）。
+ *  2. `takeover !== false`（缺省为真；在 bz home 里可用命令「切换：bz 首页是否交给 bz home」关掉）。
  *
- * 读不到插件实例 / 没有 getData 一律按「不接替」处理——宁可留在 bz 首页，
+ * 读不到对方数据 / getData 抛错一律按「不接替」处理——宁可留在 bz 首页，
  * 也不要因为对方版本不同把用户卡在一条打不开的路由上。
  */
 import type { App } from 'obsidian';
@@ -18,7 +19,6 @@ import { notice } from './notice';
 import { BZ_HOME_SPEC, isPluginEnabled } from './reader-install';
 
 interface HandoffData {
-  activation?: unknown;
   takeover?: unknown;
 }
 
@@ -45,7 +45,7 @@ export function bzHomeEnabled(app: App): boolean {
   return isPluginEnabled(app, BZ_HOME_SPEC);
 }
 
-/** 首页该不该交给 bz home：启用 + 已激活 + 开关开着 */
+/** 首页该不该交给 bz home：启用 + 开关开着（缺省开） */
 export function bzHomeTakesOver(app: App): boolean {
   if (!bzHomeEnabled(app)) return false;
   let data: HandoffData | null | undefined;
@@ -56,7 +56,7 @@ export function bzHomeTakesOver(app: App): boolean {
     // 这条路由是首页第一跳，不能因为别人的落盘问题把「打开首页」变成什么都不发生。
     return false;
   }
-  if (!data || !data.activation) return false;
+  if (!data || typeof data !== 'object') return false;
   return data.takeover !== false;
 }
 

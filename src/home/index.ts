@@ -29,7 +29,7 @@ function ensureHome(app: App): void {
 export function openHome(app: App): void {
   ensureHome(app);
   // 用户在 bz home 里接了首页：这条路由直接转过去，bz 自己的壳不动
-  // （开关是 bz home 激活卡上的，随时能关回去；读不到就照旧开 bz 首页）
+  // （开关在 bz home 的命令里，随时能关回去；读不到就照旧开 bz 首页）
   if (bzHomeTakesOver(app)) {
     if (H.currentOverlay && H.overlayVisible) {
       closeOverlay();
