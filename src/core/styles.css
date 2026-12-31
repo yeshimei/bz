@@ -1562,8 +1562,10 @@ body.is-mobile .bz-ann-x { display: flex; }
 body.is-mobile .bz-ann-scroll { padding: 13px 20px 4px; }
 body.is-mobile .bz-ann-title { font-size: 28px; }
 body.is-mobile .bz-ann-body { gap: 12px; }
+/* 底部抽屉的按钮行只补系统手势安全区（2026-12-31 作者反馈：原来多算的 92px
+   是给已退役的底部浮条留位，手机上看就是按钮悬在一大块空白上面）。 */
 body.is-mobile .bz-ann-foot {
-  padding: 10px 20px calc(92px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
 @media (hover: hover) {

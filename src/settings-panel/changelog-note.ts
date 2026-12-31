@@ -9,10 +9,10 @@
  * 版式 1:1 复刻原型 .scratch/proto-changelog/unified-log.html：
  *  桌面（>768px） 214px 版本时间轴（细线串点，当前版实心点）+ 右侧单版正文
  *                （眉标 / 大号等宽版本号 / 改动统计 → 三段 → 右下入口图标）；
- *  移动（≤768px） 不设版本栏：顶栏（标题 + 关闭）+ 全部版本按新→旧铺成一篇文档流
- *                + 右下浮动入口条（手机上一滚页脚就没了，浮条才是长文档的归属）。
+ *  移动（body.is-mobile） 底部抽屉约九成屏高：顶栏（标题 + 关闭）+ 统计行 + 全部版本按新→旧铺成一篇文档流
+ *                + 底部固定入口条（抽屉最底一行占位，不压正文）。
  *
- * 两端共用一份 DOM，靠 CSS 媒体查询切换——不在 JS 里判断宽度，改窗口大小也不会错位。
+ * 两端共用一份 DOM，靠 CSS 的 body.is-mobile 切换（2026-12-31 起不再用宽度媒体查询，避免个别手机上「移动 DOM + 桌面壳」错配）——不在 JS 里判断宽度。
  * 正文滚动条两端都藏掉，靠上下渐隐提示「还有内容」。
  *
  * 关窗就关窗（2026-12-11 用户改口径）：点 × / 点遮罩 / ESC 都直接收，不再叠「支持作者」
@@ -262,7 +262,7 @@ export function openChangelogNote(
     `<footer class="bz-chgn-ft"><span class="bz-chgn-grow"></span>${links}</footer>` +
     `<button class="bz-chgn-close" type="button" aria-label="关闭更新日志" title="关闭">${CLOSE_SVG}</button>` +
     '</div>' +
-    // 移动端：整篇文档流（同一份数据再排一遍，≤768px 由 CSS 切过来）
+    // 移动端：底部抽屉里的整篇文档流（同一份数据再排一遍，body.is-mobile 由 CSS 切过来）
     '<div class="bz-chgn-m bzs-chgn-m">' +
     `<div class="bz-chgn-mbar"><div class="bz-chgn-mtitle">${CLOCK_SVG}更新日志</div>` +
     `<button class="bz-chgn-close" type="button" aria-label="关闭更新日志" title="关闭">${CLOSE_SVG}</button>` +
