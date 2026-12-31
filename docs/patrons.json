@@ -2,6 +2,7 @@
   "version": 1,
   "updatedAt": "2027-01-01",
   "patrons": [
+    { "name": "山月挽风", "amount": "patron", "date": "2026-12-31" },
     { "name": "水流沙", "amount": "patron", "date": "2026-12-31" },
     { "name": "匿名", "amount": "patron", "date": "2026-12-30" },
     { "name": "嗝嗝嗝", "amount": "patron", "date": "2026-12-24", "customName": "诚程" },
