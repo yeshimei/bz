@@ -129,17 +129,15 @@ describe('设置面板（settings-panel）', () => {
     // 导航图标 = lucide（setIcon mock 记 data-icon；禁止 emoji）；按 data-sp-domain 契约定位
     //（ARCH-5：逐位下标断言退役，域清单插入/重排不再整段错位）
     const navIcons = [...popup.querySelectorAll('.bz-sp-nav-item .bz-sp-nav-ic')];
-    expect(navIcons.length).toBe(18); // 2026-12-11 复习域退役（19 → 18）；此前沿革见 git 历史
+    expect(navIcons.length).toBe(16); // 2026-12-31 首页 / 书库 / 复习计划 / 阅读报告域随退役删除（18 → 16）
     const iconOf = (id: string) =>
       popup.querySelector(`.bz-sp-nav-item[data-sp-domain="${id}"] .bz-sp-nav-ic`)?.getAttribute('data-icon');
     expect(iconOf('global')).toBe('settings'); // 通用（issue 479：通知组并回，通知随通用渲染）
-    expect(iconOf('home')).toBe('layout-grid'); // 首页（基础组第二位）
     expect(iconOf('ai')).toBe('sparkles'); // AI（智能组首位）
     expect(iconOf('diary')).toBe('notebook-pen'); // 日记本（enh-sweep-a：与 ribbon/磁贴同款，错开书架墙 book-open）
     expect(iconOf('memo')).toBe('check-square'); // 备忘录（todo→memo 正名，图标沿用）
     expect(iconOf('people')).toBe('drama'); // 脸谱（记录组，issue 446）
     expect(iconOf('cinema')).toBe('clapperboard'); // 影院（媒体与阅读组首位）
-    expect(iconOf('bookshelf')).toBe('book-open'); // 书库（媒体与阅读组）
     expect(iconOf('gameshelf')).toBe('gamepad-2'); // 游戏库（媒体与阅读组，2026-09-17 归位）
     expect(iconOf('pomodoro')).toBe('timer'); // 番茄钟（工具组首位）
     expect(iconOf('smartcat')).toBe('cat'); // 小橘陪伴猫（工具组，issue 194 转可见）
@@ -157,14 +155,11 @@ describe('设置面板（settings-panel）', () => {
     for (const d of DOMAINS) {
       expect(d.icon, `域 ${d.id} 导航图标应取自 DOMAIN_ICONS`).toBe(DOMAIN_ICONS[d.id]);
     }
-    // 两对历史重复图标错开：日记本（notebook-pen）不再与书架墙（book-open）同用；
-    // 阅读报告（bar-chart-3）在导航内独占（复习报告命令侧改 calendar-check，见 smoke）
+    // 日记本图标保持 notebook-pen（2026-12-31：书库 / 阅读报告域随退役删除，不再有对应条目）
     const diary = DOMAINS.find((d) => d.id === 'diary')!;
-    const shelf = DOMAINS.find((d) => d.id === 'bookshelf')!;
-    const reading = DOMAINS.find((d) => d.id === 'reading-report')!;
     expect(diary.icon).toBe('notebook-pen');
-    expect(diary.icon).not.toBe(shelf.icon);
-    expect(reading.icon).toBe('bar-chart-3');
+    expect(DOMAINS.some((d) => d.id === 'bookshelf')).toBe(false);
+    expect(DOMAINS.some((d) => d.id === 'reading-report')).toBe(false);
     // 术语统一（ADR-0112）：面板导航「知识盒」，与命令/磁贴同词
     expect(DOMAINS.find((d) => d.id === 'knowledge')!.name).toBe('知识盒');
     // 去黑话（enh-sweep-a）：描述不含「新域/ADR」类开发字样
@@ -665,7 +660,6 @@ describe('设置面板（settings-panel）', () => {
       ['日记本', 'diarySkin', 'diarySkinTheme', async () => (await import('../src/diary/settings')).diarySettingsSchema()],
       ['剪藏本', 'clipbookSkin', 'clipbookSkinTheme', async () => (await import('../src/clipbook/ui')).clipbookSettingsSchema((await import('../src/clipbook/news-source-settings')).emptyDataSourceState(true))],
       ['收藏本', 'favoritesSkin', 'favoritesSkinTheme', async () => (await import('../src/favorites/ui')).favoritesSettingsSchema()],
-      ['复习计划', 'reviewSkin', 'reviewSkinTheme', async () => (await import('../src/review/settings-schema')).reviewSettingsSchema({ app: getApp(), dataManager: {} as never })],
       ['第二大脑', 'secondbrainSkin', 'secondbrainSkinTheme', async () => (await import('../src/secondbrain/panel')).secondBrainSettingsSchema()],
       ['文献盒', 'knowledgeSkin', 'knowledgeSkinTheme', async () => (await import('../src/knowledge/ui')).knowledgeSettingsSchema()],
       ['番茄钟', 'pomodoroSkin', 'pomodoroSkinTheme', async () => (await import('../src/pomodoro/ui')).pomodoroSettingsSchema()],
@@ -730,23 +724,17 @@ describe('设置面板（settings-panel）', () => {
     ui.cleanup();
   });
 
-  it('桌面端：书库设置不再出现「书库文件夹」行（2026-11-12 随目录组退役）', async () => {
-    // 老库两个键都在：设置里也不该再出这一项（键保留在盘上，不读不写不删）
+  it('桌面端：书库域已随退役删除（2026-12-31），导航不再出现「书库」', async () => {
     (panelState as any).libraryFolderPath = '旧书库';
     (panelState as any).bookshelfFolderPath = '书库';
     const ui = new SettingsPanelUI();
     ui.open();
     const popup = document.getElementById('bz-settings-panel-popup')!;
+    await tick();
     const shelfItem = Array.from(popup.querySelectorAll('.bz-sp-nav-item')).find(
       (el) => el.textContent?.includes('书库')
-    ) as HTMLElement;
-    expect(shelfItem).toBeTruthy();
-    shelfItem.click();
-    expect(await waitGroups(popup, 1)).toBe(true);
-    const row = Array.from(popup.querySelectorAll('.bz-sp-set-row')).find(
-      (el) => el.querySelector('.bz-sp-set-name')?.textContent === '书库文件夹'
     );
-    expect(row, '书库文件夹设置行已退役').toBeFalsy();
+    expect(shelfItem, '书库域已删除，导航不再有该条目').toBeFalsy();
     ui.cleanup();
     delete (panelState as any).libraryFolderPath;
     delete (panelState as any).bookshelfFolderPath;
@@ -792,7 +780,7 @@ describe('设置面板（settings-panel）', () => {
   it('桌面端：无设置项域深链直达显示空态（组件库 bz-empty）', async () => {
     // issue 194：无设置域已从列表移除（不可点击），深链 open(domainId) 直达仍落空态
     const ui = new SettingsPanelUI();
-    ui.open('reading-report');
+    ui.open('auto-summary');
     const popup = document.getElementById('bz-settings-panel-popup')!;
     await tick();
     const deadline = Date.now() + 2000;
@@ -813,10 +801,10 @@ describe('设置面板（settings-panel）', () => {
     const popup = document.getElementById('bz-settings-panel-popup')!;
     // 等 preload 完成（全部有 schema 的域计数回填）
     const deadline = Date.now() + 3000;
-    while (Date.now() < deadline && (mod.loadedCounts as Map<string, number>).size < 14) {
+    while (Date.now() < deadline && (mod.loadedCounts as Map<string, number>).size < 16) {
       await vi.advanceTimersByTimeAsync(30);
     }
-    expect((mod.loadedCounts as Map<string, number>).size).toBeGreaterThanOrEqual(14);
+    expect((mod.loadedCounts as Map<string, number>).size).toBeGreaterThanOrEqual(16);
     // 模拟某域在当前端零可见项（如设置全为移动端组时处于桌面端）→ 列表剔除
     (mod.loadedCounts as Map<string, number>).set('cinema', 0);
     expect(mod.listableDomains().some((d) => d.id === 'cinema')).toBe(false);
@@ -861,12 +849,12 @@ describe('设置面板（settings-panel）', () => {
       // 只数域项（.bz-sp-nav-item）——末尾「文档」组（手册/日志）非域，不得入域计数
       names = [...popup.querySelectorAll('.bz-sp-nav-item .bz-sp-nav-name')].map((b) => b.textContent);
       const badges = [...popup.querySelectorAll('.bz-sp-nav-count')].map((b) => b.textContent);
-      if (Date.now() > deadline0 || (names.length === 19 && !badges.includes('·'))) break;
+      if (Date.now() > deadline0 || (names.length === 18 && !badges.includes('·'))) break;
       await vi.advanceTimersByTimeAsync(30);
     }
     // 只看域名（nav-name），避免描述包含（如剪藏本「网页剪藏与聚合讯」）误判
-    expect(names).toHaveLength(18); // 2026-12-11 复习域退役（19 → 18）；此前沿革见 git 历史
-    expect(names.slice(0, 2)).toEqual(['通用', '首页']); // 基础组：通用 → 首页（issue 479 通知页退役并回通用）
+    expect(names).toHaveLength(16); // 2026-12-31 首页 / 书库 / 复习计划 / 阅读报告域随退役删除（18 → 16）
+    expect(names.slice(0, 2)).toEqual(['通用', 'AI']); // 基础组：通用 → AI（首页域已删，issue 479 通知页退役并回通用）
     // 无设置域（聚合讯/阅读报告/自动摘要/附件搬移）一律不出现；小橘陪伴猫有 schema（issue 194 转可见）
     for (const n of ['聚合讯', '阅读报告', '做题家', '自动摘要', '附件搬移']) {
       expect(names).not.toContain(n);
@@ -874,8 +862,10 @@ describe('设置面板（settings-panel）', () => {
     expect(names).toContain('小橘陪伴猫');
     expect(names).toContain('日记本'); // ADR-0115：回忆墙升格日记本，单条目在列
     expect(names).toContain('收藏本'); // issue 246 外观组落域 → 桌面回归列表
-    // 旧书库（library）域退役：名称由 bookshelf（书库，issue 207 正名）承接，列表恰好一个「书库」
-    expect(names.filter((n) => n === '书库')).toHaveLength(1);
+    // 2026-12-31：首页 / 书库 / 复习计划 / 阅读报告四个退役域不再出现在设置导航
+    for (const n of ['首页', '书库', '复习计划', '阅读分析报告']) {
+      expect(names).not.toContain(n);
+    }
     // 搜索也搜不到该无设置域（无设置域不占列表位；但描述含词的可见域如「剪藏本」仍可能命中）
     const search = popup.querySelector('.bz-sp-search .bz-input') as HTMLInputElement;
     search.value = '聚合讯';
@@ -906,16 +896,18 @@ describe('设置面板（settings-panel）', () => {
     for (;;) {
       // 只数域项（.bz-sp-mob-item）——末尾「文档」组（手册/日志）非域，不得入域计数
       names = [...popup.querySelectorAll('.bz-sp-mob-item .bz-sp-mob-name')].map((b) => b.textContent);
-      if (Date.now() > deadline0 || names.length === 19) break;
+      if (Date.now() > deadline0 || names.length === 18) break;
       await vi.advanceTimersByTimeAsync(30);
     }
     // 只看域名（mob-name），避免描述包含误判
-    expect(names).toHaveLength(18); // 2026-12-11 复习域退役（19 → 18）；此前沿革见 git 历史
-    expect(names.slice(0, 2)).toEqual(['通用', '首页']); // 基础组：通用 → 首页（issue 479 通知页退役并回通用）
+    expect(names).toHaveLength(16); // 2026-12-31 首页 / 书库 / 复习计划 / 阅读报告域随退役删除（18 → 16）
+    expect(names.slice(0, 2)).toEqual(['通用', 'AI']); // 基础组：通用 → AI（首页域已删）
     expect(names).not.toContain('聚合讯');
     expect(names).toContain('小橘陪伴猫'); // 有 schema，issue 194 转可见
     expect(names).toContain('日记本'); // ADR-0115：回忆墙升格日记本，单条目在列
-    expect(names.filter((n) => n === '书库')).toHaveLength(1); // 旧书库域退役：名称由 bookshelf 承接（issue 207）
+    for (const n of ['首页', '书库', '复习计划', '阅读分析报告']) {
+      expect(names).not.toContain(n);
+    }
     // 搜索也搜不到该无设置域
     const search = popup.querySelector('.bz-sp-mob-search .bz-input') as HTMLInputElement;
     search.value = '聚合讯';
@@ -967,7 +959,7 @@ describe('设置面板（settings-panel）', () => {
     expect(popup.textContent).not.toMatch(EMOJI_RE);
     // 无设置项的域不在列表显示（用户拍板）；issue 194 小橘陪伴猫转可见 → 15
     // 拍板 P1 补「设置」域 → 加载前列表 17；issue 250 补密码本 → 18；ADR-0115 回忆墙并入日记本 → 17
-    expect(popup.querySelectorAll('.bz-sp-mob-item').length).toBe(18); // 2026-12-11 复习域退役（19 → 18）；此前沿革见 git 历史
+    expect(popup.querySelectorAll('.bz-sp-mob-item').length).toBe(16); // 2026-12-31 首页 / 书库 / 复习计划 / 阅读报告域随退役删除（18 → 16）
     // 移动列表图标为 lucide（tile 内 svg 容器）
     const firstIc = popup.querySelector('.bz-sp-mob-item .bz-sp-mob-ic .bz-ic');
     expect(firstIc).toBeTruthy();

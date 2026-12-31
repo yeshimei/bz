@@ -171,7 +171,6 @@ describe('图片字段不参与空态闸门', () => {
         ({
           articleDirectory: '归档/剪藏',
           cinemaFolderPath: '我的/影视',
-          bookshelfFolderPath: '书库',
           gameshelfFolderPath: '我的/游戏',
           knowledgeDirectory: '文献盒',
           knowledgeCardboxDirectory: '卡片盒',
@@ -179,7 +178,7 @@ describe('图片字段不参与空态闸门', () => {
         }) as never
     );
     mockVaultConfig(null);
-    for (const d of ['clipbook', 'cinema', 'bookshelf', 'gameshelf', 'knowledge'] as const) {
+    for (const d of ['clipbook', 'cinema', 'gameshelf', 'knowledge'] as const) {
       expect(needsFolderSetup(d), `${d} 被可选的图片字段挡在门外`).toBe(false);
       const img = folderState(d).fields.find((f) => f.field.image);
       if (img) {

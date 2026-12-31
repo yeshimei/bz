@@ -67,13 +67,6 @@ export interface PluginSpec {
    * `releases/download/<tag>/`。给内测包用——公开版占着 latest，内测只能挂同 tag 的预发布。
    */
   tag?: string;
-  /**
-   * 只装不启用（可选，2026-12-11 bz home 用）：文件写进插件目录就收手，**不进 enabled
-   * 名单**。装了但禁用着 = 首页入口不灰、点击时由 launchExternal 现启用再打开，
-   * 用户不点它就一直是「装好待用」的状态（bz home 要的「强制安装、默认不启用」）。
-   * reader / review / bill 不填：它们是功能依赖，装完就该在。
-   */
-  manualEnable?: boolean;
 }
 
 /** bz reader：阅读器本体（首页「读书」入口背后的插件） */
@@ -112,24 +105,17 @@ export const BILL_SPEC: PluginSpec = {
 };
 
 /**
- * bz home：入口面板（首页「bz home」入口背后的插件，2026-12-11）。
+ * bz home：入口面板（2026-12-11 接入；2026-12-31 起为 bz **必须安装**的配套插件）。
  *
- * 2026-12-11 晚用户定：bz home 转正发布 0.1.0（GitHub + Obsidian 商城），资源挂
- * `releases/latest/download/`——这里**不再钉 tag**（早先钉 `beta` 会让正式版 404）。
- * latest 与商城安装读同一份，Release tag 叫 `0.1.0` 还是 `v0.1.0` 都能装。
- * 装好默认不启用，点首页入口再开激活卡；激活后才接替首页。
- *
- * 它跟 reader / review / bill 一样归配套插件、随 bz 自动更新（2026-12-17 起只更新
- * 已装好的，没装/半装的不碰，ADR-0306），但**默认不启用**
- * （manualEnable）——启用要用户自己点首页那条入口，点下去才会弹激活卡。既然是「超级首页」，
- * 装完就亮着反而会和 bz 自己的首页抢视线。
+ * bz 自带的内容首页已删除，首页命令（bz-home-open）与功能区图标全权由它接管
+ * （见 core/bz-home-handoff）：装完直接启用，与 reader / review 走同一套安装 + 自动更新链路。
+ * 资源挂 `releases/latest/download/`——不钉 tag，latest 与商城安装读同一份。
  */
 export const BZ_HOME_SPEC: PluginSpec = {
   id: 'bz-home',
   name: 'bz home',
   repoSlug: 'yeshimei/bz-home',
   giteeSlug: 'ntbl/bz-home',
-  manualEnable: true,
 };
 
 /**
@@ -707,7 +693,7 @@ export function enableCompanionPlugin(app: unknown, spec: PluginSpec): Promise<b
  * 装 / 更新一个配套插件。
  *
  * 顺序：拿最新版 → 下载两件套 → 校验内容 → 写 main.js / styles.css / manifest.json
- * → 回读核对 → 启用（`spec.manualEnable` 的插件止于写盘，不启用）。任何一步抛错，
+ * → 回读核对 → 启用。任何一步抛错，
  * 调用方把 message 原样给人看。
  *
  * 单飞（2026-11-06）：向导、设置面板、启动自动更新三处入口各有各的 busy，彼此不知道；
@@ -769,10 +755,6 @@ async function installOne(
     );
   }
 
-  if (spec.manualEnable) {
-    // 只装不启用（bz home）：文件落盘即完成，等用户点首页入口时由 launchExternal 启用
-    return { version: release.version, dir, enabled: isPluginLoaded(app, spec), via: assets.via };
-  }
   stage('启用插件…');
   const enabled = await enablePlugin(app, spec);
   return { version: release.version, dir, enabled, via: assets.via };

@@ -1,6 +1,5 @@
 export const USAGE_DOMAINS = [
   'core',
-  'home',
   'memo',
   'belongings',
   'clipbook',
@@ -8,11 +7,8 @@ export const USAGE_DOMAINS = [
   'diary',
   'favorites',
   'people',
-  'reading-report',
   'cinema',
   'gameshelf',
-  'bookshelf',
-  'review',
   'secondbrain',
   'pomodoro',
   'knowledge',
@@ -33,9 +29,10 @@ const PREFIX_OVERRIDES: ReadonlyArray<readonly [string, UsageDomain]> = [
   ['bz-auto-summary-', 'auto-summary'],
   ['bz-settings-panel-', 'settings-panel'],
   ['bz-data-checkup-', 'checkup'],
-  ['bz-reading-report-', 'bookshelf'],
   ['bz-dock-run-', 'dock'],
   ['bz-core-', 'core'],
+  // 2026-12-31：内容首页改由 bz home 接管，入口命令仍留在 bz（归属核心入口，不再单列 home 域）
+  ['bz-home-', 'core'],
 ];
 
 const COMMAND_RE = /^bz-[a-z0-9]+(?:-[a-z0-9]+)*$/;

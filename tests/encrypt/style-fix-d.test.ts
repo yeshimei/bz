@@ -120,14 +120,8 @@ describe('encrypt 批 D：死样式整批删除（TS 零引用）', () => {
   });
 });
 
-describe('encrypt 批 D：.bbtn.indigo 与 home 副题', () => {
+describe('encrypt 批 D：.bbtn.indigo（home 域已随退役删除，原副题断言一并清退）', () => {
   it('.bbtn.indigo 落类消费 --bz-vault-indigo（待批 C 摘 vault-assets-view 内联 style）', () => {
     expect(css()).toMatch(/#bz-encrypt-popup \.bbtn\.indigo \{ background: var\(--bz-vault-indigo\); color: var\(--bz-on-brand\); \}/);
-  });
-
-  it('home 保险库入口副题为两资产口径（ADR-0158）', () => {
-    const shared = src('src/home/shared.ts');
-    expect(shared).toContain("sub: '加密笔记·加密日记'");
-    expect(shared).not.toContain('密码·加密笔记');
   });
 });

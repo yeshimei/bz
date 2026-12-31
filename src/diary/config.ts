@@ -24,7 +24,15 @@ import {
   diaryDayStamp,
 } from '../core/diary-format';
 import { resolveCinemaFolderPath } from '../cinema/state';
-import { resolveFolderPath as resolveBookshelfFolderPath } from '../bookshelf/data';
+
+/** 书库目录（书库域退役后仍供日记「读过的书」行定位存量书目笔记）：新键优先、旧键兜底 */
+function resolveBookshelfFolderPath(): string {
+  const s = tryGetSettings() as Record<string, unknown>;
+  const cur = typeof s.bookshelfFolderPath === 'string' ? s.bookshelfFolderPath.trim() : '';
+  if (cur) return cur.replace(/^\/+|\/+$/g, '');
+  const legacy = typeof s.libraryFolderPath === 'string' ? s.libraryFolderPath.trim() : '';
+  return legacy.replace(/^\/+|\/+$/g, '');
+}
 
 // ===== 可变常量（设置应用时更新） =====
 /**

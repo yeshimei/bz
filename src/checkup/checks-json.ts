@@ -9,7 +9,7 @@
 import type { App } from 'obsidian';
 import type { CheckIssue, CheckOpts, CheckResult, CheckSection } from './types';
 import { corruptBackupsFor, dataFileExists, jsonScanTargets, readRawJson, CORRUPT_DIR } from './files';
-import { resolveReaderDataFilePath } from '../bookshelf/reader-source';
+import { resolveReaderDataFilePath } from '../core/companions/reader-source';
 
 /** 单个数据文件的解析体检结果（纯数据，node 可测） */
 export interface JsonFileVerdict {

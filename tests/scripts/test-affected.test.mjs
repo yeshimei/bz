@@ -553,11 +553,10 @@ describe('真实仓库：不许回到「命中 0 个」的假绿', () => {
     expect(plan.files.length).toBeLessThan(walkTests(ROOT).length);
   });
 
-  it('扫树守卫在任何 src 变更下都必须被选中（依赖方向/聚合清单）', () => {
+  it('扫树守卫在任何 src 变更下都必须被选中（聚合清单）', () => {
     const plan = realPick(REPO.memoData);
-    for (const guard of [GUARD.depsDirection, GUARD.cssAggregationManifest]) {
-      expect(plan.files, guard).toContain(guard);
-    }
+    // 2026-12-31：tests/home/deps-direction.test.ts 随退役域删除，此处只留样式聚合清单守卫
+    expect(plan.files, GUARD.cssAggregationManifest).toContain(GUARD.cssAggregationManifest);
   });
 
   it('真实仓库：目录整树边按 git 可见全集展开，索引根之外（downloads/manual/prototypes）也要进指纹', () => {

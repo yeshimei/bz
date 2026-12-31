@@ -17,10 +17,6 @@ vi.mock('../../src/auto-summary', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   ensureAutoSummary: vi.fn(),
 }));
-vi.mock('../../src/review', async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  ensureReview: vi.fn(),
-}));
 vi.mock('../../src/pomodoro', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   ensurePomodoro: vi.fn(),
@@ -46,7 +42,6 @@ import { migrateMemoSettingKeys } from '../../src/settings';
 import { MockVault } from '../mock-vault';
 import { ensureMemoReminders, ensureFileSync } from '../../src/memo';
 import { ensureAutoSummary } from '../../src/auto-summary';
-import { ensureReview } from '../../src/review';
 import { ensurePomodoro } from '../../src/pomodoro';
 import { ensureSmartCat } from '../../src/smartcat';
 
@@ -94,7 +89,7 @@ async function createPlugin(loadData: unknown, saveDataImpl?: (data: any) => Pro
 }
 
 function clearEnsureSpies(): void {
-  [ensureMemoReminders, ensureFileSync, ensureAutoSummary, ensureReview, ensurePomodoro, ensureSmartCat].forEach(
+  [ensureMemoReminders, ensureFileSync, ensureAutoSummary, ensurePomodoro, ensureSmartCat].forEach(
     (fn) => vi.mocked(fn).mockClear()
   );
 }
@@ -123,7 +118,6 @@ describe('C13：onLayoutReady 回调随卸载旗标短路', () => {
     expect(ensureMemoReminders).not.toHaveBeenCalled();
     expect(ensureFileSync).not.toHaveBeenCalled();
     expect(ensureAutoSummary).not.toHaveBeenCalled();
-    expect(ensureReview).not.toHaveBeenCalled();
     expect(ensurePomodoro).not.toHaveBeenCalled();
     expect(ensureSmartCat).not.toHaveBeenCalled();
   });

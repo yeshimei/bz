@@ -20,7 +20,6 @@ import { tryGetSettings, getSettings, saveSettings, panelSizePersist } from '../
 import { openFlowDialog } from '../core/flow-dialog';
 import type { SettingsSchema } from '../core/settings-schema';
 import { DOMAIN_ICONS } from '../core/domain-icons';
-import { REVIEW_DOMAIN_RETIRED } from '../core/retired-domains';
 import { renderPanelSchema, closeAllSelectMenus, refreshGroupCounts } from './renderer';
 import { notice, notifyActionError, notifySaveError } from '../core/notice';
 import { getApp } from '../core/app';
@@ -109,8 +108,6 @@ const schemaLoaders: Record<string, () => Promise<SettingsSchema>> = {
   ai: async () => (await import('../core/settings-main-schema')).aiSettingsSchema(),
   // 通知页已退役（2026-09-27 issue 479 用户拍板，撤销 2026-09-12 拆分）：通知组并回
   // core generalSettingsSchema，随通用页渲染；搜索「通知」走通用页内的行命中
-  // 内容首页（home 域，2026-09-10）：入口顺序与显隐 = 一个按钮开编辑弹窗
-  home: async () => (await import('../home/settings')).homeSettingsSchema(),
   diary: async () => (await import('../diary/settings')).diarySettingsSchema(),
   memo: async () => (await import('../memo/settings')).memoSettingsSchema(),
   belongings: async () => (await import('../belongings/ui')).belongingSettingsSchema(),
@@ -123,14 +120,6 @@ const schemaLoaders: Record<string, () => Promise<SettingsSchema>> = {
   favorites: async () => (await import('../favorites/ui')).favoritesSettingsSchema(),
   cinema: async () => (await import('../cinema/settings')).cinemaSettingsSchema(),
   gameshelf: async () => (await import('../gameshelf/settings')).gameshelfSettingsSchema(),
-  bookshelf: async () => (await import('../bookshelf/settings')).bookshelfSettingsSchema(),
-  review: async () => {
-    const { reviewApp } = await import('../review/app');
-    const { reviewSettingsSchema } = await import('../review/ui');
-    const app = getApp();
-    reviewApp.ensure(app);
-    return reviewSettingsSchema({ app, dataManager: reviewApp.dataManager! });
-  },
   secondbrain: async () => (await import('../secondbrain/panel')).secondBrainSettingsSchema(),
   pomodoro: async () => (await import('../pomodoro/ui')).pomodoroSettingsSchema(),
   encrypt: async () => (await import('../encrypt/ui')).encryptSettingsSchema(),
@@ -189,8 +178,8 @@ const schemaLoaders: Record<string, () => Promise<SettingsSchema>> = {
 /** 域清单（图标 = core/domain-icons 单一事实源，与命令面板/内容首页同源——enh-sweep-a 收敛；
  *  描述只写功能语义，不带「新域/ADR」开发黑话；徽标运行时动态计算，见 badgeOf）。
  *  导出供回归测试断言（图标映射一致性/历史重复图标错开）。
- *  2026-12-11：复习计划整套由独立插件 bz review 接管——开关在 core/retired-domains，
- *  关着时从本清单滤掉（设置页与导航一并撤下）；review 条目的 schemaLoader / 设置 schema 原样保留。 */
+ *  2026-12-31：复习计划 / 书库 / 阅读报告 / 内容首页已随域删除撤下（复习由 bz review、
+ *  书由 bz reader、首页由 bz home 接管）。 */
 const ALL_DOMAINS: DomainDef[] = [
   // 通用含通知组（2026-09-27 issue 479：通知页退役并回，撤销 2026-09-12 拆分）
   { id: 'global', name: '通用', icon: DOMAIN_ICONS.global, desc: '面板外观、通知与存储路径等跨域偏好', schemaLoader: schemaLoaders.general },
@@ -205,17 +194,12 @@ const ALL_DOMAINS: DomainDef[] = [
   { id: 'people', name: '脸谱', icon: DOMAIN_ICONS.people, desc: '微信聊天导入与 AI 人物画像', schemaLoader: schemaLoaders.people },
   { id: 'clipping', name: '剪藏本', icon: DOMAIN_ICONS.clipping, desc: '未读流与剪藏笔记', schemaLoader: schemaLoaders.clipping },
   { id: 'favorites', name: '收藏本', icon: DOMAIN_ICONS.favorites, desc: '收藏条目', schemaLoader: schemaLoaders.favorites },
-  { id: 'reading-report', name: '阅读报告', icon: DOMAIN_ICONS['reading-report'], desc: '阅读统计', noSettings: true },
 
   { id: 'cinema', name: '影院', icon: DOMAIN_ICONS.cinema, desc: '影视目录与海报', schemaLoader: schemaLoaders.cinema },
-  { id: 'bookshelf', name: '书库', icon: DOMAIN_ICONS.bookshelf, desc: '藏书封面墙、读书笔记与阅读报告', schemaLoader: schemaLoaders.bookshelf },
-  // 游戏库（2026-09-17）：声明在书库之后（与首页入口同序：影院 → 书库 → 游戏库）
+  // 游戏库（2026-09-17）：声明在影院之后（与旧首页入口同序）
   { id: 'gameshelf', name: '游戏库', icon: DOMAIN_ICONS.gameshelf, desc: 'Steam 游戏库同步与统计', schemaLoader: schemaLoaders.gameshelf },
-  // 复习计划（review 域）：2026-12-11 起整套由独立插件 bz review 接管，导航与设置页撤下。
-  { id: 'review', name: '复习计划', icon: DOMAIN_ICONS.review, desc: '间隔重复与做题', schemaLoader: schemaLoaders.review },
   { id: 'secondbrain', name: '第二大脑', icon: DOMAIN_ICONS.secondbrain, desc: '嵌入检索与对话', schemaLoader: schemaLoaders.secondbrain },
   { id: 'auto-summary', name: '自动摘要', icon: DOMAIN_ICONS['auto-summary'], desc: '剪藏自动摘要', noSettings: true },
-  { id: 'home', name: '首页', icon: DOMAIN_ICONS.home, desc: '首页外观与时间线入口等显示偏好', schemaLoader: schemaLoaders.home },
   { id: 'pomodoro', name: '番茄钟', icon: DOMAIN_ICONS.pomodoro, desc: '专注计时与休息', schemaLoader: schemaLoaders.pomodoro },
   { id: 'attach', name: '附件搬移', icon: DOMAIN_ICONS.attach, desc: '附件整理', noSettings: true },
   { id: 'encrypt', name: '保险库', icon: DOMAIN_ICONS.encrypt, desc: '密码、加密笔记与加密日记', schemaLoader: schemaLoaders.encrypt },
@@ -224,23 +208,19 @@ const ALL_DOMAINS: DomainDef[] = [
   { id: 'knowledge', name: '知识盒', icon: DOMAIN_ICONS.knowledge, desc: '文献录入、卡片与主题管理', schemaLoader: schemaLoaders.knowledge },
 ];
 
-/** 复习域退役时从导航滤掉（core/retired-domains 一处开关；恢复只改那里）。 */
-export const DOMAINS: DomainDef[] = REVIEW_DOMAIN_RETIRED
-  ? ALL_DOMAINS.filter((d) => d.id !== 'review')
-  : ALL_DOMAINS;
+export const DOMAINS: DomainDef[] = ALL_DOMAINS;
 
 /** 导航语义分组（拍板原型 P1：基础/记录/媒体与知识/工具 四组；不在表内的域归「其他」尾组）。
  *  id 口径 = DOMAINS 的 id（剪藏本在 DOMAINS 里叫 clipping）。导出供回归测试断言。
  *  2026-09-17：游戏库归「媒体与阅读」（此前不在表内 → 落「其他」尾组，用户点名要按语义归位）；
- *  2026-09-27（issue 479）：通知页退役并回通用，基础组只剩 通用/首页。
- *  2026-12-11 复习域退役：'review' 仍留在分组里——域被 DOMAINS 滤掉后不会显示，
- *  开关恢复时无需再动这里。 */
+ *  2026-09-27（issue 479）：通知页退役并回通用，基础组只剩 通用。
+ *  2026-12-31：首页/书库/复习计划/阅读报告域已删，分组里一并撤下。 */
 export const NAV_SECS: Array<{ title: string; ids: string[] }> = [
-  { title: '基础', ids: ['global', 'home'] },
+  { title: '基础', ids: ['global'] },
   { title: '智能', ids: ['ai', 'secondbrain'] },
   { title: '记录', ids: ['diary', 'memo', 'belongings', 'people'] },
   { title: '收集', ids: ['clipping', 'favorites'] },
-  { title: '媒体与阅读', ids: ['cinema', 'bookshelf', 'gameshelf', 'review', 'knowledge'] },
+  { title: '媒体与阅读', ids: ['cinema', 'gameshelf', 'knowledge'] },
   { title: '工具', ids: ['pomodoro', 'smartcat'] },
   { title: '安全', ids: ['encrypt', 'password-vault'] },
 ];

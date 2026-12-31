@@ -1,76 +1,52 @@
 // @vitest-environment jsdom
 /**
- * 首页接替（core/bz-home-handoff.ts，2026-12-11）
+ * 首页接管（core/bz-home-handoff.ts，2026-12-31 重写）
  *
- * 只锁三件事，全部从对方插件现读：
- *  1. bz home 没启用 / 没激活 / 开关关着 → 不接替，bz 自己开首页（**不弹**它的激活卡）；
- *  2. 启用 + 已激活 + 开关没关 → 接替；
- *  3. 接替时执行的是 `bz-home:open`，命令没注册上给一句提示、不谎报成功。
+ * bz 自带内容首页已删除，首页入口（bz-home-open / 功能区图标）全权打开 bz home 面板：
+ *  1. 桥在：没开 → reveal，已开 → close（点第二下收起）；
+ *  2. 桥不在：命令已注册 → 执行 `bz-home:open`；没注册 → 返回 false（不谎报成功）；
+ *  3. openHomeEntry：没装好 → 先装；禁用着 → 先启用；装不上 → 只通知不抛错。
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { bzHomeEnabled, bzHomeTakesOver, openBzHome, revealBzHome } from '../../src/core/bz-home-handoff';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+
+const ri = vi.hoisted(() => ({
+  readPluginInstall: vi.fn(),
+  isPluginHealthy: vi.fn(),
+  isPluginEnabled: vi.fn(),
+  enableCompanionPlugin: vi.fn(),
+  ensurePluginFromLatest: vi.fn(),
+}));
+
+vi.mock('../../src/core/reader-install', () => ({
+  BZ_HOME_SPEC: { id: 'bz-home', name: 'bz home' },
+  ...ri,
+}));
+
+import { openBzHome, openHomeEntry } from '../../src/core/bz-home-handoff';
 
 interface FakeOptions {
-  enabled?: boolean;
-  data?: { activation?: unknown; takeover?: unknown } | null;
   commands?: string[];
-  getDataThrows?: boolean;
 }
 
 function appOf(opts: FakeOptions = {}): { app: any; run: ReturnType<typeof vi.fn> } {
   const run = vi.fn();
   const commands: Record<string, unknown> = {};
   for (const id of opts.commands ?? []) commands[id] = {};
-  const plugin = {
-    getData: () => {
-      if (opts.getDataThrows) throw new Error('boom');
-      return opts.data ?? null;
-    },
-  };
   return {
     run,
     app: {
-      plugins: {
-        enabledPlugins: new Set(opts.enabled === false ? [] : ['bz', 'bz-home']),
-        plugins: { 'bz-home': plugin },
-      },
+      plugins: { enabledPlugins: new Set(['bz', 'bz-home']), plugins: {} },
       commands: { commands, executeCommandById: run },
     },
   };
 }
 
-const ACTIVATED = { activation: { kind: 'beta', code: 'x' }, takeover: true };
-
-describe('bz home 首页接替', () => {
-  it('bz home 没启用 → 不接替', () => {
-    const { app } = appOf({ enabled: false, data: ACTIVATED });
-    expect(bzHomeEnabled(app)).toBe(false);
-    expect(bzHomeTakesOver(app)).toBe(false);
+describe('openBzHome（命令通道 / 桥）', () => {
+  afterEach(() => {
+    delete (window as unknown as Record<string, unknown>).bzHome;
   });
 
-  it('启用但没激活（刚装好的默认态）→ 不接替，bz 照常开自己的首页', () => {
-    const { app } = appOf({ data: null });
-    expect(bzHomeEnabled(app)).toBe(true);
-    expect(bzHomeTakesOver(app)).toBe(false);
-  });
-
-  it('启用 + 已激活 → 接替', () => {
-    const { app } = appOf({ data: ACTIVATED });
-    expect(bzHomeTakesOver(app)).toBe(true);
-  });
-
-  it('激活但把开关关掉 → 不接替（随时能关回去）', () => {
-    const { app } = appOf({ data: { activation: ACTIVATED.activation, takeover: false } });
-    expect(bzHomeTakesOver(app)).toBe(false);
-  });
-
-  it('读不到对方数据 / getData 抛错 → 按不接替处理，不把用户卡在打不开的路由上', () => {
-    expect(bzHomeTakesOver(appOf({ data: undefined }).app)).toBe(false);
-    expect(bzHomeTakesOver(appOf({ getDataThrows: true }).app)).toBe(false);
-    expect(bzHomeTakesOver({} as never)).toBe(false);
-  });
-
-  it('打开：执行 bz-home:open 并返回 true', () => {
+  it('命令已注册 → 执行 bz-home:open 并返回 true', () => {
     const { app, run } = appOf({ commands: ['bz-home:open'] });
     expect(openBzHome(app)).toBe(true);
     expect(run).toHaveBeenCalledWith('bz-home:open');
@@ -81,14 +57,8 @@ describe('bz home 首页接替', () => {
     expect(openBzHome(app)).toBe(false);
     expect(run).not.toHaveBeenCalled();
   });
-});
 
-describe('bz home 首页接替 · 新版桥（isOpen / reveal / close）', () => {
-  afterEach(() => {
-    delete (window as unknown as Record<string, unknown>).bzHome;
-  });
-
-  it('没开 → reveal（不 toggle，不碰命令表）', () => {
+  it('桥在且没开 → reveal（不碰命令表）', () => {
     const reveal = vi.fn();
     const { app, run } = appOf({ commands: ['bz-home:open'] });
     (window as unknown as Record<string, unknown>).bzHome = { isOpen: () => false, reveal, close: vi.fn() };
@@ -97,7 +67,7 @@ describe('bz home 首页接替 · 新版桥（isOpen / reveal / close）', () =>
     expect(run).not.toHaveBeenCalled();
   });
 
-  it('已开 → close（图标第二下是收起）', () => {
+  it('桥在且已开 → close（点第二下收起）', () => {
     const close = vi.fn();
     const reveal = vi.fn();
     const { app } = appOf();
@@ -107,20 +77,60 @@ describe('bz home 首页接替 · 新版桥（isOpen / reveal / close）', () =>
     expect(reveal).not.toHaveBeenCalled();
   });
 
-  it('revealBzHome 只确保可见，不收面板', () => {
-    const reveal = vi.fn();
-    const close = vi.fn();
-    const { app } = appOf();
-    (window as unknown as Record<string, unknown>).bzHome = { isOpen: () => true, reveal, close };
-    expect(revealBzHome(app)).toBe(true);
-    expect(reveal).toHaveBeenCalledTimes(1);
-    expect(close).not.toHaveBeenCalled();
-  });
-
   it('旧版桥（只有 open）→ 退回命令通道', () => {
     const { app, run } = appOf({ commands: ['bz-home:open'] });
     (window as unknown as Record<string, unknown>).bzHome = { open: vi.fn() };
     expect(openBzHome(app)).toBe(true);
     expect(run).toHaveBeenCalledWith('bz-home:open');
+  });
+});
+
+describe('openHomeEntry（首页入口：没装就装、禁用就启、最后打开）', () => {
+  beforeEach(() => {
+    for (const fn of Object.values(ri)) fn.mockReset();
+  });
+
+  it('装好且启用 → 直接打开，不再安装/启用', async () => {
+    const { app, run } = appOf({ commands: ['bz-home:open'] });
+    ri.readPluginInstall.mockResolvedValue({ installed: true, broken: false, enabled: true, version: '0.3.1' });
+    ri.isPluginHealthy.mockReturnValue(true);
+    ri.isPluginEnabled.mockReturnValue(true);
+    await openHomeEntry(app);
+    expect(ri.ensurePluginFromLatest).not.toHaveBeenCalled();
+    expect(ri.enableCompanionPlugin).not.toHaveBeenCalled();
+    expect(run).toHaveBeenCalledWith('bz-home:open');
+  });
+
+  it('没装好 → 先 ensurePluginFromLatest 安装，再打开', async () => {
+    const { app, run } = appOf({ commands: ['bz-home:open'] });
+    ri.readPluginInstall
+      .mockResolvedValueOnce({ installed: false, broken: false, enabled: false, version: '' })
+      .mockResolvedValueOnce({ installed: true, broken: false, enabled: true, version: '0.3.1' });
+    ri.isPluginHealthy.mockReturnValueOnce(false).mockReturnValueOnce(true);
+    ri.isPluginEnabled.mockReturnValue(true);
+    ri.ensurePluginFromLatest.mockResolvedValue({ version: '0.3.1', alreadyLatest: false });
+    await openHomeEntry(app);
+    expect(ri.ensurePluginFromLatest).toHaveBeenCalledTimes(1);
+    expect(run).toHaveBeenCalledWith('bz-home:open');
+  });
+
+  it('装了但禁用着 → enableCompanionPlugin 启用后打开', async () => {
+    const { app, run } = appOf({ commands: ['bz-home:open'] });
+    ri.readPluginInstall.mockResolvedValue({ installed: true, broken: false, enabled: false, version: '0.3.1' });
+    ri.isPluginHealthy.mockReturnValue(true);
+    ri.isPluginEnabled.mockReturnValue(false);
+    ri.enableCompanionPlugin.mockResolvedValue(true);
+    await openHomeEntry(app);
+    expect(ri.enableCompanionPlugin).toHaveBeenCalledTimes(1);
+    expect(run).toHaveBeenCalledWith('bz-home:open');
+  });
+
+  it('安装失败 → 只通知不抛错', async () => {
+    const { app, run } = appOf({ commands: ['bz-home:open'] });
+    ri.readPluginInstall.mockResolvedValue({ installed: false, broken: false, enabled: false, version: '' });
+    ri.isPluginHealthy.mockReturnValue(false);
+    ri.ensurePluginFromLatest.mockRejectedValue(new Error('网络错误'));
+    await expect(openHomeEntry(app)).resolves.toBeUndefined();
+    expect(run).not.toHaveBeenCalled();
   });
 });

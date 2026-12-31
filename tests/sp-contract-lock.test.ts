@@ -32,11 +32,11 @@ const COUNT_BASELINE: Record<string, number> = {
   clipping: 13, // 2026-11-06 ADR-0290：自动摘要组「笔记内摘要卡」toggle（+1，常显不随总开关收起）；2026-09-27 issue 497 / ADR-0209：数据源组新增「RSSHub 实例」text 行（+1）；issue 495 基线 11
   favorites: 5,
   cinema: 8, // 2026-11-21：「显示」组「影评写入笔记正文」toggle（+1，默认关，开关带二次确认）；2026-09-26：网格每行列数退役（列数固定 5）
-  bookshelf: 4, // 2026-11-12：书库只由 bz Reader 供书，「目录」组（书库文件夹）退役（-1）
+  // 2026-12-31：bookshelf（书库）域随退役删除，设置项一并撤下
   gameshelf: 7,
   // 2026-12-11 复习域退役（review: 12 随「复习计划」设置页撤出导航；schema 保留待恢复）
   secondbrain: 6, // 2026-09-24 issue 424：检索组四行删（不限制 + 固化）、服务组两行 IP 自查/提示删
-  home: 13, // 2026-12-10：「外观」组新增「关闭动效」toggle（+1，默认关=保留动效）；2026-11-10：+「关闭后回到首页」（行为组）；2026-10-29 时间线换源：「内容过滤」组删掉空转的「跳过痕迹」（-1，聚合讯跳过不再进时间线）；同时「小橘点评」改名「记录与评价」
+  // 2026-12-31：home（内容首页）域随退役删除，设置项一并撤下
   pomodoro: 11, // 2026-09-23：后台自动暂停退役（-1）、特效批「倒数滴答」新增（+1）
   encrypt: 4, // 2026-09-26：目录组退役（密文根固定 <数据存储路径>/.ENCRYPT）
   'password-vault': 5,
@@ -82,17 +82,6 @@ describe('settings-panel 运行期契约锁', () => {
       storageGroup!.rows.some((r) => (r as { name?: string }).name === '数据体检'),
       '「数据体检」按钮行落在该组内'
     ).toBe(true);
-  });
-
-  it('首页「外观」组：关闭动效开关绑定 homeDisableMotion（2026-12-10 小红书反馈）', () => {
-    const home = schemas.get('home');
-    expect(home).toBeTruthy();
-    const look = home!.groups.find((g) => g.name === '外观');
-    expect(look, '首页外观组存在').toBeTruthy();
-    const row = look!.rows.find((r) => (r as { binding?: { key?: string } }).binding?.key === 'homeDisableMotion');
-    expect(row, '关闭动效开关落在外观组').toBeTruthy();
-    expect((row as { name?: string }).name).toBe('关闭动效');
-    expect((row as { type?: string }).type).toBe('toggle');
   });
 
   it('ARCH-5 承接：每域可见项数与基准一致（一处维护，失败报具体域）', () => {

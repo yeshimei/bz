@@ -89,7 +89,6 @@ const EXPECTED_COMMAND_IDS = [
   // 脸谱（people 域，issue 435/ADR-0191：微信聊天导入 + AI 生成脸谱）
   'bz-people-open', 'bz-people-import',
   // 旧书库（library）域退役：bz-library-open/bz-book-notes-open 已删（读书笔记入书架墙详情弹窗）
-  'bz-reading-report-open',
   // ADR-0090：独立报告窗退役，原报告命令 id 换 bz-cinema-analysis（2026-09-22 起重写为独立全屏《观影志》26 幕；命令 id 与首页入口不变）
   'bz-cinema-analysis',
   'bz-cinema-open', 'bz-cinema-add',
@@ -99,13 +98,8 @@ const EXPECTED_COMMAND_IDS = [
   'bz-gameshelf-open',
   // 立即同步 / 数据统计（2026-09-17 首页入口菜单：前者不开面板直接拉，后者开面板落统计页）
   'bz-gameshelf-sync', 'bz-gameshelf-stats',
-  // 书架墙（bookshelf 域，新域与书库并存）
-  'bz-bookshelf-open',
-  // 继续在读（2026-09-11 首页入口菜单；开书架墙落「在读」分栏）
-  'bz-bookshelf-continue',
-  // 复习域（bz-review-* 共 13 条）2026-12-11 起由独立插件 bz review 接管：命令表原样保留，
-  // 但注册出口整组挡掉（见 main.ts REVIEW_DOMAIN_RETIRED）——这里不再列，改由下方
-  // 「复习命令一律不注册」断言守住。
+  // 书架墙 / 复习 / 首页内容 / 阅读分析报告 2026-12-31 起由独立插件 bz home 接管：
+  // 本域退役，对应命令整组删除不再注册。
   'bz-secondbrain-panel', 'bz-secondbrain-open', 'bz-secondbrain-chat',
   // 重建索引（2026-09-11 首页入口菜单；函数早已存在、此前无命令入口）
   'bz-secondbrain-rebuild-index',
@@ -220,20 +214,15 @@ describe('bz 骨架冒烟', () => {
     const n = (id: string): string => plainName(byId(id).name);
     expect(n('bz-cinema-open')).toBe('影院');
     expect(n('bz-cinema-add')).toBe('加影视');
-    // 书架墙（bookshelf 新域）
-    expect(n('bz-bookshelf-open')).toBe('书库');
     // memo 新域：备忘录 / 加备忘录（enh-sweep-a 去冗余括号后缀）
     expect(n('bz-memo-open')).toBe('备忘录');
     // clipbook 融合域（ADR-0082）：剪藏本 = 聚合讯+剪藏本合一入口
     expect(n('bz-clipbook-open')).toBe('剪藏本');
-    // issue 358：剪藏阅读报告（与 bz-reading-report-open 书库报告并列的自有报告）
+    // issue 358：剪藏阅读报告（自有报告，与已退役的书库阅读分析报告无关）
     expect(n('bz-clipbook-report')).toBe('剪藏阅读报告');
     expect(byId('bz-clipbook-report').icon).toBe('newspaper');
     expect(n('bz-memo-add')).toBe('加备忘录');
-    // t2：四套叫法统一「阅读分析报告」（走查批 D；home 磁贴保留短名「阅读报告」）
-    expect(n('bz-reading-report-open')).toBe('阅读分析报告');
-    // 复习域（评级四命令 / 做题练习 / 分析报告）2026-12-11 起整组不注册（独立插件 bz review 接管）；
-    // 命令表本身原样保留，见 main.ts 的 REVIEW_DOMAIN_RETIRED
+    // 复习域（bz-review-* 整组）2026-12-31 起随域退役一并删除，不再注册
     for (const id of ['bz-review-again', 'bz-review-hard', 'bz-review-good', 'bz-review-easy', 'bz-review-quiz-open', 'bz-review-report']) {
       expect(registeredCommands.some((c: any) => c.id === id), `${id} 应随复习域退役不注册`).toBe(false);
     }
@@ -276,9 +265,7 @@ describe('bz 骨架冒烟', () => {
       ['bz-clipbook-open', 'clipping'],
       ['bz-auto-summary-redo', 'auto-summary'],
       ['bz-favorites-open', 'favorites'],
-      ['bz-reading-report-open', 'reading-report'],
       ['bz-cinema-open', 'cinema'],
-      ['bz-bookshelf-open', 'bookshelf'],
       ['bz-secondbrain-panel', 'secondbrain'],
       ['bz-pomodoro-open', 'pomodoro'],
       ['bz-knowledge-open', 'knowledge'],
@@ -294,14 +281,9 @@ describe('bz 骨架冒烟', () => {
     for (const [id, domain] of domainCommands) {
       expect(byId(id).icon, `${id} icon 应 = DOMAIN_ICONS.${domain}`).toBe(DOMAIN_ICONS[domain]);
     }
-    // 历史重复图标错开（enh-sweep-a）：
-    // 读书笔记类（日记本 notebook-pen / ribbon 同款）vs 书架墙（book-open 独占）
+    // 历史重复图标错开（enh-sweep-a）：日记本 notebook-pen（ribbon 同款）
     expect(byId('bz-diary-open').icon).toBe('notebook-pen');
-    expect(byId('bz-diary-open').icon).not.toBe(byId('bz-bookshelf-open').icon);
-    // 两份分析报告：阅读 bar-chart-3 / 影视 pie-chart 各不相同（复习 calendar-check 随域退役）
-    const reportIcons = [byId('bz-reading-report-open').icon, byId('bz-cinema-analysis').icon];
-    expect(new Set(reportIcons).size).toBe(2);
-    // 影院域入口与内容首页磁贴同款（clapperboard，收敛磁贴漂移；复习 repeat-2 随域退役）
+    // 影院域入口与内容首页磁贴同款（clapperboard，收敛磁贴漂移）
     expect(byId('bz-cinema-open').icon).toBe('clapperboard');
   });
 
@@ -439,9 +421,8 @@ describe('bz 骨架冒烟', () => {
     // 已实现域：归物本命令真实打开弹窗（异步），同步调用不抛错
     const cmd1 = registeredCommands.find((c: any) => c.id === 'bz-belongings-add');
     expect(() => cmd1.callback()).not.toThrow();
-    // 复习域命令 2026-12-11 起不再注册（独立插件 bz review 接管）
+    // 复习域命令 2026-12-31 起整组删除（独立插件 bz home / bz review 接管）
     expect(registeredCommands.some((c: any) => c.id === 'bz-review-open')).toBe(false);
-    expect(() => registeredCommands.find((c: any) => c.id === 'bz-reading-report-open').callback()).not.toThrow();
   }, 15000);
   it('全部 32 命令回调冒烟：逐个调用覆盖各域懒加载入口（含日记本 init 两个命令）', async () => {
     const plugin = await createPlugin(makeMockApp());
@@ -567,35 +548,6 @@ describe('收藏本标签自定义数据契约（issue 363 修订冒烟）', () 
   });
 });
 
-describe('复习拟合全参放开（issue 361 冒烟）', () => {
-  it('fitFromItems 分档：<300 对基础八参（不越界动 w[8..]）、≥300 对全 19 参；契约版本常量 1/2', async () => {
-    const { fitFromItems } = await import('../src/review/fit');
-    const { DEFAULT_W } = await import('../src/review/fsrs');
-    const { FIT_PARAMS_VERSION } = await import('../src/review/data');
-    // FSRS 相位形态历史（stability 标记 + 逐日时间戳 + 混合评级）
-    const mk = (n: number) => [
-      {
-        reviewHistory: Array.from({ length: n }, (_, i) => ({
-          timestamp: new Date(Date.UTC(2025, 0, 1) + i * 86400e3).toISOString(),
-          stage: 10,
-          rating: ['good', 'easy', 'again', 'hard'][i % 4],
-          stability: 5,
-          difficulty: 0.3,
-        })),
-      },
-    ];
-    const basic = (await fitFromItems(mk(150)))!; // 149 对 → 基础档
-    expect(basic.fit.full).toBe(false);
-    expect(basic.fit.w).toHaveLength(19);
-    for (let i = 8; i < 19; i++) expect(basic.fit.w[i]).toBe(DEFAULT_W[i]); // 基础档不越界
-    const full = (await fitFromItems(mk(350)))!; // 349 对 → 全参档
-    expect(full.fit.full).toBe(true);
-    expect(full.fit.w).toHaveLength(19);
-    expect(Number.isFinite(full.fit.logLikelihood)).toBe(true);
-    expect(FIT_PARAMS_VERSION.BASIC).toBe(1);
-    expect(FIT_PARAMS_VERSION.FULL).toBe(2);
-  });
-});
 
 describe('在线资源组（issue 480 / ADR-0203 / ADR-0205 冒烟）', () => {
   it('组渲染为通用 button 声明行；清单缺席时只剩两行操作行且全部更新禁用（隐式核对失败不炸渲染）', async () => {

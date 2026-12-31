@@ -11,15 +11,6 @@
   },
   "version": 1,
   "domains": {
-    "bookshelf": {
-      "keep": { "id": "nordic", "name": "雪松白", "previewClass": "bz-skinprev-bs-nordic" },
-      "skins": [
-        { "id": "noir", "name": "黑金夜曲", "previewClass": "bz-skinprev-bs-noir" },
-        { "id": "kraft", "name": "牛皮手帐", "previewClass": "bz-skinprev-bs-kraft" },
-        { "id": "velvet", "name": "丝绒剧院", "previewClass": "bz-skinprev-bs-velvet" },
-        { "id": "mono", "name": "极简黑白", "previewClass": "bz-skinprev-bs-mono" }
-      ]
-    },
     "pomodoro": {
       "keep": { "id": "tomato", "name": "番茄", "previewClass": "bz-sp-prev-pomo-tomato" },
       "skins": [

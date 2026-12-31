@@ -5,11 +5,10 @@
  * （ADR-0270 缺省数据目录 `.obsidian/plugins/<插件>/storage`、`CONFIG/.CORRUPT`、`.ENCRYPT`），
  * `vault.getAbstractFileByPath()` 对它们恒 null，但 adapter（磁盘）读写照常。
  *
- * 这里用 `DotHiddenVault`（只对点前缀路径失效、其余正常）锁住四条曾整链失效的路径：
+ * 这里用 `DotHiddenVault`（只对点前缀路径失效、其余正常）锁住三条曾整链失效的路径：
  *  1. 剪藏本 news.json 的 missing 判定（报告症状：UP 主/RSS 列表空、主面板首用引导）
- *  2. recap 只读采集（首页各域计数）
- *  3. 小橘记忆/行为 sidecar 写盘（迁移必撞 Folder already exists → 不启动）
- *  4. 体检的文件存在性判定与坏文件留档列举
+ *  2. 小橘记忆/行为 sidecar 写盘（迁移必撞 Folder already exists → 不启动）
+ *  3. 体检的文件存在性判定与坏文件留档列举
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { resetObsidianMocks } from '../mock-obsidian-entry';
@@ -17,7 +16,6 @@ import { DotHiddenVault, MockVault, mockAppWithVault } from '../mock-vault';
 import { setApp } from '../../src/core/app';
 import { setSettingsProvider } from '../../src/core/settings-provider';
 import { readNewsData } from '../../src/clipbook/news-data';
-import { readJsonIfExists } from '../../src/recap/aggregate';
 import { readBehaviorSidecarFile, writeBehaviorSidecarFile, getSmartcatBehaviorSidecarPath } from '../../src/smartcat/memory';
 import { dataFileExists, corruptBackupsFor } from '../../src/checkup/files';
 import { storageFile } from '../../src/core/storage';
@@ -63,14 +61,6 @@ describe('点前缀目录：存在性必须问盘', () => {
     const res = await readNewsData();
     expect(res.missing).toBe(false);
     expect(res.data.bilibiliUps).toEqual(['12345']);
-  });
-
-  it('recap 只读采集：点前缀路径读得到、缺失返回 undefined', async () => {
-    const vault = seed(DOT_DIR);
-    vault.files.set(storageFile('memo.json'), JSON.stringify([{ id: 'm1', title: '待办' }]));
-
-    expect(await readJsonIfExists(mockAppWithVault(vault), storageFile('memo.json'))).toEqual([{ id: 'm1', title: '待办' }]);
-    expect(await readJsonIfExists(mockAppWithVault(vault), storageFile('pomodoro.json'))).toBeUndefined();
   });
 });
 

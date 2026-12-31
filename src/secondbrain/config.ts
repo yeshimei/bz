@@ -15,7 +15,7 @@ import { tryGetSettings } from '../core/settings-provider';
 import { isQwen3Embedding8b } from '../core/ai-models';
 import { storageFile } from '../core/storage';
 import { boxDirs, getKnowledgeBoxes, isBoxDir, parseDirList } from '../core/knowledge-boxes';
-import { normalizeReaderDataDir, readReaderPluginConfig } from '../bookshelf/reader-source';
+import { normalizeReaderDataDir, readReaderPluginConfig } from '../core/companions/reader-source';
 
 interface SecondBrainConfig {
   OLLAMA_URL: string;

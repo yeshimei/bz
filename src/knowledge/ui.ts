@@ -29,7 +29,6 @@ import { uiResizable } from '../core/ui/resize';
 import { getKnowledgeBoxes } from '../core/knowledge-boxes';
 import { getLinkBridge, type LinkPreviewOutcome } from '../core/link-now';
 import { attachItemActions, openItemMenu, openItemSheet, resetItemMenuClickGuard, type ItemAction } from '../core/item-actions';
-import { REVIEW_DOMAIN_RETIRED } from '../core/retired-domains';
 import { longPress } from '../core/dom';
 import { trashNote } from '../core/note-trash';
 import { confirmDiscard, openFlowDialog } from '../core/flow-dialog';
@@ -1899,7 +1898,7 @@ export class UIManager {
       }<span class="bz-kb-dom">${esc(
       c.domain
     )}</span></div>
-      <div class="bz-kb-tail">${REVIEW_DOMAIN_RETIRED ? '' : `<span>${c.review ? '复习中 · 到期由闹钟安排' : '未入复习'}</span>`}${
+      <div class="bz-kb-tail">${
         n > 0 ? `<span class="bz-kb-refbadge" title="${esc(refBadgeTitle(n))}">被引 ${n}</span>` : ''
       }<button class="bz-kb-mt-openbtn" data-kb-act="mount-tree" data-path="${esc(c.path)}" title="以这张卡为主卡打开挂载树">看挂载树</button></div>
     </div>`;

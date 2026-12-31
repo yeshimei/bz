@@ -35,14 +35,10 @@ export const DOMAIN_ICONS: Readonly<Record<string, string>> = {
   favorites: 'star',
   people: 'drama',
   diary: 'notebook-pen',
-  'reading-report': 'bar-chart-3',
   cinema: 'clapperboard',
   gameshelf: 'gamepad-2',
-  bookshelf: 'book-open',
-  // 读书（2026-12-01）：首页入口指向独立插件 bz reader。book-open 已被书库占用，
-  // 阅读用「摊开的带字书」区分：一个是我收的书，一个是我正在读。
+  // 读书（2026-12-01）：首页入口指向独立插件 bz reader。
   reader: 'book-open-text',
-  review: 'repeat-2',
   secondbrain: 'brain',
   'auto-summary': 'sparkles',
   pomodoro: 'timer',

@@ -14,10 +14,6 @@ vi.mock('../../src/favorites', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   unloadFavorites: vi.fn(),
 }));
-vi.mock('../../src/review', async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  unloadReview: vi.fn(),
-}));
 vi.mock('../../src/clipbook', async (importOriginal) => {
   const mod = await importOriginal<any>();
   return { ...mod, unloadClipbook: vi.fn() };
@@ -36,7 +32,6 @@ import { MockVault } from '../mock-vault';
 import { closeItemMenu } from '../../src/core/item-actions';
 import { unloadBelongings } from '../../src/belongings';
 import { unloadFavorites } from '../../src/favorites';
-import { unloadReview } from '../../src/review';
 import { unloadClipbook } from '../../src/clipbook';
 import { unloadAutoSummary } from '../../src/auto-summary';
 
@@ -84,7 +79,6 @@ function clearSpies(): void {
     closeItemMenu,
     unloadBelongings,
     unloadFavorites,
-    unloadReview,
     unloadClipbook,
     unloadAutoSummary,
   ].forEach((fn) => vi.mocked(fn).mockClear());
@@ -107,7 +101,6 @@ describe('onunload 卸载接线补全（fix(main)）', () => {
     expect(closeItemMenu).toHaveBeenCalledTimes(1);
     expect(unloadBelongings).toHaveBeenCalledTimes(1);
     expect(unloadFavorites).toHaveBeenCalledTimes(1);
-    expect(unloadReview).toHaveBeenCalledTimes(1);
     // clipbook 融合域（ADR-0082）：旧 news/clipping unload 由本域接管
     expect(unloadClipbook).toHaveBeenCalledTimes(1);
     expect(unloadAutoSummary).toHaveBeenCalledTimes(1);

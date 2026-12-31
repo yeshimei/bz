@@ -16,7 +16,7 @@ import type { App } from 'obsidian';
 import { storageDir, storageFile, diskPathExists, diskReadText } from '../core/storage';
 import { tryGetSettings } from '../core/settings-provider';
 import { getStoragePath } from '../favorites/config';
-import { knownReaderDataFilePath } from '../bookshelf/data';
+import { knownReaderDataFilePath } from '../core/companions/reader-source';
 
 /** 冲突留档目录（与 core/storage D1 原语 3 的 CORRUPT_BACKUP_DIR 同名；勿改，合并时对齐） */
 export const CORRUPT_DIR = 'CONFIG/.CORRUPT';
@@ -47,16 +47,12 @@ export function jsonScanTargets(app: App): JsonScanTarget[] {
     { file: storageFile('clipbook.json'), label: '剪藏本侧写' },
     { file: storageFile('news.json'), label: '剪藏本（未读流）' },
     { file: storageFile('pomodoro.json'), label: '番茄钟' },
-    { file: storageFile('review.json'), label: '复习计划' },
-    { file: storageFile('review-fit.json'), label: '复习拟合参数' },
-    { file: storageFile('home.json'), label: '内容首页' },
     { file: storageFile('smartcat.json'), label: '小橘' },
     { file: storageFile('smartcat-memory.json'), label: '小橘记忆流' },
     { file: storageFile('smartcat-behavior.json'), label: '小橘行为流' },
     { file: storageFile('lock-stats.json'), label: '锁屏统计' },
     { file: storageFile('knowledge.json'), label: '知识盒' },
     { file: storageFile('secondbrain.json'), label: '第二大脑' },
-    { file: storageFile('quiz.json'), label: '复习做题' },
     // 书库的 EPUB 数据源（ADR-0283）：路径由 bz 阅读插件配置决定，靠书架墙的同步快照取
     // （checkJsonFiles 开跑前会先刷新一次，保证与真实位置一致）
     { file: knownReaderDataFilePath(), label: 'EPUB 阅读数据（bz 阅读）' },
