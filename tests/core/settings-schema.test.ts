@@ -306,13 +306,13 @@ describe('SettingsKeyOfType 键收窄样例', () => {
   it('布尔行接受布尔键（类型层样例，运行时核对键名）', () => {
     const boolKey: SettingsKeyOfType<boolean> = 'useFileDateTime';
     const strKey: SettingsKeyOfType<string> = 'bookshelfFolderPath';
-    const numKey: SettingsKeyOfType<number> = 'reviewDailyLimit';
-    const listKey: SettingsKeyOfType<string[]> = 'reviewWatchedFolders';
+    const numKey: SettingsKeyOfType<number> = 'linkAgentTopK';
+    const listKey: SettingsKeyOfType<string[]> = 'memoryDirectories';
     expect([boolKey, strKey, numKey, listKey]).toEqual([
       'useFileDateTime',
       'bookshelfFolderPath',
-      'reviewDailyLimit',
-      'reviewWatchedFolders',
+      'linkAgentTopK',
+      'memoryDirectories',
     ]);
   });
 });

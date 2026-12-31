@@ -140,19 +140,19 @@ describe('renderSettingsInto：绑定与落盘', () => {
   });
 
   it('number 行：min/max 钳制写入，非数字不写；blur 立即落盘', () => {
-    state.reviewDailyLimit = 0;
+    state.linkAgentTopK = 0;
     const container = document.createElement('div');
     renderSettingsInto(container, {
-      groups: [{ name: 'G', rows: [{ type: 'number', name: '每日上限', min: 0, max: 10, binding: { key: 'reviewDailyLimit' } }] }],
+      groups: [{ name: 'G', rows: [{ type: 'number', name: '每日上限', min: 0, max: 10, binding: { key: 'linkAgentTopK' } }] }],
     });
     const text = textControlOf(findRow(container, '每日上限'));
     expect(text.inputEl.type).toBe('number');
     text.trigger('999');
-    expect(state.reviewDailyLimit).toBe(10); // 上界钳制
+    expect(state.linkAgentTopK).toBe(10); // 上界钳制
     text.trigger('abc');
-    expect(state.reviewDailyLimit).toBe(10); // 脏值不写
+    expect(state.linkAgentTopK).toBe(10); // 脏值不写
     text.trigger('3');
-    expect(state.reviewDailyLimit).toBe(3);
+    expect(state.linkAgentTopK).toBe(3);
     expect(saver).not.toHaveBeenCalled(); // 防抖窗口内未落盘
     text.inputEl.dispatchEvent(new Event('blur'));
     expect(saver).toHaveBeenCalledTimes(1); // blur 立即落盘
@@ -453,13 +453,13 @@ describe('path 行接入统一路径选择器（ADR-0061）', () => {
 
   it('多选：chips ✕ 移除即写内存 + 落盘', async () => {
     seedVault();
-    state.reviewWatchedFolders = ['CONFIG/数据'];
+    state.memoryDirectories = ['CONFIG/数据'];
     const container = document.createElement('div');
     renderSettingsInto(container, {
       groups: [
         {
           name: '路径组',
-          rows: [{ type: 'path', mode: 'multi', name: '监听文件夹', binding: { key: 'reviewWatchedFolders' } }],
+          rows: [{ type: 'path', mode: 'multi', name: '监听文件夹', binding: { key: 'memoryDirectories' } }],
         },
       ],
     });
@@ -467,7 +467,7 @@ describe('path 行接入统一路径选择器（ADR-0061）', () => {
     const chips = row.querySelector('.bz-path-picker-chip-name')!;
     expect(chips.textContent).toBe('CONFIG/数据');
     (row.querySelector('.bz-path-picker-chip-x') as HTMLElement).click();
-    expect(state.reviewWatchedFolders).toEqual([]);
+    expect(state.memoryDirectories).toEqual([]);
     expect(saver).toHaveBeenCalledTimes(1);
   });
 
@@ -506,7 +506,7 @@ describe('path 行接入统一路径选择器（ADR-0061）', () => {
     vault.create('旧目录/a.md', 'x');
     vault.create('新目录/b.md', 'x');
     setApp(mockAppWithVault(vault) as any);
-    state.reviewWatchedFolders = ['旧目录'];
+    state.memoryDirectories = ['旧目录'];
     const container = document.createElement('div');
     renderSettingsInto(container, {
       groups: [
@@ -517,7 +517,7 @@ describe('path 行接入统一路径选择器（ADR-0061）', () => {
               type: 'path',
               mode: 'multi',
               name: '监听文件夹',
-              binding: { key: 'reviewWatchedFolders' },
+              binding: { key: 'memoryDirectories' },
               onChange: () => {
                 throw new Error('域炸了');
               },
@@ -530,7 +530,7 @@ describe('path 行接入统一路径选择器（ADR-0061）', () => {
     controlOf(row).trigger(); // 「添加…」按钮开选择器
     await pickInPicker('新目录');
     // 域回调炸：绑定值回滚旧清单并补落盘，chips 以旧清单重渲染，人话提示
-    expect(state.reviewWatchedFolders).toEqual(['旧目录']);
+    expect(state.memoryDirectories).toEqual(['旧目录']);
     expect(row.querySelector('.bz-path-picker-chip-name')!.textContent).toBe('旧目录');
     expect(hasSaveError('监听文件夹')).toBe(true);
   });
@@ -758,7 +758,7 @@ describe('R9 + 效率#14：number 行钳制回写与非法输入行内报错', (
       groups: [
         {
           name: 'G',
-          rows: [{ type: 'number', name: '每日上限', desc, min: 0, max: 10, binding: { key: 'reviewDailyLimit' } }],
+          rows: [{ type: 'number', name: '每日上限', desc, min: 0, max: 10, binding: { key: 'linkAgentTopK' } }],
         },
       ],
     });
@@ -767,57 +767,57 @@ describe('R9 + 效率#14：number 行钳制回写与非法输入行内报错', (
   }
 
   it('钳制值 ≠ 输入值 → 回写输入框（显示值不再 ≠ 落盘值），dirty 保持，blur 落钳制值', () => {
-    state.reviewDailyLimit = 5;
+    state.linkAgentTopK = 5;
     const { text } = renderNumRow();
     text.trigger('15');
-    expect(state.reviewDailyLimit).toBe(10); // 上界钳制写入
+    expect(state.linkAgentTopK).toBe(10); // 上界钳制写入
     expect(text.inputEl.value).toBe('10'); // 钳制值回写显示
     expect(text.inputEl.classList.contains('bz-input--error')).toBe(false);
     text.inputEl.dispatchEvent(new Event('blur'));
     expect(saver).toHaveBeenCalledTimes(1); // 回写不丢 dirty，blur 照常落盘
-    expect(state.reviewDailyLimit).toBe(10);
+    expect(state.linkAgentTopK).toBe(10);
   });
 
   it('负数输入（min 0）→ 钳到 0 并回写（N4 同机制）', () => {
-    state.reviewDailyLimit = 9;
+    state.linkAgentTopK = 9;
     const { text } = renderNumRow();
     text.trigger('-5');
-    expect(state.reviewDailyLimit).toBe(0);
+    expect(state.linkAgentTopK).toBe(0);
     expect(text.inputEl.value).toBe('0');
   });
 
   it('非法输入：error 态 + desc「已保留原值」提示；下次有效输入清除', () => {
-    state.reviewDailyLimit = 3;
+    state.linkAgentTopK = 3;
     const { rowEl, text } = renderNumRow('每日复习上限');
     text.trigger('abc');
-    expect(state.reviewDailyLimit).toBe(3); // 不写入
+    expect(state.linkAgentTopK).toBe(3); // 不写入
     expect(text.inputEl.classList.contains('bz-input--error')).toBe(true);
     expect((rowEl as any).__setting.desc).toContain('需为数字，已保留原值 3');
     // 下次有效输入清除报错态
     text.trigger('7');
     expect(text.inputEl.classList.contains('bz-input--error')).toBe(false);
     expect((rowEl as any).__setting.desc).toBe('每日复习上限');
-    expect(state.reviewDailyLimit).toBe(7);
+    expect(state.linkAgentTopK).toBe(7);
   });
 
   it('非法输入后 blur：回显生效旧值并清报错态（落的是旧值，与显示对齐）', () => {
-    state.reviewDailyLimit = 7;
+    state.linkAgentTopK = 7;
     const { text } = renderNumRow();
     text.trigger('abc');
     text.inputEl.dispatchEvent(new Event('blur'));
     expect(text.inputEl.value).toBe('7'); // 回显生效旧值
     expect(text.inputEl.classList.contains('bz-input--error')).toBe(false);
-    expect(state.reviewDailyLimit).toBe(7);
+    expect(state.linkAgentTopK).toBe(7);
   });
 
   it('清空（空串）：不报错、不写入、blur 不回显（留空回落默认是有意义状态）', () => {
-    state.reviewDailyLimit = 3;
+    state.linkAgentTopK = 3;
     const { text } = renderNumRow('每日复习上限');
     text.trigger('');
     expect(text.inputEl.classList.contains('bz-input--error')).toBe(false);
     text.inputEl.dispatchEvent(new Event('blur'));
     expect(text.inputEl.value).toBe('');
-    expect(state.reviewDailyLimit).toBe(3);
+    expect(state.linkAgentTopK).toBe(3);
   });
 });
 

@@ -259,23 +259,9 @@ export default interface BzSettings {
 
   // ===== ⭐ 收藏本（1 项，ADR-0009 废弃）=====
 
-  // ===== 📚 书架墙（bookshelf 域；旧书库域 library 已退役，本域独立承担书库 UI）=====
-  /** 📁 书库文件夹（书架墙域；空 = 运行时回落旧 libraryFolderPath 存量值，再回落「书库」） */
+  // ===== 📁 书库文件夹（旧书架墙遗留键；日记本「读过的书」书目仍读它）=====
+  /** 📁 书库文件夹（空 = 运行时回落旧 libraryFolderPath 存量值，再回落「书库」） */
   bookshelfFolderPath: string;
-  /**
-   * 书架墙：移动端默认全屏（默认开——与书库同控）。
-   * 读书报告内嵌化后语义仍成立：书架墙面板与读书笔记弹窗（notes-ui）共用此键；
-   * 报告随面板同控（独立报告弹窗已退役，不再单独消费）。
-   */
-  /** 📚 书架墙：默认筛选（all=全部/reading=在读/unread=未读/done=已读；打开面板时侧栏选中态，
-   *  非法值回落 all。issue 194） */
-  bookshelfDefaultSide: string;
-  /** 📚 书架墙：默认排序（recent=最近读完/time=时长最长/title=书名，issue 218 三档；
-   *  存量值零感知迁移 date/author→recent、progress→time（state.applyDefaultView）；非法值回落 recent） */
-  bookshelfSortMode: string;
-  /** 📚 书架墙：面板皮肤（issue 216/236；nordic=雪松白默认，五选一，设置面板 choiceCards） */
-  bookshelfSkin: string;
-  bookshelfLayout: string;
 
   // ===== 🎬 影院（cinema 域；ADR-0087 起接管旧影视域）=====
   /** 📁 影视文件夹（影院域数据源；缺省回落「我的/影视」。目录唯一真理跨域化（ADR-0115）：
@@ -341,8 +327,6 @@ export default interface BzSettings {
   favoritesSkinTheme: string;
   /** 🎨 影院主题占位（布局=cinemaStyle 真键，非法值域内回落午夜场） */
   cinemaSkinTheme: string;
-  reviewSkin: string;
-  reviewSkinTheme: string;
   secondbrainSkin: string;
   secondbrainSkinTheme: string;
   knowledgeSkin: string;
@@ -351,67 +335,7 @@ export default interface BzSettings {
   pomodoroSkinTheme: string;
   encryptSkin: string;
   encryptSkinTheme: string;
-  /** 🎨 内容首页外观占位（issue 246 同范式）：布局=活动河单卡，主题=米白单卡 */
-  homeLayout: string;
-  homeSkin: string;
-  /** 🎨 关闭首页动效（2026-12-10 小红书反馈：浮动效果看着晕）：默认关=保留动效，
-   *  打开后入场、视差、卡片倾斜与河道流动一起停，下次打开首页生效 */
-  homeDisableMotion: boolean;
-  // ===== 首页时间线（issue 287，2026-09-11 用户点名六项；issue 288 拆组 + 去「已跳过」）=====
-  /** 时间线字号档：compact 紧凑 / normal 标准 / loose 宽松（域 UI 在 .bz-home-panel 上挂 data-tl-size） */
-  homeTimelineSize: string;
-  /** 时间线时间范围（天数口径）：today 当天 / 3d 最近 3 天 / week 本周 7 天（= 周历窗口，默认） */
-  homeTimelineRange: string;
-  /** 时间线内容过滤：勾选显示哪些类（产出 / 状态推进 / 记录与评价）。
-   *  `homeTimelineSkipped` 已于 2026-10-29 随换源下线——聚合讯跳过不再进时间线，开关空转。 */
-  homeTimelineProduce: boolean;
-  homeTimelineProgress: boolean;
-  homeTimelineNotes: boolean;
-  /** 打开首页默认落到哪天：today 今天 / lastActive 最后有动静的那天 */
-  homeDefaultDay: string;
-  /** 时间线显示时刻列（11:03 那列；关掉整列隐藏，行首缩进随之内收） */
-  homeTimelineTime: boolean;
-  /** 明天预告卡开关（第三栏整块） */
-  homeNextCards: boolean;
-  /** 从首页进入功能、关闭后回到首页（2026-11-10 用户拍板，默认关）——
-   *  只认「从首页点进去」的入口；直接打开功能（命令/快捷键/ribbon）关闭时不回首页 */
-  homeReturnAfterClose: boolean;
   // 旧 cinemaPageSize（每批加载数量）已删除：全仓无消费点（列表一次全量渲染），死配置随审计清理
-
-
-  // ===== 🧠 做题家（4 项，含 shuffleQuestions；设置并入复习计划 tab）=====
-  /** 允许多选题 */
-  enableMultipleChoice: boolean;
-  /** 每篇笔记出题数量（f8：留空/0=自动） */
-  questionsPerNote: string;
-  /** 打乱题目顺序 */
-  shuffleQuestions: boolean;
-  /** 题目难度：random/easy/medium/hard */
-  difficulty: string;
-
-  // ===== 🔁 复习计划 + 做题家（合并 tab；quiz/review 共用数据路径）=====
-  /** 🔔 到期提醒（ticket 100：原「启用逾期通知」键名不动，真正生效——有逾期即弹） */
-  enableAutoNotify: boolean;
-  /** 🆕 新笔记自动加入提醒（ticket 100：自动收编时弹提示，多条合并一条；关=静默收编） */
-  reviewAutoAddNotice: boolean;
-  /** 🎯 用做题测难度（原「做题决定难度」，键名不动） */
-  forceQuizForReview: boolean;
-  /** 🆕 每日复习上限（0=不限；一轮开始复习最多处理 N 篇逾期） */
-  reviewDailyLimit: number;
-  /** 🆕 复习间隔缩放（FSRS 相位出题天数 × 系数，0.1-5，默认 1；阶梯阶段不受影响）——ADR-0046 */
-  reviewIntervalScale: number;
-  /** 🆕 文件树标记（ticket 100：为复习笔记着色并标到期时间；关=清爽文件树） */
-  reviewTreeBadge: boolean;
-  /** 🆕 FSRS 参数自动拟合开关（ADR-0077：按个人复习历史拟合权重，默认开） */
-  reviewEnableFit: boolean;
-  /** 🆕 每 N 次复习自动重拟合（ADR-0077：全自动定期重算，默认 10） */
-  reviewFitEveryN: number;
-  /** 🆕 R 目标阈值（ADR-0077：低于该值视为可复习/提前；默认 0.9） */
-  reviewRThreshold: number;
-  /** 🗂️ 监听文件夹（多个目录；目录内未加入且未排除的 .md 自动进入复习计划，递归） */
-  reviewWatchedFolders: string[];
-  /** 🚫 排除名单（不参与监听自动加入的笔记路径数组；手动移除/确认移除/批量取消/不更新落此名单） */
-  reviewExcludedNotes: string[];
 
   // ===== 🧠 第二大脑（secondbrain 域；原闪念 17 键 ticket 103 全量更名，onload 迁移旧值）=====
   /** Ollama URL（本地） */
@@ -662,24 +586,18 @@ export default interface BzSettings {
   peoplePanelHeight: number;
   favoritesPanelWidth: number;
   favoritesPanelHeight: number;
-  reviewPanelWidth: number;
-  reviewPanelHeight: number;
   secondbrainPanelWidth: number;
   secondbrainPanelHeight: number;
   encryptPanelWidth: number;
   encryptPanelHeight: number;
   passwordVaultPanelWidth: number;
   passwordVaultPanelHeight: number;
-  bookshelfPanelWidth: number;
-  bookshelfPanelHeight: number;
   cinemaPanelWidth: number;
   cinemaPanelHeight: number;
   gameshelfPanelWidth: number;
   gameshelfPanelHeight: number;
   knowledgePanelWidth: number;
   knowledgePanelHeight: number;
-  homePanelWidth: number;
-  homePanelHeight: number;
   settingsPanelWidth: number;
   settingsPanelHeight: number;
 
@@ -1196,12 +1114,8 @@ export const DEFAULT_SETTINGS: BzSettings = {
 
 
 
-  // 书架墙（bookshelf；空 = 未配置，运行时回落旧 libraryFolderPath 存量值——零感知迁移）
+  // 书库文件夹（日记本「读过的书」书目沿用；空 = 未配置，运行时回落旧 libraryFolderPath 存量值）
   bookshelfFolderPath: '',
-  bookshelfDefaultSide: 'all',
-  bookshelfSortMode: 'date',
-  bookshelfSkin: 'nordic',
-  bookshelfLayout: 'default',
 
   // 影院（cinema；ADR-0087 起接管影视；缺省回落默认目录，旧 movieFolderPath 键已退役）
   cinemaFolderPath: '',
@@ -1225,25 +1139,6 @@ export const DEFAULT_SETTINGS: BzSettings = {
   gameshelfAutoSync: true,
   gameshelfLayout: 'default',
   gameshelfSkinTheme: 'ink',
-
-  // 做题家（设置并入复习计划 tab）
-  enableMultipleChoice: true,
-  questionsPerNote: '0',
-  shuffleQuestions: true,
-  difficulty: 'random',
-
-
-  enableAutoNotify: true,
-  reviewAutoAddNotice: true,
-  forceQuizForReview: true,
-  reviewDailyLimit: 0,
-  reviewIntervalScale: 1,
-  reviewTreeBadge: true,
-  reviewEnableFit: true,
-  reviewFitEveryN: 10,
-  reviewRThreshold: 0.9,
-  reviewWatchedFolders: [],
-  reviewExcludedNotes: [],
 
   // 第二大脑（ticket 103：原闪念键更名，值语义与存储类型不变；META_PATH/VEC_PATH 废弃清除）
   secondBrainOllamaUrl: 'http://localhost:11434',
@@ -1315,8 +1210,6 @@ export const DEFAULT_SETTINGS: BzSettings = {
   favoritesSkin: 'default',
   favoritesSkinTheme: 'linen',
   cinemaSkinTheme: 'nightfall',
-  reviewSkin: 'default',
-  reviewSkinTheme: 'sage',
   secondbrainSkin: 'default',
   secondbrainSkinTheme: 'graphite',
   knowledgeSkin: 'default',
@@ -1325,21 +1218,6 @@ export const DEFAULT_SETTINGS: BzSettings = {
   pomodoroSkinTheme: 'tomato',
   encryptSkin: 'default',
   encryptSkinTheme: 'steel',
-  homeLayout: 'default',
-  homeSkin: 'cream',
-  // 关闭首页动效默认关 = 老用户升级后观感不变，觉得晕的人自己打开
-  homeDisableMotion: false,
-  // 首页时间线（issue 287/288）：默认 = 标准字号 / **本周**（能往回翻整周，用户 2026-09-11 拍板）/
-  // 三类中前三类开 / 默认今天 / 显示时刻 / 预告卡开
-  homeTimelineSize: 'normal',
-  homeTimelineRange: 'week',
-  homeTimelineProduce: true,
-  homeTimelineProgress: true,
-  homeTimelineNotes: true,
-  homeDefaultDay: 'today',
-  homeTimelineTime: true,
-  homeNextCards: true,
-  homeReturnAfterClose: false,
   favoritesOpenFilter: '',
   favoritesLastFilter: '',
   favoritesDefaultSort: 'new',
@@ -1394,24 +1272,18 @@ export const DEFAULT_SETTINGS: BzSettings = {
   peoplePanelHeight: 0,
   favoritesPanelWidth: 0,
   favoritesPanelHeight: 0,
-  reviewPanelWidth: 0,
-  reviewPanelHeight: 0,
   secondbrainPanelWidth: 0,
   secondbrainPanelHeight: 0,
   encryptPanelWidth: 0,
   encryptPanelHeight: 0,
   passwordVaultPanelWidth: 0,
   passwordVaultPanelHeight: 0,
-  bookshelfPanelWidth: 0,
-  bookshelfPanelHeight: 0,
   cinemaPanelWidth: 0,
   cinemaPanelHeight: 0,
   gameshelfPanelWidth: 0,
   gameshelfPanelHeight: 0,
   knowledgePanelWidth: 0,
   knowledgePanelHeight: 0,
-  homePanelWidth: 0,
-  homePanelHeight: 0,
   settingsPanelWidth: 0,
   settingsPanelHeight: 0,
   // 小橘陪伴猫（smartcat 域；移动端默认全屏键聊天/设置/数据面板共用，2026-08-23 合并一套）
