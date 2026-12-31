@@ -113,7 +113,7 @@ export function normalizeTags(raw: unknown): FavTag[] {
  *
  * @deprecated 单源收编（深审 ARCH-2，bz-fix-core-pledges）：目录解析本体已上沉
  * core/storage normalizeStorageDir（含 .json 尾段剥除防御），本口仅为存量消费方
- * （checkup files.ts / home river.ts / 域内 app·ui）保留的兼容转发，勿新增引用。
+ * （checkup files.ts / 域内 app·ui）保留的兼容转发，勿新增引用。
  */
 export function getStorageDir(value?: string): string {
   return normalizeStorageDir(value);

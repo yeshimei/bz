@@ -125,11 +125,22 @@ describe('openHomeEntry（首页入口：没装就装、禁用就启、最后打
     const { app, run } = appOf({ commands: ['bz-home:open'] });
     ri.readPluginInstall.mockResolvedValue({ installed: true, broken: false, enabled: false, version: '0.3.1' });
     ri.isPluginHealthy.mockReturnValue(true);
-    ri.isPluginEnabled.mockReturnValue(false);
+    ri.isPluginEnabled.mockReturnValueOnce(false).mockReturnValueOnce(true);
     ri.enableCompanionPlugin.mockResolvedValue(true);
     await openHomeEntry(app);
     expect(ri.enableCompanionPlugin).toHaveBeenCalledTimes(1);
     expect(run).toHaveBeenCalledWith('bz-home:open');
+  });
+
+  it('启用调用说成功、实际仍是禁用 → 不发打开命令（按启用失败处理）', async () => {
+    const { app, run } = appOf({ commands: ['bz-home:open'] });
+    ri.readPluginInstall.mockResolvedValue({ installed: true, broken: false, enabled: false, version: '0.3.1' });
+    ri.isPluginHealthy.mockReturnValue(true);
+    ri.isPluginEnabled.mockReturnValue(false);
+    ri.enableCompanionPlugin.mockResolvedValue(true);
+    await openHomeEntry(app);
+    expect(ri.enableCompanionPlugin).toHaveBeenCalledTimes(1);
+    expect(run).not.toHaveBeenCalled();
   });
 
   it('安装失败 → 只通知不抛错', async () => {

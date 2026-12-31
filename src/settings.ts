@@ -130,7 +130,7 @@ export default interface BzSettings {
   resourceMirror: string;
 
   // ===== 📂 数据存储路径（ADR-0009 共享数据路径）=====
-  /** 共享 JSON 数据目录（memo/belongings/passwords/favorites/review/quiz/闪念 meta+vec 统一存放） */
+  /** 共享 JSON 数据目录（memo/belongings/passwords/favorites/闪念 meta+vec 统一存放） */
   storagePath: string;
 
   // ===== 🔔 通知（core notice toast 横切偏好，issue 297）=====
@@ -207,7 +207,7 @@ export default interface BzSettings {
   knowledgeTutorialSeen: boolean;
   /** 🎬 第二大脑视频教程弹窗已弹过（2026-11：第一次打开第二大脑弹一次；老库缺键 = 没弹过） */
   secondbrainTutorialSeen: boolean;
-  // 跨域读：影视目录走影院域 cinemaFolderPath、书库目录走书架墙域 resolveFolderPath（ADR-0115，
+  // 跨域读：影视目录走影院域 cinemaFolderPath、书库目录走日记域 resolveBookshelfFolderPath（ADR-0115，
   // 用户拍板「影视部分走影院的」）；退役：movieDirectory/showTagCount/diaryBatchSize/diaryTagShowEmoji/
   // diaryContentRenderMode/diaryTagSortMode/diaryDefaultDateFilter/diaryDefaultSelectedTag/diaryJumpToEditAfterSave
 
@@ -373,7 +373,7 @@ export default interface BzSettings {
   linkAgentEnabled: boolean;
   /** 单篇候选数量（三个盒子内向量近邻 Top-K） */
   linkAgentTopK: number;
-  /** 每篇 related 写入上限；0 = 不限，由 AI 裁判自行决定（沿用复习域「0=不限制」惯例） */
+  /** 每篇 related 写入上限；0 = 不限，由 AI 裁判自行决定 */
   linkAgentMaxLinks: number;
   /** 处理完成后通知提醒（关闭则全程静默） */
   linkAgentNotify: boolean;
@@ -437,7 +437,6 @@ export default interface BzSettings {
   // ===== 📱 移动端主窗口默认全屏（ticket 68，跨域，ADR-0019）=====
   // 仅移动端（Platform.isMobile）显示与生效；≤768px 开=真全屏（.bz-win-mfs）/关=95% 常规卡。
   // 只决定每次打开的初始形态；默认值=行为保持（原移动端即全屏→开，原居中卡→关）。
-  // 阅读报告跟随书架墙键（2026-08 用户拍板，不设独立开关）。
   /** 日记本：移动端默认全屏（默认开——原 ≤480px 即全屏，480-768 原抽屉形态） */
   /** 备忘录（memo 新域）：移动端默认全屏（默认关——与旧备忘录一致） */
   /** 归物本：移动端默认全屏（默认开——原 JS 内联强制全屏） */
@@ -460,7 +459,6 @@ export default interface BzSettings {
    *  首次改动才写键）；坏值/空数组同样回退 seed */
   favoriteTags: Array<{ id: string; label: string; ic: string }>;
   /** 影院：移动端默认全屏（默认开——原 JS 内联强制全屏；ADR-0087 起影视报告同控此键） */
-  /** 复习计划：移动端默认全屏（默认开——原 JS 内联强制全屏） */
   /** 番茄钟：移动端默认全屏（默认关——原移动端 320px 居中卡） */
   /** 保险箱：移动端默认全屏（默认开——原 JS 内联强制全屏） */
   /** 文献盒：移动端默认全屏（默认关——95% 居中卡，ADR-0065） */
@@ -1193,8 +1191,7 @@ export const DEFAULT_SETTINGS: BzSettings = {
   encryptAutoLoadOriginal: false,
   encryptSecurityMode: false,
 
-  // 移动端主窗口默认全屏（ticket 68：默认值=行为保持——原移动端即全屏→开，原居中卡→关；
-  // 阅读报告跟随书架墙键，不设独立键）
+  // 移动端主窗口默认全屏（ticket 68：默认值=行为保持——原移动端即全屏→开，原居中卡→关）
   belongingsDefaultStatus: '',
   belongingsDefaultSort: 'recent',
   belongingsNewStatus: '使用中',

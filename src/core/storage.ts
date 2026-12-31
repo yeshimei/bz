@@ -21,7 +21,7 @@
  *     留档失败不阻塞原流程。onCorrupt 返回 false 的「不清盘」语义不变（不留档、不重建，read 返回 null）。
  *
  * 扩展（相对 jsonStore）：
- *  - defaultValue：缺失/损坏时落盘的初始值（默认 []；允许对象，如 quiz 的 {notes:{}}）。传函数则每次读取求值
+ *  - defaultValue：缺失/损坏时落盘的初始值（默认 []；允许对象，如 `{ notes: {} }`）。传函数则每次读取求值
  *  - writeIfChanged：写前读盘比对，字节级相同跳过写（Syncthing 冲突止血——smartcat/secondbrain 既有能力下沉，默认关）
  *  - onCorrupt：损坏留档重建后回调（域可保留既有 notice 文案——铁律 1 冻结文案）
  *

@@ -67,7 +67,7 @@ function sameItem(a: GameItem, b: GameItem): boolean {
  * 两条与队列的契约（深审 A1/A2，改动前先读）：
  * - **A1 未变条目复用旧对象**：names/posters 等后台队列持「入队时的条目引用」就地写回填
  *   成果（zhName/cover），本函数整表替换 M.items 时若连对象一起换新，在途队列的成果就写进
- *   无人引用的旧对象（home 首页采集、同步链 rebuild 都会触发）。frontmatter 未变的条目
+ *   无人引用的旧对象（同步链 rebuild 都会触发）。frontmatter 未变的条目
  *   保持同一引用 = 队列写的就是 M.items 现值，渐进渲染才有意义。
  * - **A2 缓存未就绪保留既有条目**：metadataCache 对新建文件的索引是异步的，同步批量建完
  *   立即重建时会追不上——cache 为 null 的文件从上一轮 M.items 按 path 保留（cinema

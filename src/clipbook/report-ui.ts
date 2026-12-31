@@ -3,9 +3,8 @@
  *
  * 数据 = clipbook.json 侧写 readLog（flow.ts 阅读会话封存入账）+ news.json 真实库
  * （2026-09-23 重做新增「报库盘点」段：建库以来口径，读失败整段省略不碍阅读分析），
- * 与书库「阅读分析报告」（bz-reading-report-open，书架墙面板内视图）并列不深链。
- * 范式仿 reading-report/index.ts：骨架占位 → progress toast → 分片渲染（逐段让出主线程，
- * 在途渲染可作废）→ 错误人话化（技术详情留 console）。
+ * 骨架占位 → progress toast → 分片渲染（逐段让出主线程，在途渲染可作废）→
+ * 错误人话化（技术详情留 console）。
  * 入口：剪藏本 rail 脚注「我读了什么」/ 移动头行「报告」/ 命令 bz-clipbook-report。
  */
 import type { App } from 'obsidian';
@@ -45,7 +44,7 @@ let reportApp: App | null = null;
 
 const YIELD_MS = 50;
 
-/** 统计 toast 判据（审查修复批 体验⑪；reading-report 侧 2026-09-20 已改 QUIET_TOAST_MIN_BOOKS=500 静默档，两侧阈值口径独立不再互指）：
+/** 统计 toast 判据（审查修复批 体验⑪）：
  *  readLog 不足该条数时聚合毫秒级完成，progress/完成双 toast 徒增噪音——弹层内骨架已给反馈。 */
 const QUIET_TOAST_MIN_ENTRIES = 500;
 
@@ -79,8 +78,7 @@ async function collectAvailableKeys(): Promise<Set<string>> {
 
 /** 打开报告弹层（幂等：已开则重读数据重渲）。app 参数与各域 open 入口同形。
  *  审查修复批 P2③：重入先 releaseProgress——上次渲染在途时旧「正在统计…」常驻 toast
- *  因 activeProgress 易主而 finishAbort 不回收，此处先收掉（对照 reading-report
- *  renderReadingReport 开头的 cancelReadingReport）。
+ *  因 activeProgress 易主而 finishAbort 不回收，此处先收掉。
  *  审查修复批 P3⑤：flush 暴露 promise，await 落盘后再读侧写——刚读的段本次打开即可见。 */
 export async function openClipbookReport(_app?: App): Promise<void> {
   reportApp = _app || null;

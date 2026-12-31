@@ -15,7 +15,7 @@
  * - z-index 动态发号（ADR-0067）：每次打开新建 DOM，创建即显示，谁后开谁在上。
  * - 宿主皮肤通道（2026-09-12，ADR-0127）：skinClassName 同时挂 mask 与 popup（body 下两个
  *   兄弟节点）。浮层在面板根之外，够不着面板作用域的 --sp-* token —— 皮肤类须**自带一份
- *   token 声明**再消费（先例 `.bz-item-menu.bz-home-menu`），见 settings-panel/styles.css
+ *   token 声明**再消费，见 settings-panel/styles.css
  *   `.bz-sp-skin` 段。设置面板内的路径行传 'bz-sp-skin' 即得面板观感，其余入口不传 = 现状。
  */
 import { Setting } from 'obsidian';

@@ -97,7 +97,7 @@ export interface DateFilter {
 /**
  * 系统分类「加密」的标签名——**纯层可用的单一来源**。
  * `render.ts` 的条目头要滤掉它（加密签只是分类册入口，不当内容展示），而纯层不能 import
- * `config.ts`（那里连着 settings-provider / cinema / bookshelf 等服务）。config.ts 的
+ * `config.ts`（那里连着 settings-provider / cinema 等服务）。config.ts 的
  * `ENCRYPT_TAG` 从这里转出，两侧永远同一个字面量。
  */
 export const SYSTEM_ENCRYPT_TAG = '加密';

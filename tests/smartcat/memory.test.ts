@@ -796,7 +796,6 @@ describe('RAG 增强（2026-08：来源标签/相对时间/情绪时段 query）
     expect(sourceLabel('chat')).toBe('聊天');
     expect(sourceLabel('diary')).toBe('日记');
     expect(sourceLabel('domain:memo')).toBe('备忘录');
-    expect(sourceLabel('domain:quiz')).toBe('做题');
     expect(sourceLabel('unknown_things')).toBe('unknown_things');
     expect(sourceLabel(undefined)).toBe('');
   });

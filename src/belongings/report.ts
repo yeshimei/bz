@@ -1,5 +1,5 @@
 /**
- * 归物本年度资产报告 · 视图行为层（issue 356，范式照抄 src/reading-report）
+ * 归物本年度资产报告 · 视图行为层（issue 356）
  *
  * 独立遮罩页（对照归物本详情/表单：body 级 mask + topifyZ 发号），面板工具行
  * 「年度报告」按钮与命令 bz-belongings-report 共用同一入口（ui.ts openBelongingsReportView）。
@@ -61,7 +61,7 @@ const ERROR_HTML = `<div class="bz-belr-error">
   <div>读取归物本数据时出错，请关闭后重试</div>
 </div>`;
 
-/** requestIdleCallback 超时兜底（防止长空闲期饿死分片渲染；与 reading-report 同参） */
+/** requestIdleCallback 超时兜底（防止长空闲期饿死分片渲染） */
 const IDLE_CALLBACK_TIMEOUT_MS = 50;
 
 function yieldToMainThread(): Promise<void> {

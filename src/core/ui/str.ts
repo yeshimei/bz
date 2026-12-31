@@ -37,7 +37,7 @@ export function localNow(): string {
  *  s 为 localNow 写入格式（' ' 换 'T' 兼容 ISO）；now 可注入（测试重放）。
  *  消费：favorites/shared、password-vault/render 直转（render 纯层白名单内），
  *  core/utils formatRelativeTime 转基础档（昨天/前天/周几等 moment 增强档留 utils）。
- *  smartcat（absence.ts 自持档位）待后续收编；review/render「N 分钟后」未来向语义不同不收。 */
+ *  smartcat（absence.ts 自持档位）待后续收编。 */
 export function relTime(s: string | undefined, now: number = Date.now()): string {
   if (!s) return '';
   const d = new Date(s.replace(' ', 'T'));
@@ -75,7 +75,7 @@ export function stripMdExt(name: string): string {
 }
 
 /** localDayKey(ts)：本地时区日期键 YYYY-MM-DD（A9/C3 审查收编：正典实现落零依赖区——
- *  review/stats 等纯数据层为保 node 直测不能引 core/utils（拖 moment/getApp/notice 的 obsidian 面），
+ *  纯数据层为保 node 直测不能引 core/utils（拖 moment/getApp/notice 的 obsidian 面），
  *  复写由此而生；正典落此 + core/utils 转发保既有 import 路径（stripMdExt 同款范式），
  *  后续各域私货 dateKey 逐批收编）。实现照抄 core/utils localDayKey 正典。 */
 export function localDayKey(ts: number | Date = Date.now()): string {

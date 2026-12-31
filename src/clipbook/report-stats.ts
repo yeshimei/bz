@@ -60,7 +60,7 @@ export interface ClipReportData {
   streakDays: number;
 }
 
-/** 来源分布 / 最长阅读榜取前 N（对齐 reading-report 作者 Top 5 口径） */
+/** 来源分布 / 最长阅读榜取前 N */
 export const REPORT_TOP_N = 5;
 
 function hourOf(ts: number): number {

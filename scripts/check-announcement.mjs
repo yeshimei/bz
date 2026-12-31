@@ -15,30 +15,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  ANN_PLUGIN_IDS as PLUGIN_IDS,
+  ANN_TIERS as TIERS,
+  ANN_LANGS as LANGS,
+  ANN_ACTIONS as ACTIONS,
+  ANN_MAX_BLOCKS as MAX_BLOCKS,
+  ANN_ID_RE as ID_RE,
+  QQ_GROUP_HREF_RE as QQ_GROUP_RE,
+  isRealAnnouncementDay as isRealDate,
+} from '../src/core/announcement-rules.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_FILE = path.resolve(HERE, '../docs/bzr-data.json');
 
-const PLUGIN_IDS = ['bz', 'bz-reader', 'bz-review', 'bz-bill', 'bz-home', 'bz-sync'];
-const TIERS = ['basic', 'pro', 'sponsor'];
-const LANGS = ['zh', 'non-zh'];
-const ACTIONS = ['settings', 'changelog'];
 const BLOCK_TYPES = ['text', 'image', 'link', 'video', 'action'];
-const ID_RE = /^[a-z0-9._-]{1,60}$/;
-const QQ_GROUP_RE = /^qq-group:\d{5,12}$/;
-const MAX_BLOCKS = 8;
 
 function isPlainObj(v) {
   return !!v && typeof v === 'object' && !Array.isArray(v);
-}
-
-function isRealDate(s) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-  if (!m) return false;
-  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
-  if (y < 2000 || y > 2100) return false;
-  const dt = new Date(Date.UTC(y, mo - 1, d));
-  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
 }
 
 function isHttps(raw) {

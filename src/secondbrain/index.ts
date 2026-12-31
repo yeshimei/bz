@@ -267,7 +267,7 @@ export function requestRebuildAndOpen(app: App): void {
  * 命令 bz-secondbrain-rebuild-index（首页入口菜单「重建索引」）：
  * **先弹确认框**（confirmFullRebuild 单源，同面板「全量重建」/设置页「重新索引」那份 ——
  * 2026-09-11 用户要求：清空重嵌是破坏性动作，右键直达也必须过确认），
- * 确认后打开主面板进重建进度视图。返回 Promise（首页 keepHome 据此在确认/取消后刷新）。
+ * 确认后打开主面板进重建进度视图。返回 Promise（调用方据此在确认/取消后刷新）。
  */
 export async function rebuildSecondBrainIndex(app: App): Promise<void> {
   if (!(await confirmFullRebuild())) return;

@@ -335,8 +335,6 @@ interface CardEntry {
   path: string;
   title: string;
   domain: string;
-  /** 是否在 bz 复习计划里（2026-12-11 复习域退役，界面不再展示；字段保留待恢复） */
-  review: boolean;
   created: number;
   /** 来源两键（2026-10-26 右键菜单「添加 / 删除来源」要按现状决定出哪一项） */
   source: string;
@@ -836,7 +834,7 @@ export class UIManager {
 
   /**
    * 三部列表行的操作入口：桌面右键 → 跟手菜单，移动端长按 → 底部抽屉。
-   * 浮层走 core/item-actions 的现成实现（与 memo / clipbook / home 同款），但**不用 attachItemActions**：
+   * 浮层走 core/item-actions 的现成实现（与 memo / clipbook 同款），但**不用 attachItemActions**：
    * 那个是逐卡片挂监听，部壹动辄上千行、部贰还是滚动增量追加的，逐行挂着实浪费。这里在滚动容器上
    * 挂一次委托（事件冒泡上来再 closest 找行），与既有 data-kb-act 点击委托同一思路。
    */
@@ -1833,7 +1831,6 @@ export class UIManager {
           file: f, path: f.path,
           title: fm && fm.title ? String(fm.title) : f.basename,
           domain: fm && fm.domain ? String(fm.domain) : '未分类',
-          review: fm && fm.reviewStart != null,
           created,
           source: fm && fm.source ? String(fm.source) : '',
           sourceTitle: fm && fm.sourceTitle ? String(fm.sourceTitle) : '',

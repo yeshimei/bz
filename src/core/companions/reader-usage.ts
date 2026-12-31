@@ -5,9 +5,9 @@
  *
  * 数据来源三处（都只读，不写）：
  *   1. core/reader-install 的 readReaderInstall：装没装、启没启用、版本、是否坏；
- *   2. bookshelf/reader-source 的 readReaderPluginConfig：配置里的激活码 → 档位
- *      （见 bookshelf/reader-tier，只判「基础 / 高级 / 赞助人」，不验签、不留原文）；
- *   3. bookshelf/reader-source 的 readReaderAggregates：每本书的累计阅读时长与最近阅读时刻。
+ *   2. core/companions/reader-source 的 readReaderPluginConfig：配置里的激活码 → 档位
+ *      （见 core/companions/reader-tier，只判「基础 / 高级 / 赞助人」，不验签、不留原文）；
+ *   3. core/companions/reader-source 的 readReaderAggregates：每本书的累计阅读时长与最近阅读时刻。
  */
 import type { App } from 'obsidian';
 import { readReaderInstall } from '../reader-install';

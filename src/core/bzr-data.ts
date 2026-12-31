@@ -15,6 +15,16 @@
  * 不合法的地址不渲染成可点链接（渲染层只用 safeFeedbackUrl 的结果）。
  * ============================================================ */
 import { requestUrl } from 'obsidian';
+import {
+  ANN_PLUGIN_IDS,
+  ANN_TIERS,
+  ANN_LANGS,
+  ANN_ACTIONS,
+  ANN_MAX_BLOCKS,
+  ANN_ID_RE,
+  QQ_GROUP_HREF_RE,
+  isRealAnnouncementDay as isRealDay,
+} from './announcement-rules.mjs';
 /* bz 主仓没有 data/reward 模块：内置兜底直接用与 bzr-data.json 同一家店铺地址，
    真实链接以远端数据为准，这里只是离线占位。 */
 const SPONSOR_URL = 'https://wzyp.cn/shop/IFCEI5I3';
@@ -504,25 +514,12 @@ export function parseQqGroup(raw: unknown): string {
 /* ── 公告（2026-12-31 统一规格：docs/announcement-spec.md 第 1/8 节） ──
  * 六插件共用一套解析与过滤口径；对照用例在 docs/announcement-cases.json。 */
 
-const ANN_PLUGIN_IDS = ['bz', 'bz-reader', 'bz-review', 'bz-bill', 'bz-home', 'bz-sync'] as const;
-const ANN_TIERS: readonly BzrAnnouncementTier[] = ['basic', 'pro', 'sponsor'];
-const ANN_LANGS: readonly BzrAnnouncementLang[] = ['zh', 'non-zh'];
-const ANN_ACTIONS: readonly BzrAnnouncementAction[] = ['settings', 'changelog'];
-const ANN_MAX_BLOCKS = 8;
+/* 白名单常量与日期合法性来自 announcement-rules.mjs（与发布前校验脚本共用一份） */
+const ANN_TIERS_TYPED: readonly BzrAnnouncementTier[] = ANN_TIERS as readonly BzrAnnouncementTier[];
+const ANN_LANGS_TYPED: readonly BzrAnnouncementLang[] = ANN_LANGS as readonly BzrAnnouncementLang[];
+const ANN_ACTIONS_TYPED: readonly BzrAnnouncementAction[] = ANN_ACTIONS as readonly BzrAnnouncementAction[];
 const ANN_MAX_TEXT = 2000;
-const ANN_ID_RE = /^[a-z0-9._-]{1,60}$/;
-const QQ_GROUP_HREF_RE = /^qq-group:\d{5,12}$/;
 const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000;
-
-/** 真实存在的日历日（2027-02-30 / 2027-13-01 不算） */
-function isRealDay(s: string): boolean {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-  if (!m) return false;
-  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
-  if (y < 2000 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
-  const dt = new Date(Date.UTC(y, mo - 1, d));
-  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
-}
 
 /** 公告文案：块文案（requireZh）必须写中文；标题 / 摘要至少写一种语言 */
 function annL10n(raw: unknown, requireZh: boolean): BzrL10n | null {
@@ -572,7 +569,7 @@ function announcementBlock(raw: unknown): BzrAnnouncementBlock | null {
     return href ? { type: 'video', href } : null;
   }
   if (o.type === 'action') {
-    if (typeof o.action !== 'string' || !(ANN_ACTIONS as readonly string[]).includes(o.action)) return null;
+    if (typeof o.action !== 'string' || !(ANN_ACTIONS_TYPED as readonly string[]).includes(o.action)) return null;
     const text = annL10n(o.text, true);
     return text ? { type: 'action', action: o.action as BzrAnnouncementAction, text } : null;
   }
@@ -590,9 +587,9 @@ export function parseBzrAnnouncement(raw: unknown): BzrAnnouncement | null {
   if (typeof o.until === 'string' && isRealDay(o.until)) out.until = o.until;
   const plugins = annEnumList(o.plugins, ANN_PLUGIN_IDS);
   if (plugins) out.plugins = plugins;
-  const tiers = annEnumList(o.tiers, ANN_TIERS);
+  const tiers = annEnumList(o.tiers, ANN_TIERS_TYPED);
   if (tiers) out.tiers = tiers;
-  const langs = annEnumList(o.langs, ANN_LANGS);
+  const langs = annEnumList(o.langs, ANN_LANGS_TYPED);
   if (langs) out.langs = langs;
   const title = annL10n(o.title, false);
   if (title) out.title = title;
@@ -828,13 +825,6 @@ export function currentQqGroupNumber(): string {
   return currentBzrData().links.qqGroup || QQ_GROUP_FALLBACK;
 }
 
-/** 当前没截止的公告；没有或已过期 → null */
-export function currentAnnouncement(now: Date = new Date()): BzrAnnouncement | null {
-  const a = currentBzrData().announcement;
-  if (!a || announcementExpired(a, now)) return null;
-  if (a.plugins?.length && !a.plugins.includes('bz')) return null;
-  return a;
-}
 export function bzrDataStatus(): BzrStatus {
   ensureLoaded();
   return status;

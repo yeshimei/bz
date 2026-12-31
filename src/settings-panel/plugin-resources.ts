@@ -9,8 +9,7 @@
  * 2026-11-22 用户要求把 bz review 也纳进来：一组里的插件（reader → review），
  * 装 / 更 / 探针全部同构。顺序有意义——review 的卡片来源是 reader 的划线。
  * 2026-12-01 再加 bz bill（记账本）：第三个位置、同一套安装链路；它与前两个没有依赖，
- * 排在最后。首页「读书」「复习」「记账本」三条外部入口的状态/直装（home/external-entry）
- * 也复用这一份 spec 与同一条 ensurePluginFromLatest 安装通道。
+ * 排在最后。各外部入口的状态/直装也复用这一份 spec 与同一条 ensurePluginFromLatest 安装通道。
  *
  * 数据只有两个来源：
  *  - 本机：core/reader-install.readPluginInstall（磁盘 manifest + Obsidian 清单，以磁盘为准）；

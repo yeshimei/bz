@@ -142,8 +142,7 @@
 /* 午夜场 · 移动端：真机全屏。
    探索稿那套 396×780 + 10px 黑边框 + 26px 圆角是「评审稿里的手机模型框」，落域时被
    照搬进插件 → 真机上等于在手机屏幕里再画一台手机（上下留 66px、左右留 7px）。
-   全插件移动端（belongings/bookshelf/diary/favorites/home/memo/recap/secondbrain）
-   都走 100vw×100vh，影院曾是唯一异类。高度取 --bz-vvh（issue 266 的可视视口变量）：
+   全插件移动端统一走 100vw×100vh，影院曾是唯一异类。高度取 --bz-vvh（issue 266 的可视视口变量）：
    随软键盘收缩，搜索时结果区不会被键盘盖住。桌面基类带的 1px 边框 / 14px 圆角在本层清掉。 */
 .bz-cinema--midnight.mob{width:100vw;height:var(--bz-vvh,100vh);background:var(--panel);border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;position:relative}
 .bz-cinema--midnight .m-head{flex:none;display:flex;align-items:center;gap:var(--bz-space-sm);padding:var(--bz-space-lg) var(--bz-space-lg) var(--bz-space-md)}

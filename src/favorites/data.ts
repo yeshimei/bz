@@ -197,7 +197,7 @@ export class DataManager {
 
   /**
    * 撤销删除（ticket 141 通病 1）：删除前取到的完整条目原样插回（含 archived/llmConfig 等全部字段），
-   * 不走 add() 重排——同 id 已存在（并发写回）则幂等跳过。参照 review/data.ts restoreItem 先例。
+   * 不走 add() 重排——同 id 已存在（并发写回）则幂等跳过。
    */
   restoreItem(item: FavoritesItem): Promise<void> {
     return this.mutateAll((data) => {

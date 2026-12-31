@@ -3,7 +3,7 @@
  * 本域 = 原回忆墙升格正名（ADR-0115，issue 256）：唯一日记 UI + 写链路宿主。
  *
  * - 目录常量：DIARY_DIRECTORY（日记）/LETTER_DIRECTORY（信）为可变常量（设置应用时更新）；
- *   目录唯一真理跨域化：影视读影院域 resolveCinemaFolderPath、书库读书架墙域 resolveFolderPath
+ *   目录唯一真理跨域化：影视读影院域 resolveCinemaFolderPath、日记书目读本域 resolveBookshelfFolderPath
  *   （movieDirectory()/bookDirectory() 实时解析，D6 修复——改影院/书架目录无需重启）。
  * - 存储格式 DIARY_ENTRY_FORMAT：entry = 一篇一个文件；day = 一天一个文件（Obsidian 日记原生）。
  * - 日记分类（2026-11 起）：**全部平级**（不再有主标签/二级标签），用户配置落 settings.diaryTypes。

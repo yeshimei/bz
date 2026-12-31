@@ -200,21 +200,7 @@ describe('buildBehaviorWording：knowledge（知识盒，ADR-0066/0072/0112）',
   });
 });
 
-describe('buildBehaviorWording：review / quiz / attach（issue 261 接线）', () => {
-  it('review 动作集（started/added/removed/rated）', () => {
-    expect(buildBehaviorWording(makeItem('review', 'started', { entityType: 'review', action: 'started' }))).toBe('你开始了复习');
-    expect(buildBehaviorWording(makeItem('review', 'added', { entityType: 'review', action: 'added', name: '三体' }))).toBe('你把《三体》加入了复习计划');
-    expect(buildBehaviorWording(makeItem('review', 'removed', { entityType: 'review', action: 'removed', name: '三体' }))).toBe('你把《三体》移出了复习计划');
-    expect(buildBehaviorWording(makeItem('review', 'rated', { entityType: 'review', action: 'rated', name: '三体', extras: { rating: 'good' } }))).toBe('你复习了《三体》，自评「一般」');
-    expect(buildBehaviorWording(makeItem('review', 'rated', { entityType: 'review', action: 'rated', name: '三体' }))).toBe('你复习了《三体》');
-  });
-
-  it('quiz 动作集（added/answered）', () => {
-    expect(buildBehaviorWording(makeItem('quiz', 'added', { entityType: 'quiz', action: 'added', name: '勾股定理' }))).toBe('你把「勾股定理」加入了题库');
-    expect(buildBehaviorWording(makeItem('quiz', 'answered', { entityType: 'quiz', action: 'answered', name: '勾股定理', extras: { correct: true } }))).toBe('你回答了题目「勾股定理」，答对了');
-    expect(buildBehaviorWording(makeItem('quiz', 'answered', { entityType: 'quiz', action: 'answered', name: '勾股定理', extras: { correct: false } }))).toBe('你回答了题目「勾股定理」，答错了');
-  });
-
+describe('buildBehaviorWording：attach（issue 261 接线）', () => {
   it('attach:moved 带成功数 / 不带', () => {
     expect(buildBehaviorWording(makeItem('attach', 'moved', { entityType: 'attach', action: 'moved', count: 3 }))).toBe('你搬移了当前笔记引用的 3 个附件');
     expect(buildBehaviorWording(makeItem('attach', 'moved', { entityType: 'attach', action: 'moved' }))).toBe('你搬移了当前笔记引用的附件');

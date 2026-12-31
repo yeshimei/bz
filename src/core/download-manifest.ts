@@ -34,7 +34,7 @@ export interface SkinPackEntry {
   domain: string;
   /** 中文名（选择卡文案） */
   name: string;
-  /** 相对插件安装目录的路径，如 `skins/bookshelf/noir.css` */
+  /** 相对插件安装目录的路径，如 `skins/pomodoro/ink.css` */
   file: string;
   /** 选择卡预览区附加类（预览规则随包下发，见 ADR-0199 决策 6） */
   previewClass?: string;

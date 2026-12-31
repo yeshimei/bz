@@ -206,7 +206,7 @@
  * 弹窗唯一实现 = core/path-picker.ts::openPathPicker（ADR-0061）——⚙️ 原生设置页 / 各域设置
  * 弹窗 / 附件搬移命令 / 本面板的 path 行共用同一套 DOM 与行为；面板内打开时 renderer 传
  * skinClassName='bz-sp-skin'。挂 body 的 mask 与 popup 在面板根之外，够不着面板作用域 token →
- * .bz-sp-skin 已列入上方两份 tokens 挂载组（自带一份 --sp-* 再消费，先例 .bz-item-menu.bz-home-menu）；
+ * .bz-sp-skin 已列入上方两份 tokens 挂载组（自带一份 --sp-* 再消费）；
  * 本段只把 core 壳映射成面板材质（底色/描边/圆角/阴影/控件形制），不动 core 的布局与几何。
  * 宽度仍由 core 内联（440px 卡片）——若要面板级 560px 需给 openPathPicker 加宽度选项。 */
 .bz-sp-skin.bz-overlay-mask {
@@ -380,13 +380,6 @@
     linear-gradient(90deg, #15171e 0 50%, #0d0f14 50% 100%);
   border-radius: 3px;
 }
-/* 复习计划·苔绿 */
-.bz-sp-mini.bz-sp-prev-sage {
-  background:
-    radial-gradient(circle at 50% 50%, #3d8f5d 0 4px, #fff 4px 6px, transparent 6px),
-    linear-gradient(90deg, #f4f1e8 0 50%, #1a1d18 50% 100%);
-  border-radius: 3px;
-}
 /* 第二大脑·石墨 */
 .bz-sp-mini.bz-sp-prev-graphite {
   background:
@@ -429,13 +422,6 @@
   background:
     radial-gradient(circle at 50% 50%, #b8913e 0 4px, #fff 4px 6px, transparent 6px),
     linear-gradient(90deg, #f6f1e4 0 50%, #1c1a16 50% 100%);
-  border-radius: 3px;
-}
-/* 内容首页·米白（2026-09-10 补：构图同晨昏，域色取首页 AI 紫 #7a5ce0） */
-.bz-sp-mini.bz-sp-prev-cream {
-  background:
-    radial-gradient(circle at 50% 50%, #7a5ce0 0 4px, #fff 4px 6px, transparent 6px),
-    linear-gradient(90deg, #fafaf7 0 50%, #1d1b18 50% 100%);
   border-radius: 3px;
 }
 
@@ -1549,7 +1535,7 @@
 #bz-model-picker-popup .setting-item button:hover { background: var(--sp-accent-soft); }
 }
 
-/* custom 插槽内原生 Setting 行（剪藏数据源组、复习排除名单等）对齐面板行范式：
+/* custom 插槽内原生 Setting 行（剪藏数据源组等）对齐面板行范式：
    信息左/控件右一行；插件端 Obsidian 行同样被本规则收敛同皮 */
 .bz-sp-desk .bz-sp-custom-slot .setting-item,
 .bz-sp-mobile .bz-sp-custom-slot .setting-item,

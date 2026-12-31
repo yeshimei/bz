@@ -3,7 +3,7 @@
  *
  * 各域数据文件路径在此收敛（读各域 data 层同款解析逻辑的常量/函数，不改域代码）：
  * 全部经 core/storage 的 storageDir()/storageFile() 解析（跟随 storagePath 设置），
- * bz-reader.json 走书架墙的 bz 阅读数据目录解析（其插件 data.json 的 dataDir）。
+ * bz-reader.json 走 bz 阅读插件数据目录解析（其插件 data.json 的 dataDir，见 core/companions/reader-source）。
  * 深审 ARCH-2 storagePath 双轨已收敛（bz-fix-core-pledges）：.json 尾段剥除上沉
  * core/storage normalizeStorageDir 单源，favorites/config getStoragePath 降级为
  * @deprecated 兼容转发——收藏本与其余各域同一解析口径，行为恒等（契约见
@@ -53,7 +53,7 @@ export function jsonScanTargets(app: App): JsonScanTarget[] {
     { file: storageFile('lock-stats.json'), label: '锁屏统计' },
     { file: storageFile('knowledge.json'), label: '知识盒' },
     { file: storageFile('secondbrain.json'), label: '第二大脑' },
-    // 书库的 EPUB 数据源（ADR-0283）：路径由 bz 阅读插件配置决定，靠书架墙的同步快照取
+    // EPUB 阅读数据源（ADR-0283）：路径由 bz 阅读插件配置决定，由 reader-source 读取
     // （checkJsonFiles 开跑前会先刷新一次，保证与真实位置一致）
     { file: knownReaderDataFilePath(), label: 'EPUB 阅读数据（bz 阅读）' },
   ];

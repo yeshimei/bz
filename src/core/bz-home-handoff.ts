@@ -110,27 +110,44 @@ export function openBzHome(app: App): boolean {
   }
 }
 
+type ReadyFailure = 'install-failed' | 'unhealthy' | 'enable-failed';
+
+/**
+ * 确保 bz home「已安装且已启用」的共用链路：读安装态 → 不健康则从最新版安装并重读 →
+ * 仍不健康即失败 → 禁用着则启用并重读。两个入口（静默守护 / 首页入口）都走这一条，
+ * 差异只在是否把安装阶段进度抛给调用方，以及失败后怎么提示。
+ */
+async function ensureHomeInstalledAndEnabled(
+  app: App,
+  onStage?: (text: string) => void,
+): Promise<{ ok: true } | { ok: false; reason: ReadyFailure; error?: unknown }> {
+  let state = await readPluginInstall(app, BZ_HOME_SPEC);
+  if (!isPluginHealthy(state)) {
+    try {
+      await ensurePluginFromLatest(app, BZ_HOME_SPEC, onStage ? { onStage } : undefined);
+    } catch (error) {
+      return { ok: false, reason: 'install-failed', error };
+    }
+    state = await readPluginInstall(app, BZ_HOME_SPEC);
+  }
+  if (!isPluginHealthy(state)) return { ok: false, reason: 'unhealthy' };
+  if (!isPluginEnabled(app, BZ_HOME_SPEC)) {
+    const ok = await enableCompanionPlugin(app, BZ_HOME_SPEC);
+    if (!ok) return { ok: false, reason: 'enable-failed' };
+    // 开启调用返回成功不等于真的启用了：再看一眼实际启用态，没变就按失败报
+    if (!isPluginEnabled(app, BZ_HOME_SPEC)) return { ok: false, reason: 'enable-failed' };
+  }
+  return { ok: true };
+}
+
 /**
  * 静默保证 bz home 处于「已安装且已启用」：缺失装回、禁用启回，不询问用户、不弹通知。
  * 失败（断网/写盘失败）只返回 false，交给下一次巡检静默重试。
  */
 export async function ensureBzHomeReady(app: App): Promise<boolean> {
   try {
-    let state = await readPluginInstall(app, BZ_HOME_SPEC);
-    if (!isPluginHealthy(state)) {
-      try {
-        await ensurePluginFromLatest(app, BZ_HOME_SPEC);
-      } catch {
-        return false;
-      }
-      state = await readPluginInstall(app, BZ_HOME_SPEC);
-    }
-    if (!isPluginHealthy(state)) return false;
-    if (!isPluginEnabled(app, BZ_HOME_SPEC)) {
-      const ok = await enableCompanionPlugin(app, BZ_HOME_SPEC);
-      if (!ok) return false;
-    }
-    return isPluginHealthy(state) && isPluginEnabled(app, BZ_HOME_SPEC);
+    const r = await ensureHomeInstalledAndEnabled(app);
+    return r.ok;
   } catch {
     return false;
   }
@@ -166,31 +183,19 @@ export function startBzHomeGuard(app: App, isUnloaded: () => boolean = () => fal
  * 没装好就装、禁用着就启用、最后打开 bz home 面板。
  */
 export async function openHomeEntry(app: App): Promise<void> {
-  let state = await readPluginInstall(app, BZ_HOME_SPEC);
-  if (!isPluginHealthy(state)) {
-    try {
-      await ensurePluginFromLatest(app, BZ_HOME_SPEC, {
-        onStage: (text) => {
-          const label = String(text || '').replace(/…$/, '');
-          if (label) notice(`bz home：${label}`, 'info');
-        },
-      });
-      state = await readPluginInstall(app, BZ_HOME_SPEC);
-    } catch (e) {
-      notice(`bz home 安装失败：${String((e as Error)?.message || e)}`, 'error');
-      return;
-    }
-  }
-  if (!isPluginHealthy(state)) {
-    notice('bz home 没有装好：到「设置 → 插件」里重新安装', 'warning');
-    return;
-  }
-  if (!isPluginEnabled(app, BZ_HOME_SPEC)) {
-    const ok = await enableCompanionPlugin(app, BZ_HOME_SPEC);
-    if (!ok) {
+  const r = await ensureHomeInstalledAndEnabled(app, (text) => {
+    const label = String(text || '').replace(/…$/, '');
+    if (label) notice(`bz home：${label}`, 'info');
+  });
+  if (!r.ok) {
+    if (r.reason === 'install-failed') {
+      notice(`bz home 安装失败：${String((r.error as Error)?.message || r.error)}`, 'error');
+    } else if (r.reason === 'unhealthy') {
+      notice('bz home 没有装好：到「设置 → 插件」里重新安装', 'warning');
+    } else {
       notice('bz home 已安装，但没能自动启用：到「设置 → 第三方插件」里启用', 'warning');
-      return;
     }
+    return;
   }
   if (openBzHome(app)) return;
   const ready = await waitForCommand(app, BZ_HOME_OPEN, COMMAND_WAIT_MS);

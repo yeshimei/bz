@@ -115,7 +115,7 @@ image/video 支持情况与规格一致。
 ## 7. 提交边界
 
 - 只在各插件仓库做**本地 commit**，不打 tag、不 push、不发版、不碰更新日志/README/版本号。
-- bz 主仓里 `docs/bzr-data.json` 现有未提交的 `syncChangelog` 改动**不要提交、不要回滚、不要覆盖**；提交时只挑本次相关文件。
+- bz 主仓里 `docs/bzr-data.json` 的 `syncChangelog`（bz sync 更新日志数据）随 bz v1.44.14 发版提交一并入库，之后随 bz 正常发版维护。
 - 不要改动已发布的公告内容与 `newyear-2027-sale`。
 
 ## 8. 对照用例契约（实现层共用）

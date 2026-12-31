@@ -86,7 +86,7 @@ function findCard(board: HTMLElement, id: string): HTMLElement | null {
 
 /* ================= 面板壳：支板 / 收板 ================= */
 
-/** 退场动画 id（2026-09-23 修复，对齐 home 口径）：fill:forwards 会把末帧永久钉在动画层，
+/** 退场动画 id（2026-09-23 修复，对齐统一退场撤残留口径）：fill:forwards 会把末帧永久钉在动画层，
     收口不 cancel、重开不按 id 撤残留 → 二次打开入场播完后旧退场重新接管（透明/闪烁） */
 const EXIT_ANIM_ID = 'bz-fav-exit';
 const EXIT_MASK_ANIM_ID = 'bz-fav-exit-mask';
@@ -145,7 +145,7 @@ export function motionPanelOut(overlay: HTMLElement, done: () => void): void {
 /* ================= 渲染完成：首屏编排 / 刷新静默 ================= */
 
 export function motionRendered(overlay: HTMLElement, boot: boolean): void {
-  cancelPending(); // 新渲染覆盖旧编排（对齐 cinema/home clearSoftRender 口径）
+  cancelPending(); // 新渲染覆盖旧编排（对齐 cinema clearSoftRender 口径）
   const panel = overlay.querySelector<HTMLElement>('.bz-fav-panel');
   if (!panel) return;
   const board = overlay.querySelector<HTMLElement>('[data-fav-content]');

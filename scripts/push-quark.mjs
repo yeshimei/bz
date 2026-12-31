@@ -2,7 +2,7 @@
 /**
  * 发版产物上传夸克网盘（2026-11-09 立）。
  *
- * 用途：bz / bz reader / bz review / bz bill / bz home 每次发版后，把压缩包放回夸克网盘对应目录，目录里只留最新一版。
+ * 用途：bz / bz reader / bz review / bz bill / bz home / bz sync 每次发版后，把压缩包放回夸克网盘对应目录，目录里只留最新一版。
  * 依赖：只用 Node 内置能力（fetch + crypto），不装任何 npm 包。
  * 凭据：本机扫码一次得到的 cookie 文件（缺省 ~/.bz-quark-cookie），不进仓库；
  *       失效时跑 `python scripts/quark-auth.py` 重新授权。
@@ -14,6 +14,7 @@
  *   node scripts/push-quark.mjs --product=bz          # 传仓库根 bz-<版本>.zip
  *   node scripts/push-quark.mjs --product=reader      # 现场打 bz reader 三件套再传
  *   node scripts/push-quark.mjs --product=bill        # 现场打 bz bill 三件套再传（也可 --file= 传 Release 资产打的包）
+ *   node scripts/push-quark.mjs --product=sync        # 现场打 bz sync 三件套再传
  *   node scripts/push-quark.mjs --product=bz --dry-run
  *   node scripts/push-quark.mjs --file=some.zip --pdir=<fid>
  */
@@ -78,6 +79,12 @@ const PRODUCTS = {
     pdir: '069d66671a554feab5bb6b13c0bf4f0c',
     zip: (v) => `bz-home-${v}.zip`,
     pattern: /^bz-home-\d+\.\d+\.\d+\.zip$/,
+  },
+  sync: {
+    label: 'bz sync',
+    pdir: '069d66671a554feab5bb6b13c0bf4f0c',
+    zip: (v) => `bz-sync-${v}.zip`,
+    pattern: /^bz-sync-\d+\.\d+\.\d+\.zip$/,
   },
 };
 
@@ -340,7 +347,9 @@ async function main() {
             ? 'D:/Obsidian/bz-bill'
             : product === 'home'
               ? 'D:/Obsidian/bz-home'
-              : process.cwd(),
+              : product === 'sync'
+                ? 'D:/Obsidian/bz-sync'
+                : process.cwd(),
     ),
   );
   const version = resolveVersion(repo);
@@ -355,9 +364,9 @@ async function main() {
       targets.push(p);
       continue;
     }
-    /* reader / review / home 现场打三件套；bz 的两个包由 pack-release 产出，
+    /* reader / review / home / sync 现场打三件套；bz 的两个包由 pack-release 产出，
        缺了就从 GitHub Release 取回来（网盘镜像的就是那份），别在这里瞎拼。 */
-    if ((product === 'reader' || product === 'review' || product === 'bill' || product === 'home') && !given && wanted.length === 1) {
+    if ((product === 'reader' || product === 'review' || product === 'bill' || product === 'home' || product === 'sync') && !given && wanted.length === 1) {
       const packed = packPlugin(repo, version, `bz-${product}`);
       targets.push(packed.zip);
       cleanup = packed.cleanup;

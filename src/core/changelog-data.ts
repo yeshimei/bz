@@ -63,6 +63,18 @@ export function releaseEntryCount(release: ChangelogRelease): number {
  */
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    version: '1.44.14',
+    date: '2027-01-01',
+    // 条目与 docs/note-v1.44.14.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）
+    added: [
+      { domain: '首页', text: '首页入口改由 bz home 接管，bz home 公开直接可用，不再要求激活记录。' },
+      { domain: '配套插件', text: 'bz home 标为必需插件，卸载后自动装回、禁用后自动启回。' },
+    ],
+    improved: [
+      { domain: '插件精简', text: '移除已退役的复习、书架、阅读分析报告与内置首页界面，并清理遗留设置项。' },
+    ],
+  },
+  {
     version: '1.44.13',
     date: '2026-12-30',
     // 条目与 docs/note-v1.44.13.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）

@@ -2,8 +2,7 @@
  * 图表配色常量（core 共享层；统计视图共用的同一套视觉值）
  *
  * 浅色粉彩系（chart 专属装饰色，表达数据分类，非 §6 语义状态色）。
- * 取值源自原独立观影报告既有实现（ADR-0090 报告并入影院；后书架墙阅读分析报告
- * 内嵌化复用同一套，值未改动）——消费场景：reading-report 报告（书架墙内嵌分析视图）、
+ * 取值源自影院观影报告既有实现（ADR-0090 报告并入影院）——消费场景：
  * belongings 年度报告与 clipbook 阅读排行（issue 356/358 起新增）。
  * 两主题同值：粉彩底 + 深墨字（CHART_INK）自成对比，不随明暗翻转。
  */
@@ -23,8 +22,8 @@ export const CHART_FALLBACK = '#95a5a6';
 /** 柱状图高亮柱（当月等）填充色 */
 export const CHART_HIGHLIGHT = '#FFE5CC';
 
-// ---------- 阅读报告（reading-report/report.ts）图表语义色 ----------
-// 与上方粉彩系同原则：数据分类装饰色，两主题同值（值 = 内嵌化移植原实现，未改动）。
+// ---------- 报告类视图（年度报告 / 阅读排行）图表语义色 ----------
+// 与上方粉彩系同原则：数据分类装饰色，两主题同值。
 
 /** 指标横幅/卡片渐变底（135deg）：紫蓝/粉红/蓝青/绿青/珊瑚红五档 */
 export const CHART_GRADIENT_VIOLET = 'linear-gradient(135deg, #667eea, #764ba2)';
@@ -58,7 +57,7 @@ export const CHART_SPEED_BAR_GRADIENT = 'linear-gradient(90deg, #4CAF50, #45a049
 export const CHART_FOCUS_SERIES: string[] = ['#ff6b6b', '#ff9ff3', '#feca57', '#48dbfb', '#1dd1a1'];
 
 /**
- * 热力图色阶（reading-report/stats.ts getHeatmapColor 按阅读强度档位取色）：
+ * 热力图色阶（按阅读强度档位取色）：
  * 0 档 = 无阅读（主题中性变量，暗色主题可读；运行时经 var() 求值，非静态 hex），
  * 1-4 档绿色阶（0.5-1h / 1-2h / 2-4h / 4h+）。与上方 CHART_FOCUS_SERIES 等
  * 「固定有序色板、运行时按数据档位取色」同形（C-2 收编：色阶正典归属本文件）。

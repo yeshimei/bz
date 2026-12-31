@@ -189,8 +189,7 @@ export function railFootHtml(todayRead: number): string {
 }
 
 /** rail 脚注·阅读报告入口（issue 358）：点开「我读了什么」报告弹层。
- *  与书库「阅读分析报告」（bz-reading-report-open）并列的另一份报告——本域自有的
- *  剪藏阅读流水，数据出 clipbook.json readLog，不深链书库报告。 */
+ *  本域自有的剪藏阅读流水，数据出 clipbook.json readLog。 */
 export function clipReportEntryHtml(): string {
   return `<div class="bz-clp-rep-entry" data-clp-rep-entry role="button" tabindex="0">我读了什么 ${iconSpan('chevron-right', 'bz-ic--xs')}</div>`;
 }
@@ -435,8 +434,8 @@ export function mobDetailHtml(a: ClipArticle, opts: { time: string; note: string
 }
 
 // ==================== 阅读报告弹层（issue 358「我读了什么」） ====================
-// 剪藏本自有阅读报告（数据 = clipbook.json readLog），与书库「阅读分析报告」并列不深链。
-// 分段懒生成（仿 reading-report 分片范式）：行为层逐段让出主线程填充；周期切换重算重渲。
+// 剪藏本自有阅读报告（数据 = clipbook.json readLog）。
+// 分段懒生成：行为层逐段让出主线程填充；周期切换重算重渲。
 
 /** 报告弹层骨架：桌面卡 + 移动 .bz-panel-mtop 真全屏；头行 = 标题 + 周期 seg + 关闭钮；
  *  体 = data-clp-rep-body（行为层骨架 → 分段填充）。data-clp-rep-* 即行为层委托契约。 */
@@ -542,8 +541,8 @@ function clipReportOverviewHtml(d: ClipReportData, opts?: ClipReportViewOpts): s
     </div>`;
 }
 
-/** 段 2·来源分布（站点/UP/订阅源 Top N）：水平条形行（环形图被否拍板后的统一范式，
- *  与 reading-report generateBarRows 同构；粉彩系列色按行循环） */
+/** 段 2·来源分布（站点/UP/订阅源 Top N）：水平条形行（环形图被否拍板后的统一范式；
+ *  粉彩系列色按行循环） */
 function clipReportSourcesHtml(d: ClipReportData): string {
   const rows = d.bySrc.slice(0, REPORT_TOP_N);
   if (!rows.length) {

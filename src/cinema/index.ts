@@ -205,8 +205,8 @@ export function unloadCinema(): void {
   autoRefreshRegistered = false;
   reviewSyncRegistered = false;
   posterSyncRegistered = false;
-  // 面板 ESC 层注销（对齐 bookshelf/gameshelf/home 三域样板；escManager 层不随插件卸载自动清理，
-  // 残层占住 panelEscHandles 槽位会吞掉重启用后 registerPanelEsc('bz-cinema') 的幂等注册）
+  // 面板 ESC 层注销（escManager 层不随插件卸载自动清理，残层占住 panelEscHandles 槽位
+  // 会吞掉重启用后 registerPanelEsc('bz-cinema') 的幂等注册）
   unregisterPanelEsc('bz-cinema');
   if (posterRenameTimer) {
     clearTimeout(posterRenameTimer);

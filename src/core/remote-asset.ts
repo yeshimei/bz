@@ -17,7 +17,7 @@
  * 本层 `remotesFor` 仅作转发，不在此重述域名。
  *
  * 路径口径（ADR-0203 / issue 480b）：`fileName` 是**相对 `downloads/` 的路径**
- * （可为多级，如 `skins/bookshelf/noir.css`）；本地落盘是插件安装目录 downloads/
+ * （可为多级，如 `skins/pomodoro/ink.css`）；本地落盘是插件安装目录 downloads/
  * 内的同名路径——本地 downloads/ 即远端 downloads/ 的逐字镜像。
  * 仓库旧 `manual/` 目录是改名前的冻结过渡副本（旧版插件还在读它，内容停更，
  * 若干版本后删除）。旧落位（插件目录根的文档、plugins/bz/skins/ 的皮肤）由
@@ -275,7 +275,7 @@ export function downloadsVaultPath(app: unknown, fileName: string): string {
 /**
  * 建目录（**逐级**；失败静默）。
  * 逐级的理由：皮肤包落在 `skins/<域>/<id>.css`——`skins/` 在全新安装时并不存在，
- * 而 Obsidian `adapter.mkdir` 未文档化「递归建父级」，单次 `mkdir('skins/bookshelf')`
+ * 而 Obsidian `adapter.mkdir` 未文档化「递归建父级」，单次 `mkdir('skins/memo')`
  * 在非递归实现下会直接失败 → write 失败 → 远端皮肤永久静默回落首套（功能全失效）。
  * 逐级 try/catch 幂等：目录已存在抛错也无所谓，最终由 write 决定成败。
  *

@@ -65,10 +65,10 @@ const STAT_ICON_SHIELD =
 
 /** 统计卡：打赏 + 高级用户 + 赞助人（与其余五插件一致）
  *  数字固定写死、不读在线 stats（2026-11-19 用户要求）：随版本发版冻结，
- *  每次发版由发版流程更新这三个常量。当前 = 打赏 7 / 高级用户 151 / 赞助人 62。 */
+ *  每次发版由发版流程更新这三个常量。当前 = 打赏 7 / 高级用户 186 / 赞助人 64。 */
 const PIN_REWARD = 7;
-const PIN_PRO = 151;
-const PIN_PATRONS = 62;
+const PIN_PRO = 186;
+const PIN_PATRONS = 64;
 function statsHtml(): string {
   const reward = PIN_REWARD.toLocaleString();
   const pro = PIN_PRO.toLocaleString();

@@ -3,7 +3,6 @@
  *
  * 域条目里指向库内文件的引用，指向的文件已不存在 = 孤儿：
  * - 影院：影视条目的「海报」附件缺失（frontmatter 海报路径指向的文件不存在）；
- * - 书架墙：md 书目封面缺失 / EPUB 条目指向的 EPUB 文件缺失（bz 阅读数据残留）；
  * - 游戏库：游戏条目「封面」/「截图」本地路径指向的文件缺失（只报告，同影院海报口径）；
  * - 剪藏本：clipbook.json 侧写 savedArchive 残留指向的剪藏笔记已不存在（可修复）；
  *   划词标注 marks / 待回写来源 pendingSource 指向的笔记已不存在（issue 339 扩展，可修复）；
@@ -11,9 +10,8 @@
  * - 知识盒：knowledge.json 任务的文献笔记 notePath / 视频文件 videoPath 指向缺失
  *   （issue 339 扩展，可修复 = 清字段，任务本体保留）。
  *
- * 修复边界（只读纪律）：影院海报/书架封面/游戏封面截图在用户笔记 frontmatter 里、
- * EPUB 清单是 bz 阅读的数据文件——一律只报告不动；可修复的只有插件自有 json
- * （favorites/clipbook/knowledge）。修复口径跟随 run.ts 的 fixOrphanIssues 现有模式。
+ * 修复边界（只读纪律）：影院海报/游戏封面截图在用户笔记 frontmatter 里——一律只报告不动；
+ * 可修复的只有插件自有 json（favorites/clipbook/knowledge）。修复口径跟随 run.ts 的 fixOrphanIssues 现有模式。
  *
  * 单源收编（深审 cons P3-1/P3-2 + func P3-7）：剪藏目录走 clipbook/save clipDir、
  * 剪藏笔记扫描与 url 提取走 clipbook/scan scanClipDirectory（url 命中语义与域读取链

@@ -1,5 +1,5 @@
 /**
- * 番茄钟动效层（2026-09-23 动效批，对齐 cinema/motion.ts issue 400 台账口径；打法随 home/motion.ts）。
+ * 番茄钟动效层（2026-09-23 动效批，对齐 cinema/motion.ts issue 400 台账口径）。
  *
  * 语义词汇表（按番茄钟自己的语言出招——不抄其他域的特效）：
  *  - 入席 motionPanelOpen   弹窗「落座」：遮罩先清、面板升起退焦；空闲时轨道预绕一圈＝上弦
@@ -37,7 +37,7 @@
  *  - 注入装饰（vignette / 环头光点 / 迸花涟漪）全部 absolute + pointer-events:none + aria-hidden，
  *    宿主已 position:relative；演出完自移除（环头光点随相位藏显，面板关闭随 DOM 消亡）；
  *  - 长驻循环句柄集中在 loops/glowAnim/toneAnim/readyAnim，相位切换 / 关闭 / 卸载必 cancel，不留永动孤儿；
- *  - reduced-motion（评审期口径）：默认无视系统设置放完整演出；?rm=1 显式直达终态（同 home 口径）；
+ *  - reduced-motion（评审期口径）：默认无视系统设置放完整演出；?rm=1 显式直达终态；
  *  - 无 WAAPI 宿主（jsdom）：一次性效果落终态内联样式（幂等无害），循环类直接跳过——域内测试零感知。
  */
 

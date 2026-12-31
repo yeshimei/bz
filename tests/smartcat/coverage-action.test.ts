@@ -1,6 +1,6 @@
 /**
- * 复习计划 / 附件搬移动作观察集成（issue 261：ADR-0069 遗留接线补齐）：
- * emitDomainEvent('review'|'attach', evt) → 行为流观察（source 'review'/'attach'）；
+ * 附件搬移动作观察集成（issue 261：ADR-0069 遗留接线补齐）：
+ * emitDomainEvent('attach', evt) → 行为流观察（source 'attach'）；
  * noteSource 关闭时不观察。文案构造单测见 behavior-wording.test.ts。
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -45,55 +45,6 @@ beforeEach(() => {
   unloadSmartCat();
 });
 
-describe('notifyReviewAction（复习计划动作观察，域事件派发）', () => {
-  it('开始复习 → 行为流条目，source=review, action=started', async () => {
-    const { app } = makeApp();
-    await ensureSmartCat(app);
-    emitDomainEvent('review', { kind: 'started' });
-    await settle();
-    const last = lastBehavior();
-    expect(last.source).toBe('review');
-    expect(last.type).toBe('started');
-    expect(last.description).toBe('review:started');
-    expect(last.metadata.entityType).toBe('review');
-  });
-
-  it('加入 / 移出 / 评分 → 行为流对应条目（带条目名）', async () => {
-    const { app } = makeApp();
-    await ensureSmartCat(app);
-    emitDomainEvent('review', { kind: 'added', title: '三体' });
-    emitDomainEvent('review', { kind: 'removed', title: '三体' });
-    emitDomainEvent('review', { kind: 'rated', title: '三体', rating: 'good' });
-    await settle();
-    const beh: any[] = __getSmartcatInternals().data.memory.behaviorStream;
-    const kinds = beh.slice(-3).map((b) => `${b.source}:${b.type}`);
-    expect(kinds).toEqual(['review:added', 'review:removed', 'review:rated']);
-    const rated = beh[beh.length - 1];
-    expect(rated.metadata.name).toBe('三体');
-    expect(rated.metadata.extras).toEqual({ rating: 'good' });
-  });
-
-  it('载荷缺标题（added）→ 静默不产条目', async () => {
-    const { app } = makeApp();
-    await ensureSmartCat(app);
-    const before = __getSmartcatInternals().data.memory.behaviorStream.length;
-    emitDomainEvent('review', { kind: 'added', title: '  ' });
-    await settle();
-    expect(__getSmartcatInternals().data.memory.behaviorStream.length).toBe(before);
-  });
-
-  it('noteSource 关 → 不观察', async () => {
-    settings = { storagePath: 'CONFIG/STORAGE', smartcatEnabled: true, smartcatNoteSource: false };
-    const { app } = makeApp();
-    await ensureSmartCat(app);
-    (__getSmartcatInternals().data.config as any).noteSource = false;
-    const before = __getSmartcatInternals().data.memory.behaviorStream.length;
-    emitDomainEvent('review', { kind: 'started' });
-    await settle();
-    expect(__getSmartcatInternals().data.memory.behaviorStream.length).toBe(before);
-  });
-});
-
 describe('notifyAttachMoved（附件搬移动作观察，域事件派发）', () => {
   it('搬移成功 → 行为流条目，source=attach, action=moved, 带成功数', async () => {
     const { app } = makeApp();
@@ -115,5 +66,15 @@ describe('notifyAttachMoved（附件搬移动作观察，域事件派发）', ()
     const last = lastBehavior();
     expect(last.source).toBe('attach');
     expect(last.metadata.count).toBeUndefined();
+  });
+
+  it('noteSource 关 → 不观察', async () => {
+    const { app } = makeApp();
+    await ensureSmartCat(app);
+    (__getSmartcatInternals().data.config as any).noteSource = false;
+    const before = __getSmartcatInternals().data.memory.behaviorStream.length;
+    emitDomainEvent('attach', { kind: 'moved', count: 2 });
+    await settle();
+    expect(__getSmartcatInternals().data.memory.behaviorStream.length).toBe(before);
   });
 });

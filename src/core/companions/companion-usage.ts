@@ -23,50 +23,32 @@ import {
   pluginDirOf,
   type PluginInstallState,
 } from '../reader-install';
-import { diskReadText } from '../storage';
 import type {
-  ActivateFail,
   CompanionMap,
   CompanionSnapshot,
   LicenseDetail,
   PluginRuntimeState,
-  TierReason,
 } from '../usage/types';
 import { probeReaderUsage } from './reader-usage';
 import { probeReviewUsage } from './review-usage';
 import { readReaderPluginConfig } from './reader-source';
-import { BILL_PREFIXES, parseLicenseFacts, READER_PREFIXES, REVIEW_PREFIXES, stampOf } from './reader-tier';
-
-const TIER_REASONS: readonly TierReason[] = ['ok', 'none', 'expired', 'revoked', 'invalid', 'unknown'];
-const ACTIVATE_FAILS: readonly ActivateFail[] = ['format', 'invalid', 'offline', 'revoked', 'expired'];
-
-function oneOf<T extends string>(v: unknown, pool: readonly T[]): T | undefined {
-  const s = typeof v === 'string' ? v.trim() : '';
-  return (pool as readonly string[]).includes(s) ? (s as T) : undefined;
-}
-
-function asBool(v: unknown): boolean | undefined {
-  return typeof v === 'boolean' ? v : undefined;
-}
+import { trustedNow } from '../trusted-clock';
+import {
+  BILL_PREFIXES,
+  parseLicenseFacts,
+  READER_PREFIXES,
+  REVIEW_PREFIXES,
+  readerRevokedFlags,
+  reviewRevokedFlags,
+  stampOf,
+} from './reader-tier';
+import { readJsonObject } from './read-json';
 
 function stateOf(install: PluginInstallState): PluginRuntimeState {
   if (!install.installed) return 'none';
   if (install.broken) return 'broken';
   if (!install.enabled) return 'disabled';
   return 'idle';
-}
-
-async function readJson(app: App, path: string): Promise<Record<string, unknown> | null> {
-  try {
-    const raw = await diskReadText(app, path);
-    if (typeof raw !== 'string' || !raw.trim()) return null;
-    const parsed: unknown = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : null;
-  } catch {
-    return null;
-  }
 }
 
 /** 从激活码里只取「标量事实」，原文留本地 */
@@ -92,32 +74,25 @@ function licenseOf(
   return out;
 }
 
-/** bz review / bz bill 的 data.json 都是「设置摊在顶层」，授权事实也摊在顶层 */
+/** bz review / bz bill 的 data.json 都是「设置摊在顶层」，授权事实也摊在顶层
+ *  （封码 / 掉级成因字段口径复用 reader-tier.reviewRevokedFlags） */
 function flatFlags(cfg: Record<string, unknown> | null, prefix: string) {
   if (!cfg) return {};
   return {
     activatedAt: stampOf(cfg[`${prefix}ActivatedAt`]),
     checkedAt: stampOf(cfg[`${prefix}SeenAt`]),
-    revoked: asBool(cfg[`${prefix}Revoked`]),
-    revokedAt: stampOf(cfg[`${prefix}RevokedAt`]),
-    tierReason: oneOf(cfg[`${prefix}TierReason`], TIER_REASONS),
-    activateFail: oneOf(cfg[`${prefix}ActivateFail`], ACTIVATE_FAILS),
-    activateFailAt: stampOf(cfg[`${prefix}ActivateFailAt`]),
+    ...reviewRevokedFlags(cfg),
   };
 }
 
-/** bz 阅读器的授权记录挂在 data.json 的 `entitlement` 里 */
+/** bz 阅读器的授权记录挂在 data.json 的 `entitlement` 里（封码等字段口径复用 reader-tier.readerRevokedFlags） */
 function entitlementFlags(cfg: Record<string, unknown> | null) {
   const ent = (cfg?.entitlement ?? null) as Record<string, unknown> | null;
   if (!ent) return {};
   return {
     activatedAt: stampOf(ent.activatedAt),
     checkedAt: stampOf(ent.checkedTs),
-    revoked: asBool(ent.revoked),
-    revokedAt: stampOf(ent.revokedAt),
-    tierReason: oneOf(ent.tierReason, TIER_REASONS),
-    activateFail: oneOf(ent.activateFail, ACTIVATE_FAILS),
-    activateFailAt: stampOf(ent.activateFailAt),
+    ...readerRevokedFlags(cfg),
   };
 }
 
@@ -127,12 +102,12 @@ async function billSnapshot(app: App): Promise<CompanionSnapshot> {
   const version = String(install.version || '').slice(0, 24);
   const snap: CompanionSnapshot = { state, version, tier: 'unknown' };
   if (state !== 'idle') return snap;
-  const cfg = await readJson(app, `${pluginDirOf(app, BILL_SPEC)}/data.json`);
+  const cfg = await readJsonObject(app, `${pluginDirOf(app, BILL_SPEC)}/data.json`);
   const code = typeof cfg?.licenseKey === 'string' ? cfg.licenseKey : '';
   const lic = licenseOf(code, BILL_PREFIXES, flatFlags(cfg, 'license'));
   if (lic) {
     snap.license = lic;
-    const expired = lic.exp !== undefined && lic.exp > 0 && lic.exp <= Date.now();
+    const expired = lic.exp !== undefined && lic.exp > 0 && lic.exp <= trustedNow();
     snap.tier = expired ? 'basic' : lic.patron ? 'patron' : 'paid';
   } else {
     snap.tier = 'basic';
@@ -146,7 +121,7 @@ async function homeSnapshot(app: App): Promise<CompanionSnapshot> {
   const version = String(install.version || '').slice(0, 24);
   const snap: CompanionSnapshot = { state, version, tier: 'unknown' };
   if (state !== 'idle') return snap;
-  const cfg = await readJson(app, `${pluginDirOf(app, BZ_HOME_SPEC)}/data.json`);
+  const cfg = await readJsonObject(app, `${pluginDirOf(app, BZ_HOME_SPEC)}/data.json`);
   const act = (cfg?.activation ?? null) as Record<string, unknown> | null;
   if (!act || typeof act !== 'object') {
     snap.tier = 'basic';
@@ -161,7 +136,8 @@ async function homeSnapshot(app: App): Promise<CompanionSnapshot> {
   const at = stampOf(act.at);
   if (at) lic.activatedAt = at;
   snap.license = lic;
-  snap.tier = kind === 'patron' ? 'patron' : 'paid';
+  const expired = exp !== undefined && exp > 0 && exp <= trustedNow();
+  snap.tier = expired ? 'basic' : kind === 'patron' ? 'patron' : 'paid';
   return snap;
 }
 
@@ -187,7 +163,7 @@ export async function probeCompanions(app: App): Promise<CompanionMap> {
     const r = await probeReviewUsage(app);
     const snap: CompanionSnapshot = { state: r.state, version: r.version, tier: r.tier, items: r.items, daysSince: r.daysSince };
     if (r.state === 'idle' || r.state === 'active') {
-      const cfg = await readJson(app, `${pluginDirOf(app, REVIEW_SPEC)}/data.json`);
+      const cfg = await readJsonObject(app, `${pluginDirOf(app, REVIEW_SPEC)}/data.json`);
       const code = typeof cfg?.licenseKey === 'string' ? cfg.licenseKey : '';
       const lic = licenseOf(code, REVIEW_PREFIXES, flatFlags(cfg, 'license'));
       if (lic) snap.license = lic;

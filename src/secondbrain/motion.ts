@@ -16,7 +16,7 @@
  *  - 突触呼吸：进度 / 引导态大脑图标的常驻微循环 = 突触缓慢呼吸（集中句柄池管理，
  *    相位切换 / 面板关闭 / motionTeardown 必收，禁止永动孤儿）。
  *
- * 原则（与 home/motion.ts 同口径）：
+ * 原则（全插件动效层同口径）：
  *  - **只动表现，不动布局**——注入件（涟漪环 / 扫光带 / 辉光 / 连线）全部绝对定位、
  *    不吃事件、aria-hidden、演出完自动移除；入场只用 transform/opacity/filter，几何从不改写。
  *  - 台账对齐 cinema/motion.ts：fast 160 / move 200 / base 280 / impulse 740，接力 30ms；
@@ -283,7 +283,7 @@ export function motionPanelOut(popup: HTMLElement | null, done: () => void): voi
  * force 供 #replay 评审重播。
  */
 export function motionStatsIn(popup: HTMLElement | null, force = false): void {
-  cancelPending(); // 新渲染覆盖旧编排（对齐 home motionRendered 口径）
+  cancelPending(); // 新渲染覆盖旧编排（先撤残留）
   stopAllLoops();
   if (!popup) return;
   const content = popup.querySelector<HTMLElement>('#bz-sb-content');

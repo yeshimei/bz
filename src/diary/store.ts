@@ -344,7 +344,7 @@ async function withEntryFile<T>(filePath: string, task: (ctx: EntryFileCtx) => T
   return enqueueFileTask(filePath, async () => task(await readEntryCtxInQueue(filePath)));
 }
 
-/** 读快照：返回该日期全部条目副本（不落盘；供 locator/recap 等预读）。
+/** 读快照：返回该日期全部条目副本（不落盘；供 locator 等预读）。
  *  opts.filePath：只读指定文件（旧日期文件返回全部块）；缺省枚举该日期全部条目（按时间升序）。 */
 export async function listDateEntries(dateStr: string, opts?: DateWriteOptions): Promise<DiaryEntry[]> {
   const refs = opts?.filePath ? await listEntryRefsForFile(opts.filePath) : await listDateEntryRefs(dateStr);

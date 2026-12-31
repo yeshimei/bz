@@ -2600,7 +2600,7 @@ let ybHandle: YbHandle | null = null;
 let ybSync: (() => void) | null = null; // 层框跟随面板矩形（窗 resize / 面板 resize）
 let ybRo: ResizeObserver | null = null;
 
-/** 层框 = 面板矩形（ADR-0175）：几何与软横屏转置单源在 core/landscape（review/clipbook 同款）。
+/** 层框 = 面板矩形（ADR-0175）：几何与软横屏转置单源在 core/landscape（clipbook 同款）。
  *  基字号随层框派生（不再 vmin）——面板是固定尺寸，跟窗口跑会让真机与原型排成两个密度。 */
 function fitYbBox(box: HTMLElement, panel: HTMLElement | null): void {
   const fit = fitRotatedBox(box, panel, isMobileEnv());
@@ -3291,7 +3291,7 @@ async function saveEdit(item: CinemaItem, p: FormPayload, app: App, form: FormHa
     if (item.rating !== null && item.rating > 0 && item.rating !== prevRating) {
       emitDomainEvent('movie', { kind: 'rated', name: item.name, fromRating: prevRating, toRating: item.rating });
     }
-    // 影评写/改/删补发 review 域事件（深审批A P2-3）：契约（smartcat/movie-source.ts）与
+    // 影评写/改/删补发 movie 域的影评事件（深审批A P2-3）：契约（smartcat/movie-source.ts）与
     // 文案层（movieReviewText）三方俱在唯缺 emitter。prev→new 无变化不发（改状态不改影评时零噪音）
     const prevReview = prev.review || null;
     const toReview = item.review || null;
@@ -3674,7 +3674,7 @@ function bindMidnight(sec: HTMLElement, app: App): void {
     bindCardTilt(sec); // 海报跟手倾斜（issue 409）：与换脸同一道悬停能力门控
   }
   // 深审批 B #4：卡片键盘可达——.pcard 已带 tabindex=0/role=button（shared.cardHtml），
-  // 聚焦后 Enter/Space 开详情（与 click 分支同一落点分流；对齐 review 域不可达卡整改范式）。
+  // 聚焦后 Enter/Space 开详情（与 click 分支同一落点分流；按键盘可达统一范式）。
   // sec 级委托同 click：网格每次重渲染换新元素，逐卡绑定会漏绑/泄漏。
   sec.addEventListener('keydown', (e) => {
     // 网格方向键导航（issue 403）：按**几何最近**移动焦点——左右 = 同行相邻，上下 = 下一行同列，

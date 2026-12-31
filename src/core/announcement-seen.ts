@@ -48,7 +48,9 @@ export function addAnnouncementSeenId(ids: readonly string[], id: string): strin
   return next.length > ANNOUNCEMENT_SEEN_MAX ? next.slice(next.length - ANNOUNCEMENT_SEEN_MAX) : next;
 }
 
-/** 读共用已读列表；任何失败 → 空数组 */
+/** 读共用已读列表；任何失败 → 空数组。
+ *  路径在 <configDir>（点前缀、不在 vault 文件树里），按公告规格第 8.3 节六插件统一走
+ *  vault.adapter.read / write / exists，不走 core/storage 的问盘助手。 */
 export async function readAnnouncementSeen(app: App | null | undefined): Promise<string[]> {
   const path = announcementSeenPath(app);
   if (!path) return [];

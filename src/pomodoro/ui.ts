@@ -225,7 +225,7 @@ function forceFocusHint(paused = false): string {
 /**
  * 阶段自然完成（tick 驱动）→ toast（完成语义）+ 新阶段开始提示声；skip 无 historyEntry 不通知。
  * 增强包：文案按下一阶段实际是否计时生成（不说「开始专注」却不计时）；
- * 手动流转（autoCycle 关）时挂「开始休息/开始专注」直达动作按钮（core notify action 范式，对齐 review「去复习」）。
+ * 手动流转（autoCycle 关）时挂「开始休息/开始专注」直达动作按钮（core notify action 范式）。
  */
 function notifyPhaseComplete(e: Extract<PomodoroEvent, { type: 'phase-completed' }>): void {
   const d = durations();
@@ -1088,10 +1088,10 @@ export async function startFocusForTask(app: App, taskTitle: string): Promise<vo
 
 /**
  * 是否处于「专注进行中」（计时中或暂停中）——只读内存态，**无副作用**（不加载数据、不触发恢复/通知）。
- * 消费方：toggleFocus、home/river.ts::collectFocusing（彩点 warn 条件）。
- * 布尔口径**从相位单源推导**（core/pomodoro-phase.isFocusingPhase，与首页彩点同出一源）；
+ * 消费方：toggleFocus 等番茄钟内部调用。
+ * 布尔口径**从相位单源推导**（core/pomodoro-phase.isFocusingPhase，与相位唯一产出方同源）；
  * 原始 state → 相位的唯一翻译点是 menuPhase（插件启动即 ensurePomodoro，
- * 首页侧读之前还会先 ensurePomodoro 兜底，原型/竞态时也拿得到真实相位）。
+ * 调用前也会先 ensurePomodoro 兜底，原型/竞态时也拿得到真实相位）。
  */
 export function isFocusing(): boolean {
   return isFocusingPhase(menuPhase());
@@ -1174,8 +1174,8 @@ export async function toggleFocus(app: App): Promise<void> {
 }
 
 /**
- * 首页入口菜单用的**界面相位**（只读内存态，无副作用）：四值互斥，决定菜单里那**唯一**的
- * 番茄钟项（见 home/shared.pomodoroMenuAction）。类型单源 = core/pomodoro-phase。
+ * 番茄钟**界面相位**（只读内存态，无副作用）：四值互斥，供菜单按相位呈现那**唯一**的
+ * 番茄钟项。类型单源 = core/pomodoro-phase。
  *  - 休息阶段（短/长休，计时或暂停）→ 'break'（暂停的休息照样能跳过）
  *  - 专注暂停中 → 'paused'；专注计时中 → 'focusing'
  *  - 其余 → 'idle'

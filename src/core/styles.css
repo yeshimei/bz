@@ -714,7 +714,7 @@ button.bz-flow-dialog-action.bz-flow-dialog-danger:not(.bz-flow-dialog-cta) {
   box-shadow: var(--shadow-s, 0 4px 16px rgba(0, 0, 0, 0.22));
 }
 
-/* 桌面菜单盒头（B 方案，**仅传 menuHeadHtml 的域渲染**：首页菜单跨 21 个域，
+/* 桌面菜单盒头（B 方案，**仅传 menuHeadHtml 的域渲染**：多域共用菜单，
    不写域身份就不知道右键的是哪一行；口径与长按抽屉盒头同源，这里排成一行：
    域色点 + 域名 ……… 计数。域色点用内联 style 写色，CSS 侧不枚举域色）。 */
 .bz-item-menu-head {
@@ -1544,7 +1544,6 @@ body.is-mobile .bz-ann-foot {
 
 @media (hover: hover) {
   .bz-ann-x:hover { color: var(--bz-text-1); }
-  .bz-ann-videolink:hover { background: var(--bz-surface-hover); }
   .bz-ann-link:hover { border-color: color-mix(in srgb, var(--bz-brand) 55%, var(--bz-border)); }
   .bz-ann-ok:hover { opacity: .9; }
   .bz-ann-action:hover { background: var(--bz-surface-hover); }

@@ -1,13 +1,12 @@
 // @vitest-environment node
 /**
  * ADR-0069 行为流全量盘点补齐——新观察文案构造层测试：
- * 日记分类调整（diary-source.buildDiaryTagsStructured）、复习计划/题库/入口页/附件搬移（coverage-source），
+ * 日记分类调整（diary-source.buildDiaryTagsStructured）、附件搬移（coverage-source），
  * 及对应 behavior-wording 人类文案渲染。（剪藏删除 buildClippingDeletedStructured 已随功能断开移除，2026-08-29）
  */
 import { describe, it, expect } from 'vitest';
 import { buildDiaryTagsStructured } from '../../src/smartcat/diary-source';
 import {
-  buildReviewStructured, buildQuizAddedStructured, buildQuizAnsweredStructured,
   buildAttachMovedStructured,
 } from '../../src/smartcat/coverage-source';
 import { buildBehaviorWording, behaviorActionWord } from '../../src/smartcat/behavior-wording';
@@ -53,50 +52,7 @@ describe('buildDiaryTagsStructured（日记分类调整）', () => {
   });
 });
 
-describe('coverage-source：复习计划/题库/入口页/附件搬移', () => {
-  it('review:started 无条目名', () => {
-    const s = buildReviewStructured('started');
-    expect(s).toEqual({ entityType: 'review', action: 'started' });
-    expect(wordingOf('review', s!)).toBe('你开始了复习');
-  });
-
-  it('review:added/removed 带条目名', () => {
-    const added = buildReviewStructured('added', '三体');
-    expect(added!.entityType).toBe('review');
-    expect(added!.action).toBe('added');
-    expect(added!.name).toBe('三体');
-    expect(wordingOf('review', added!)).toBe('你把《三体》加入了复习计划');
-    const removed = buildReviewStructured('removed', '三体');
-    expect(wordingOf('review', removed!)).toBe('你把《三体》移出了复习计划');
-  });
-
-  it('review:rated 带评分档位（四档文案）', () => {
-    for (const [rating, word] of [['again', '忘了'], ['hard', '困难'], ['good', '一般'], ['easy', '简单']] as const) {
-      const s = buildReviewStructured('rated', '三体', rating)!;
-      expect(s.extras).toEqual({ rating });
-      expect(wordingOf('review', s)).toBe(`你复习了《三体》，自评「${word}」`);
-    }
-  });
-
-  it('review:added 空名 → null', () => {
-    expect(buildReviewStructured('added', '  ')).toBeNull();
-  });
-
-  it('quiz:added / quiz:answered', () => {
-    const added = buildQuizAddedStructured('勾股定理');
-    expect(added).toEqual({ entityType: 'quiz', action: 'added', name: '勾股定理' });
-    expect(wordingOf('quiz', added!)).toBe('你把「勾股定理」加入了题库');
-    const right = buildQuizAnsweredStructured('勾股定理', true)!;
-    expect(right.extras).toEqual({ correct: true });
-    expect(wordingOf('quiz', right)).toBe('你回答了题目「勾股定理」，答对了');
-    const wrong = buildQuizAnsweredStructured('勾股定理', false)!;
-    expect(wordingOf('quiz', wrong)).toBe('你回答了题目「勾股定理」，答错了');
-    const plain = buildQuizAnsweredStructured('勾股定理')!;
-    expect(plain.extras).toBeUndefined();
-    expect(wordingOf('quiz', plain)).toBe('你回答了题目「勾股定理」');
-    expect(buildQuizAddedStructured('')).toBeNull();
-  });
-
+describe('coverage-source：附件搬移', () => {
   it('attach:moved 带计数/缺省两态', () => {
     const withCount = buildAttachMovedStructured(3);
     expect(withCount.count).toBe(3);
@@ -110,8 +66,6 @@ describe('coverage-source：复习计划/题库/入口页/附件搬移', () => {
 describe('ADR-0069 动作徽标词', () => {
   it('新增动作有中文徽标词', () => {
     expect(behaviorActionWord('tagged')).toBe('标签');
-    expect(behaviorActionWord('opened')).toBe('打开');
     expect(behaviorActionWord('moved')).toBe('搬移');
-    expect(behaviorActionWord('answered')).toBe('答题');
   });
 });

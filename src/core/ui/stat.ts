@@ -1,7 +1,7 @@
 /* ============================================================
  * bz 组件库 · 统计卡（src/core/ui/stat.ts）
  * uiStat：数字 + 标签统计卡（默认中性 / 语义 tone / --click 可点筛选）。
- * 收编 bookshelf/belongings 两份近似拷贝与 recap/home/review 简版。
+ * 归物本 / 收藏本等域统计卡共用。
  * ============================================================ */
 import type { BzStatOpts } from './types';
 import { uiIcon } from './icon';

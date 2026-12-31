@@ -9,7 +9,7 @@
  * 「英文冒号」初衷，故题目取简写（字典序 = 时间序）；可读形式 `YYYY-MM-DD HH:mm` 只出现在
  * 属性值与界面展示。两种形态的互译只发生在本文件——消费方一律经 helper，不自行拆正则。
  *
- * 消费方：diary（parser/store/encrypt/repair/data）、smartcat、recap、home、encrypt、core/path-classify。
+ * 消费方：diary（parser/store/encrypt/repair/data）、smartcat、encrypt、core/path-classify。
  * 本文件属 core 层（ADR-0002）：只依赖与 obsidian 无关的纯函数，禁反向 import 任何域。
  * 例外（2026-11-05）：day 格式的文件名要按 Obsidian 日记的日期格式生成/反解，需 moment——
  * 走 obsidian 模块取宿主 moment（测试 alias 已替换），不 import 任何域；其余仍是纯函数。
@@ -200,7 +200,7 @@ export function diaryDateFromEntryPath(path: string): string | null {
 /**
  * 「运行时宽」元数据：frontmatter 可信则用它，损坏/缺失则从题目（YYMMDDHHmm）降级；
  * 两处都拿不到（非条目命名且属性不可信）→ null。
- * diary 墙、smartcat 观察、记忆链、recap 统一走这里——「属性坏了也不丢条目」的口径全域一致。
+ * diary 墙、smartcat 观察、记忆链统一走这里——「属性坏了也不丢条目」的口径全域一致。
  */
 export function resolveDiaryEntryMeta(path: string, parsed: ParsedDiaryEntryFile): DiaryEntryMeta | null {
   return parsed.meta ?? diaryMetaFromEntryPath(path);

@@ -280,6 +280,8 @@ describe('年度报告页 · 审查修复批', () => {
   });
 
   it('陪伴榜：日均千分位、days=0 显示 —、当年段注「截至今日」往年「截至年末」', async () => {
+    // 固定假钟到年中：避免 1 月 1 日取「10 天前」跨到上一年、多出一个可切换年份
+    vi.setSystemTime(new Date(2026, 8, 30, 12, 0, 0));
     const Y = new Date().getFullYear();
     const tenDaysAgo = new Date();
     tenDaysAgo.setHours(0, 0, 0, 0);

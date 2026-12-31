@@ -13,7 +13,7 @@
  *   - 验讫余韵（burst）：开锁成功的一圈光环+金屑，DOM 已收、余韵另燃（自毁覆层）；
  *   - 体检扫描（scan）：体检窗内的巡逻光带，扫完即收，不留长驻循环。
  *
- * 原则（对齐 home/motion.ts）：
+ * 原则（全插件动效层统一纪律）：
  *  - **只动表现，不动布局**——注入件全部 absolute/fixed、pointer-events:none、
  *    aria-hidden；入场用 transform/opacity/filter，几何从不改写；演完即自毁，
  *    终态 UI 与没有动效层时逐像素一致。
@@ -165,7 +165,7 @@ function rise(
  *  - 无意图（选中行/写操作等普通重绘）：详情轻揭出，几乎无感但有衔接。
  */
 export function motionRendered(popup: HTMLElement): void {
-  motionCancelPending(); // 新渲染覆盖旧编排（对齐 home clearPending 口径）
+  motionCancelPending(); // 新渲染覆盖旧编排（先撤残留）
   const phase = intent;
   intent = null;
   if (!popup || motionReduced() || !motionVisible(popup)) return;

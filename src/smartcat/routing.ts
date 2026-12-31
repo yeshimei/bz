@@ -134,17 +134,7 @@ export const ROUTING_RULES: Record<string, RoutingRule> = {
   // === 加密域（ADR-0069 隐私豁免：加密/解密/保险箱操作不留痕） ===
   'encrypt:*': { stream: 'exempt' },
 
-  // === 复习计划（规则就绪：review 域当前不发域事件，规则先行落表待接线） ===
-  'review:started': { stream: 'behavior' },
-  'review:added':   { stream: 'behavior' },
-  'review:removed': { stream: 'behavior' },
-  'review:rated':   { stream: 'behavior' },
-
-  // === 题库（规则就绪：quiz 域当前不发域事件） ===
-  'quiz:added':    { stream: 'behavior' },
-  'quiz:answered': { stream: 'behavior' },
-
-  // === 附件搬移（规则就绪：attach 域当前不发域事件） ===
+  // === 附件搬移（attach 域 emitDomainEvent('attach', { kind:'moved', count })） ===
   'attach:moved': { stream: 'behavior' },
 };
 

@@ -2,7 +2,7 @@
  * 可信时间（src/core/trusted-clock.ts）
  *
  * bz 自己不卖授权，但会读 bz Reader / bz Review 写下的激活码判档位
- * （`bookshelf/reader-tier`，档位进作者看板）。判「过期没有」不能直接
+ * （core/companions/reader-tier，档位进作者看板）。判「过期没有」不能直接
  * 用系统时钟——用户把时间往回拨，过期码在看板里会一直算成「付费在用」。
  *
  * 这里记住每次见过的最晚时刻（高水位），判档用「高水位与当前时间的

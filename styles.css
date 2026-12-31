@@ -4,7 +4,6 @@
  *   共享样式 → src/core/styles.css；各域样式 → src/<域>/styles.css
  * 重新生成：npm run dev / npm run build（scripts/build-css.mjs）
  * ============================================================ */
-
 /*! normalize.css v8.0.1 | MIT License | github.com/necolas/normalize.css */
 
 /* Document
@@ -396,14 +395,6 @@ template {
     #add-diary-popup,
     #pomodoro-popup,
     #pomodoro-mask,
-    #quiz-popup,
-    #quiz-mask,
-    #review-popup,
-    #review-entries-container,
-    #review-stats-popup,
-    #review-stats-body,
-    #review-history-popup,
-    #review-history-body,
     #__shared_confirm_popup__,
     #__shared_confirm_mask__,
     #chat-panel,
@@ -438,14 +429,6 @@ button:not(.clickable-icon):where([class^="bz-"], [class*=" bz-"], [id^="bz-"], 
     #add-diary-popup,
     #pomodoro-popup,
     #pomodoro-mask,
-    #quiz-popup,
-    #quiz-mask,
-    #review-popup,
-    #review-entries-container,
-    #review-stats-popup,
-    #review-stats-body,
-    #review-history-popup,
-    #review-history-body,
     #__shared_confirm_popup__,
     #__shared_confirm_mask__,
     #chat-panel,
@@ -1180,7 +1163,7 @@ button.bz-flow-dialog-action.bz-flow-dialog-danger:not(.bz-flow-dialog-cta) {
   box-shadow: var(--shadow-s, 0 4px 16px rgba(0, 0, 0, 0.22));
 }
 
-/* 桌面菜单盒头（B 方案，**仅传 menuHeadHtml 的域渲染**：首页菜单跨 21 个域，
+/* 桌面菜单盒头（B 方案，**仅传 menuHeadHtml 的域渲染**：多域共用菜单，
    不写域身份就不知道右键的是哪一行；口径与长按抽屉盒头同源，这里排成一行：
    域色点 + 域名 ……… 计数。域色点用内联 style 写色，CSS 侧不枚举域色）。 */
 .bz-item-menu-head {
@@ -2010,7 +1993,6 @@ body.is-mobile .bz-ann-foot {
 
 @media (hover: hover) {
   .bz-ann-x:hover { color: var(--bz-text-1); }
-  .bz-ann-videolink:hover { background: var(--bz-surface-hover); }
   .bz-ann-link:hover { border-color: color-mix(in srgb, var(--bz-brand) 55%, var(--bz-border)); }
   .bz-ann-ok:hover { opacity: .9; }
   .bz-ann-action:hover { background: var(--bz-surface-hover); }
@@ -2289,7 +2271,7 @@ body.is-mobile .bz-ann-foot {
 }
 
 /* 描边 danger 档（ghost 形制 + danger 色；与实底 --danger 互补）：常态透底 danger 描边字，
-   hover 转实底 on-danger（先例：书架墙详情删除钮） */
+   hover 转实底 on-danger */
 .bz-btn--danger-ghost { background: transparent !important; border-color: var(--bz-danger) !important; color: var(--bz-danger) !important; }@media (hover: hover) {
 
 .bz-btn--danger-ghost:hover { background: var(--bz-danger) !important; border-color: var(--bz-danger) !important; color: var(--bz-on-danger) !important; }
@@ -2299,8 +2281,7 @@ body.is-mobile .bz-ann-foot {
 
 .bz-btn--ghost:hover { background: var(--bz-surface-hover) !important; }
 
-/* hover 品牌档（悬停才显品牌色的静态变体）：常态走基线，hover 转品牌软底 + 品牌前景描边
-   （先例：书架墙详情「N 划线 · N 批注」可点 chip） */
+/* hover 品牌档（悬停才显品牌色的静态变体）：常态走基线，hover 转品牌软底 + 品牌前景描边 */
 .bz-btn--hover-accent:hover {
   background: var(--bz-brand-soft) !important;
   border-color: var(--bz-brand) !important;
@@ -2379,7 +2360,7 @@ body.is-mobile .bz-ann-foot {
 
 .bz-icon-btn[data-danger]:hover { background: color-mix(in srgb, var(--bz-danger) 12%, transparent) !important; }
 }
-/* 盒装变体：浮在面板底色上的头行钮（先例 home hero 编辑/关闭）——surface 底 + 描边，
+/* 盒装变体：浮在面板底色上的头行钮——surface 底 + 描边，
    取代域内对基线 transparent 底的 !important 对抗 */
 .bz-icon-btn--boxed {
   background: var(--bz-surface-2) !important;
@@ -3053,8 +3034,7 @@ textarea.bz-input { height: auto; min-height: 80px; padding: 8px 10px; line-heig
 /* ═══════════ 扩充批次（ADR-0094）：面板壳/头行/主头行/工具行/搜索/侧栏/横滑条/统计卡/浮层/进度条 + 社区对标扩充（alert/kbd/tabs/menu/sheet/checkbox 等） ═══════════ */
 
 /* ═══════════ A. 面板壳 .bz-panel-overlay / .bz-panel-frame ═══════════
-   全屏遮罩 + 居中主面板骨架。现状：8 域逐字重复
-   （todo/clipbook/cinema/bookshelf/favorites/belongings/recap/home）。 */
+   全屏遮罩 + 居中主面板骨架（各域弹窗共用）。 */
 .bz-panel-overlay {
   position: fixed;
   inset: 0;
@@ -3071,16 +3051,13 @@ textarea.bz-input { height: auto; min-height: 80px; padding: 8px 10px; line-heig
    刻意不用 * 通配——Obsidian 核心 UI（文件树/编辑器/核心设置）不属本插件，不隐藏。
    scrollbar-width/-ms-overflow-style 可继承（子树自动生效）；::-webkit-scrollbar 不继承，
    故对同组选择器补「元素自身 + 子树」两种形态（守卫：tests/core/ui-scrollbar.test.ts）。
-   深审 U6：补 review 域三个无 bz- 前缀弹层壳（统计/历史/quiz 遗留会话弹窗）整树——
-   内层滚动区（#review-stats-body/.bz-review-history-tl/.bz-stats-chart-scroll）经继承/
-   子树形态一并覆盖，域内不得再自造滚动条规则。 */
+   2026-12-31：复习域退役删除，原 #review-* / #quiz-* 遗留弹层壳选择器一并撤下。 */
 .bz-panel-overlay, .bz-panel-overlay *,
 .bz-panel-frame, .bz-panel-frame *,
 [class^="bz-"], [class*=" bz-"],
 [id^="bz-"], [id^="knowledge-"],
 #add-diary-popup, .diary-datetime-scroll-container,
-#review-entries-container, #__shared_confirm_popup__,
-#review-stats-popup, #review-history-popup, #quiz-popup {
+#__shared_confirm_popup__ {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -3092,11 +3069,7 @@ textarea.bz-input { height: auto; min-height: 80px; padding: 8px 10px; line-heig
 [id^="knowledge-"]::-webkit-scrollbar, [id^="knowledge-"] *::-webkit-scrollbar,
 #add-diary-popup::-webkit-scrollbar, #add-diary-popup *::-webkit-scrollbar,
 .diary-datetime-scroll-container::-webkit-scrollbar, .diary-datetime-scroll-container *::-webkit-scrollbar,
-#review-entries-container::-webkit-scrollbar, #review-entries-container *::-webkit-scrollbar,
-#__shared_confirm_popup__::-webkit-scrollbar, #__shared_confirm_popup__ *::-webkit-scrollbar,
-#review-stats-popup::-webkit-scrollbar, #review-stats-popup *::-webkit-scrollbar,
-#review-history-popup::-webkit-scrollbar, #review-history-popup *::-webkit-scrollbar,
-#quiz-popup::-webkit-scrollbar, #quiz-popup *::-webkit-scrollbar {
+#__shared_confirm_popup__::-webkit-scrollbar, #__shared_confirm_popup__ *::-webkit-scrollbar {
   display: none;
 }
 
@@ -3158,8 +3131,7 @@ textarea.bz-input { height: auto; min-height: 80px; padding: 8px 10px; line-heig
 }
 
 /* ═══════════ B. 窗口头行 .bz-panel-head ═══════════
-   影院式整宽头行：品牌块/标题/竖线副题 + 右侧钮组，高 44px。
-   现状：cinema/bookshelf/favorites/belongings 四份逐字 + clipbook(50px) 变体。 */
+   影院式整宽头行：品牌块/标题/竖线副题 + 右侧钮组，高 44px。 */
 .bz-panel-head {
   display: flex;
   align-items: center;
@@ -3209,8 +3181,7 @@ textarea.bz-input { height: auto; min-height: 80px; padding: 8px 10px; line-heig
 .bz-main-head .bz-btn { height: var(--bz-control-h-md, 30px); padding: 0 14px; font-size: var(--bz-font-meta); align-self: center; }
 
 /* ═══════════ D. 工具行 .bz-toolrow ═══════════
-   主头行下的次级工具行：搜索 + 排序/筛选 + spacer。
-   现状：todo/belongings/favorites/bookshelf 四份相同（padding 微差归本类）。 */
+   主头行下的次级工具行：搜索 + 排序/筛选 + spacer。 */
 .bz-toolrow {
   display: flex;
   align-items: center;
@@ -3491,8 +3462,7 @@ textarea.bz-input { height: auto; min-height: 80px; padding: 8px 10px; line-heig
 }
 
 /* ═══════════ H. 统计卡 .bz-stat-grid / .bz-stat ═══════════
-   数字+标签统计卡：默认中性 / --main 品牌主卡 / --click 可点筛选。
-   现状：bookshelf/belongings 最全（两份近似拷贝），recap/home/review/diary-wall 各有简版。 */
+   数字+标签统计卡：默认中性 / --main 品牌主卡 / --click 可点筛选。 */
 .bz-stat-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -3562,7 +3532,7 @@ textarea.bz-input { height: auto; min-height: 80px; padding: 8px 10px; line-heig
 
 /* ═══════════ I. 候选浮层 .bz-popover ═══════════
    input 锚定的候选列表浮层（分类/笔记/网页选择器）。
-   现状：4 域自绘（belongings catpop / favorites notepop / home pick / encrypt pwqp），
+   现状：3 域自绘（belongings catpop / favorites notepop / encrypt pwqp），
    视觉 = .bz-select-menu 同形制，提升为独立组件 + uiPopover 工厂。 */
 .bz-popover {
   position: absolute;
@@ -3610,8 +3580,7 @@ textarea.bz-input { height: auto; min-height: 80px; padding: 8px 10px; line-heig
 .bz-suggest-hint { margin-left: auto; font-size: var(--bz-font-caption); color: var(--bz-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; max-width: 45%; }
 
 /* ═══════════ J. 进度条 .bz-progress ═══════════
-   track + i 填充基元。现状：4 域同形制
-   （checkup 巡检 / encrypt 健康 / bookshelf 封面进度 / reading-report 年度）。
+   track + i 填充基元（checkup 巡检 / encrypt 健康等共用）。
    --thin = 媒体封面底部 3px 档（绝对定位由调用方给）。 */
 .bz-progress {
   height: 6px;
@@ -3862,11 +3831,11 @@ textarea.bz-input { height: auto; min-height: 80px; padding: 8px 10px; line-heig
 .bz-skeleton--circle { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; }
 .bz-skeleton--title { height: 16px; width: 45%; }
 
-/* ── 底部抽屉 .bz-sheet（收编 bookshelf 筛选抽屉 / diary-wall 详情抽屉 / item-sheet） ──
+/* ── 底部抽屉 .bz-sheet（筛选抽屉 / 详情抽屉 / item-sheet 共用） ──
    形制 = 遮罩 .bz-sheet-mask + 底部定位抽屉壳，动效对齐 item-sheet 口径（transform
    滑入滑出 + 遮罩淡入淡出，值全走 token）。打开态二选一：壳挂 .bz-sheet--show
-   （遮罩/壳平级使用，如 diary-wall 常驻双实例）或遮罩挂 .open（壳在遮罩内，如 bookshelf）；
-   点遮罩/关闭时机由域负责。壳内分区：grip/head/title/sub/body/actions/act。 */
+   （遮罩/壳平级使用，常驻双实例）或遮罩挂 .open（壳在遮罩内）；
+   点遮罩/关闭时机由调用方负责。壳内分区：grip/head/title/sub/body/actions/act。 */
 .bz-sheet-mask {
   position: fixed;
   inset: 0;
@@ -9632,7 +9601,7 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
 
 /* ==================== 移动端（m3 目录索引逐字落域；ADR-0107 修订：样式/结构 = 原型逐字） ====================
    2026-09-09 用户拍板：移动端文字全量 ×1.5（基数 = m3 逐字值；.bz-clip-mob-* 类桌面 display:none
-   独享移动端，改基座值即单源生效，与 home 批同口径）。 */
+   独享移动端，改基座值即单源生效）。 */
 .bz-clip-mob { display: none; flex-direction: column; height: 100%; min-height: 0; background: var(--clip-paper); }
 /* 顶栏（原型 .top）：刊名 + 「搜索 / 关闭」小字动作；关闭 = 清搜索并收起（无搜索态 = 退出面板） */
 .bz-clip-mob-top { display: flex; align-items: baseline; padding: var(--bz-space-lg) 18px var(--bz-space-md); gap: var(--bz-space-md); flex-shrink: 0; border-bottom: 1px solid var(--clip-ink); }
@@ -9762,7 +9731,7 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
   .bz-clip-mob, .bz-clip-mob-detail { display: none !important; }
 }
 @media (max-width: 768px) {
-  /* 移动端 = 真全屏（recap/belongings/home 同族）：frame 铺满视口、去圆角描边；
+  /* 移动端 = 真全屏：frame 铺满视口、去圆角描边；
      顶部避让由根节点 .bz-panel-mtop 统一接管 44px，底部安全区由列表/详情体自垫。
      高度接 core 可视视口 --bz-vvh（C-UI6：软键盘弹出时面板随可视视口收缩，搜索框不被遮） */
   .bz-clip-frame {
@@ -9830,7 +9799,7 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
 
 
 /* ==================== 暗色皮（2026-09-10 用户需求） ====================
-   范式同 home / cinema：浅色为基准，暗色在 .theme-dark 下覆写同一组 --clip-* token，
+   范式同 cinema：浅色为基准，暗色在 .theme-dark 下覆写同一组 --clip-* token，
    域内所有引用自动跟随；下文少数硬编码色值（细线 / 菜单阴影 / 菜单危险色）另行单项覆写。 */
 .theme-dark .bz-clip-frame,
 .theme-dark .bz-item-menu.bz-clip-menu-editorial {
@@ -10190,7 +10159,7 @@ a.bz-crumb:hover, button.bz-crumb:hover { color: var(--bz-text-1); }
 .bz-clp-rep-top-open:hover { color: var(--clip-accent-soft); }
 }
 
-/* ---- 来源分布：水平条形行（与 reading-report generateBarRows 同范式） ---- */
+/* ---- 来源分布：水平条形行 ---- */
 .bz-clp-rep-bars { display: flex; flex-direction: column; gap: 10px; }
 .bz-clp-rep-bar-row {
   display: flex;
@@ -15780,7 +15749,7 @@ input.bz-people-supp-qts.bz-people-supp-qts { font-size: var(--f-mid); }
  * 弹窗唯一实现 = core/path-picker.ts::openPathPicker（ADR-0061）——⚙️ 原生设置页 / 各域设置
  * 弹窗 / 附件搬移命令 / 本面板的 path 行共用同一套 DOM 与行为；面板内打开时 renderer 传
  * skinClassName='bz-sp-skin'。挂 body 的 mask 与 popup 在面板根之外，够不着面板作用域 token →
- * .bz-sp-skin 已列入上方两份 tokens 挂载组（自带一份 --sp-* 再消费，先例 .bz-item-menu.bz-home-menu）；
+ * .bz-sp-skin 已列入上方两份 tokens 挂载组（自带一份 --sp-* 再消费）；
  * 本段只把 core 壳映射成面板材质（底色/描边/圆角/阴影/控件形制），不动 core 的布局与几何。
  * 宽度仍由 core 内联（440px 卡片）——若要面板级 560px 需给 openPathPicker 加宽度选项。 */
 .bz-sp-skin.bz-overlay-mask {
@@ -15954,13 +15923,6 @@ input.bz-people-supp-qts.bz-people-supp-qts { font-size: var(--f-mid); }
     linear-gradient(90deg, #15171e 0 50%, #0d0f14 50% 100%);
   border-radius: 3px;
 }
-/* 复习计划·苔绿 */
-.bz-sp-mini.bz-sp-prev-sage {
-  background:
-    radial-gradient(circle at 50% 50%, #3d8f5d 0 4px, #fff 4px 6px, transparent 6px),
-    linear-gradient(90deg, #f4f1e8 0 50%, #1a1d18 50% 100%);
-  border-radius: 3px;
-}
 /* 第二大脑·石墨 */
 .bz-sp-mini.bz-sp-prev-graphite {
   background:
@@ -16003,13 +15965,6 @@ input.bz-people-supp-qts.bz-people-supp-qts { font-size: var(--f-mid); }
   background:
     radial-gradient(circle at 50% 50%, #b8913e 0 4px, #fff 4px 6px, transparent 6px),
     linear-gradient(90deg, #f6f1e4 0 50%, #1c1a16 50% 100%);
-  border-radius: 3px;
-}
-/* 内容首页·米白（2026-09-10 补：构图同晨昏，域色取首页 AI 紫 #7a5ce0） */
-.bz-sp-mini.bz-sp-prev-cream {
-  background:
-    radial-gradient(circle at 50% 50%, #7a5ce0 0 4px, #fff 4px 6px, transparent 6px),
-    linear-gradient(90deg, #fafaf7 0 50%, #1d1b18 50% 100%);
   border-radius: 3px;
 }
 
@@ -17123,7 +17078,7 @@ input.bz-people-supp-qts.bz-people-supp-qts { font-size: var(--f-mid); }
 #bz-model-picker-popup .setting-item button:hover { background: var(--sp-accent-soft); }
 }
 
-/* custom 插槽内原生 Setting 行（剪藏数据源组、复习排除名单等）对齐面板行范式：
+/* custom 插槽内原生 Setting 行（剪藏数据源组等）对齐面板行范式：
    信息左/控件右一行；插件端 Obsidian 行同样被本规则收敛同皮 */
 .bz-sp-desk .bz-sp-custom-slot .setting-item,
 .bz-sp-mobile .bz-sp-custom-slot .setting-item,
@@ -19183,8 +19138,7 @@ body.is-mobile .bz-chgn-mtools .bz-chg-link.donate .bz-chg-count {
 /* 午夜场 · 移动端：真机全屏。
    探索稿那套 396×780 + 10px 黑边框 + 26px 圆角是「评审稿里的手机模型框」，落域时被
    照搬进插件 → 真机上等于在手机屏幕里再画一台手机（上下留 66px、左右留 7px）。
-   全插件移动端（belongings/bookshelf/diary/favorites/home/memo/recap/secondbrain）
-   都走 100vw×100vh，影院曾是唯一异类。高度取 --bz-vvh（issue 266 的可视视口变量）：
+   全插件移动端统一走 100vw×100vh，影院曾是唯一异类。高度取 --bz-vvh（issue 266 的可视视口变量）：
    随软键盘收缩，搜索时结果区不会被键盘盖住。桌面基类带的 1px 边框 / 14px 圆角在本层清掉。 */
 .bz-cinema--midnight.mob{width:100vw;height:var(--bz-vvh,100vh);background:var(--panel);border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;position:relative}
 .bz-cinema--midnight .m-head{flex:none;display:flex;align-items:center;gap:var(--bz-space-sm);padding:var(--bz-space-lg) var(--bz-space-lg) var(--bz-space-md)}

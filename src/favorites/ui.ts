@@ -194,8 +194,8 @@ function resolveOpenFilter(): { tag: string | null; archived: boolean } {
  *  ESC 层必须随表单在场。2026-09-11 收编 core：菜单/抽屉浮层（含 ESC 条目/遮罩点击/下滑关闭）
  *  全归 core/item-actions 自持，本条目只管面板与表单；closeItemMenu 兜底收残（core 幂等，
  *  浮层未开时 no-op）。
- *  2026-09-19 收编 registerPanelEsc 幂等样板（C3，memo/belongings/cinema/bookshelf/home/
- *  gameshelf 六域先例）：同 id 已注册静默跳过，层常驻由 isVisible 判活（escManager 软关 +
+ *  2026-09-19 收编 registerPanelEsc 幂等样板（C3）：同 id 已注册静默跳过，
+ *  层常驻由 isVisible 判活（escManager 软关 +
  *  判活自愈语义不变，手写 mainEscRegistered 旗标退役）。 */
 function ensureFavoritesEsc(): void {
   registerPanelEsc('bz-fav',
@@ -410,7 +410,7 @@ function renderAll(reveal?: FavReveal): void {
   const panel = M.overlay.querySelector('.bz-fav-panel') as HTMLElement;
   renderPanelView(panel, M.items, M, { mountIcons, mobile: isMobileEnv() });
   // 动效舞台机：占位帧静默 → 首个全量渲染播首屏编排 → 稳态静默（仅 reveal 单卡高光/FLIP；
-  // 前后台刷新不重播入场，对齐 cinema/home 口径）
+  // 前后台刷新不重播入场，对齐 cinema 口径）
   if (M.stage === 'placeholder') { M.stage = 'boot'; return; }
   if (M.stage === 'boot') { M.stage = 'idle'; motionRendered(M.overlay, true); return; }
   motionRendered(M.overlay, false);

@@ -1,5 +1,5 @@
 /**
- * 游戏库动效层（2026-09-23 全量动效批，对齐 home/motion.ts 打法：只动表现，不动布局）。
+ * 游戏库动效层（2026-09-23 全量动效批：只动表现，不动布局）。
  *
  * ───── 语义词汇表（游戏库自己的招，不借别域特效）─────
  *   上电开机   motionRendered(boot)  面板壳从黑到亮聚焦 + CRT 扫描线掠过一遍
@@ -22,7 +22,7 @@
  *   关机断电   motionPanelOut       120ms 快速收黑后交还摘除（测试在关后
  *                               150ms 断言面板不在 DOM——退场必须短于这个拍点）
  *
- * 原则（与 home/motion.ts 同款铁律）：
+ * 原则（全插件动效层同款铁律）：
  *  - 禁 import obsidian / core——纯浏览器 API，插件里照常跑；
  *  - 台账对齐：fast 160 / move 200 / base 280 / impulse 740，接力 30ms；
  *    揭示用 out 曲线，位移用 move 曲线；
@@ -43,7 +43,7 @@ const E = {
   move: 'cubic-bezier(.34,.06,.16,1)',
 } as const;
 
-/** 评审模拟 RM（?rm=1）：直达终态。系统 RM 不拦演出（评审期口径，见 home/motion.ts）。 */
+/** 评审模拟 RM（?rm=1）：直达终态。系统 RM 不拦演出（评审期口径）。 */
 function reduced(): boolean {
   try { return typeof location !== 'undefined' && location.search.includes('rm=1'); }
   catch { return false; }
@@ -230,7 +230,7 @@ export function motionHeroSwap(hero: HTMLElement): void {
 
 /* ================= 卡带架：波浪入架 / 盖章 / 颁奖 / 点亮 ================= */
 
-/** 金色纸屑（奖杯颁奖时刻）：共享画布按需起停，画完自净（对齐 home 迸光池口径） */
+/** 金色纸屑（奖杯颁奖时刻）：共享画布按需起停，画完自净 */
 type Confetti = { x: number; y: number; vx: number; vy: number; rot: number; vr: number; life: number; w: number; h: number; color: string };
 const confettiPools = new Map<HTMLCanvasElement, Confetti[]>();
 let fxRaf = 0;
@@ -334,7 +334,7 @@ export function motionShelfIn(host: HTMLElement, level: 'boot' | 'user'): void {
   const cap = boot ? 18 : 24;
   const base = boot ? 240 : 0;
   cards.forEach((card, i) => {
-    if (i >= cap) return; // 其余直达（home 口径：波头有戏，-wave 尾静默）
+    if (i >= cap) return; // 其余直达（波头有戏，-wave 尾静默）
     reveal(card, { delay: base + i * stag, dur: boot ? M.base : M.fast + 40, dy: boot ? 9 : 5, blur: boot ? 3 : 2 });
     if (!boot) return;
     const rank = card.querySelector<HTMLElement>('.bz-gs-rank');

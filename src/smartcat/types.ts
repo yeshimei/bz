@@ -15,7 +15,7 @@
  */
 export interface StructuredMeta {
   /** 实体类型（diary/flash/poem/letter/movie/memo/news/favorites/belongings/pomodoro/chat/library/reflection/weekly-report/dossier；
-   *  library = 阅读实体（旧书库域已退役，现由书架墙 bookshelf 域 Weave 通道产生，存量值不变）） */
+   *  library = 阅读实体（旧书库域/书架墙域已退役，现由 bz-reader 的 weave-data.json 产生，存量值不变）） */
   entityType: string;
   /** 动作（created/updated/deleted/read/saved/want/watching/watched/rated/reviewed/...） */
   action: string;

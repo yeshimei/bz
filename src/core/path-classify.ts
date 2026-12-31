@@ -2,7 +2,7 @@
  * 动态目录分类：按插件设置里的各域目录配置，把 vault 内 .md 文件路径归类到语义域。
  *
  * - 每次调用实时读 settings（tryGetSettings）：用户运行时改目录，分类即时跟随，无缓存失效问题；
- * - 目录边界语义对齐 src/review/watch.ts 的 isUnderFolder：path === dir || path.startsWith(dir + '/')，
+ * - 目录边界语义：path === dir || path.startsWith(dir + '/')，
  *   防「我的/日记.md」「我的/日记本/a.md」这类前缀相近路径误判；
  * - 反斜杠统一归一化为正斜杠后再匹配（Windows 手输路径容错）；
  * - settings 缺键 / 值为空（2026-10-31 起目录缺省留空）= 该域未配置，不归类（不回退任何字面量）；
@@ -22,7 +22,7 @@ function normalizeDir(dir: string): string {
   return cleanDir(dir);
 }
 
-/** 目录边界判定（对齐 src/review/watch.ts isUnderFolder：path 恰为该目录或位于其下）；空目录不匹配 */
+/** 目录边界判定（path 恰为该目录或位于其下）；空目录不匹配 */
 function isUnderDir(dir: string, p: string): boolean {
   const d = normalizeDir(dir);
   if (!d) return false;

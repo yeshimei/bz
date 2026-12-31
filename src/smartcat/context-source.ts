@@ -9,7 +9,7 @@
  *  - movie 影视：读影评完整正文
  *  - reading 书库：weve epub 划线（<span class="__comment cm-highlight">）、想法/书评（==dialogue== / bookReview）
  *  - poem 现代诗 / letter 信：完整内容（reflection 反省观察 ticket 083 彻底移除——不再产任何反省观察）
- *  - 域事件（memo/pomodoro/news/quiz/review/favorites/belongings）：CONFIG/STORAGE JSON 监听感知
+ *  - 域事件（memo/pomodoro/news/favorites/belongings）：CONFIG/STORAGE JSON 监听感知
  */
 import { stripMdExt } from '../core/utils';
 import type { App, TAbstractFile } from 'obsidian';

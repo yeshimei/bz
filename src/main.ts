@@ -184,7 +184,7 @@ const COMMANDS: { id: string; name: string; icon: string; callback: () => void }
   { id: 'bz-cinema-random-pick', name: '随机抽一部', icon: 'shuffle', callback: () => pickRandomCinema(getApp()) },
   // 游戏库（gameshelf 域，issue 368）
   { id: 'bz-gameshelf-open', name: '游戏库', icon: DOMAIN_ICONS.gameshelf, callback: () => openGameshelf(getApp()) },
-  // 立即同步（2026-09-17 首页入口菜单）：不开面板直接拉库（即时类，首页菜单里 keepHome）
+  // 立即同步（2026-09-17 快捷命令）：不开面板直接拉库（即时类动作）
   { id: 'bz-gameshelf-sync', name: '同步游戏库', icon: 'refresh-cw', callback: () => void syncGameshelf(getApp()) },
   // 数据统计（2026-09-17 首页入口菜单）：直开游戏库面板并落统计页（影院分析报告同范式；
   // chart-bar 与「阅读分析报告」的 bar-chart-3 错开）

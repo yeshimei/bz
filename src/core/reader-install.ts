@@ -95,7 +95,7 @@ export const REVIEW_SPEC: PluginSpec = {
  * 与前两个不同，它**不是 bz 的功能依赖**：不装 bz 一切照用，装了也只是多一扇门
  * （首页「记账本」入口点击直达）。所以它在 COMPANION_SPECS 里排最后——顺序表达的是
  * 「装的时候先落谁」，reader → review 有真实依赖（review 的卡来自 reader 的划线），
- * bill 谁也不等。首页入口的灰化/安装编排在 home/external-entry.ts，用同一份 spec。
+ * bill 谁也不等。各外部入口的灰化/安装编排用同一份 spec。
  */
 export const BILL_SPEC: PluginSpec = {
   id: 'bz-bill',

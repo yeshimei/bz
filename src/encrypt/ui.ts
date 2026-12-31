@@ -53,7 +53,7 @@ import {
 } from './motion';
 
 /** 预览窗 Markdown 渲染超时（默认 3000ms；挂起降级用例注入短值，不必真等 3 秒——
- *  同 review/watch.ts __set*ForTests 口径） */
+ *  沿用 __set*ForTests 注入口径） */
 export let PREVIEW_RENDER_TIMEOUT_MS = 3000;
 export function __setPreviewRenderTimeoutMsForTests(ms: number): void {
   PREVIEW_RENDER_TIMEOUT_MS = ms;

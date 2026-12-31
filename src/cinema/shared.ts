@@ -190,7 +190,7 @@ export function cardHtml(e: CardEntry, posterUrl: string | null, fetching = fals
   const st = cardStatus(e);
   const p = facePiecesHtml(it, posterUrl, e.kind === 'series' ? { name: e.name, rating: e.rating } : {});
   // 深审批 B #4：卡片键盘可达——裸 div 补 tabindex/role/aria-label（片名+状态），
-  // Enter/Space 开详情由 ui.ts 委托层承接（对齐 review 域不可达卡整改范式）
+  // Enter/Space 开详情由 ui.ts 委托层承接（按键盘可达统一范式）
   const label = `${e.kind === 'series' ? e.name : it.name}，${statusText(st)}`;
   return `<div class="pcard${e.kind === 'series' ? ' pcard-series' : ''}" data-cinema-key="${esc(e.kind === 'series' ? e.key : itemKey(it))}" tabindex="0" role="button" aria-label="${esc(label)}"><div class="pw"><div class="pw-face">${p.poster}</div>${fetching ? '<div class="pw-fetch"><span class="pw-spin"></span></div>' : ''}
     ${st !== STATUS_WATCHED ? `<span class="badge" style="background:${statusColor(st)}">${statusText(st)}</span>` : ''}${it.rewatches.length ? `<span class="badge badge--re" role="img" aria-label="共看过 ${rewatchCount(it)} 刷">${rewatchCount(it)}刷</span>` : ''}${e.kind === 'series' ? seasonDotsHtml(e.seasons) : ''}</div>

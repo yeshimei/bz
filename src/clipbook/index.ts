@@ -79,7 +79,7 @@ export async function markAllUnreadRead(): Promise<void> {
     notice('已撤销：条目恢复未读', 'success');
     void reloadIfOpen();
   })());
-  // 面板开着就同步刷新（首页侧由 home 的 keepHome 路径自行刷新）
+  // 面板开着就同步刷新
   void reloadIfOpen();
 }
 

@@ -6,7 +6,7 @@
  * 数据来源三处（都只读，不写）：
  *   1. core/reader-install 的 readReviewInstall：装没装、启没启用、版本、是否坏；
  *   2. bz-review 的 `<插件目录>/data.json`（它把 settings 直接摊在顶层）：
- *      `licenseKey` → 档位与码号（见 bookshelf/reader-tier，不验签、只取 id）；
+ *      `licenseKey` → 档位与码号（见 core/companions/reader-tier，不验签、只取 id）；
  *   3. 它自己的业务数据 `<storagePath>/review.json`（默认 CONFIG/STORAGE）：
  *      条目数量与每条的 `lastReviewed`。
  *
@@ -15,10 +15,10 @@
  */
 import type { App } from 'obsidian';
 import { REVIEW_SPEC, pluginDirOf, readReviewInstall } from '../reader-install';
-import { diskReadText } from '../storage';
 import type { PluginRuntimeState, ReviewSnapshot } from '../usage/types';
 import { reviewLicenseIdOf, reviewRevokedFlags, reviewTierOf } from './reader-tier';
 import type { RevokedFlags } from './reader-tier';
+import { readJson } from './read-json';
 
 const DAY_MS = 86_400_000;
 
@@ -35,19 +35,6 @@ function bzReviewStorageDirOf(cfg: unknown): string {
   const segs = raw.split('/').filter(Boolean);
   if (!segs.length || segs.some((x) => x === '..' || x.startsWith('.'))) return BZ_REVIEW_DEFAULT_DIR;
   return segs.join('/');
-}
-
-
-/** 读一个 vault 相对路径的 JSON；读不到 / 解析失败一律 null（探测不该抛）。
- *  读盘走 core/storage 的问盘助手（ADR-0289）：路径可能是点前缀目录，vault 索引会漏。 */
-async function readJson(app: App, path: string): Promise<unknown> {
-  const raw = await diskReadText(app, path);
-  if (typeof raw !== 'string' || !raw.trim()) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
 }
 
 /** review.json 顶层是数组（旧版可能包一层 `{ items: [...] }`），两种都认 */

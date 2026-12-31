@@ -71,7 +71,7 @@ export async function runCheckup(app: App, opts: RunCheckupOpts = {}): Promise<C
       const section = await CHECKS[i].runner(app, {
         tick: async (label, sub) => {
           opts.onProgress?.({ index: i, total, label, subDone: sub?.done, subTotal: sub?.total });
-          // 让出主线程（reading-report 先例）：大库分片间隙插帧，防数秒冻结
+          // 让出主线程：大库分片间隙插帧，防数秒冻结
           await yieldToMainThread();
         },
         isCancelled: () => !!opts.isCancelled?.(),

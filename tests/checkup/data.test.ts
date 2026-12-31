@@ -251,9 +251,6 @@ describe('检查二：字段漂移', () => {
       [`${DIR}/clipbook.json`]: JSON.stringify(emptySidecar()),
       [`${DIR}/news.json`]: JSON.stringify(emptyData()),
       [`${DIR}/belongings.json`]: JSON.stringify({ version: '1.0', last_updated: '2026-01-01T00:00:00.000Z', items: {} }),
-      // v3 形状（order.ts 落盘键集；白名单对齐见 tests/home/home-json-drift.test.ts——
-      // 旧 v1 pinned 段自 home 深审跨域一行起按约定外段报告，属预期行为）
-      [`${DIR}/home.json`]: JSON.stringify({ version: 3, desk: [], mob: [], hiddenDesk: [], hiddenMob: [] }),
     });
     const sec = await checkFieldDrift(app);
     expect(sec!.issues).toEqual([]);

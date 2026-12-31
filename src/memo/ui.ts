@@ -1580,7 +1580,7 @@ async function deleteItemWithUndo(it: MemoItem): Promise<void> {
   await playDeleteExit(it.id); // 起势：等抽走演完再落盘（不等会在幽灵接手时闪一下）
   // memo2-consistency 旧-2（B7 全局删除口径定稿）：接 notifyUndo 的删除不再走
   // openFlowDialog 二次确认——撤销兜底已覆盖误删风险，确认+撤销双保险只是多一次打断
-  // （belongings/clipbook/review/favorites 先行落地）。场景删除保留确认（批量迁移 +
+  // （belongings/clipbook/favorites 等先行落地）。场景删除保留确认（批量迁移 +
   // 写设置串影响面大，且其无撤销链，口径区分见旧-2）。
   try {
     const idx = await MemoData.deleteItem(it.id);

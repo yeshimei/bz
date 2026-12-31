@@ -151,10 +151,11 @@ export function reviewLicenseIdOf(cfg: unknown): string {
  * 全都发生在它们各自的授权链路里。bz 只读不算，脏值一律当「没探测到」。
  */
 
-const TIER_REASONS: readonly TierReason[] = ['ok', 'none', 'expired', 'revoked', 'invalid', 'unknown'];
-const ACTIVATE_FAILS: readonly ActivateFail[] = ['format', 'invalid', 'offline', 'revoked', 'expired'];
+/* 枚举白名单与取值收窄：companion-usage 等采集方共用这一份 */
+export const TIER_REASONS: readonly TierReason[] = ['ok', 'none', 'expired', 'revoked', 'invalid', 'unknown'];
+export const ACTIVATE_FAILS: readonly ActivateFail[] = ['format', 'invalid', 'offline', 'revoked', 'expired'];
 
-function oneOf<T extends string>(v: unknown, pool: readonly T[]): T | undefined {
+export function oneOf<T extends string>(v: unknown, pool: readonly T[]): T | undefined {
   const s = typeof v === 'string' ? v.trim() : '';
   return (pool as readonly string[]).includes(s) ? (s as T) : undefined;
 }

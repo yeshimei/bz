@@ -8,7 +8,7 @@
  * 书页界面自己的动效不经本层：翻页交 StPageFlip（`ui.ts` 建书时配 `flippingTime`），
  * 碎纸/显影/长按菜单是 `ui.ts` 内的局部 WAAPI 与 CSS 类切换。
  *
- * 口径（对齐 cinema/home 台账，语义按日记本自己的出招）：
+ * 口径（对齐 cinema 台账与全插件动效纪律，语义按日记本自己的出招）：
  * - 只动 `transform/opacity/filter`，几何从不改写；终态与无动效版逐像素一致。
  * - `?rm=1` 显式模拟 reduced-motion（直达终态）；jsdom / 无 WAAPI 环境同样直达终态，
  *   内容已由渲染层落定，域内测试零感知。

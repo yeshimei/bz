@@ -978,10 +978,10 @@ export function generalSettingsSchema(): SettingsSchema {
             help:
               '各域的明文数据都在这里，一个域一份 JSON。加密密文放在本目录下的 .ENCRYPT 子目录里，剪藏的网页图片等媒体仍走 vault 附件目录。带 .vec 的是向量文件，二进制，打不开看。' +
               '\n- belongings.json 归物本\n- clipbook.json 剪藏本侧写\n- news.json 剪藏未读流\n- favorites.json 收藏本' +
-              '\n- memo.json 备忘录\n- pomodoro.json 番茄钟\n- review.json 复习计划\n- review-fit.json 复习拟合参数\n- quiz.json 复习做题' +
+              '\n- memo.json 备忘录\n- pomodoro.json 番茄钟' +
               '\n- knowledge.json 知识盒\n- mount-suggest.json 挂载建议缓存\n- secondbrain.json 第二大脑\n- secondbrain.vec 第二大脑向量' +
-              '\n- home.json 内容首页\n- smartcat.json 小橘\n- smartcat-memory.json 小橘记忆流\n- smartcat-memory-vectors.vec 小橘记忆向量' +
-              '\n- smartcat-behavior.json 小橘行为流\n- people.json 脸谱\n- people-preview.json 脸谱预览缓存\n- people-jobs.json 脸谱导入任务' +
+              '\n- smartcat.json 小橘\n- smartcat-memory.json 小橘记忆流\n- smartcat-memory-vectors.vec 小橘记忆向量' +
+              '\n- smartcat-behavior.json 小橘行为流' +
               '\n- lock-stats.json 锁屏统计\n- bz-reader.json 书库阅读数据（bz 阅读，路径由它自己的设置决定，这里只读）',
             note: '改动仅改路径不迁移旧数据；重载插件后生效',
             binding: { key: 'storagePath' },

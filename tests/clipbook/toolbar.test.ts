@@ -394,10 +394,12 @@ describe('工具框五动作触发与预填参数（issue 329）', () => {
     });
     openClipbook(getApp());
     await vi.waitFor(() => expect(M.open).toBe(true));
+    await vi.waitFor(() => expect(M.articles.length).toBe(1));
     const { MarkdownRenderer } = await import('obsidian');
     (MarkdownRenderer.render as ReturnType<typeof vi.fn>).mockImplementationOnce(async (_app: any, md: string, el: HTMLElement) => {
       if (el) el.innerHTML = String(md).replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">');
     });
+    await vi.waitFor(() => expect(document.querySelector('.bz-clip-item')).toBeTruthy());
     (document.querySelector('.bz-clip-item') as HTMLElement).click();
     await vi.waitFor(() => expect(document.querySelector('[data-clip-reader] [data-clip-md] img')).toBeTruthy());
     (document.querySelector('[data-clip-reader] [data-clip-md] img') as HTMLElement).click();

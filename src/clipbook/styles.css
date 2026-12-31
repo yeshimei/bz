@@ -370,7 +370,7 @@
 
 /* ==================== 移动端（m3 目录索引逐字落域；ADR-0107 修订：样式/结构 = 原型逐字） ====================
    2026-09-09 用户拍板：移动端文字全量 ×1.5（基数 = m3 逐字值；.bz-clip-mob-* 类桌面 display:none
-   独享移动端，改基座值即单源生效，与 home 批同口径）。 */
+   独享移动端，改基座值即单源生效）。 */
 .bz-clip-mob { display: none; flex-direction: column; height: 100%; min-height: 0; background: var(--clip-paper); }
 /* 顶栏（原型 .top）：刊名 + 「搜索 / 关闭」小字动作；关闭 = 清搜索并收起（无搜索态 = 退出面板） */
 .bz-clip-mob-top { display: flex; align-items: baseline; padding: var(--bz-space-lg) 18px var(--bz-space-md); gap: var(--bz-space-md); flex-shrink: 0; border-bottom: 1px solid var(--clip-ink); }
@@ -500,7 +500,7 @@
   .bz-clip-mob, .bz-clip-mob-detail { display: none !important; }
 }
 @media (max-width: 768px) {
-  /* 移动端 = 真全屏（recap/belongings/home 同族）：frame 铺满视口、去圆角描边；
+  /* 移动端 = 真全屏：frame 铺满视口、去圆角描边；
      顶部避让由根节点 .bz-panel-mtop 统一接管 44px，底部安全区由列表/详情体自垫。
      高度接 core 可视视口 --bz-vvh（C-UI6：软键盘弹出时面板随可视视口收缩，搜索框不被遮） */
   .bz-clip-frame {
@@ -568,7 +568,7 @@
 
 
 /* ==================== 暗色皮（2026-09-10 用户需求） ====================
-   范式同 home / cinema：浅色为基准，暗色在 .theme-dark 下覆写同一组 --clip-* token，
+   范式同 cinema：浅色为基准，暗色在 .theme-dark 下覆写同一组 --clip-* token，
    域内所有引用自动跟随；下文少数硬编码色值（细线 / 菜单阴影 / 菜单危险色）另行单项覆写。 */
 .theme-dark .bz-clip-frame,
 .theme-dark .bz-item-menu.bz-clip-menu-editorial {
@@ -928,7 +928,7 @@
 .bz-clp-rep-top-open:hover { color: var(--clip-accent-soft); }
 }
 
-/* ---- 来源分布：水平条形行（与 reading-report generateBarRows 同范式） ---- */
+/* ---- 来源分布：水平条形行 ---- */
 .bz-clp-rep-bars { display: flex; flex-direction: column; gap: 10px; }
 .bz-clp-rep-bar-row {
   display: flex;

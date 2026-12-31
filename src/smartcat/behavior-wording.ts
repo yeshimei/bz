@@ -240,35 +240,7 @@ registerEntity('knowledge', {
 
 // （clipping 实体模板已移除，2026-08-29 用户拍板断开剪藏删除行为记录；created/modify 由 news 保存流覆盖）
 
-// ==================== review（复习计划；规则就绪待域事件接线） ====================
-
-registerEntity('review', {
-  started: () => '你开始了复习',
-  added: (s) => `你把《${s.name || '未命名'}》加入了复习计划`,
-  removed: (s) => `你把《${s.name || '未命名'}》移出了复习计划`,
-  rated: (s) => {
-    const rating = s.extras?.rating ? String(s.extras.rating) : '';
-    const word = rating === 'again' ? '忘了'
-      : rating === 'hard' ? '困难'
-      : rating === 'good' ? '一般'
-      : rating === 'easy' ? '简单' : '';
-    const suffix = word ? `，自评「${word}」` : '';
-    return `你复习了《${s.name || '未命名'}》${suffix}`;
-  },
-}, [], (s) => `复习计划《${s.name || '未命名'}》有更新`);
-
-// ==================== quiz（题库；规则就绪待域事件接线） ====================
-
-registerEntity('quiz', {
-  added: (s) => `你把「${s.name || '未命名'}」加入了题库`,
-  answered: (s) => {
-    const ok = s.extras?.correct;
-    const suffix = ok === true ? '，答对了' : ok === false ? '，答错了' : '';
-    return `你回答了题目「${s.name || '未命名'}」${suffix}`;
-  },
-}, [], (s) => `题库「${s.name || '未命名'}」有更新`);
-
-// ==================== attach（附件搬移；规则就绪待域事件接线） ====================
+// ==================== attach（附件搬移） ====================
 
 registerEntity('attach', {
   moved: (s) => {
@@ -307,7 +279,7 @@ export const ACTION_WORD_LABELS: Record<string, string> = {
   status: '状态', 'focus-done': '专注', said: '说过',
   started: '开始读', progressed: '在读', highlight: '划线', thought: '想法', removed: '移出',
   insight: '洞察', digest: '小结', generated: '生成', unknown: '活动',
-  tagged: '标签', opened: '打开', moved: '搬移', answered: '答题', archived: '归档',
+  tagged: '标签', moved: '搬移', archived: '归档',
 };
 
 /** action → 中文徽标词（未知回显原值） */

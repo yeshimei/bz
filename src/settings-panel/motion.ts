@@ -32,7 +32,7 @@
  *               （复用翻层，renderDomain 重走）。
  *   空层        空态：轻浮一次（一次性揭示，克制）。
  *
- * ── 纪律（与 cinema/favorites/home 动效批同口径） ──
+ * ── 纪律（与 cinema/favorites 动效批同口径） ──
  *  - 纯浏览器 API，不 import obsidian / core 服务（插件里照常跑）。
  *  - 台账 fast 160 / move 200 / base 280 / impulse 740，接力 30ms；揭示 out 曲线、
  *    位移 move 曲线。
@@ -298,7 +298,7 @@ export function motionNavSynced(nav: HTMLElement): void {
 /* ================= 灯下尘：常驻微尘力场（canvas 粒子 + spring 回家 · 持续系统 #2） ================= */
 
 interface Mote {
-  hx: number; hy: number;          // 锚点（home，build 期布点）
+  hx: number; hy: number;          // 锚点（静止位，build 期布点）
   ox: number; oy: number;          // 被扰动偏离锚点的位移（回家弹簧作用量）
   ovx: number; ovy: number;        // 偏移速度
   ax: number; ay: number;          // 漂移振幅

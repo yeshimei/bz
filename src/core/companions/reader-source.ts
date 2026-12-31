@@ -20,7 +20,7 @@
  *   2. 实例字段是插件的内部实现（private），跨插件耦合比读一份对外契约 JSON 更脆。
  *   配置走 adapter 直读：`.obsidian` 在 vault 文件树里不可见，getAbstractFileByPath 取不到。
  *
- * 归一目标：书库的 EPUB 聚合形状——上层 bookshelf / reading-report / home / recap 只认这一种。
+ * 归一目标：书库的 EPUB 聚合形状——消费方（core/companions 的使用快照与看板统计）只认这一种。
  * 差异全部收敛在 normalizeReaderAggregates：
  *   - `books` 是数组 → 聚合列表
  *   - `fileRef.vaultPath` → `file.vaultPath`
@@ -262,7 +262,7 @@ export function normalizeReaderAggregates(raw: unknown): any[] {
         position: isObj(reading.position) ? reading.position : { percent: 0 },
         stats: {
           ...stats,
-          // bz-reader 按秒记账，上层（书架/报告）统一按毫秒展示
+          // bz-reader 按秒记账，上层统一按毫秒展示
           totalReadTime: num(stats.totalReadTime) * 1000,
           lastReadTime: num(stats.lastReadTime),
           completedTime: num(stats.completedTime),

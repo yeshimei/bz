@@ -1,5 +1,5 @@
 /**
- * 剪藏本动效层（2026-09-22 快速原型批，对齐 issue 400 台账口径；与 cinema/memo/home 同量级）。
+ * 剪藏本动效层（2026-09-22 快速原型批，对齐 issue 400 台账口径；与 cinema/memo 同量级）。
  *
  * 语义词汇表（剪藏本自己的话——剪报 / 纸张 / 印刷，不借其他域的特效）：
  *   开印     boot 编排：一期剪报付印——刊名电传上带（纸带进机、逐字击打、字车推进、收带铃响）、
@@ -15,7 +15,7 @@
  *   勾销     标记已读：标题一道墨线划过（native 灰显是终态，墨线只负责那一下演出）
  *   入屏     移动详情翻入（右→左落页）；报告弹层升帘 + 逐段落版（条形横扫 / 柱形拔起）
  *
- * 原则（与 home/motion.ts 同纪律）：
+ * 原则（全插件动效层统一纪律）：
  *  - 只动表现不动布局：注入件全部 absolute/fixed + pointer-events:none + aria-hidden，
  *    演出完移除；只动 transform/opacity/filter（+ clip-path 揭出，终态恒为自然态）。
  *  - 台账（issue 400）：fast 160 / move 200 / base 280 / impulse 740，接力 30ms；
@@ -137,7 +137,7 @@ function cleanSweep(el: HTMLElement, from: Keyframe, to: Keyframe, hadOrigin: bo
 let panelAnim: Animation | null = null;
 /** 退场动画 id（2026-09-23 修复）：fill:forwards 会把 opacity:0 永久钉在动画层——
    关闭收口后必须 cancel，重开时还要按 id 撤残留，否则入场播完自移除后旧退场重新接管，
-   主面板回落到透明只剩遮罩（用户报「二次打开不见主页面」的根因）。对齐 home 口径。 */
+   主面板回落到透明只剩遮罩（用户报「二次打开不见主页面」的根因）。对齐统一退场撤残留口径。 */
 const EXIT_ANIM_ID = 'bz-clip-exit';
 const EXIT_MASK_ANIM_ID = 'bz-clip-exit-mask';
 

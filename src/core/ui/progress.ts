@@ -1,7 +1,7 @@
 /* ============================================================
  * bz 组件库 · 进度条（src/core/ui/progress.ts）
  * uiProgress：track + i 填充基元（value 0-100 钳制）。
- * 收编 checkup/encrypt/bookshelf/reading-report 四域同形制。
+ * 收编 checkup/encrypt 等域同形制。
  * ============================================================ */
 import type { BzProgressOpts } from './types';
 

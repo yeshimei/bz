@@ -180,7 +180,7 @@ export function cardHtml(it: FavoritesItem, idx: number): string {
 
 /** 空态：内芯收编 core emptyHtmlStr 单源（review-deep 一致#16：bz-empty 库皮 =
  *  图标 + 一句话 + 动作引导；原型文案保留为 title，desc 指向磁贴行常驻「新收藏」入口）。
- *  外层 .bz-fav-empty 域皮保留（承载 board 网格跨列与留白，styles.css 在案）——bookshelf 域皮包裹同款。
+ *  外层 .bz-fav-empty 域皮保留（承载 board 网格跨列与留白，styles.css 在案）。
  *  文案按视图区分（UI-09）：归档空 ≠ 标签筛选空 ≠ 真空——「板上还没有卡片」会误导
  *  「数据没了」，实际只是被筛掉/冷存在归档箱。传参缺省 = 原型默认文案（兼容既有调用面）。 */
 export function emptyHtml(view?: FavView, items?: FavoritesItem[]): string {

@@ -128,6 +128,7 @@ afterEach(() => {
   setUnlockGateForTests(null);
   setPeopleSafeStoreForTests(null);
   delete (window as unknown as { require?: unknown }).require;
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -161,6 +162,9 @@ describe('详情页「查看聊天」（issue 529）', () => {
   });
 
   it('时间分隔条：与上一条隔 10 分钟 → 每条都出；文案是当天的「M月D日 HH:mm」形态', async () => {
+    // 固定假钟与种子消息同一天（只假 Date，waitFor 仍用真实 setTimeout）
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 8, 30, 12, 0, 0));
     await boot();
     await openChat();
     const seps = [...document.querySelectorAll<HTMLElement>('.bz-people-chat-sep')];
