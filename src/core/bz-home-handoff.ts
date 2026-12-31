@@ -28,6 +28,9 @@ import {
 const BZ_HOME_OPEN = `${BZ_HOME_SPEC.id}:open`;
 /** 刚启用的插件命令表可能还没填上：轮询等一会儿，别让「点开没反应」成默认结果 */
 const COMMAND_WAIT_MS = 12000;
+/** 强制守护：启动后延迟一拍开始查，之后每 30 秒巡检一次（缺失装回、禁用启回） */
+export const BZ_HOME_GUARD_INITIAL_DELAY_MS = 5000;
+export const BZ_HOME_GUARD_INTERVAL_MS = 30000;
 
 interface CommandsLike {
   commands?: Record<string, unknown>;
@@ -105,6 +108,57 @@ export function openBzHome(app: App): boolean {
     notice('打开 bz home 失败：从它自己的侧边栏图标或命令面板进入', 'warning');
     return false;
   }
+}
+
+/**
+ * 静默保证 bz home 处于「已安装且已启用」：缺失装回、禁用启回，不询问用户、不弹通知。
+ * 失败（断网/写盘失败）只返回 false，交给下一次巡检静默重试。
+ */
+export async function ensureBzHomeReady(app: App): Promise<boolean> {
+  try {
+    let state = await readPluginInstall(app, BZ_HOME_SPEC);
+    if (!isPluginHealthy(state)) {
+      try {
+        await ensurePluginFromLatest(app, BZ_HOME_SPEC);
+      } catch {
+        return false;
+      }
+      state = await readPluginInstall(app, BZ_HOME_SPEC);
+    }
+    if (!isPluginHealthy(state)) return false;
+    if (!isPluginEnabled(app, BZ_HOME_SPEC)) {
+      const ok = await enableCompanionPlugin(app, BZ_HOME_SPEC);
+      if (!ok) return false;
+    }
+    return isPluginHealthy(state) && isPluginEnabled(app, BZ_HOME_SPEC);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * bz home 强制守护（2026-12-31 作者定：bz 在，bz home 就必须在且启用，不允许用户卸载/禁用）。
+ *
+ * 启动后延迟一拍查一次，之后每 30 秒巡检一次；卸载 bz 时调用返回的 stop 停表。
+ * 只保证「已安装 + 已启用」，不主动把面板弹到脸上。
+ */
+export function startBzHomeGuard(app: App, isUnloaded: () => boolean = () => false): () => void {
+  let stopped = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const tick = async (): Promise<void> => {
+    if (stopped || isUnloaded()) return;
+    await ensureBzHomeReady(app);
+    if (stopped || isUnloaded()) return;
+    timer = setTimeout(() => void tick(), BZ_HOME_GUARD_INTERVAL_MS);
+  };
+  timer = setTimeout(() => void tick(), BZ_HOME_GUARD_INITIAL_DELAY_MS);
+  return () => {
+    stopped = true;
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
 }
 
 /**

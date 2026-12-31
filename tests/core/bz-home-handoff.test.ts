@@ -22,7 +22,14 @@ vi.mock('../../src/core/reader-install', () => ({
   ...ri,
 }));
 
-import { openBzHome, openHomeEntry } from '../../src/core/bz-home-handoff';
+import {
+  BZ_HOME_GUARD_INITIAL_DELAY_MS,
+  BZ_HOME_GUARD_INTERVAL_MS,
+  ensureBzHomeReady,
+  openBzHome,
+  openHomeEntry,
+  startBzHomeGuard,
+} from '../../src/core/bz-home-handoff';
 
 interface FakeOptions {
   commands?: string[];
@@ -132,5 +139,87 @@ describe('openHomeEntry（首页入口：没装就装、禁用就启、最后打
     ri.ensurePluginFromLatest.mockRejectedValue(new Error('网络错误'));
     await expect(openHomeEntry(app)).resolves.toBeUndefined();
     expect(run).not.toHaveBeenCalled();
+  });
+});
+
+describe('ensureBzHomeReady / startBzHomeGuard（强制守护：缺失装回、禁用启回）', () => {
+  beforeEach(() => {
+    for (const fn of Object.values(ri)) fn.mockReset();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('已装且启用 → 返回 true，不安装不启用', async () => {
+    ri.readPluginInstall.mockResolvedValue({ installed: true, broken: false, enabled: true, version: '0.3.1' });
+    ri.isPluginHealthy.mockReturnValue(true);
+    ri.isPluginEnabled.mockReturnValue(true);
+    await expect(ensureBzHomeReady({} as any)).resolves.toBe(true);
+    expect(ri.ensurePluginFromLatest).not.toHaveBeenCalled();
+    expect(ri.enableCompanionPlugin).not.toHaveBeenCalled();
+  });
+
+  it('被卸载（未装/半装）→ 静默装回并启用', async () => {
+    ri.readPluginInstall
+      .mockResolvedValueOnce({ installed: false, broken: false, enabled: false, version: '' })
+      .mockResolvedValueOnce({ installed: true, broken: false, enabled: true, version: '0.3.1' });
+    ri.isPluginHealthy.mockReturnValueOnce(false).mockReturnValue(true);
+    ri.isPluginEnabled.mockReturnValue(true);
+    ri.ensurePluginFromLatest.mockResolvedValue({ version: '0.3.1', alreadyLatest: false });
+    await expect(ensureBzHomeReady({} as any)).resolves.toBe(true);
+    expect(ri.ensurePluginFromLatest).toHaveBeenCalledTimes(1);
+  });
+
+  it('被禁用 → 静默重新启用（不重复安装）', async () => {
+    ri.readPluginInstall.mockResolvedValue({ installed: true, broken: false, enabled: false, version: '0.3.1' });
+    ri.isPluginHealthy.mockReturnValue(true);
+    ri.isPluginEnabled.mockReturnValueOnce(false).mockReturnValueOnce(true);
+    ri.enableCompanionPlugin.mockResolvedValue(true);
+    await expect(ensureBzHomeReady({} as any)).resolves.toBe(true);
+    expect(ri.enableCompanionPlugin).toHaveBeenCalledTimes(1);
+    expect(ri.ensurePluginFromLatest).not.toHaveBeenCalled();
+  });
+
+  it('安装/启用失败 → 返回 false 且不抛错（留给下一轮静默重试）', async () => {
+    ri.readPluginInstall.mockResolvedValue({ installed: false, broken: false, enabled: false, version: '' });
+    ri.isPluginHealthy.mockReturnValue(false);
+    ri.ensurePluginFromLatest.mockRejectedValue(new Error('离线'));
+    await expect(ensureBzHomeReady({} as any)).resolves.toBe(false);
+
+    ri.readPluginInstall.mockResolvedValue({ installed: true, broken: false, enabled: false, version: '0.3.1' });
+    ri.isPluginHealthy.mockReturnValue(true);
+    ri.isPluginEnabled.mockReturnValue(false);
+    ri.enableCompanionPlugin.mockResolvedValue(false);
+    await expect(ensureBzHomeReady({} as any)).resolves.toBe(false);
+  });
+
+  it('守护定时巡检：到点检查、被禁用后下一轮自动启回；stop 后不再跑', async () => {
+    vi.useFakeTimers();
+    ri.readPluginInstall.mockResolvedValue({ installed: true, broken: false, enabled: true, version: '0.3.1' });
+    ri.isPluginHealthy.mockReturnValue(true);
+    ri.isPluginEnabled.mockReturnValue(true);
+    ri.enableCompanionPlugin.mockResolvedValue(true);
+
+    const stop = startBzHomeGuard({} as any);
+    await vi.advanceTimersByTimeAsync(BZ_HOME_GUARD_INITIAL_DELAY_MS);
+    expect(ri.readPluginInstall).toHaveBeenCalledTimes(1);
+
+    // 用户把 bz home 禁用：下一轮巡检自动启回
+    ri.isPluginEnabled.mockReturnValue(false);
+    await vi.advanceTimersByTimeAsync(BZ_HOME_GUARD_INTERVAL_MS);
+    expect(ri.enableCompanionPlugin).toHaveBeenCalledTimes(1);
+
+    stop();
+    const callsBefore = ri.readPluginInstall.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(BZ_HOME_GUARD_INTERVAL_MS * 3);
+    expect(ri.readPluginInstall).toHaveBeenCalledTimes(callsBefore);
+  });
+
+  it('卸载旗标为真时巡检短路', async () => {
+    vi.useFakeTimers();
+    const stop = startBzHomeGuard({} as any, () => true);
+    await vi.advanceTimersByTimeAsync(BZ_HOME_GUARD_INITIAL_DELAY_MS + BZ_HOME_GUARD_INTERVAL_MS * 2);
+    expect(ri.readPluginInstall).not.toHaveBeenCalled();
+    stop();
   });
 });

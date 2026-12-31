@@ -154,6 +154,8 @@ describe('组形状', () => {
     expect(rowName(el, 2)).toBe('bz review');
     expect(rowName(el, 3)).toBe('bz bill');
     expect(rowName(el, 4)).toBe('bz home');
+    // bz home 行带必需说明（实际界面文案由 pluginDescOf 产出，状态同步后带「必需插件」）
+    expect(rowDesc(el, 4)).toContain('必需插件');
   });
 
   it('未安装 → 行右侧两个按钮：GitHub（带图标）+ 安装', async () => {
@@ -420,6 +422,19 @@ describe('pluginDescOf', () => {
     expect(pluginDescOf(base, '0.2.1')).toBe('已安装 0.2.0 · 新版 0.2.1');
     expect(pluginDescOf(base, '0.2.0')).toBe('已安装 0.2.0');
     expect(pluginDescOf({ ...base, broken: true }, '0.2.1')).toBe('未安装');
+  });
+
+  it('bz home 行标「必需插件」（2026-12-31 作者定）：未装提示稍后自动安装，已装带必需标记', () => {
+    const homeSpec = { id: 'bz-home' };
+    expect(pluginDescOf({ ...base, id: 'bz-home', installed: false }, null, homeSpec)).toBe(
+      '未安装 · 必需插件（稍后自动安装）'
+    );
+    expect(pluginDescOf({ ...base, id: 'bz-home' }, null, homeSpec)).toBe('已安装 0.2.0 · 必需插件');
+    expect(pluginDescOf({ ...base, id: 'bz-home' }, '0.2.1', homeSpec)).toBe(
+      '已安装 0.2.0 · 必需插件 · 新版 0.2.1'
+    );
+    // 其他配套插件不带必需标记
+    expect(pluginDescOf({ ...base, installed: false }, null, { id: 'bz-reader' })).toBe('未安装');
   });
 
   it('插件目录里现在是 reader + review + bill + bz home，顺序固定', () => {

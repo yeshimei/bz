@@ -87,7 +87,7 @@ import { openEncrypt, encryptCurrentNote, lockEncrypt, changeSafePassword, unloa
 // 密码本（password-vault 域，ADR-0109 自统一保险库拆回独立域；ADR-0078 成型版，共享保险箱锁与数据）
 import { openPasswordVault, unloadPasswordVault, copyGeneratedPassword, lockPasswordVault, quickGeneratePassword } from './password-vault';
 // 内容首页已删除（2026-12-31）：首页全权由独立插件 bz home 接管，入口落点见 core/bz-home-handoff
-import { openHomeEntry } from './core/bz-home-handoff';
+import { openHomeEntry, startBzHomeGuard } from './core/bz-home-handoff';
 import { ensureAutoSummary, unloadAutoSummary, redoSummaryForActiveFile } from './auto-summary';
 // ai-agent 域解散：引用同步拆入 memo/favorites 域无条件常驻（原 ensureAIAgent/unloadAIAgent 换线）
 // 小橘陪伴猫（smartcat 域：桌面宠物 + AI 陪伴；AI 走 bz core/ai，数据单 json smartcat.json）
@@ -311,6 +311,8 @@ export default class BzPlugin extends Plugin {
   /** 卸载旗标（C13）：onLayoutReady 回调 / 延迟初始化定时器不随插件卸载摘除，
    *  启动窗口期内禁用插件后布局就绪（或 setTimeout 到点）须短路，防幽灵初始化且无卸载路径 */
   private unloaded = false;
+  /** bz home 强制守护停表句柄（缺失装回 / 禁用启回，onunload 摘除） */
+  private stopBzHomeGuard: (() => void) | null = null;
   /** 知识盒对外最小门面（ADR-0215，fork-weave / bz-reader 阅读器经 app.plugins.getPlugin('bz') 跨插件调用）：
    *  只挂既有导出的函数引用——签名与 KnowledgeEntryPrefill 契约不变，不发明新入口。
    *  同步函数引用（非 getter / 非 Promise，外部 typeof 探测
@@ -769,6 +771,8 @@ export default class BzPlugin extends Plugin {
       // 首开日记本命中缓存秒开；四目录任一 md 变更经 domain-bus 事件自动失效。禁用插件时不预热（C13）。
       prewarmDiary(this.app, () => this.unloaded);
       // 内容首页已删除（2026-12-31）：首页全权由 bz home 接管，启动不再预热任何首页数据。
+      // bz home 强制守护：bz 在就必须装着且启用着——用户卸载就静默装回、禁用就静默启回。
+      this.stopBzHomeGuard = startBzHomeGuard(this.app, () => this.unloaded);
       // 工具坞调度（ADR-0236）：就绪后延迟首跑、之后轮询兜到点触发；只在桌面端起。
       // 传卸载旗标进去 —— 插件禁用后到点的定时器必须短路，不能幽灵运行（同 C13）。
       startDockScheduler(this.app, () => this.unloaded);
@@ -795,6 +799,8 @@ export default class BzPlugin extends Plugin {
   async onunload() {
     // C13：先置卸载旗标，短路尚未触发的 onLayoutReady 回调 / 延迟初始化定时器
     this.unloaded = true;
+    this.stopBzHomeGuard?.();
+    this.stopBzHomeGuard = null;
     // 工具坞「关闭 Obsidian 时」这条触发的前半截：只留一枚脉冲（同步写），
     // 真正跑由下一拍（Obsidian 关着时是值守进程）兑现 —— 这里起进程活不过宿主退出。
     markDockExit();
