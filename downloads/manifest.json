@@ -35,7 +35,7 @@
       "name": "工具坞工具包",
       "file": "tools/dock-watch.tar.gz",
       "kind": "bundle",
-      "sha256": "7cd5a3c7e17c183a84e72d36f19386614028373625cc2001ea6fa37d1f4f2ff6",
+      "sha256": "128a8a4a2a53219154092b12f594e593cfa58de828eb03f25c08176a47f4df0b",
       "size": 49648
     },
     {
@@ -262,7 +262,7 @@
     "tool-obsidian-face"
   ],
   "release": {
-    "version": "1.44.13",
-    "tag": "v1.44.13"
+    "version": "1.44.14",
+    "tag": "v1.44.14"
   }
 }
