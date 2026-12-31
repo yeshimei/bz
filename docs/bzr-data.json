@@ -5394,5 +5394,37 @@
     "buyIntl": "https://www.creem.io/stores/baizai",
     "qqGroup": "1130883117"
   },
-  "announcement": null
+  "announcement": {
+    "id": "newyear-2027-sale",
+    "until": "2027-01-03",
+    "title": {
+      "zh": "提前祝 2027 新年快乐！",
+      "en": "Happy New Year 2027 in advance!"
+    },
+    "blocks": [
+      {
+        "type": "text",
+        "text": {
+          "zh": "全店以及赞助人八折，bz reader 七折，1 月 3 号截止。",
+          "en": "20% off the whole store and sponsorship, plus 30% off bz reader — ends Jan 3."
+        }
+      },
+      {
+        "type": "link",
+        "text": {
+          "zh": "进店看看：https://wzyp.cn/shop/IFCEI5I3",
+          "en": "Visit the store: https://wzyp.cn/shop/IFCEI5I3"
+        },
+        "href": "https://wzyp.cn/shop/IFCEI5I3"
+      },
+      {
+        "type": "link",
+        "text": {
+          "zh": "QQ 交流群：1130883117（点一下复制群号）",
+          "en": "QQ group: 1130883117 (tap to copy)"
+        },
+        "href": "qq-group:1130883117"
+      }
+    ]
+  }
 }
