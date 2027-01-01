@@ -169,6 +169,15 @@ function lastLine(s) {
   return lines[lines.length - 1] || ''
 }
 
+// python 子进程的失败原因（issue #6）：优先取「转写失败：…」那一句。funasr 的 tqdm 进度条
+// 会往 stderr 刷不带换行的帧、退出时还补一帧，按最后一行取只会拿到 `0%|…` 进度条。
+function failReason(s) {
+  const raw = String(s || '')
+  const i = raw.lastIndexOf('转写失败：')
+  if (i >= 0) return raw.slice(i).split(/[\r\n]/)[0].trim()
+  return lastLine(raw)
+}
+
 function qualityLabel(f) {
   const h = f.height
   const base = h >= 2160 ? '4K' : h >= 1440 ? '2K' : `${h}P`
@@ -644,11 +653,7 @@ for f in sys.argv[2:]:
 // 忽略之——保两引擎 spawn 参数形状一致，插件/测试打桩零分叉）。
 // 输出文本须清洗 SenseVoice 的富标签（<|zh|><|NEUTRAL|><|Speech|><|woitn|> 等语言/情感/事件标记）。
 const PY_TRANSCRIBE_SENSEVOICE = `
-import os, sys, re
-# Python 已经启动，再给 FunASR 补 ffmpeg 的目录，避免影响 Python 本身的查找。
-ffmpeg_dir = os.environ.pop('BZ_SENSEVOICE_FFMPEG_DIR', '')
-if ffmpeg_dir:
-    os.environ['PATH'] = os.pathsep.join(filter(None, [ffmpeg_dir, os.environ.get('PATH')]))
+import sys, re
 from funasr import AutoModel
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -661,10 +666,16 @@ for f in sys.argv[2:]:
         res = model.generate(input=f, language='zh', use_itn=True)
         text = str((res and res[0] and res[0].get('text')) or '')
     except Exception as e:
-        # 上层取 stderr 末行。只有正常返回空文本才按无语音处理。
-        lines = str(e).strip().splitlines()
-        detail = lines[-1][-500:] if lines else ''
-        sys.exit(f'SenseVoice 转写失败：{type(e).__name__}: {detail}')
+        # issue #6：不再吞异常——写真实原因并按失败退出，插件 reason 才能显示出来
+        detail = str(e)
+        if detail.startswith('Failed to load audio: ffmpeg version '):
+            # 首行只有版本。日志可能带文件名和媒体元数据，只保留已知的解码原因。
+            cause = detail.rstrip().splitlines()[-1].rsplit(': ', 1)[-1]
+            detail = 'FFmpeg 解码失败，请检查源文件及格式'
+            if cause in ('Invalid data found when processing input', 'No such file or directory', 'Permission denied', 'Decoder not found'):
+                detail += '（' + cause + '）'
+        sys.stderr.write('转写失败：' + type(e).__name__ + ': ' + detail + '\\n')
+        sys.exit(1)
     # 去掉 <|zh|><|NEUTRAL|> 这类富标签再交付（正则吃掉所有 <|...|> 形态标记）
     text = re.sub(r'<\\|[^>]*\\|>', '', text).strip()
     if text:
@@ -717,20 +728,30 @@ function modelCacheEnv(modelsDir) {
   }
 }
 
+// 转写子进程环境：模型缓存目录 + UTF-8。issue #6：funasr 解码 mp4 时会按 PATH 找裸名
+// ffmpeg（不走插件给的绝对路径）；设置里的 ffmpegPath 带了目录（不是裸命令名）时，把所在
+// 目录前插进 PATH，这样从 Finder 启动（PATH 只有系统目录）的 Obsidian 也能找到 ffmpeg。
+function pythonEnv({ modelsDir, ffmpeg } = {}) {
+  const env = { ...process.env, ...modelCacheEnv(modelsDir), PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
+  const raw = String(ffmpeg || '').trim()
+  if (!raw || !/[\\/]/.test(raw)) return env   // 留空 / 裸命令名（默认 ffmpeg）→ 沿用原 PATH
+  const dir = path.dirname(raw)
+  if (!dir || dir === '.') return env
+  const key = Object.keys(env).find(k => k.toUpperCase() === 'PATH') || 'PATH'   // Windows 上常见键名是 Path
+  env[key] = env[key] ? `${dir}${path.delimiter}${env[key]}` : dir
+  return env
+}
+
 function runPython({ py, engine, args, onChunk, modelsDir, ffmpeg }) {
   const script = resolveEngine(engine) === 'faster-whisper' ? PY_TRANSCRIBE : PY_TRANSCRIBE_SENSEVOICE
   return new Promise((resolve, reject) => {
-    const env = { ...process.env, ...modelCacheEnv(modelsDir), PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
-    if (script === PY_TRANSCRIBE_SENSEVOICE) {
-      env.BZ_SENSEVOICE_FFMPEG_DIR = ffmpeg && path.isAbsolute(ffmpeg) ? path.dirname(ffmpeg) : ''
-    }
-    const p = spawn(py, ['-c', script, ...args], { windowsHide: true, env })
+    const p = spawn(py, ['-c', script, ...args], { windowsHide: true, env: pythonEnv({ modelsDir, ffmpeg }) })
     trackProc(p)   // 取消任务时可 kill 中止转录
     let err = ''
     p.stdout.on('data', d => { const s = String(d); onChunk && onChunk(s) })
     p.stderr.on('data', d => { err += d })
     p.on('error', e => reject(new Error(`无法启动 Python：${e.message}`)))
-    p.on('close', code => { if (code !== 0) reject(new Error(lastLine(err) || `Python 退出码 ${code}`)); else resolve() })
+    p.on('close', code => { if (code !== 0) reject(new Error(failReason(err) || `Python 退出码 ${code}`)); else resolve() })
   })
 }
 
@@ -940,7 +961,7 @@ async function runLocal(task, deps = {}) {
   let doneFiles = 0
   try {
     await runPythonImpl({
-      py, engine, ffmpeg, modelsDir: String(conf.modelsDir || '').trim(), args: [model, wavPath],
+      py, engine, modelsDir: String(conf.modelsDir || '').trim(), args: [model, wavPath], ffmpeg,
       onChunk: chunk => {
         raw += chunk
         doneFiles += (String(chunk).match(/\x1e[^\x1f]*\x1f\x1f/g) || []).length
@@ -949,7 +970,7 @@ async function runLocal(task, deps = {}) {
     })
   } catch (err) {
     const m = (err && err.message) || err
-    if (String(m).startsWith('SenseVoice 转写失败：')) throw err
+    if (engine !== 'faster-whisper' && String(m).startsWith('转写失败：RuntimeError: FFmpeg ')) throw err
     if (/无法启动 Python|ENOENT/i.test(String(m))) {
       throw new Error(`转文字失败：找不到 Python（${lastLine(String(m))}）——设置面板「外部工具」填 python 路径，或把 python 放进 PATH`)
     }
@@ -1183,7 +1204,7 @@ async function runBatch(task, deps = {}) {
     let doneFiles = 0
     try {
       await runPythonImpl({
-        py, engine, ffmpeg, modelsDir, args: [model, srcForDeliver],
+        py, engine, modelsDir, args: [model, srcForDeliver], ffmpeg,
         onChunk: s => {
           raw += s
           // 完成哨兵（\x1e<file>\x1f\x1f）计数 → 文件级进度（当前单文件：0→100 跳变，诚实不假报）
@@ -1193,7 +1214,7 @@ async function runBatch(task, deps = {}) {
       })
     } catch (err) {
       const m = (err && err.message) || err
-      if (String(m).startsWith('SenseVoice 转写失败：')) throw err
+      if (engine !== 'faster-whisper' && String(m).startsWith('转写失败：RuntimeError: FFmpeg ')) throw err
       // 找不到 Python（可执行名不在 PATH / 绝对路径不存在）→ 引导填写方式，不误导成转写环境未装
       if (/无法启动 Python|ENOENT/i.test(String(m))) {
         throw new Error(`转文字失败：找不到 Python（${lastLine(String(m))}）——文献盒设置「Python 路径」填 python 即可（走系统 PATH），或填绝对路径（Windows 命令提示符运行 where python 可查）`)
@@ -1377,7 +1398,7 @@ module.exports = {
   buildTrimArgs, runFfmpeg, probeDuration, validateClip, trimVideo, needsCompressFallback,
   buildMergeArgs, writeConcatList, mergeSegments,
   loadCookies, saveCookies, readJson, writeJson, uniquePath,
-  abortAll, resetAbort, trackProc, runPython, PY_TRANSCRIBE, PY_TRANSCRIBE_SENSEVOICE, resolveEngine, parseTranscriptUnits,
+  abortAll, resetAbort, trackProc, runPython, pythonEnv, PY_TRANSCRIBE, PY_TRANSCRIBE_SENSEVOICE, resolveEngine, parseTranscriptUnits,
   cacheKey, getCacheDir, cachePath, cleanupCache,
   resumeKey, resumeClipPath, resumeCompressedPath, resumeTranscriptPath,
   vaultRel, decodeBatchArg, runBatch, runLocal, extractAudio,

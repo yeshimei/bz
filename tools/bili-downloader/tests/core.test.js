@@ -504,3 +504,99 @@ test('resolveEngine：引擎归一——仅 faster-whisper 字面量走 whisper�
   assert.equal(core.resolveEngine('sensevoice'), 'sensevoice')
   assert.equal(core.resolveEngine('whisperx'), 'sensevoice')
 })
+
+// ---------- issue #6：转写子进程按设置找 ffmpeg + 转写异常不再被吞 ----------
+
+const pyExe = (() => {
+  for (const exe of ['python', 'py']) {
+    try { if (spawnSync(exe, ['--version']).status === 0) return exe } catch {}
+  }
+  return ''
+})()
+
+/** 假 funasr 模块（靠 PYTHONPATH 注入）：generate 把子进程 PATH 写到 FAKE_FUNASR_MARK；FAIL_FUNASR=1 时抛 ValueError，其余非空值模拟 RuntimeError */
+function writeFakeFunasr(dir) {
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(dir, 'funasr.py'), [
+    'import os',
+    'class AutoModel:',
+    '    def __init__(self, *a, **kw): pass',
+    '    def generate(self, input, language="zh", use_itn=True):',
+    '        if os.environ.get("FAIL_FUNASR"):',
+    // 模拟 funasr 的 tqdm：报错前后都会往 stderr 刷进度条（不带换行 / 退出时补一帧）
+    '            import atexit, sys',
+    '            sys.stderr.write("\\r  0%|          | 0/1 [00:00<?, ?it/s]")',
+    '            atexit.register(lambda: sys.stderr.write("\\r  0%|          | 0/1 [00:00<?, ?it/s]\\r\\n"))',
+    '            if os.environ["FAIL_FUNASR"] != "1":',
+    '                raise RuntimeError(os.environ["FAIL_FUNASR"])',
+    '            raise ValueError("boom")',
+    '        with open(os.environ["FAKE_FUNASR_MARK"], "w", encoding="utf-8") as f:',
+    '            f.write(os.environ.get("PATH", ""))',
+    '        return [{"text": "<|zh|><|NEUTRAL|>你好世界"}]',
+  ].join('\n'), 'utf8')
+}
+
+function withPythonEnv(d, fn) {
+  const saved = { PYTHONPATH: process.env.PYTHONPATH, FAKE_FUNASR_MARK: process.env.FAKE_FUNASR_MARK, FAIL_FUNASR: process.env.FAIL_FUNASR }
+  process.env.PYTHONPATH = path.join(d, 'py')
+  process.env.FAKE_FUNASR_MARK = path.join(d, 'child-path.txt')
+  delete process.env.FAIL_FUNASR
+  return Promise.resolve().then(() => fn()).finally(() => {
+    for (const k of Object.keys(saved)) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k] }
+  })
+}
+
+test('runPython：把设置里 ffmpeg 所在目录前插进 python 子进程 PATH（issue #6）', { skip: !pyExe }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'bili-ffpath-'))
+  const ffDir = path.join(d, 'ffmpeg bin')
+  fs.mkdirSync(ffDir, { recursive: true })
+  const ff = path.join(ffDir, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg')
+  fs.writeFileSync(ff, 'x')
+  writeFakeFunasr(path.join(d, 'py'))
+  await withPythonEnv(d, async () => {
+    let out = ''
+    await core.runPython({ py: pyExe, engine: 'sensevoice', args: ['m', 'a.mp4'], onChunk: s => (out += s), modelsDir: '', ffmpeg: ff })
+    assert.match(out, /你好世界/)
+    const childPath = fs.readFileSync(path.join(d, 'child-path.txt'), 'utf8')
+    assert.ok(childPath.startsWith(ffDir + path.delimiter), childPath.slice(0, 200))
+  })
+})
+
+test('runPython：SenseVoice 转写出错不再吞掉 → 报「转写失败：<异常类型>: <消息>」（issue #6）', { skip: !pyExe }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'bili-fferr-'))
+  writeFakeFunasr(path.join(d, 'py'))
+  await withPythonEnv(d, async () => {
+    process.env.FAIL_FUNASR = '1'
+    await assert.rejects(
+      () => core.runPython({ py: pyExe, engine: 'sensevoice', args: ['m', 'a.mp4'], onChunk: () => {}, modelsDir: '', ffmpeg: '' }),
+      /转写失败：ValueError: boom/,
+    )
+  })
+})
+
+test('runPython：funasr 的 tqdm 进度条盖不住「转写失败」原因（issue #6）', { skip: !pyExe }, async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'bili-fftqdm-'))
+  writeFakeFunasr(path.join(d, 'py'))
+  await withPythonEnv(d, async () => {
+    process.env.FAIL_FUNASR = '1'
+    await assert.rejects(
+      () => core.runPython({ py: pyExe, engine: 'sensevoice', args: ['m', 'a.mp4'], onChunk: () => {}, modelsDir: '', ffmpeg: '' }),
+      err => err.message === '转写失败：ValueError: boom',
+    )
+  })
+})
+
+test('runPython：FFmpeg 多行解码错误显示原因，不带版本、路径或媒体元数据', { skip: !pyExe }, async t => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'bili-ffdecode-'))
+  t.after(() => fs.rmSync(d, { recursive: true, force: true }))
+  writeFakeFunasr(path.join(d, 'py'))
+  await withPythonEnv(d, async () => {
+    const run = () => core.runPython({ py: pyExe, engine: 'sensevoice', args: ['m', 'a.mp4'] })
+    const header = 'Failed to load audio: ffmpeg version 7.1\r\n  title: private\r\n'
+    const reason = '转写失败：RuntimeError: FFmpeg 解码失败，请检查源文件及格式'
+    process.env.FAIL_FUNASR = header + 'Error opening input files: Invalid data found when processing input\r\n'
+    await assert.rejects(run, { message: reason + '（Invalid data found when processing input）' })
+    process.env.FAIL_FUNASR = header + 'Error opening input file /private/a.mp4.'
+    await assert.rejects(run, { message: reason })
+  })
+})

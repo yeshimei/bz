@@ -442,20 +442,31 @@ test('runBatch：sensevoice 转写失败 → 报错含 funasr 环境引导（fas
   )
 })
 
+test('runBatch：转写时把设置里的 ffmpeg 传给 runPythonImpl（issue #6）', async () => {
+  const ff = path.join(tmp, 'bin', 'ffmpeg.exe')
+  const env = makeEnv({ conf: { ffmpegPath: ff } })
+  env.seedCache('FAKE-VIDEO-BYTES')
+  let got = null
+  env.deps.runPythonImpl = async (cfg) => {
+    got = cfg
+    const f = cfg.args[1]
+    cfg.onChunk(`\x1e${f}\x1f视频转写文本\x1f\n\x1e${f}\x1f\x1f\n`)
+  }
+  const r = await core.runBatch({ url: 'https://www.bilibili.com/video/BV1GJ411x7h7', start: null, end: null, options: { compress: false } }, { ...env.deps, conf: env.conf })
+  assert.equal(got.ffmpeg, ff)
+  cleanTranscript(r)
+})
 
-test('B 站：使用设置里的 ffmpeg，解码失败保留错误原因', async () => {
+test('runBatch：FFmpeg 的明确报错不追加重装 funasr 的提示', async () => {
   const env = makeEnv()
   env.seedCache('FAKE')
-  const ffmpeg = path.join(tmp, '视频 工具', 'ffmpeg')
-  const fail = new Error('SenseVoice 转写失败：RuntimeError: 无法解码')
+  const message = '转写失败：RuntimeError: FFmpeg is required to decode this audio.'
   await assert.rejects(
-    core.runBatch(
-      { url: 'BV1GJ411x7h7', options: { compress: false, ffmpegPath: ffmpeg } },
-      { ...env.deps, conf: env.conf, runPythonImpl: async opts => {
-        assert.equal(opts.ffmpeg, ffmpeg)
-        throw fail
-      } },
-    ),
-    err => err === fail,
+    core.runBatch({ url: 'BV1GJ411x7h7', options: { compress: false, engine: 'sensevoice' } }, {
+      ...env.deps, conf: env.conf,
+      runPythonImpl: async () => { throw new Error(message) },
+    }),
+    { message },
   )
 })
+

@@ -243,17 +243,18 @@ test('本机视频没传 kind：仍是影像；显式 kind 优先', async () => 
   fs.unlinkSync(r2.transcript)
 })
 
-test('本机音轨：转写和抽音轨收到同一个 ffmpeg', async () => {
+test('转写：把设置里的 ffmpeg 传给 runPythonImpl（issue #6）', async () => {
+  const media = makeMedia('带ffmpeg路径.mp4')
   const { deps } = makeDeps()
-  const ffmpeg = path.join(tmpRoot, '视频 工具', 'ffmpeg')
-  deps.conf.ffmpegPath = ffmpeg
-  const fail = new Error('SenseVoice 转写失败：FileNotFoundError: ffmpeg')
-  deps.runPythonImpl = async opts => {
-    assert.equal(opts.ffmpeg, ffmpeg)
-    throw fail
+  const ff = path.join(tmpRoot, 'bin', 'ffmpeg')
+  deps.conf.ffmpegPath = ff
+  let got = null
+  deps.runPythonImpl = async (cfg) => {
+    got = cfg
+    const wav = cfg.args[cfg.args.length - 1]
+    cfg.onChunk(`\x1e${wav}\x1f音频转写文本\x1f\n\x1e${wav}\x1f\x1f\n`)
   }
-  await assert.rejects(
-    core.runBatch({ local: { path: makeMedia('缺少工具.mp4'), kind: 'video' } }, deps),
-    err => err === fail,
-  )
+  const r = await core.runBatch({ local: { path: media, kind: 'video' }, options: { keepVideo: false } }, deps)
+  assert.equal(got.ffmpeg, ff)
+  fs.unlinkSync(r.transcript)
 })

@@ -148,9 +148,9 @@
       <sub>记账本 —— AI 记账，更快、更准、更懂你</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/22-bz-sync.png" height="230" alt="BZ Sync"><br>
+      <img src="docs/images/22-bz-sync.webp" height="230" alt="BZ Sync"><br>
       <a href="https://github.com/yeshimei/bz-sync"><b>BZ Sync</b></a><br>
-      <sub>同步 —— 多设备同步，冲突逐块逐条解决</sub>
+      <sub>同步 —— 多设备无感同步，块级冲突处理</sub>
     </td>
   </tr>
 </table>
@@ -167,7 +167,7 @@
 - [bz Review](https://github.com/yeshimei/bz-review) —— bz review 把制卡、整卡交给 AI，让你专注阅读与复习。内置 FSRS 间隔重复算法，依据记忆稳定性动态排期，并按你的复习记录自适应拟合参数。用更少的复习次数，记得更牢。
 - [bz Bill](https://github.com/yeshimei/bz-bill) —— AI 记账本，更快、更准，更懂你。多平台流水，自动查重、审核与归类、认商户、标注分歧、截图速记，多维统计，AI 建议。
 - [bz Home](https://github.com/yeshimei/bz-home) —— Obsidian 超级首页，一页收拢笔记、文件与命令，可停靠 11 种形态，含灵动岛与时间线。
-- [bz Sync](https://github.com/yeshimei/bz-sync) —— 把你的库与 bz 全家桶插件数据，在多台设备之间安静同步。局域网或 P2P 直连；两边都改过的条目逐块交给你判断，不静默覆盖。
+- [bz Sync](https://github.com/yeshimei/bz-sync) —— 多设备无感同步，块级冲突处理。支持局域网直连、P2P 跨网直连、Hub 加密中继、WebDAV、S3 存储空间以及 bz 全家桶深度适配。
 
 ## 离线资源包
 

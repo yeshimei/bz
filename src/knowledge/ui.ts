@@ -205,6 +205,9 @@ export function parseRelatedNames(text: string): string[] {
 export function humanizeError(reason: string | null | undefined): string {
   const s = String(reason ?? '').trim();
   if (!s) return '';
+  // issue #6：转写子进程的失败原文（「转写失败：<异常类型>: <消息>」）原样展示——否则其中
+  // 的 FileNotFoundError 会被下面 /ENOTFOUND/i 的启发式误判成「网络连接失败」
+  if (/转写失败：/.test(s)) return s.length > 160 ? s.slice(0, 160) + '…' : s;
   if (/未找到\s*(bili-dl|B站下载器|知识盒工具包)|npm install -g @jwbz\/bili-downloader|ENOENT.*bili-dl/i.test(s)) {
     return '下载工具未安装：到「设置 → 通用 → 外部工具」里下载「知识盒工具包」后重试';
   }
