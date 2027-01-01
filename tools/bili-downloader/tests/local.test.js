@@ -242,3 +242,18 @@ test('本机视频没传 kind：仍是影像；显式 kind 优先', async () => 
   fs.unlinkSync(r1.transcript)
   fs.unlinkSync(r2.transcript)
 })
+
+test('本机音轨：转写和抽音轨收到同一个 ffmpeg', async () => {
+  const { deps } = makeDeps()
+  const ffmpeg = path.join(tmpRoot, '视频 工具', 'ffmpeg')
+  deps.conf.ffmpegPath = ffmpeg
+  const fail = new Error('SenseVoice 转写失败：FileNotFoundError: ffmpeg')
+  deps.runPythonImpl = async opts => {
+    assert.equal(opts.ffmpeg, ffmpeg)
+    throw fail
+  }
+  await assert.rejects(
+    core.runBatch({ local: { path: makeMedia('缺少工具.mp4'), kind: 'video' } }, deps),
+    err => err === fail,
+  )
+})

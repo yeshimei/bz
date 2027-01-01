@@ -442,3 +442,20 @@ test('runBatch：sensevoice 转写失败 → 报错含 funasr 环境引导（fas
   )
 })
 
+
+test('B 站：使用设置里的 ffmpeg，解码失败保留错误原因', async () => {
+  const env = makeEnv()
+  env.seedCache('FAKE')
+  const ffmpeg = path.join(tmp, '视频 工具', 'ffmpeg')
+  const fail = new Error('SenseVoice 转写失败：RuntimeError: 无法解码')
+  await assert.rejects(
+    core.runBatch(
+      { url: 'BV1GJ411x7h7', options: { compress: false, ffmpegPath: ffmpeg } },
+      { ...env.deps, conf: env.conf, runPythonImpl: async opts => {
+        assert.equal(opts.ffmpeg, ffmpeg)
+        throw fail
+      } },
+    ),
+    err => err === fail,
+  )
+})

@@ -644,7 +644,11 @@ for f in sys.argv[2:]:
 // 忽略之——保两引擎 spawn 参数形状一致，插件/测试打桩零分叉）。
 // 输出文本须清洗 SenseVoice 的富标签（<|zh|><|NEUTRAL|><|Speech|><|woitn|> 等语言/情感/事件标记）。
 const PY_TRANSCRIBE_SENSEVOICE = `
-import sys, re
+import os, sys, re
+# Python 已经启动，再给 FunASR 补 ffmpeg 的目录，避免影响 Python 本身的查找。
+ffmpeg_dir = os.environ.pop('BZ_SENSEVOICE_FFMPEG_DIR', '')
+if ffmpeg_dir:
+    os.environ['PATH'] = os.pathsep.join(filter(None, [ffmpeg_dir, os.environ.get('PATH')]))
 from funasr import AutoModel
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -657,8 +661,10 @@ for f in sys.argv[2:]:
         res = model.generate(input=f, language='zh', use_itn=True)
         text = str((res and res[0] and res[0].get('text')) or '')
     except Exception as e:
-        sys.stderr.write(str(e) + '\\n')
-        text = ''
+        # 上层取 stderr 末行。只有正常返回空文本才按无语音处理。
+        lines = str(e).strip().splitlines()
+        detail = lines[-1][-500:] if lines else ''
+        sys.exit(f'SenseVoice 转写失败：{type(e).__name__}: {detail}')
     # 去掉 <|zh|><|NEUTRAL|> 这类富标签再交付（正则吃掉所有 <|...|> 形态标记）
     text = re.sub(r'<\\|[^>]*\\|>', '', text).strip()
     if text:
@@ -711,10 +717,14 @@ function modelCacheEnv(modelsDir) {
   }
 }
 
-function runPython({ py, engine, args, onChunk, modelsDir }) {
+function runPython({ py, engine, args, onChunk, modelsDir, ffmpeg }) {
   const script = resolveEngine(engine) === 'faster-whisper' ? PY_TRANSCRIBE : PY_TRANSCRIBE_SENSEVOICE
   return new Promise((resolve, reject) => {
-    const p = spawn(py, ['-c', script, ...args], { windowsHide: true, env: { ...process.env, ...modelCacheEnv(modelsDir), PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' } })
+    const env = { ...process.env, ...modelCacheEnv(modelsDir), PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
+    if (script === PY_TRANSCRIBE_SENSEVOICE) {
+      env.BZ_SENSEVOICE_FFMPEG_DIR = ffmpeg && path.isAbsolute(ffmpeg) ? path.dirname(ffmpeg) : ''
+    }
+    const p = spawn(py, ['-c', script, ...args], { windowsHide: true, env })
     trackProc(p)   // 取消任务时可 kill 中止转录
     let err = ''
     p.stdout.on('data', d => { const s = String(d); onChunk && onChunk(s) })
@@ -930,7 +940,7 @@ async function runLocal(task, deps = {}) {
   let doneFiles = 0
   try {
     await runPythonImpl({
-      py, engine, modelsDir: String(conf.modelsDir || '').trim(), args: [model, wavPath],
+      py, engine, ffmpeg, modelsDir: String(conf.modelsDir || '').trim(), args: [model, wavPath],
       onChunk: chunk => {
         raw += chunk
         doneFiles += (String(chunk).match(/\x1e[^\x1f]*\x1f\x1f/g) || []).length
@@ -939,6 +949,7 @@ async function runLocal(task, deps = {}) {
     })
   } catch (err) {
     const m = (err && err.message) || err
+    if (String(m).startsWith('SenseVoice 转写失败：')) throw err
     if (/无法启动 Python|ENOENT/i.test(String(m))) {
       throw new Error(`转文字失败：找不到 Python（${lastLine(String(m))}）——设置面板「外部工具」填 python 路径，或把 python 放进 PATH`)
     }
@@ -1172,7 +1183,7 @@ async function runBatch(task, deps = {}) {
     let doneFiles = 0
     try {
       await runPythonImpl({
-        py, engine, modelsDir, args: [model, srcForDeliver],
+        py, engine, ffmpeg, modelsDir, args: [model, srcForDeliver],
         onChunk: s => {
           raw += s
           // 完成哨兵（\x1e<file>\x1f\x1f）计数 → 文件级进度（当前单文件：0→100 跳变，诚实不假报）
@@ -1182,6 +1193,7 @@ async function runBatch(task, deps = {}) {
       })
     } catch (err) {
       const m = (err && err.message) || err
+      if (String(m).startsWith('SenseVoice 转写失败：')) throw err
       // 找不到 Python（可执行名不在 PATH / 绝对路径不存在）→ 引导填写方式，不误导成转写环境未装
       if (/无法启动 Python|ENOENT/i.test(String(m))) {
         throw new Error(`转文字失败：找不到 Python（${lastLine(String(m))}）——文献盒设置「Python 路径」填 python 即可（走系统 PATH），或填绝对路径（Windows 命令提示符运行 where python 可查）`)
