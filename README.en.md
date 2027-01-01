@@ -148,9 +148,9 @@
       <sub>Ledger — an AI ledger, faster, sharper, more in tune with you</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/22-bz-sync.png" height="230" alt="BZ Sync"><br>
+      <img src="docs/images/22-bz-sync.webp" height="230" alt="BZ Sync"><br>
       <a href="https://github.com/yeshimei/bz-sync"><b>BZ Sync</b></a><br>
-      <sub>Sync — keep your vault and bz plugin data in step across devices</sub>
+      <sub>Sync — seamless multi-device sync, block-level conflict resolution</sub>
     </td>
   </tr>
 </table>
@@ -171,7 +171,7 @@ To upgrade, overwrite the extracted files and restart. You can also use BRAT: in
 - [bz Review](https://github.com/yeshimei/bz-review) — bz review hands card-making and card tidying to AI so you can focus on reading and reviewing. Built-in FSRS spaced repetition schedules by memory stability and fits its parameters to your own review history. Remember better with fewer reviews.
 - [bz Bill](https://github.com/yeshimei/bz-bill) — An AI ledger, faster, sharper and more in tune with you. Multi-platform statements with automatic dedupe, review and categorisation, merchant recognition, flagged disagreements, screenshot capture, multi-dimensional stats and AI advice.
 - [bz Home](https://github.com/yeshimei/bz-home) — Notes, files and commands on one page — dockable in 11 forms, with the Dynamic Island and a timeline.
-- [bz Sync](https://github.com/yeshimei/bz-sync) — Keep your vault and bz plugin data in step across your devices — quietly. LAN or P2P direct; entries changed on both sides are resolved block by block, never silently overwritten.
+- [bz Sync](https://github.com/yeshimei/bz-sync) — Seamless multi-device sync, block-level conflict resolution. LAN direct, P2P across networks, Hub encrypted relay, WebDAV and S3 storage — deeply tuned for the bz suite.
 
 ## Offline assets
 
