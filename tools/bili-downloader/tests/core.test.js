@@ -514,7 +514,7 @@ const pyExe = (() => {
   return ''
 })()
 
-/** 假 funasr 模块（靠 PYTHONPATH 注入）：generate 把子进程 PATH 写到 FAKE_FUNASR_MARK；FAIL_FUNASR=1 时抛 ValueError */
+/** 假 funasr 模块（靠 PYTHONPATH 注入）：generate 把子进程 PATH 写到 FAKE_FUNASR_MARK；FAIL_FUNASR=1 时抛 ValueError，其余非空值模拟 RuntimeError */
 function writeFakeFunasr(dir) {
   fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(path.join(dir, 'funasr.py'), [
@@ -522,11 +522,13 @@ function writeFakeFunasr(dir) {
     'class AutoModel:',
     '    def __init__(self, *a, **kw): pass',
     '    def generate(self, input, language="zh", use_itn=True):',
-    '        if os.environ.get("FAIL_FUNASR") == "1":',
+    '        if os.environ.get("FAIL_FUNASR"):',
     // 模拟 funasr 的 tqdm：报错前后都会往 stderr 刷进度条（不带换行 / 退出时补一帧）
     '            import atexit, sys',
     '            sys.stderr.write("\\r  0%|          | 0/1 [00:00<?, ?it/s]")',
     '            atexit.register(lambda: sys.stderr.write("\\r  0%|          | 0/1 [00:00<?, ?it/s]\\r\\n"))',
+    '            if os.environ["FAIL_FUNASR"] != "1":',
+    '                raise RuntimeError(os.environ["FAIL_FUNASR"])',
     '            raise ValueError("boom")',
     '        with open(os.environ["FAKE_FUNASR_MARK"], "w", encoding="utf-8") as f:',
     '            f.write(os.environ.get("PATH", ""))',
@@ -584,3 +586,17 @@ test('runPython：funasr 的 tqdm 进度条盖不住「转写失败」原因（i
   })
 })
 
+test('runPython：FFmpeg 多行解码错误显示原因，不带版本、路径或媒体元数据', { skip: !pyExe }, async t => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'bili-ffdecode-'))
+  t.after(() => fs.rmSync(d, { recursive: true, force: true }))
+  writeFakeFunasr(path.join(d, 'py'))
+  await withPythonEnv(d, async () => {
+    const run = () => core.runPython({ py: pyExe, engine: 'sensevoice', args: ['m', 'a.mp4'] })
+    const header = 'Failed to load audio: ffmpeg version 7.1\r\n  title: private\r\n'
+    const reason = '转写失败：RuntimeError: FFmpeg 解码失败，请检查源文件及格式'
+    process.env.FAIL_FUNASR = header + 'Error opening input files: Invalid data found when processing input\r\n'
+    await assert.rejects(run, { message: reason + '（Invalid data found when processing input）' })
+    process.env.FAIL_FUNASR = header + 'Error opening input file /private/a.mp4.'
+    await assert.rejects(run, { message: reason })
+  })
+})

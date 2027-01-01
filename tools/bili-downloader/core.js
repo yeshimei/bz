@@ -667,7 +667,14 @@ for f in sys.argv[2:]:
         text = str((res and res[0] and res[0].get('text')) or '')
     except Exception as e:
         # issue #6：不再吞异常——写真实原因并按失败退出，插件 reason 才能显示出来
-        sys.stderr.write('转写失败：' + type(e).__name__ + ': ' + str(e) + '\\n')
+        detail = str(e)
+        if detail.startswith('Failed to load audio: ffmpeg version '):
+            # 首行只有版本。日志可能带文件名和媒体元数据，只保留已知的解码原因。
+            cause = detail.rstrip().splitlines()[-1].rsplit(': ', 1)[-1]
+            detail = 'FFmpeg 解码失败，请检查源文件及格式'
+            if cause in ('Invalid data found when processing input', 'No such file or directory', 'Permission denied', 'Decoder not found'):
+                detail += '（' + cause + '）'
+        sys.stderr.write('转写失败：' + type(e).__name__ + ': ' + detail + '\\n')
         sys.exit(1)
     # 去掉 <|zh|><|NEUTRAL|> 这类富标签再交付（正则吃掉所有 <|...|> 形态标记）
     text = re.sub(r'<\\|[^>]*\\|>', '', text).strip()
@@ -963,6 +970,7 @@ async function runLocal(task, deps = {}) {
     })
   } catch (err) {
     const m = (err && err.message) || err
+    if (engine !== 'faster-whisper' && String(m).startsWith('转写失败：RuntimeError: FFmpeg ')) throw err
     if (/无法启动 Python|ENOENT/i.test(String(m))) {
       throw new Error(`转文字失败：找不到 Python（${lastLine(String(m))}）——设置面板「外部工具」填 python 路径，或把 python 放进 PATH`)
     }
@@ -1206,6 +1214,7 @@ async function runBatch(task, deps = {}) {
       })
     } catch (err) {
       const m = (err && err.message) || err
+      if (engine !== 'faster-whisper' && String(m).startsWith('转写失败：RuntimeError: FFmpeg ')) throw err
       // 找不到 Python（可执行名不在 PATH / 绝对路径不存在）→ 引导填写方式，不误导成转写环境未装
       if (/无法启动 Python|ENOENT/i.test(String(m))) {
         throw new Error(`转文字失败：找不到 Python（${lastLine(String(m))}）——文献盒设置「Python 路径」填 python 即可（走系统 PATH），或填绝对路径（Windows 命令提示符运行 where python 可查）`)
