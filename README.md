@@ -21,6 +21,7 @@
   <a href="https://github.com/yeshimei/bz-review"><img src="https://img.shields.io/badge/BZ%20REVIEW-AI%20%E5%88%B6%E5%8D%A1%E5%A4%8D%E4%B9%A0-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Review：AI 制卡复习"></a>
   <a href="https://github.com/yeshimei/bz-bill"><img src="https://img.shields.io/badge/BZ%20BILL-AI%E8%AE%B0%E8%B4%A6-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Bill：AI记账"></a>
   <a href="https://github.com/yeshimei/bz-home"><img src="https://img.shields.io/badge/BZ%20HOME-%E8%B6%85%E7%BA%A7%E9%A6%96%E9%A1%B5-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Home：超级首页"></a>
+  <a href="https://github.com/yeshimei/bz-sync"><img src="https://img.shields.io/badge/BZ%20SYNC-%E5%A4%9A%E7%AB%AF%E5%90%8C%E6%AD%A5-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Sync：多端同步"></a>
 </p>
 
 <p align="center">
@@ -32,10 +33,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/01-home.png" width="82%" alt="内容首页">
+  <a href="https://github.com/yeshimei/bz-home"><img src="docs/images/18-bz-home.png" width="82%" alt="BZ Home"></a>
 </p>
 
-<p align="center"><sub>内容首页 —— 所有入口都在这儿</sub></p>
+<p align="center"><sub><a href="https://github.com/yeshimei/bz-home"><b>BZ Home</b></a> · <a href="https://www.bilibili.com/video/BV1wkC4zrE7Z">▶ 视频教程</a> —— 超级首页：入口 / 时间线 / 工作台</sub></p>
 
 ## 界面
 
@@ -54,9 +55,9 @@
   </tr>
   <tr>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/03-library.png" height="230" alt="书库"><br>
-      <b>书库</b><br>
-      <sub>书脊按时长和字数长，按题材装区</sub>
+      <img src="docs/images/19-bz-reader.webp" height="230" alt="BZ Reader"><br>
+      <a href="https://github.com/yeshimei/bz-reader"><b>BZ Reader</b></a> · <a href="https://www.bilibili.com/video/BV1tK4E6KE1B">▶ 视频教程</a><br>
+      <sub>读书 —— 把 Obsidian 变成一个能读书的地方</sub>
     </td>
     <td align="center" valign="top" width="50%">
       <img src="docs/images/16-cinema.jpg" height="230" alt="影院"><br>
@@ -95,9 +96,9 @@
       <sub>向量库规模、来源分布与索引健康</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/05-review.png" height="230" alt="复习计划"><br>
-      <b>复习计划</b><br>
-      <sub>逾期 / 今天 / 未来三栏排队</sub>
+      <img src="docs/images/20-bz-review.webp" height="230" alt="BZ Review"><br>
+      <a href="https://github.com/yeshimei/bz-review"><b>BZ Review</b></a> · <a href="https://www.bilibili.com/video/BV1p31ozwE2v">▶ 视频教程</a><br>
+      <sub>复习 —— AI 制卡，FSRS 间隔重复排期</sub>
     </td>
   </tr>
   <tr>
@@ -136,6 +137,18 @@
       <sub>全域设置聚在一处</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/images/21-bz-bill.webp" height="230" alt="BZ Bill"><br>
+      <a href="https://github.com/yeshimei/bz-bill"><b>BZ Bill</b></a> · <a href="https://www.bilibili.com/video/BV1kuyNzmESf">▶ 视频教程</a><br>
+      <sub>记账本 —— AI 记账，更快、更准、更懂你</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/images/22-bz-sync.png" height="230" alt="BZ Sync"><br>
+      <a href="https://github.com/yeshimei/bz-sync"><b>BZ Sync</b></a><br>
+      <sub>同步 —— 多设备同步，冲突逐块逐条解决</sub>
+    </td>
+  </tr>
 </table>
 
 ## 安装
@@ -149,6 +162,8 @@
 - [bz Reader](https://github.com/yeshimei/bz-reader) —— 把 Obsidian 变成一个能读书的地方。桌面端 + 移动端、多格式（包括 PDF，漫画），多语言、AI 锚定追问 / 全书问答 / 语义搜索 / 知识库、离线听书、双链，统计，数据全部本地。
 - [bz Review](https://github.com/yeshimei/bz-review) —— bz review 把制卡、整卡交给 AI，让你专注阅读与复习。内置 FSRS 间隔重复算法，依据记忆稳定性动态排期，并按你的复习记录自适应拟合参数。用更少的复习次数，记得更牢。
 - [bz Bill](https://github.com/yeshimei/bz-bill) —— AI 记账本，更快、更准，更懂你。多平台流水，自动查重、审核与归类、认商户、标注分歧、截图速记，多维统计，AI 建议。
+- [bz Home](https://github.com/yeshimei/bz-home) —— Obsidian 超级首页，一页收拢笔记、文件与命令，可停靠 11 种形态，含灵动岛与时间线。
+- [bz Sync](https://github.com/yeshimei/bz-sync) —— 把你的库与 bz 全家桶插件数据，在多台设备之间安静同步。局域网或 P2P 直连；两边都改过的条目逐块交给你判断，不静默覆盖。
 
 ## 离线资源包
 

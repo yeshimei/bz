@@ -21,6 +21,7 @@
   <a href="https://github.com/yeshimei/bz-review"><img src="https://img.shields.io/badge/BZ%20REVIEW-AI%20cards%20%2B%20review-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Review: AI cards + review"></a>
   <a href="https://github.com/yeshimei/bz-bill"><img src="https://img.shields.io/badge/BZ%20BILL-AI%20bookkeeping-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Bill: AI bookkeeping"></a>
   <a href="https://github.com/yeshimei/bz-home"><img src="https://img.shields.io/badge/BZ%20HOME-super%20home-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Home: super home"></a>
+  <a href="https://github.com/yeshimei/bz-sync"><img src="https://img.shields.io/badge/BZ%20SYNC-multi-device%20sync-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Sync: multi-device sync"></a>
 </p>
 
 <p align="center">
@@ -32,10 +33,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/01-home.png" width="82%" alt="Home">
+  <a href="https://github.com/yeshimei/bz-home"><img src="docs/images/18-bz-home.png" width="82%" alt="BZ Home"></a>
 </p>
 
-<p align="center"><sub>Home — every module starts here</sub></p>
+<p align="center"><sub><a href="https://github.com/yeshimei/bz-home"><b>BZ Home</b></a> · <a href="https://www.bilibili.com/video/BV1wkC4zrE7Z">▶ Video tutorial</a> — the super home: entries / timeline / workbench</sub></p>
 
 ## Screenshots
 
@@ -54,9 +55,9 @@
   </tr>
   <tr>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/03-library.png" height="230" alt="Library"><br>
-      <b>Library</b><br>
-      <sub>Spine height = reading time, thickness = word count</sub>
+      <img src="docs/images/19-bz-reader.webp" height="230" alt="BZ Reader"><br>
+      <a href="https://github.com/yeshimei/bz-reader"><b>BZ Reader</b></a> · <a href="https://www.bilibili.com/video/BV1tK4E6KE1B">▶ Video tutorial</a><br>
+      <sub>Reading — turn Obsidian into a place where you can read</sub>
     </td>
     <td align="center" valign="top" width="50%">
       <img src="docs/images/16-cinema.jpg" height="230" alt="Cinema"><br>
@@ -95,9 +96,9 @@
       <sub>Vector index size, source mix, index health</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/05-review.png" height="230" alt="Review"><br>
-      <b>Review</b><br>
-      <sub>Overdue / today / later, three columns</sub>
+      <img src="docs/images/20-bz-review.webp" height="230" alt="BZ Review"><br>
+      <a href="https://github.com/yeshimei/bz-review"><b>BZ Review</b></a> · <a href="https://www.bilibili.com/video/BV1p31ozwE2v">▶ Video tutorial</a><br>
+      <sub>Review — AI cards, FSRS spaced repetition</sub>
     </td>
   </tr>
   <tr>
@@ -136,6 +137,18 @@
       <sub>Every module's settings in one place</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/images/21-bz-bill.webp" height="230" alt="BZ Bill"><br>
+      <a href="https://github.com/yeshimei/bz-bill"><b>BZ Bill</b></a> · <a href="https://www.bilibili.com/video/BV1kuyNzmESf">▶ Video tutorial</a><br>
+      <sub>Ledger — an AI ledger, faster, sharper, more in tune with you</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/images/22-bz-sync.png" height="230" alt="BZ Sync"><br>
+      <a href="https://github.com/yeshimei/bz-sync"><b>BZ Sync</b></a><br>
+      <sub>Sync — keep your vault and bz plugin data in step across devices</sub>
+    </td>
+  </tr>
 </table>
 
 ## Install
@@ -153,6 +166,8 @@ To upgrade, overwrite the extracted files and restart. You can also use BRAT: in
 - [bz Reader](https://github.com/yeshimei/bz-reader) — Turn your vault into a reading app: desktop and mobile, multiple formats (including PDF and comics), multilingual, AI follow-ups / whole-book Q&A / semantic search / knowledge base, offline audiobooks, backlinks, reading stats — all kept locally.
 - [bz Review](https://github.com/yeshimei/bz-review) — bz review hands card-making and card tidying to AI so you can focus on reading and reviewing. Built-in FSRS spaced repetition schedules by memory stability and fits its parameters to your own review history. Remember better with fewer reviews.
 - [bz Bill](https://github.com/yeshimei/bz-bill) — An AI ledger, faster, sharper and more in tune with you. Multi-platform statements with automatic dedupe, review and categorisation, merchant recognition, flagged disagreements, screenshot capture, multi-dimensional stats and AI advice.
+- [bz Home](https://github.com/yeshimei/bz-home) — Notes, files and commands on one page — dockable in 11 forms, with the Dynamic Island and a timeline.
+- [bz Sync](https://github.com/yeshimei/bz-sync) — Keep your vault and bz plugin data in step across your devices — quietly. LAN or P2P direct; entries changed on both sides are resolved block by block, never silently overwritten.
 
 ## Offline assets
 
