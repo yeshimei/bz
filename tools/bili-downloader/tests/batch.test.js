@@ -442,3 +442,18 @@ test('runBatch：sensevoice 转写失败 → 报错含 funasr 环境引导（fas
   )
 })
 
+test('runBatch：转写时把设置里的 ffmpeg 传给 runPythonImpl（issue #6）', async () => {
+  const ff = path.join(tmp, 'bin', 'ffmpeg.exe')
+  const env = makeEnv({ conf: { ffmpegPath: ff } })
+  env.seedCache('FAKE-VIDEO-BYTES')
+  let got = null
+  env.deps.runPythonImpl = async (cfg) => {
+    got = cfg
+    const f = cfg.args[1]
+    cfg.onChunk(`\x1e${f}\x1f视频转写文本\x1f\n\x1e${f}\x1f\x1f\n`)
+  }
+  const r = await core.runBatch({ url: 'https://www.bilibili.com/video/BV1GJ411x7h7', start: null, end: null, options: { compress: false } }, { ...env.deps, conf: env.conf })
+  assert.equal(got.ffmpeg, ff)
+  cleanTranscript(r)
+})
+

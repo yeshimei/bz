@@ -27,8 +27,8 @@
       "name": "知识盒工具包",
       "file": "tools/bili-downloader.tar.gz",
       "kind": "bundle",
-      "sha256": "ef0e6f09d8f1f2527f1e9c51be2111c0d2afacf452988aadba5cefb120bf6fdb",
-      "size": 30582
+      "sha256": "81205c993afa10cef944f6644bc42ee6d004fe6c4c1c2809077396de0780fa6b",
+      "size": 31191
     },
     {
       "id": "tool-dock-watch",

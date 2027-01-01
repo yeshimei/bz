@@ -169,6 +169,15 @@ function lastLine(s) {
   return lines[lines.length - 1] || ''
 }
 
+// python 子进程的失败原因（issue #6）：优先取「转写失败：…」那一句。funasr 的 tqdm 进度条
+// 会往 stderr 刷不带换行的帧、退出时还补一帧，按最后一行取只会拿到 `0%|…` 进度条。
+function failReason(s) {
+  const raw = String(s || '')
+  const i = raw.lastIndexOf('转写失败：')
+  if (i >= 0) return raw.slice(i).split(/[\r\n]/)[0].trim()
+  return lastLine(raw)
+}
+
 function qualityLabel(f) {
   const h = f.height
   const base = h >= 2160 ? '4K' : h >= 1440 ? '2K' : `${h}P`
@@ -657,8 +666,9 @@ for f in sys.argv[2:]:
         res = model.generate(input=f, language='zh', use_itn=True)
         text = str((res and res[0] and res[0].get('text')) or '')
     except Exception as e:
-        sys.stderr.write(str(e) + '\\n')
-        text = ''
+        # issue #6：不再吞异常——写真实原因并按失败退出，插件 reason 才能显示出来
+        sys.stderr.write('转写失败：' + type(e).__name__ + ': ' + str(e) + '\\n')
+        sys.exit(1)
     # 去掉 <|zh|><|NEUTRAL|> 这类富标签再交付（正则吃掉所有 <|...|> 形态标记）
     text = re.sub(r'<\\|[^>]*\\|>', '', text).strip()
     if text:
@@ -711,16 +721,30 @@ function modelCacheEnv(modelsDir) {
   }
 }
 
-function runPython({ py, engine, args, onChunk, modelsDir }) {
+// 转写子进程环境：模型缓存目录 + UTF-8。issue #6：funasr 解码 mp4 时会按 PATH 找裸名
+// ffmpeg（不走插件给的绝对路径）；设置里的 ffmpegPath 带了目录（不是裸命令名）时，把所在
+// 目录前插进 PATH，这样从 Finder 启动（PATH 只有系统目录）的 Obsidian 也能找到 ffmpeg。
+function pythonEnv({ modelsDir, ffmpeg } = {}) {
+  const env = { ...process.env, ...modelCacheEnv(modelsDir), PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
+  const raw = String(ffmpeg || '').trim()
+  if (!raw || !/[\\/]/.test(raw)) return env   // 留空 / 裸命令名（默认 ffmpeg）→ 沿用原 PATH
+  const dir = path.dirname(raw)
+  if (!dir || dir === '.') return env
+  const key = Object.keys(env).find(k => k.toUpperCase() === 'PATH') || 'PATH'   // Windows 上常见键名是 Path
+  env[key] = env[key] ? `${dir}${path.delimiter}${env[key]}` : dir
+  return env
+}
+
+function runPython({ py, engine, args, onChunk, modelsDir, ffmpeg }) {
   const script = resolveEngine(engine) === 'faster-whisper' ? PY_TRANSCRIBE : PY_TRANSCRIBE_SENSEVOICE
   return new Promise((resolve, reject) => {
-    const p = spawn(py, ['-c', script, ...args], { windowsHide: true, env: { ...process.env, ...modelCacheEnv(modelsDir), PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' } })
+    const p = spawn(py, ['-c', script, ...args], { windowsHide: true, env: pythonEnv({ modelsDir, ffmpeg }) })
     trackProc(p)   // 取消任务时可 kill 中止转录
     let err = ''
     p.stdout.on('data', d => { const s = String(d); onChunk && onChunk(s) })
     p.stderr.on('data', d => { err += d })
     p.on('error', e => reject(new Error(`无法启动 Python：${e.message}`)))
-    p.on('close', code => { if (code !== 0) reject(new Error(lastLine(err) || `Python 退出码 ${code}`)); else resolve() })
+    p.on('close', code => { if (code !== 0) reject(new Error(failReason(err) || `Python 退出码 ${code}`)); else resolve() })
   })
 }
 
@@ -930,7 +954,7 @@ async function runLocal(task, deps = {}) {
   let doneFiles = 0
   try {
     await runPythonImpl({
-      py, engine, modelsDir: String(conf.modelsDir || '').trim(), args: [model, wavPath],
+      py, engine, modelsDir: String(conf.modelsDir || '').trim(), args: [model, wavPath], ffmpeg,
       onChunk: chunk => {
         raw += chunk
         doneFiles += (String(chunk).match(/\x1e[^\x1f]*\x1f\x1f/g) || []).length
@@ -1172,7 +1196,7 @@ async function runBatch(task, deps = {}) {
     let doneFiles = 0
     try {
       await runPythonImpl({
-        py, engine, modelsDir, args: [model, srcForDeliver],
+        py, engine, modelsDir, args: [model, srcForDeliver], ffmpeg,
         onChunk: s => {
           raw += s
           // 完成哨兵（\x1e<file>\x1f\x1f）计数 → 文件级进度（当前单文件：0→100 跳变，诚实不假报）
@@ -1365,7 +1389,7 @@ module.exports = {
   buildTrimArgs, runFfmpeg, probeDuration, validateClip, trimVideo, needsCompressFallback,
   buildMergeArgs, writeConcatList, mergeSegments,
   loadCookies, saveCookies, readJson, writeJson, uniquePath,
-  abortAll, resetAbort, trackProc, runPython, PY_TRANSCRIBE, PY_TRANSCRIBE_SENSEVOICE, resolveEngine, parseTranscriptUnits,
+  abortAll, resetAbort, trackProc, runPython, pythonEnv, PY_TRANSCRIBE, PY_TRANSCRIBE_SENSEVOICE, resolveEngine, parseTranscriptUnits,
   cacheKey, getCacheDir, cachePath, cleanupCache,
   resumeKey, resumeClipPath, resumeCompressedPath, resumeTranscriptPath,
   vaultRel, decodeBatchArg, runBatch, runLocal, extractAudio,

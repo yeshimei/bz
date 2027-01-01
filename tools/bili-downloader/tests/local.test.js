@@ -242,3 +242,19 @@ test('本机视频没传 kind：仍是影像；显式 kind 优先', async () => 
   fs.unlinkSync(r1.transcript)
   fs.unlinkSync(r2.transcript)
 })
+
+test('转写：把设置里的 ffmpeg 传给 runPythonImpl（issue #6）', async () => {
+  const media = makeMedia('带ffmpeg路径.mp4')
+  const { deps } = makeDeps()
+  const ff = path.join(tmpRoot, 'bin', 'ffmpeg')
+  deps.conf.ffmpegPath = ff
+  let got = null
+  deps.runPythonImpl = async (cfg) => {
+    got = cfg
+    const wav = cfg.args[cfg.args.length - 1]
+    cfg.onChunk(`\x1e${wav}\x1f音频转写文本\x1f\n\x1e${wav}\x1f\x1f\n`)
+  }
+  const r = await core.runBatch({ local: { path: media, kind: 'video' }, options: { keepVideo: false } }, deps)
+  assert.equal(got.ffmpeg, ff)
+  fs.unlinkSync(r.transcript)
+})
