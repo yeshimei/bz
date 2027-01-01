@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <b>Diary, memos, collections, belongings, books · films · games, clippings, pomodoro, review, encryption (passwords + vault), AI knowledge base (knowledge box + second brain), tool dock — and a desktop cat.</b>
+</p>
+
+<p align="center">
   <a href="https://www.bilibili.com/video/BV1vNsZ6pE7i/">
     <img src="https://img.shields.io/badge/%E2%96%B6%20Bilibili-preview%20%26%20install%20%26%20tutorial-fb7299?style=for-the-badge&logo=bilibili&logoColor=white" alt="Preview & install & tutorial">
   </a>
@@ -21,7 +25,7 @@
   <a href="https://github.com/yeshimei/bz-review"><img src="https://img.shields.io/badge/BZ%20REVIEW-AI%20cards%20%2B%20review-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Review: AI cards + review"></a>
   <a href="https://github.com/yeshimei/bz-bill"><img src="https://img.shields.io/badge/BZ%20BILL-AI%20bookkeeping-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Bill: AI bookkeeping"></a>
   <a href="https://github.com/yeshimei/bz-home"><img src="https://img.shields.io/badge/BZ%20HOME-super%20home-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Home: super home"></a>
-  <a href="https://github.com/yeshimei/bz-sync"><img src="https://img.shields.io/badge/BZ%20SYNC-multi-device%20sync-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Sync: multi-device sync"></a>
+  <a href="https://github.com/yeshimei/bz-sync"><img src="https://img.shields.io/badge/BZ%20SYNC-SEAMLESS%20SYNC-5f7f57?style=flat-square&labelColor=1f1f1e" alt="BZ Sync: seamless sync"></a>
 </p>
 
 <p align="center">
