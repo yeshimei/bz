@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "patrons": [
+    { "name": "81173部队二炮连84年", "amount": "patron", "date": "2027-01-02" },
     { "name": "胡力豪Julio", "amount": "patron", "date": "2027-01-01" },
     { "name": "jin.chen", "amount": "patron", "date": "2027-01-01" },
     { "name": "山月挽风", "amount": "patron", "date": "2026-12-31" },
