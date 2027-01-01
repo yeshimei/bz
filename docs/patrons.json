@@ -2,6 +2,7 @@
   "version": 1,
   "updatedAt": "2027-01-01",
   "patrons": [
+    { "name": "胡力豪Julio", "amount": "patron", "date": "2027-01-01" },
     { "name": "jin.chen", "amount": "patron", "date": "2027-01-01" },
     { "name": "山月挽风", "amount": "patron", "date": "2026-12-31" },
     { "name": "水流沙", "amount": "patron", "date": "2026-12-31" },
