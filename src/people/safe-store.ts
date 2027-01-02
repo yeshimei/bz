@@ -20,6 +20,7 @@
  * removeNote 的删原文件守卫同样排除 'people'（虚拟占位无原文件），保险库面板四处资产过滤
  * （计数/锁屏统计/概览/笔记列表桌面+移动端）已排除脸谱记录—— 与 'password-vault' 先例同款口径。
  */
+import { t } from '../i18n/strings';
 import { onDomainEvent } from '../core/domain-bus';
 import { notice } from '../core/notice';
 import {
@@ -140,7 +141,7 @@ async function flushRecordRecovery(): Promise<void> {
     try {
       await store.lockNoteFresh(it.talker, JSON.parse(it.json) as PeopleSafeRecord, it.avatar);
       pendingRecordRecovery.splice(i, 1);
-      notice(`「${it.talker}」的记录已在解锁后自动恢复`, 'success');
+      notice(t('「{name}」的记录已在解锁后自动恢复', { name: it.talker }), 'success');
     } catch (e) {
       console.warn('[people] 保库记录恢复失败（等下次解锁重试）:', e);
     }
@@ -210,7 +211,7 @@ export class PeopleSafeStore {
   }
 
   private requireUnlocked(): void {
-    if (!this.safe.unlocked) throw new Error('保险库未解锁，脸谱数据不可读');
+    if (!this.safe.unlocked) throw new Error(t('保险库未解锁，脸谱数据不可读'));
   }
 
   /** 全部联系人 talker（清单级定位，不解密正文；未解锁抛错——索引也不可读） */
@@ -245,12 +246,12 @@ export class PeopleSafeStore {
     const note = this.noteOf(talker);
     if (!note) return null;
     const plain = await this.safe.decryptNoteBody(note);
-    if (plain === null) throw new Error('保库记录解密失败');
+    if (plain === null) throw new Error(t('保库记录解密失败'));
     let parsed: unknown;
     try {
       parsed = JSON.parse(plain);
     } catch {
-      throw new Error('保库记录损坏（解密成功但解析失败）');
+      throw new Error(t('保库记录损坏（解密成功但解析失败）'));
     }
     const rec = normalizeRecord(talker, parsed);
     this.cache.set(talker, rec);
@@ -345,7 +346,7 @@ export class PeopleSafeStore {
     let rec: PeopleSafeRecord;
     if (existing) {
       const cur = await this.read(talker);
-      if (!cur) throw new Error('保库记录读取失败');
+      if (!cur) throw new Error(t('保库记录读取失败'));
       rec = cur;
     } else {
       const nowIso = new Date().toISOString();
@@ -392,7 +393,7 @@ export class PeopleSafeStore {
       }
       if (!this.safe.unlocked) {
         // 起跑前置检查：重建两步（removeNote / lockNote）都需要解锁态——锁着还拆记录等于白拆
-        throw new Error('保险库已上锁——解锁后再同步头像');
+        throw new Error(t('保险库已上锁——解锁后再同步头像'));
       }
       this.suppressClear++;
       let removed = false;
@@ -443,7 +444,7 @@ export class PeopleSafeStore {
   async lockNoteFresh(talker: string, rec: PeopleSafeRecord, avatar: AvatarInput | null): Promise<void> {
     const input: LockNoteInput = {
       path: peopleNotePath(talker),
-      title: `脸谱：${rec.person.name || talker}`,
+      title: t('脸谱：{name}', { name: rec.person.name || talker }),
       kind: PEOPLE_KIND,
       content: JSON.stringify(rec),
       attachments: avatar

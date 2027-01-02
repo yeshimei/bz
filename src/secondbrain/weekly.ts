@@ -36,6 +36,7 @@ import { TFIDF } from './tfidf';
 import { noteTitleFromPath } from './chunk';
 import { buildConfig, IS_MOBILE } from './config';
 import type { SearchHit } from './vector-store';
+import { t } from '../i18n/strings';
 
 /** 周界：滚动 7 天（ms）——距上次聚合不足 7 天不再聚（测试可传 intervalMs 覆盖） */
 export const WEEKLY_INTERVAL_MS = 7 * 24 * 3600 * 1000;
@@ -179,9 +180,9 @@ export function pickTfidfCollision(
 export function formatDigestRange(since: number, until: number): string {
   const a = new Date(since);
   const b = new Date(until);
-  const day = (d: Date) => `${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+  const day = (d: Date) => t('{m} 月 {d} 日', { m: d.getMonth() + 1, d: d.getDate() });
   const sameYear = a.getFullYear() === b.getFullYear();
-  const left = sameYear ? day(a) : `${a.getFullYear()} 年 ${day(a)}`;
+  const left = sameYear ? day(a) : t('{y} 年 {m} 月 {d} 日', { y: a.getFullYear(), m: a.getMonth() + 1, d: a.getDate() });
   return `${left} – ${day(b)}`;
 }
 

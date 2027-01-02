@@ -12,6 +12,7 @@
  *     与 [bz-info]{phase:"contacts",total} 总人数校正。
  * 错误面分类复用 sync.ts 的 classifySyncFailure（ENOENT 安装指引 / Python 依赖 doctor 引导）。
  */
+import { t } from '../i18n/strings';
 import { runExternalTool, type ExternalToolCallbacks, type ExternalToolHandle, type ExternalToolSpec, type ExternalToolOutcome } from '../core/external-tool';
 import { tryGetSettings } from '../core/settings-provider';
 import { classifySyncFailure, emptySyncStats, firstLine, pathArg, quotePythonArg, statsFromResult } from './sync';
@@ -105,8 +106,8 @@ function emptyResult(): ContactsExportResult {
 export function finishExport(outcome: ExternalToolOutcome, result: Record<string, unknown> | null): ContactsExportResult {
   if (outcome.stopped) return { ...emptyResult(), stopped: true };
   if (result && result.ok === false) {
-    const msg = typeof result.error === 'string' && result.error.trim() ? result.error.trim() : '导出失败：工具报错，没有给出原因';
-    return { ...emptyResult(), error: firstLine(msg), hint: /微信|数据根|key\.json/.test(msg) ? '' : '到终端运行 bz-face doctor 可自检环境' };
+    const msg = typeof result.error === 'string' && result.error.trim() ? result.error.trim() : t('导出失败：工具报错，没有给出原因');
+    return { ...emptyResult(), error: firstLine(msg), hint: /微信|数据根|key\.json/.test(msg) ? '' : t('到终端运行 bz-face doctor 可自检环境') };
   }
   if (outcome.ok && result && result.ok === true) {
     const st = statsFromResult(result, emptySyncStats());
@@ -127,7 +128,7 @@ export function startContactsExport(
   const names = opts.contacts.filter((c) => c && c.trim());
   if (!names.length) {
     return {
-      done: Promise.resolve({ ...emptyResult(), error: '导出名单为空——先勾选联系人' }),
+      done: Promise.resolve({ ...emptyResult(), error: t('导出名单为空——先勾选联系人') }),
       stop: () => {},
     };
   }

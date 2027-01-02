@@ -15,6 +15,7 @@
  */
 import type { App, TFile } from 'obsidian';
 import { createOverlay, topifyZ } from '../core/dom';
+import { t } from '../i18n';
 import { escManager } from '../core/esc-manager';
 import { mountIcons } from '../core/ui';
 import { notice, notify } from '../core/notice';
@@ -127,14 +128,14 @@ export async function runWeeklyManual(app: App, store: WeeklyStoreLike, opts: We
 
 /** 有实质内容的完成态通知：一句自然句（CONTEXT.md 通知文案规范③，不用「·」拼符号串），「查看详情」打开弹层 */
 export function notifyWeeklyDigest(digest: WeeklyDigest): void {
-  const parts = [`新增笔记 ${digest.newNotes.length} 篇`, `新增关联 ${digest.newLinks.length} 条`];
-  if (digest.collisions.length > 0) parts.push(`${digest.collisions.length} 篇与既有内容高度重合`);
-  notify(`本周${parts.join('，')}。`, {
+  const parts = [t('新增笔记 {n} 篇', { n: digest.newNotes.length }), t('新增关联 {n} 条', { n: digest.newLinks.length })];
+  if (digest.collisions.length > 0) parts.push(t('{n} 篇与既有内容高度重合', { n: digest.collisions.length }));
+  notify(t('本周{parts}。', { parts: parts.join('，') }), {
     type: 'info',
-    title: '本周知识动态',
+    title: t('本周知识动态'),
     duration: 8000,
     dedupeKey: WEEKLY_NOTICE_KEY,
-    action: { label: '查看详情', onClick: () => openWeeklyDigestFromApp() },
+    action: { label: t('查看详情'), onClick: () => openWeeklyDigestFromApp() },
   });
 }
 
@@ -177,7 +178,7 @@ function ensureModal(app: App): void {
     const jump = (path: string): void => {
       const f = appRef?.vault.getAbstractFileByPath(path);
       if (f) void appRef!.workspace.getLeaf(false).openFile(f as TFile);
-      else notice('文件不存在或已被移动', 'info');
+      else notice(t('文件不存在或已被移动'), 'info');
     };
     body?.addEventListener('click', (e) => {
       const el = (e.target as HTMLElement).closest('[data-path]') as HTMLElement | null;
@@ -282,7 +283,7 @@ function showWeeklyModal(digest: WeeklyDigest | null, opts?: { loading?: boolean
     body.innerHTML = opts?.loading
       ? weeklyLoadingHtml()
       : opts?.loadFailed
-        ? '<div class="bz-sb-weekly-empty bz-sb-weekly-empty--page">读取动态数据失败，请稍后重开。</div>'
+        ? `<div class="bz-sb-weekly-empty bz-sb-weekly-empty--page">${t('读取动态数据失败，请稍后重开。')}</div>`
         : weeklyEmptyHtml();
     mountIcons(body);
     motionWeeklyContent(body); // 动效层：空态/聚合中轻浮现
@@ -308,16 +309,16 @@ function showWeeklyModal(digest: WeeklyDigest | null, opts?: { loading?: boolean
         weeklyCollisionRowHtml(c.path, nameOf(c.path), c.targetPath, nameOf(c.targetPath), collisionPctOf(c, digest))
       )
       .join('');
-    sections.push(weeklySectionHtml('bz-sb-weekly-hits', 'copy', '主题撞车提示', digest.collisions.length, rows));
+    sections.push(weeklySectionHtml('bz-sb-weekly-hits', 'copy', t('主题撞车提示'), digest.collisions.length, rows));
   }
   if (digest.newNotes.length > 0) {
     const rows = digest.newNotes
       .slice(0, WEEKLY_UI_LIST_CAP)
       .map((n) => weeklyNoteRowHtml(n.path, nameOf(n.path), formatRelativeTime(n.mtime)))
       .join('');
-    sections.push(weeklySectionHtml('bz-sb-weekly-notes', 'file-plus', '新增笔记', digest.newNotes.length, rows));
+    sections.push(weeklySectionHtml('bz-sb-weekly-notes', 'file-plus', t('新增笔记'), digest.newNotes.length, rows));
     if (digest.newNotes.length > WEEKLY_UI_LIST_CAP) {
-      sections.push(`<div class="bz-sb-weekly-empty">新增笔记较多，仅显示最近 ${WEEKLY_UI_LIST_CAP} 条。</div>`);
+      sections.push(`<div class="bz-sb-weekly-empty">${t('新增笔记较多，仅显示最近 {n} 条。', { n: WEEKLY_UI_LIST_CAP })}</div>`);
     }
   }
   if (digest.newLinks.length > 0) {
@@ -325,9 +326,9 @@ function showWeeklyModal(digest: WeeklyDigest | null, opts?: { loading?: boolean
       .slice(0, WEEKLY_UI_LIST_CAP)
       .map((l) => weeklyNoteRowHtml(l.path, nameOf(l.path), formatRelativeTime(l.linkedAt)))
       .join('');
-    sections.push(weeklySectionHtml('bz-sb-weekly-links', 'link', '新增关联', digest.newLinks.length, rows));
+    sections.push(weeklySectionHtml('bz-sb-weekly-links', 'link', t('新增关联'), digest.newLinks.length, rows));
     if (digest.newLinks.length > WEEKLY_UI_LIST_CAP) {
-      sections.push(`<div class="bz-sb-weekly-empty">新增关联较多，仅显示最近 ${WEEKLY_UI_LIST_CAP} 条。</div>`);
+      sections.push(`<div class="bz-sb-weekly-empty">${t('新增关联较多，仅显示最近 {n} 条。', { n: WEEKLY_UI_LIST_CAP })}</div>`);
     }
   }
   if (digest.newNotes.length + digest.newLinks.length + digest.collisions.length === 0) {
@@ -347,7 +348,7 @@ function showWeeklyModal(digest: WeeklyDigest | null, opts?: { loading?: boolean
     // 达到截断上限时给人话脚注（列表按分数取前 N，并非全部）
     body.insertAdjacentHTML(
       'beforeend',
-      `<div class="bz-sb-weekly-empty">撞车提示较多，仅显示相似度最高的 ${WEEKLY_MAX_COLLISIONS} 条。</div>`
+      `<div class="bz-sb-weekly-empty">${t('撞车提示较多，仅显示相似度最高的 {n} 条。', { n: WEEKLY_MAX_COLLISIONS })}</div>`
     );
   }
   mountIcons(body);
@@ -370,10 +371,10 @@ export function renderPanelWeeklyCard(popup: HTMLElement, app: App, digest: Week
   const range = popup.querySelector('#bz-sb-weekly-range') as HTMLElement | null;
   const txt = popup.querySelector('#bz-sb-weekly-card-txt') as HTMLElement | null;
   // 「最近一份」前缀（审查修复）：空轮后入口卡回放的是上一份非空摘要，不冒充当周动态
-  if (range) range.textContent = `最近一份（${formatDigestRange(digest.since, digest.until)}）`;
+  if (range) range.textContent = t('最近一份（{range}）', { range: formatDigestRange(digest.since, digest.until) });
   if (txt) {
-    const parts = [`${digest.newNotes.length} 篇新增`, `${digest.newLinks.length} 条关联`];
-    if (digest.collisions.length > 0) parts.push(`${digest.collisions.length} 处撞车`);
+    const parts = [t('{n} 篇新增', { n: digest.newNotes.length }), t('{n} 条关联', { n: digest.newLinks.length })];
+    if (digest.collisions.length > 0) parts.push(t('{n} 处撞车', { n: digest.collisions.length }));
     txt.textContent = parts.join(' · ');
   }
   card.style.display = '';

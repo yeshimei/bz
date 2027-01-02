@@ -5,6 +5,7 @@
  * 本类保留 446 收编形态的方法面（list / upsert / appendImport / setDigest / …），
  * ui / jobs 两侧调用点零漂移；「人物不存在抛错」语义沿用（静默丢失比失败更糟）。
  */
+import { t } from '../i18n/strings';
 import { getPeopleSafeStore, type PeopleSafeStore } from './safe-store';
 import type { FaceDigest, ImportRecord, ManualEvent, PersonEntry, PersonProfile } from './types';
 
@@ -95,7 +96,7 @@ export class PeopleStore {
     const all = await safe.readAll();
     const from = all.get(fromId)?.person;
     const to = all.get(toId)?.person;
-    if (!from || !to) throw new Error(`人物不存在: ${!from ? fromId : toId}`);
+    if (!from || !to) throw new Error(t('人物不存在: {id}', { id: !from ? fromId : toId }));
     await safe.write(toId, (rec) => {
       const t = rec.person;
       // 去重并入（重试翻倍防护）：上一次 write 成功、removeContact 失败（恰逢上锁）后
@@ -127,14 +128,14 @@ export class PeopleStore {
 
   async remove(id: string): Promise<void> {
     const safe = await this.safe();
-    if (!(await safe.read(id))) throw new Error(`人物不存在: ${id}`);
+    if (!(await safe.read(id))) throw new Error(t('人物不存在: {id}', { id }));
     await safe.removeContact(id);
   }
 
   /** 单人物卡变更（不存在抛错——静默丢失比失败更糟） */
   private async mutate(id: string, fn: (p: PersonEntry) => void): Promise<void> {
     const safe = await this.safe();
-    if (!(await safe.read(id))) throw new Error(`人物不存在: ${id}`);
+    if (!(await safe.read(id))) throw new Error(t('人物不存在: {id}', { id }));
     await safe.write(id, (rec) => {
       fn(rec.person);
     });

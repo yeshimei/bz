@@ -8,6 +8,8 @@
  * - 取色只走 `palette()`（读 CSS 变量），画布与 DOM 用同一套色，明暗切换自动同步。
  */
 
+import { t } from '../../i18n/strings';
+
 export const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const clamp = (x: number, lo: number, hi: number): number => (x < lo ? lo : x > hi ? hi : x);
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -39,12 +41,12 @@ export const stagger = (t: number, i: number, step = .07, dur = .7): number => a
 /** 「X 天 Y 小时」 */
 export const humanDur = (min: number): string => {
   const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60);
-  return d > 0 ? `${d} 天 ${h} 小时` : `${h} 小时 ${Math.round(min % 60)} 分`;
+  return d > 0 ? t('{d} 天 {h} 小时', { d, h }) : t('{h} 小时 {m} 分', { h, m: Math.round(min % 60) });
 };
 /** 紧凑口径「42天18时」（落款四格那种窄栏用它；口径与 humanDur 一致，只是省略空格与「小」） */
 export const humanDurShort = (min: number): string => {
   const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60);
-  return d > 0 ? `${d}天${h}时` : `${h}小时`;
+  return d > 0 ? t('{d}天{h}时', { d, h }) : t('{h}小时', { h });
 };
 /** 2022-08-10 → 2022.08.10 */
 export const dotted = (d: string): string => d.replace(/-/g, '.');

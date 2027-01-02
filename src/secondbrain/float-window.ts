@@ -12,6 +12,7 @@
 import { escManager } from '../core/esc-manager';
 import { allocZ, topifyZ } from '../core/z-order';
 import { mountIcons } from '../core/ui';
+import { t } from '../i18n';
 import { makeDraggable, makeResizable } from './ui-tools';
 import { motionFloatWake } from './motion';
 
@@ -61,8 +62,8 @@ export class FloatWindow {
 
     this.stripEl = document.createElement('span');
     this.stripEl.className = 'bz-sb-float-strip';
-    this.stripEl.title = `${title}（悬停展开）`;
-    this.stripEl.setAttribute('aria-label', `${title}（悬停展开）`);
+    this.stripEl.title = t('{title}（悬停展开）', { title });
+    this.stripEl.setAttribute('aria-label', t('{title}（悬停展开）', { title }));
 
     const glyph = document.createElement('span');
     glyph.className = 'bz-sb-float-glyph';
@@ -87,7 +88,7 @@ export class FloatWindow {
     this.hideBtn = document.createElement('button');
     this.hideBtn.className = 'bz-sb-float-btn bz-sb-float-btn-hide';
     this.hideBtn.innerHTML = '<i data-lucide="panel-right"></i>';
-    this.hideBtn.title = '收起';
+    this.hideBtn.title = t('收起');
     this.hideBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       this.toggleHide();
@@ -99,8 +100,8 @@ export class FloatWindow {
     const closeBtn = document.createElement('button');
     closeBtn.className = 'bz-sb-float-btn bz-sb-float-btn-close';
     closeBtn.innerHTML = '<i data-lucide="x"></i>';
-    closeBtn.title = '关闭 (Esc)';
-    closeBtn.setAttribute('aria-label', '关闭');
+    closeBtn.title = t('关闭 (Esc)');
+    closeBtn.setAttribute('aria-label', t('关闭'));
     closeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       this.close();
@@ -110,7 +111,7 @@ export class FloatWindow {
       const resetBtn = document.createElement('button');
       resetBtn.className = 'bz-sb-float-btn';
       resetBtn.textContent = '🔄';
-      resetBtn.title = '复位位置';
+      resetBtn.title = t('复位位置');
       resetBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.reset();
@@ -268,7 +269,7 @@ export class FloatWindow {
   /** 隐藏态 UI：内容淡出，只留 18px 空白边条（悬停展开） */
   syncHiddenUI(hidden: boolean): void {
     this.el.classList.toggle('bz-sb-float-hidden', hidden);
-    this.hideBtn.title = hidden ? '展开' : '收起';
+    this.hideBtn.title = hidden ? t('展开') : t('收起');
   }
 
   close(): void {

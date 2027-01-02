@@ -37,6 +37,7 @@ import { parallelMap } from './parallel';
 import { TFIDF } from './tfidf';
 import { searchTextIndex } from './text-search';
 import { checkRemoteOllama, EMBED_BATCH_SIZE, getEmbedding, getEmbeddingsBatch, SEARCH_TIMEOUT_MS } from './ollama';
+import { t } from '../i18n/strings';
 import { bytesEqual } from '../core/utils';
 import { abortError, isAbortError, throwIfAborted } from '../core/abort';
 
@@ -429,9 +430,9 @@ export class VectorStore {
         this.meta._dim = 0;
         await this.saveVectors();
         await this.saveStore();
-        this.updateProgress('✅ 向量库已清空（索引范围内没有文件）');
+        this.updateProgress(t('✅ 向量库已清空（索引范围内没有文件）'));
       } else {
-        this.updateProgress('⚠️ 索引范围内没有文件');
+        this.updateProgress(t('⚠️ 索引范围内没有文件'));
       }
       return;
     }
@@ -471,9 +472,9 @@ export class VectorStore {
     if (toProcess.length === 0) {
       if (deleted > 0) {
         await this.compactAndSave(srcOffsets);
-        this.updateProgress(`✅ 向量库已最新（清理 ${deleted} 个失效条目）`);
+        this.updateProgress(t('✅ 向量库已最新（清理 {n} 个失效条目）', { n: deleted }));
       } else {
-        this.updateProgress('✅ 向量库已最新');
+        this.updateProgress(t('✅ 向量库已最新'));
       }
       return;
     }
@@ -513,7 +514,7 @@ export class VectorStore {
       // 却没走到 mergeWrite：行数已与磁盘 .vec 不一致，必须同步重排落盘，否则本会话后续检索按
       // meta 键序漫游会把被摘条目之后的整段行认到别的笔记上（与上方「无变更但有删除」分支同口径）
       if (deleted + readFailed > 0 || emptyNotes.size > 0) await this.compactAndSave(srcOffsets);
-      this.updateProgress('✅ 向量化完成（无新内容）');
+      this.updateProgress(t('✅ 向量化完成（无新内容）'));
       return;
     }
 
@@ -568,7 +569,7 @@ export class VectorStore {
           await this.mergeWrite(vectors, srcOffsets, ckptEmbedded, dim);
           let regTotal = 0;
           for (const v of ckptEmbedded.values()) regTotal += v.length;
-          this.updateProgress(`已暂存 ${regTotal}/${globalTasks.length} 段（此时关闭也会保留进度，重开自动继续）`);
+          this.updateProgress(t('已暂存 {n}/{total} 段（此时关闭也会保留进度，重开自动继续）', { n: regTotal, total: globalTasks.length }));
         })
         .catch((e) => console.warn('[secondbrain] 断点暂存失败（索引继续，不影响最终结果）', e));
     };
@@ -584,7 +585,7 @@ export class VectorStore {
         if (dim === 0 && batch[0]?.embedding) dim = batch[0].embedding.length;
         processed += batch.length;
         this.updateProgress(
-          `向量化: ${processed}/${globalTasks.length} chunks (${total} 篇文件, ${Math.round((processed / globalTasks.length) * 100)}%)`
+          t('向量化: {p}/{total} chunks ({files} 篇文件, {pct}%)', { p: processed, total: globalTasks.length, files: total, pct: Math.round((processed / globalTasks.length) * 100) })
         );
         maybeCheckpoint();
       } catch (err) {
@@ -643,9 +644,9 @@ export class VectorStore {
     // ticket 3 假成功修复：全部成功才发「✅ 向量化完成」；有失败段 → 提示失败数（失败段不登记，
     // 下轮按 mtime 差异自动重试，断点续传契约不变）
     if (failed === 0) {
-      this.updateProgress(`✅ 向量化完成：${total} 篇文件，${globalTasks.length} 个段落`);
+      this.updateProgress(t('✅ 向量化完成：{total} 篇文件，{n} 个段落', { total, n: globalTasks.length }));
     } else {
-      this.updateProgress(`⚠️ ${failed} 段向量化失败，请检查 Ollama 服务`);
+      this.updateProgress(t('⚠️ {failed} 段向量化失败，请检查 Ollama 服务', { failed }));
     }
   }
 
@@ -725,7 +726,7 @@ export class VectorStore {
     // 维度不符（如换模型未重建 / 远程端模型不同）点积无意义：抛错而非空手而归——
     // 调用方（search / searchMobile / 建链）均以 catch 承接并降级文本，用户拿得到结果也拿得到降级提示
     if (queryEmbedding.length !== dim) {
-      throw new Error(`查询向量维度 ${queryEmbedding.length} 与索引维度 ${dim} 不符（索引需重建）`);
+      throw new Error(t('查询向量维度 {a} 与索引维度 {b} 不符（索引需重建）', { a: queryEmbedding.length, b: dim }));
     }
 
     const cache = this.buildNormCache(dim);
@@ -843,7 +844,7 @@ export class VectorStore {
   private async withSearchTimeout<T>(p: Promise<T>): Promise<T> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`向量检索超时（${SEARCH_TIMEOUT_MS / 1000}s）`)), SEARCH_TIMEOUT_MS);
+      timer = setTimeout(() => reject(new Error(t('向量检索超时（{s}s）', { s: SEARCH_TIMEOUT_MS / 1000 }))), SEARCH_TIMEOUT_MS);
     });
     try {
       return await Promise.race([p, timeout]);
@@ -883,7 +884,7 @@ export class VectorStore {
       if (ok) {
         this.searchMode = 'remote';
         console.log(`[secondbrain][移动端] 远程 Ollama 就绪: ${CONFIG.OLLAMA_REMOTE_URL}`);
-        return '✅ 远程 Ollama 已连接';
+        return t('✅ 远程 Ollama 已连接');
       }
     }
     const docs: { path: string; text: string }[] = [];
@@ -896,10 +897,10 @@ export class VectorStore {
     if (this.tfidf.N > 0) {
       this.searchMode = 'tfidf';
       console.log(`[secondbrain][移动端] TF-IDF 就绪: ${this.tfidf.N} docs`);
-      return `✅ TF-IDF 就绪（${this.tfidf.N} 段）`;
+      return t('✅ TF-IDF 就绪（{n} 段）', { n: this.tfidf.N });
     }
     this.searchMode = 'text';
     console.log('[secondbrain][移动端] TF-IDF 无数据，使用文本匹配');
-    return '⚠️ 没有符合条件的文件';
+    return t('⚠️ 没有符合条件的文件');
   }
 }

@@ -14,6 +14,7 @@
  * issue 440：分桶时顺带累计**消息形态计数**（normalizeKind：中文 typeName / 数字 typeNum /
  * 导出文本标签三种来源归一成中文键），供互动统计展示，不改变文本消息的收集判定。
  */
+import { t } from '../i18n/strings';
 import type { UnifiedMessage } from './types';
 
 export type WechatExportFormat = 'csv' | 'json';
@@ -46,7 +47,7 @@ export function detectWechatFormat(text: string): WechatExportFormat | null {
 /** 解析导出文件（CSV / JSON 自动探测；不认识的格式抛错） */
 export function parseWechatExport(fileName: string, text: string): ParsedWechatExport {
   const format = detectWechatFormat(text);
-  if (!format) throw new Error('不是可识别的聊天导出文件（支持留痕导出的 CSV / JSON）');
+  if (!format) throw new Error(t('不是可识别的聊天导出文件（支持留痕导出的 CSV / JSON）'));
   return format === 'json' ? parseJson(fileName, text) : parseCsv(fileName, text);
 }
 
@@ -88,7 +89,7 @@ const TALKER_KEYS = ['talker', 'talkerid', 'talker_id', 'strtalker', 'wxid', 'us
 /** CSV 路径：首行表头嗅探列索引 → 数据行按 talker 分桶 */
 function parseCsv(fileName: string, text: string): ParsedWechatExport {
   const rows = parseCsvRows(text);
-  if (rows.length < 2) throw new Error('CSV 没有数据行');
+  if (rows.length < 2) throw new Error(t('CSV 没有数据行'));
   const headers = rows[0].map((h) => h.trim().toLowerCase());
   const idx = (candidates: string[]) => headers.findIndex((h) => candidates.includes(h));
   const iSender = idx(['is_sender', 'issender', 'isself']);
@@ -97,7 +98,7 @@ function parseCsv(fileName: string, text: string): ParsedWechatExport {
   const iType = idx(['type']);
   const iTypeName = idx(['type_name', 'typename']);
   const iTalker = idx(TALKER_KEYS);
-  if (iText < 0 || iTime < 0) throw new Error('CSV 缺少消息内容或时间列（不是留痕导出格式？）');
+  if (iText < 0 || iTime < 0) throw new Error(t('CSV 缺少消息内容或时间列（不是留痕导出格式？）'));
 
   const out = new GroupBuilder(fileName);
   for (let r = 1; r < rows.length; r++) {
@@ -120,7 +121,7 @@ function parseJson(fileName: string, text: string): ParsedWechatExport {
   try {
     data = JSON.parse(text.replace(/^\uFEFF/, ''));
   } catch (e) {
-    throw new Error(`JSON 解析失败: ${(e as Error).message}`);
+    throw new Error(t('JSON 解析失败: {msg}', { msg: (e as Error).message }));
   }
   const out = new GroupBuilder(fileName);
 
@@ -128,7 +129,7 @@ function parseJson(fileName: string, text: string): ParsedWechatExport {
     ingestArray(out, data);
     return out.build();
   }
-  if (!data || typeof data !== 'object') throw new Error('JSON 里没有消息数组');
+  if (!data || typeof data !== 'object') throw new Error(t('JSON 里没有消息数组'));
 
   const rec = data as Record<string, unknown>;
   // keyed 形态：{ "wxid_a": [ ... ], ... }（全部值为数组 → 每 key 一位联系人）
@@ -141,7 +142,7 @@ function parseJson(fileName: string, text: string): ParsedWechatExport {
   const arr = (['messages', 'data', 'list', 'records'] as const)
     .map((k) => rec[k])
     .find(Array.isArray);
-  if (!arr) throw new Error('JSON 里没有消息数组');
+  if (!arr) throw new Error(t('JSON 里没有消息数组'));
   const rootTalker = asStr(pickField(rec, TALKER_KEYS));
   ingestArray(out, arr as unknown[], rootTalker);
   return out.build();

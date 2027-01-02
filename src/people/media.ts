@@ -11,6 +11,7 @@
  * 纯函数、零 DOM：解析结果只在本轮导入的内存里流转；落盘只有聚合数字
  * （ContactStats 媒体字段），不含素材原文——与 ADR-0191 §2 隐私口径一致。
  */
+import { t } from '../i18n/strings';
 import type { UnifiedMessage } from './types';
 
 /** 一条媒体素材（从消息文本解析；纯文本 / 旧空标签返回 null 无素材） */
@@ -51,8 +52,8 @@ export function parseRecordingDurationSec(t: string): number | undefined {
 /** 录音时长标签文案（509）：182 → 「3分02秒」、45 → 「45秒」（整秒，与 [语音 N秒] 同构） */
 export function formatRecordingDuration(sec: number): string {
   const s = Math.max(0, Math.round(sec || 0));
-  if (s < 60) return `${s}秒`;
-  return `${Math.floor(s / 60)}分${String(s % 60).padStart(2, '0')}秒`;
+  if (s < 60) return t('{n}秒', { n: s });
+  return t('{m}分{s}秒', { m: Math.floor(s / 60), s: String(s % 60).padStart(2, '0') });
 }
 
 /**
@@ -127,23 +128,23 @@ export function collectMediaStats(messages: UnifiedMessage[]): MediaStats {
 /** 时长自适应：45 秒 / 4 分 / 2 时（与 formatReplySec 同款口径） */
 export function formatDuration(sec: number): string {
   const s = Math.max(0, Math.round(sec || 0));
-  if (s < 60) return `${s} 秒`;
-  if (s < 3600) return `${Math.round(s / 60)} 分`;
-  return `${Math.round(s / 3600)} 时`;
+  if (s < 60) return t('{n} 秒', { n: s });
+  if (s < 3600) return t('{n} 分', { n: Math.round(s / 60) });
+  return t('{n} 时', { n: Math.round(s / 3600) });
 }
 
 /** 徽章 / 概述用的计数文案：`语音 26 条 · 4 分 · 录音 2 段 · 图片 14 张`（零项不出现；全零返回空串） */
 export function formatMediaCount(s: MediaStats): string {
   const parts: string[] = [];
   if (s.voiceCount > 0) {
-    parts.push(`语音 ${s.voiceCount} 条`);
+    parts.push(t('语音 {n} 条', { n: s.voiceCount }));
     if (s.voiceTotalSec > 0) parts.push(formatDuration(s.voiceTotalSec));
   }
   if ((s.recordingCount ?? 0) > 0) {
-    parts.push(`录音 ${s.recordingCount} 段`);
+    parts.push(t('录音 {n} 段', { n: s.recordingCount ?? 0 }));
     if ((s.recordingTotalSec ?? 0) > 0) parts.push(formatDuration(s.recordingTotalSec ?? 0));
   }
-  if (s.imageCount > 0) parts.push(`图片 ${s.imageCount} 张`);
+  if (s.imageCount > 0) parts.push(t('图片 {n} 张', { n: s.imageCount }));
   return parts.join(' · ');
 }
 

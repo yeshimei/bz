@@ -12,6 +12,7 @@
  * 边界（ADR-0195 / ADR-0197）：不调外部进程、不改写数据根；输入图只取工具产的派生档
  * `desc/`（长边 1280），不取原图、不取微信缩略图（约 120px 读不出截图里的字）。
  */
+import { t } from '../i18n/strings';
 import { DEFAULT_AI_PROVIDER, getProviderDescriptor, imageDataUrl, imageMimeOfPath } from '../core/ai';
 import { tryGetSettings } from '../core/settings-provider';
 import { extractJsonLoose } from './digest';
@@ -81,12 +82,9 @@ export function describeOf(job: { describe?: DescribeProgress | null }): Describ
 
 // ---------------- 阶段文案（与 PREP_PHASE_LABELS 同词汇体系：`图片描述 3/82 批`） ----------------
 
-/** describe 段的阶段标签（进度块阶段行 / job.message 同源） */
-export const DESCRIBE_LABEL = '图片描述';
-
 /** 阶段行文案：`图片描述 已完成批数/总批数 批` */
 export function describeStageLine(done: number, total: number): string {
-  return `${DESCRIBE_LABEL} ${Math.max(0, done)}/${Math.max(0, total)} 批`;
+  return t('图片描述 {d}/{t} 批', { d: Math.max(0, done), t: Math.max(0, total) });
 }
 
 /** 段内总进度 0~100（进度条 / 印章共用；total=0 时不假报，返回 0） */
@@ -239,9 +237,9 @@ export function buildDescribePrompt(imageCount: number, context: string): string
  */
 export function parseDescribeReply(raw: string, expect: number): string[] {
   const arr = (extractJsonLoose(raw) as { descs?: unknown } | null)?.descs;
-  if (!Array.isArray(arr)) throw new Error('图片描述回执缺少 descs 数组');
+  if (!Array.isArray(arr)) throw new Error(t('图片描述回执缺少 descs 数组'));
   const out = arr.map((d) => String(d ?? '').trim());
-  if (out.length !== expect) throw new Error(`图片描述数量不符（回 ${out.length} 条，应为 ${expect} 条）`);
+  if (out.length !== expect) throw new Error(t('图片描述数量不符（回 {n} 条，应为 {m} 条）', { n: out.length, m: expect }));
   return out;
 }
 
@@ -316,7 +314,7 @@ export function describeModelLabelOf(): { provider: string; model: string } {
   const s = (tryGetSettings() ?? {}) as Record<string, unknown>;
   const id = String(s.aiProvider ?? '') || DEFAULT_AI_PROVIDER;
   const desc = getProviderDescriptor(id);
-  const model = String((s.aiModelOverrides as Record<string, string> | undefined)?.[id] ?? '') || desc.model || '默认模型';
+  const model = String((s.aiModelOverrides as Record<string, string> | undefined)?.[id] ?? '') || desc.model || t('默认模型');
   return { provider: desc.label, model };
 }
 

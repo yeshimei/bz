@@ -17,6 +17,7 @@
  * 进度），90 秒未退才兜底杀；Obsidian 重启会杀进程，sidecar phase 停在中途 = 「中断可续跑」，
  * 续跑由脚本按账本只补缺口。
  */
+import { t } from '../i18n/strings';
 import { runExternalTool, type ExternalToolHandle, type ExternalToolSpec } from '../core/external-tool';
 import { notice } from '../core/notice';
 import { preemptHeavyStandby, releaseHeavy, waitHeavyGate } from './heavy-gate';
@@ -101,12 +102,13 @@ const PHASE_LABEL: Record<string, string> = {
 export function recordingFailureText(side: RecordingSidecar): string {
   // done 而没有可并轮次（recordingItemState 判 failed 的那条路）：没崩过，别按「进程异常退出」误报
   if (side.phase === 'done' && !recordingTurnsComplete(side)) {
-    return '没有转写出有效语音（整段可能都是旁音或静音）。点「重试」可再跑一次';
+    return t('没有转写出有效语音（整段可能都是旁音或静音）。点「重试」可再跑一次');
   }
-  const where = side.phase === 'error' ? '' : `（崩在${PHASE_LABEL[side.phase] ?? side.phase}阶段）`;
-  const raw = String(side.error ?? '').trim() || '进程异常退出（没有留下原因）';
-  const p = side.progress?.text ? `；最后进度：${side.progress.text}` : '';
-  return `${raw}${where}${p}。账本已留，点「重试」只补缺口`;
+  const label = side.phase ? t(PHASE_LABEL[side.phase] ?? side.phase) : '';
+  const where = side.phase === 'error' ? '' : t('（崩在{phase}阶段）', { phase: label });
+  const raw = String(side.error ?? '').trim() || t('进程异常退出（没有留下原因）');
+  const p = side.progress?.text ? t('；最后进度：{text}', { text: side.progress.text }) : '';
+  return t('{raw}{where}{p}。账本已留，点「重试」只补缺口', { raw, where, p });
 }
 
 // ---------------- 逐轮时间轴（`<名>.turns.md`；插件写，人类可读，ADR-0217/0219） ----------------
@@ -134,31 +136,31 @@ function fmtLocalStamp(ms: number): string {
  */
 export function buildRecordingTurnsMd(file: string, startMs: number, side: RecordingSidecar): string {
   const turns = side.turns ?? [];
-  const sideCount = turns.filter((t) => t.speaker === '其他').length;
+  const sideCount = turns.filter((turn) => turn.speaker === '其他').length;
   // 段界（ADR-0220 §7）：进仓单位是段，这份档要让人看得出「哪几轮并成了一条消息」
   const segs = recordingTurnSegments(turns);
   const segCount = segs.reduce((m, s) => Math.max(m, s.seg), 0);
-  const body = turns.map((t, i) => {
-    const sp = String(t.speaker ?? '').trim() || '?';
-    const emo = String(t.emotion ?? '').trim();
-    const text = String(t.text ?? '').trim();
+  const body = turns.map((turn, i) => {
+    const sp = String(turn.speaker ?? '').trim() || '?';
+    const emo = String(turn.emotion ?? '').trim();
+    const text = String(turn.text ?? '').trim();
     const sg = segs[i] ?? { seg: 0, head: false };
     // ↳ = 与上一行同一段；旁音 / 空轮不属于任何段
-    const segCell = sg.head ? `**${sg.seg}**` : sg.seg > 0 ? '↳' : sp === '其他' ? '旁音' : '—';
-    return `| ${i + 1} | ${segCell} | ${fmtLocalStamp(startMs + Math.round((Number(t.start) || 0) * 1000))} | ${fmtClock(t.start)}-${fmtClock(t.end)} | ${sp} | ${emo || '—'} | ${text || '（空转写）'} |`;
+    const segCell = sg.head ? `**${sg.seg}**` : sg.seg > 0 ? '↳' : sp === '其他' ? t('旁音') : '—';
+    return `| ${i + 1} | ${segCell} | ${fmtLocalStamp(startMs + Math.round((Number(turn.start) || 0) * 1000))} | ${fmtClock(turn.start)}-${fmtClock(turn.end)} | ${sp} | ${emo || '—'} | ${text || t('（空转写）')} |`;
   });
   return [
-    `# ${file} · 转写时间轴`,
+    t('# {file} · 转写时间轴', { file }),
     '',
-    `- 起点：${fmtLocalStamp(startMs)}`,
-    `- 轮次：${turns.length}${sideCount ? `（其中旁音 ${sideCount}）` : ''}`,
-    `- 段落：${segCount} 段（同一人连续说话并为一段，进聊天仓的就是这 ${segCount} 条）`,
-    `- 模式：${side.mode ?? '—'}`,
+    t('- 起点：{stamp}', { stamp: fmtLocalStamp(startMs) }),
+    t('- 轮次：{n}{suffix}', { n: turns.length, suffix: sideCount ? t('（其中旁音 {c}）', { c: sideCount }) : '' }),
+    t('- 段落：{n} 段（同一人连续说话并为一段，进聊天仓的就是这 {n} 条）', { n: segCount }),
+    t('- 模式：{mode}', { mode: side.mode ?? '—' }),
     '',
-    '_由 bz 生成（每次并仓 / 改起点重写）。旁音轮不进聊天仓，只在这份档里留底供复核。_',
-    '_「段」列：粗体数字 = 这一段的第一轮；↳ = 与上一行同属一段；旁音 / 空转写轮不属于任何段。_',
+    t('_由 bz 生成（每次并仓 / 改起点重写）。旁音轮不进聊天仓，只在这份档里留底供复核。_'),
+    t('_「段」列：粗体数字 = 这一段的第一轮；↳ = 与上一行同属一段；旁音 / 空转写轮不属于任何段。_'),
     '',
-    '| # | 段 | 绝对时间 | 起-止 | 说话人 | 情感 | 文本 |',
+    t('| # | 段 | 绝对时间 | 起-止 | 说话人 | 情感 | 文本 |'),
     '|---:|---:|---|---|---|---|---|',
     ...body,
     '',
@@ -951,7 +953,7 @@ export function faceRecSupportError(caps: FaceCapabilities | null): string | nul
   const tooOld = maj === 0 && min < 6; // v0.6 = 旁音过滤 + 归属抽检 + 账本替换重试的起线；0.10 / 1.x 都不算旧
   if (tooOld || !caps.commands.includes('rec') || !caps.commands.includes('check')) {
     // 本包不发公开 registry——升级只能整包换：到在线资源组重新下载即覆盖安装
-    return `本机脸谱工具包（v${caps.version}）过旧：v0.6 起才有「账本替换重试（修你遇到的那个 PermissionError 拒绝访问）」+ 旁音过滤 + 归属抽检——到「设置 → 通用 → 在线资源」里重新下载「脸谱工具包」，覆盖安装后重试`;
+    return t('本机脸谱工具包（v{v}）过旧：v0.6 起才有「账本替换重试（修你遇到的那个 PermissionError 拒绝访问）」+ 旁音过滤 + 归属抽检——到「设置 → 通用 → 在线资源」里重新下载「脸谱工具包」，覆盖安装后重试', { v: caps.version });
   }
   return null;
 }
@@ -1214,7 +1216,7 @@ async function pumpRecordingQueue(): Promise<void> {
         } catch (e) {
           // 质心准备等前置炸了（如数据根含 % 被 quotePathArg 拒）：说明原因，别让「点了没反应」
           go = false;
-          notice(`「${entry.file}」无法开始：${e instanceof Error ? e.message : String(e)}`, 'error');
+          notice(t('「{file}」无法开始：{msg}', { file: entry.file, msg: e instanceof Error ? e.message : String(e) }), 'error');
         }
       }
       if (epoch !== queueEpoch) {
@@ -1240,7 +1242,7 @@ async function pumpRecordingQueue(): Promise<void> {
         const msg = e instanceof Error ? e.message : String(e);
         releaseHeavy('recording');
         entry.onExit?.({ ok: false, stopped: false, error: msg });
-        notice(`录音任务无法启动：${msg}`, 'error');
+        notice(t('录音任务无法启动：{msg}', { msg }), 'error');
         continue;
       }
       if (!handle) {

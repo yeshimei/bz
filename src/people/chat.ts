@@ -6,6 +6,7 @@
  * 三件事都在这一个文件里单源，两个上屏面（详情页「查看聊天」/ 补充素材录音页「查看轮次」）
  * 不许各写一份。
  */
+import { t } from '../i18n/strings';
 import type { StoreMsg } from './datasource';
 
 /**
@@ -96,7 +97,7 @@ export function chatLinesOf(msgs: StoreMsg[] | undefined): ChatLineData[] {
       key: String(m.key ?? `${ts}`),
       ts,
       me: m.isSender === true,
-      who: who || (m.isSender === true ? '我' : ''),
+      who: who || (m.isSender === true ? t('我') : ''),
       tag,
       text: body,
     });
@@ -123,9 +124,9 @@ export function chatSepOf(ts: number, prevTs: number | null, now: number): strin
   const day0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const at0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   if (at0 === day0) return hm;
-  if (at0 === day0 - 86400000) return `昨天 ${hm}`;
-  if (d.getFullYear() === today.getFullYear()) return `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
-  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
+  if (at0 === day0 - 86400000) return t('昨天 {hm}', { hm });
+  if (d.getFullYear() === today.getFullYear()) return t('{m}月{d}日 {hm}', { m: d.getMonth() + 1, d: d.getDate(), hm });
+  return t('{y}年{m}月{d}日 {hm}', { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), hm });
 }
 
 /**

@@ -15,6 +15,7 @@
  * status 中文串经 statusNum 归一——壳 localStorage 旧档与演示字段是串）。
  */
 import { esc, iconSpan, localNow } from '../core/ui/str';
+import { t } from '../i18n/strings';
 import {
   STATUS_WANT, STATUS_WATCHING, STATUS_WATCHED, DEFAULT_RATING,
   GROUP_ORDER, TYPE_COLORS, getGroupForTag, getStarString, rewatchCount, avgRating, REWATCH_SHELF,
@@ -137,7 +138,7 @@ export function seasonDotsHtml(seasons: SeasonSlot[]): string {
     // data-cinema-season-key：行为层据此在悬浮该圆点时把卡片正脸换成这一季（ui.ts 委托处理）
     return `<i class="${st}" data-cinema-season-key="${esc(itemKey(s.item))}"></i>`;
   }).join('');
-  const label = `各季进度：共 ${seasons.length} 季，已看 ${n.watched}、在看 ${n.watching}、未看 ${n.empty}`;
+  const label = t('各季进度：共 {total} 季，已看 {watched}、在看 {watching}、未看 {empty}', { total: seasons.length, watched: n.watched, watching: n.watching, empty: n.empty });
   return `<span class="season-dots" role="img" aria-label="${esc(label)}">${dots}</span>`;
 }
 
@@ -160,7 +161,7 @@ export function facePiecesHtml(
     poster: posterInner(it, posterUrl),
     name: esc(opts.name ?? it.name),
     meta: esc([it.year || '', it.director || ''].filter(Boolean).join(' · ')),
-    stars: r && r > 0 ? starsHtml(r) + `<span class="num">${Number(r).toFixed(1)}</span>` : '<span class="star-none">未评分</span>',
+    stars: r && r > 0 ? starsHtml(r) + `<span class="num">${Number(r).toFixed(1)}</span>` : `<span class="star-none">${t('未评分')}</span>`,
   };
 }
 
@@ -191,9 +192,9 @@ export function cardHtml(e: CardEntry, posterUrl: string | null, fetching = fals
   const p = facePiecesHtml(it, posterUrl, e.kind === 'series' ? { name: e.name, rating: e.rating } : {});
   // 深审批 B #4：卡片键盘可达——裸 div 补 tabindex/role/aria-label（片名+状态），
   // Enter/Space 开详情由 ui.ts 委托层承接（按键盘可达统一范式）
-  const label = `${e.kind === 'series' ? e.name : it.name}，${statusText(st)}`;
+  const label = t('{name}，{status}', { name: e.kind === 'series' ? e.name : it.name, status: t(statusText(st)) });
   return `<div class="pcard${e.kind === 'series' ? ' pcard-series' : ''}" data-cinema-key="${esc(e.kind === 'series' ? e.key : itemKey(it))}" tabindex="0" role="button" aria-label="${esc(label)}"><div class="pw"><div class="pw-face">${p.poster}</div>${fetching ? '<div class="pw-fetch"><span class="pw-spin"></span></div>' : ''}
-    ${st !== STATUS_WATCHED ? `<span class="badge" style="background:${statusColor(st)}">${statusText(st)}</span>` : ''}${it.rewatches.length ? `<span class="badge badge--re" role="img" aria-label="共看过 ${rewatchCount(it)} 刷">${rewatchCount(it)}刷</span>` : ''}${e.kind === 'series' ? seasonDotsHtml(e.seasons) : ''}</div>
+    ${st !== STATUS_WATCHED ? `<span class="badge" style="background:${statusColor(st)}">${t(statusText(st))}</span>` : ''}${it.rewatches.length ? `<span class="badge badge--re" role="img" aria-label="${esc(t('共看过 {n} 刷', { n: rewatchCount(it) }))}">${t('{n} 刷', { n: rewatchCount(it) })}</span>` : ''}${e.kind === 'series' ? seasonDotsHtml(e.seasons) : ''}</div>
     <div class="pname">${p.name}</div>
     <div class="pmeta">${p.meta}</div>
     <div class="pstars">${p.stars}</div></div>`;
@@ -244,7 +245,7 @@ export function detailModalHtml(it: CinemaItem, posterUrl: string | null): strin
     ['制片国家/地区', it.region ?? ''],
     ['上映日期', it.releaseDate ?? it.year ?? ''], // 完整年月日（year 只留年，卡片/统计用）
     ['片长', it.duration ?? ''],
-    ['季集', it.seasonText ? `${it.seasonText} 集` : ''],
+    ['季集', it.seasonText ? t('{ep} 集', { ep: it.seasonText }) : ''],
     ['豆瓣评分', it.doubanRating ?? ''],
   ] as [string, string][]).filter(([, v]) => v !== '');
   const hot = (it.hotComment ?? '').trim();
@@ -277,7 +278,7 @@ export function detailModalHtml(it: CinemaItem, posterUrl: string | null): strin
   nodes.sort((a, b) => a.d.localeCompare(b.d));
   // is-first = 首看节点金色高亮（非 DOM 首行——想看/在看日期可能更早排在前面）
   const timeline = nodes.length
-    ? `<div class="dm-tl">${nodes.map((n) => `<div class="dm-tl-row${n.first ? ' is-first' : ''}"><i></i><span class="d">${esc(n.d)}</span>${n.tag ? `<span class="tag">${esc(n.tag)}</span>` : ''}${n.score ? `<span class="tag">${esc(n.score)}</span>` : ''}</div>`).join('')}</div>`
+    ? `<div class="dm-tl">${nodes.map((n) => `<div class="dm-tl-row${n.first ? ' is-first' : ''}"><i></i><span class="d">${esc(n.d)}</span>${n.tag ? `<span class="tag">${esc(t(n.tag))}</span>` : ''}${n.score ? `<span class="tag">${esc(n.score)}</span>` : ''}</div>`).join('')}</div>`
     : '';
   // 所有片单徽章（重映厅恒排最前；金实底与原重映厅 chip 同款），列在评分前
   const listChips = [...it.lists]
@@ -289,18 +290,18 @@ export function detailModalHtml(it: CinemaItem, posterUrl: string | null): strin
   return `<div class="cn-modal cn-modal--detail">
     <div class="dm-head"><div class="dm-poster">${posterUrl ? `<img src="${esc(posterUrl)}" onerror="this.remove()">` : ''}</div>
       <div style="flex:1;min-width:0"><div class="dm-title">${esc(it.name)}</div>
-        <div class="dm-badges">${badge(typeColor(it.group), it.typeTag)}
-          ${(() => { const st = statusNum(it.status); return st !== STATUS_WATCHED ? badge(statusColor(st), statusText(st)) : ''; })()}
-          ${rewatched ? `<span class="dm-chip dm-chip--re">${rewatchCount(it)} 刷</span>` : ''}
+        <div class="dm-badges">${badge(typeColor(it.group), t(it.typeTag))}
+          ${(() => { const st = statusNum(it.status); return st !== STATUS_WATCHED ? badge(statusColor(st), t(statusText(st))) : ''; })()}
+          ${rewatched ? `<span class="dm-chip dm-chip--re">${t('{n} 刷', { n: rewatchCount(it) })}</span>` : ''}
           ${listChips}
           ${avg && avg > 0 ? `<span class="dm-stars">${getStarString(avg)}</span><span class="dm-rating">${avg.toFixed(1)}</span>` : ''}</div>
         ${it.review ? `<div class="dm-review">${esc(it.review)}</div>` : ''}
         ${timeline}</div></div>
-    ${rows.length ? '<div class="dm-sec">豆 瓣 信 息</div>' + rows.map(([k, v]) => `<div class="dm-kv"><span class="dm-kv-k">${k}</span><span class="dm-kv-v">${esc(v)}</span></div>`).join('') : ''}
-    ${it.doubanUrl ? `<div class="dm-kv"><span class="dm-kv-k">豆瓣链接</span><span class="dm-kv-v"><a href="${esc(it.doubanUrl)}" target="_blank" rel="noopener">${esc(it.doubanUrl)}</a></span></div>` : ''}
-    ${hot ? `<div class="dm-sec">热 门 短 评</div><div class="dm-quote${hotFold ? ' is-fold' : ''}" data-dm-quote>${esc(hot)}</div>${hotFold ? `<button type="button" class="dm-fold j-quote-fold" data-dm-fold>展开全文（${hot.length} 字）</button>` : ''}` : ''}
-    ${it.synopsis ? `<div class="dm-sec">简 介</div><div class="dm-synopsis">${esc(it.synopsis)}</div>` : ''}
-    <div class="dm-actions">${statusNum(it.status) === STATUS_WATCHED ? `<button class="dm-btn j-rewatch">${iconSpan(ICON.repeat)}重温 +1</button>` : ''}<button class="dm-btn j-similar">${iconSpan(ICON.ai)}找同类</button><button class="dm-btn j-edit">${iconSpan(ICON.edit)}编辑</button><button class="dm-btn danger j-del">${iconSpan(ICON.del)}删除</button></div>
+    ${rows.length ? `<div class="dm-sec">${t('豆 瓣 信 息')}</div>` + rows.map(([k, v]) => `<div class="dm-kv"><span class="dm-kv-k">${t(k)}</span><span class="dm-kv-v">${esc(v)}</span></div>`).join('') : ''}
+    ${it.doubanUrl ? `<div class="dm-kv"><span class="dm-kv-k">${t('豆瓣链接')}</span><span class="dm-kv-v"><a href="${esc(it.doubanUrl)}" target="_blank" rel="noopener">${esc(it.doubanUrl)}</a></span></div>` : ''}
+    ${hot ? `<div class="dm-sec">${t('热 门 短 评')}</div><div class="dm-quote${hotFold ? ' is-fold' : ''}" data-dm-quote>${esc(hot)}</div>${hotFold ? `<button type="button" class="dm-fold j-quote-fold" data-dm-fold>${t('展开全文（{n} 字）', { n: hot.length })}</button>` : ''}` : ''}
+    ${it.synopsis ? `<div class="dm-sec">${t('简 介')}</div><div class="dm-synopsis">${esc(it.synopsis)}</div>` : ''}
+    <div class="dm-actions">${statusNum(it.status) === STATUS_WATCHED ? `<button class="dm-btn j-rewatch">${iconSpan(ICON.repeat)}${t('重温 +1')}</button>` : ''}<button class="dm-btn j-similar">${iconSpan(ICON.ai)}${t('找同类')}</button><button class="dm-btn j-edit">${iconSpan(ICON.edit)}${t('编辑')}</button><button class="dm-btn danger j-del">${iconSpan(ICON.del)}${t('删除')}</button></div>
   </div>`;
 }
 
@@ -316,10 +317,10 @@ export function detailModalHtml(it: CinemaItem, posterUrl: string | null): strin
 export function rewatchRatingHtml(it: CinemaItem, nextBrush: number): string {
   const init = it.rating && it.rating > 0 ? it.rating : DEFAULT_RATING;
   return `<div class="cn-modal">
-    <div class="cn-modal-title">《${esc(it.name)}》第 ${nextBrush} 刷</div>
-    <div class="f-field"><span class="f-label">这次的评分</span>
+    <div class="cn-modal-title">${t('《{name}》第 {n} 刷', { name: esc(it.name), n: nextBrush })}</div>
+    <div class="f-field"><span class="f-label">${t('这次的评分')}</span>
       <div class="f-range-row"><input type="range" class="f-range j-rr-range" min="1" max="10" step="0.1" value="${init}"><span class="f-range-val j-rr-val">${Number(init).toFixed(1)}</span><span class="f-stars j-rr-stars" data-lit="${starsLit(init)}">${starsHtml(init)}</span></div></div>
-    <div class="dm-actions"><button class="dm-btn gold j-rr-ok">记下这一刷</button><button class="dm-btn j-rr-cancel">取消</button></div>
+    <div class="dm-actions"><button class="dm-btn gold j-rr-ok">${t('记下这一刷')}</button><button class="dm-btn j-rr-cancel">${t('取消')}</button></div>
   </div>`;
 }
 
@@ -332,11 +333,11 @@ export function rewatchRatingHtml(it: CinemaItem, nextBrush: number): string {
 export function seriesCountsText(card: SeriesCard): string {
   const byType = new Map<string, number>();
   for (const it of card.specials) {
-    const t = it.typeTag || it.group;
-    byType.set(t, (byType.get(t) ?? 0) + 1);
+    const tag = it.typeTag || it.group;
+    byType.set(tag, (byType.get(tag) ?? 0) + 1);
   }
-  const extra = [...byType].map(([t, n]) => `${n} 部${t}`).join(' · ');
-  return `共 ${card.seasons.length} 季` + (extra ? ` · ${extra}` : '');
+  const extra = [...byType].map(([tag, n]) => t('{n} 部{type}', { n, type: t(tag) })).join(' · ');
+  return t('共 {n} 季', { n: card.seasons.length }) + (extra ? ` · ${extra}` : '');
 }
 
 /**
@@ -356,20 +357,20 @@ export function seriesDetailModalHtml(card: SeriesCard, posterOf: (it: CinemaIte
   const st = seriesStatus(card.seasons, card.specials);
   const badge = (color: string, text: string) => `<span class="dm-chip" style="background:${color}">${esc(text)}</span>`;
   const thumb = (it: CinemaItem): string => {
-    const t = posterOf(it);
-    return `<div class="s-thumb">${t ? `<img src="${esc(t)}" alt="" onerror="this.remove()">` : ''}</div>`;
+    const url = posterOf(it);
+    return `<div class="s-thumb">${url ? `<img src="${esc(url)}" alt="" onerror="this.remove()">` : ''}</div>`;
   };
   const rowOf = (it: CinemaItem, cls: string): string => {
     const sub = [
-      it.group !== card.group ? esc(it.group) : '', // 特别篇常是电影/纪录片：标出组，免得看着像「某一季」
-      it.watchedDate ? `观影 ${esc(it.watchedDate.slice(0, 10))}` : '', // 同时间线口径：读已看日期，非排序用的观影日期（issue 536）
+      it.group !== card.group ? esc(t(it.group)) : '', // 特别篇常是电影/纪录片：标出组，免得看着像「某一季」
+      it.watchedDate ? t('观影 {date}', { date: esc(it.watchedDate.slice(0, 10)) }) : '', // 同时间线口径：读已看日期，非排序用的观影日期（issue 536）
       it.seasonText ? esc(it.seasonText) : '', // 深审批 B #6：季集原文自带单位（「2季」），不再拼「 集」出「2季 集」叠字
     ].filter(Boolean).join(' · ');
     const r = avgRating(it); // 各季行同样显示平均评分（ADR-0240，与卡片/详情同一口径）
     return `<div class="s-row${cls}" data-cinema-season-key="${esc(itemKey(it))}">${thumb(it)}
       <div class="s-mid"><div class="s-name">${esc(it.name)}</div>${sub ? `<div class="s-sub">${sub}</div>` : ''}</div>
-      ${it.rewatches.length ? `<span class="s-chip s-chip--re" role="img" aria-label="共看过 ${rewatchCount(it)} 刷">${rewatchCount(it)}刷</span>` : ''}
-      <span class="s-chip" style="background:${statusColor(it.status)}">${statusText(it.status)}</span>
+      ${it.rewatches.length ? `<span class="s-chip s-chip--re" role="img" aria-label="${esc(t('共看过 {n} 刷', { n: rewatchCount(it) }))}">${t('{n} 刷', { n: rewatchCount(it) })}</span>` : ''}
+      <span class="s-chip" style="background:${statusColor(it.status)}">${t(statusText(it.status))}</span>
       <span class="s-rate${r && r > 0 ? '' : ' none'}">${r && r > 0 ? Number(r).toFixed(1) : '—'}</span></div>`;
   };
   // 行序 = **各季与特别篇统一按上映日期升序**（最早在前）——2026-09-20 用户拍板：不再
@@ -389,8 +390,8 @@ export function seriesDetailModalHtml(card: SeriesCard, posterOf: (it: CinemaIte
   return `<div class="cn-modal cn-modal--detail">
     <div class="dm-head"><div class="dm-poster">${url ? `<img src="${esc(url)}" onerror="this.remove()">` : ''}</div>
       <div style="flex:1;min-width:0"><div class="dm-title">${esc(card.name)}<span class="dm-n">${seriesCountsText(card)}</span></div>
-        <div class="dm-badges">${badge(typeColor(card.group), face.typeTag)}
-          ${st !== STATUS_WATCHED ? badge(statusColor(st), statusText(st)) : ''}
+        <div class="dm-badges">${badge(typeColor(card.group), t(face.typeTag))}
+          ${st !== STATUS_WATCHED ? badge(statusColor(st), t(statusText(st))) : ''}
           ${card.rating && card.rating > 0 ? `<span class="dm-stars">${getStarString(card.rating)}</span><span class="dm-rating">${Number(card.rating).toFixed(1)}</span>` : ''}
           ${lastWatched ? `<span class="dm-date">${esc(lastWatched)}</span>` : ''}</div></div></div>
     <div class="s-list">${rows}</div>
@@ -408,7 +409,7 @@ export function formAllTags(): string[] {
   for (const g of GROUP_ORDER) {
     if (g === '其他') continue;
     const subs = GROUP_SUBS_OF[g];
-    if (subs.length) subs.forEach((t) => out.push(t));
+    if (subs.length) subs.forEach((tag) => out.push(tag));
     else out.push(g);
   }
   return out;
@@ -417,12 +418,12 @@ export function formAllTags(): string[] {
 /** 表单 choices 行（类型/状态 chip；dot 色按 attr 取类型色或状态色） */
 export function formChoicesHtml(values: string[], cur: string, attr: string): string {
   return values.map((v) =>
-    `<button type="button" class="f-choice-btn${v === cur ? ' is-on' : ''}" data-${attr}="${v}"><span class="dot" style="background:${attr === 'f-tag' ? typeColor(getGroupForTag(v) ?? '其他') : ST_COLOR[v] ?? '#888'}"></span>${v}</button>`).join('');
+    `<button type="button" class="f-choice-btn${v === cur ? ' is-on' : ''}" data-${attr}="${v}"><span class="dot" style="background:${attr === 'f-tag' ? typeColor(getGroupForTag(v) ?? '其他') : ST_COLOR[v] ?? '#888'}"></span>${t(v)}</button>`).join('');
 }
 
 /** 状态日期行标签：三个状态各一条（编辑 / 新增正面共用） */
 export function stDateLabel(stText: string): string {
-  return stText === '想看' ? '想 看 时 间' : stText === '在看' ? '在 看 时 间' : '已 看 时 间';
+  return t(stText === '想看' ? '想 看 时 间' : stText === '在看' ? '在 看 时 间' : '已 看 时 间');
 }
 
 /** 状态日期戳拆成日期 + 时刻（编辑 / 新增 / 快速标记共用）。
@@ -461,19 +462,19 @@ export function formModalHtml(opts: { editing: boolean; name: string; typeTag: s
   const { editing } = opts;
   const initSt = opts.stText;
   // f-field--name：联想下拉（issue 498 uiSuggest）的定位锚——浮层绝对定位于本字段内，须 relative
-  const nameField = `<div class="f-field f-field--name"><span class="f-label">名 称</span><input class="f-input j-name" value="${esc(opts.name)}" placeholder="影视名称"></div>`;
-  const stField = `<div class="f-field"><span class="f-label">状 态</span><div class="f-choice j-sts">${formChoicesHtml(['想看', '在看', '已看'], initSt, 'f-st')}</div></div>`;
+  const nameField = `<div class="f-field f-field--name"><span class="f-label">${t('名 称')}</span><input class="f-input j-name" value="${esc(opts.name)}" placeholder="${t('影视名称')}"></div>`;
+  const stField = `<div class="f-field"><span class="f-label">${t('状 态')}</span><div class="f-choice j-sts">${formChoicesHtml(['想看', '在看', '已看'], initSt, 'f-st')}</div></div>`;
   const stDateField = statusDateFieldHtml(initSt, opts.stDate ?? null);
-  const ratingField = `<div class="f-field j-rating" style="display:${initSt === '已看' ? '' : 'none'}"><span class="f-label">评 分</span>
+  const ratingField = `<div class="f-field j-rating" style="display:${initSt === '已看' ? '' : 'none'}"><span class="f-label">${t('评 分')}</span>
       <div class="f-range-row"><input type="range" class="f-range j-range" min="1" max="10" step="0.1" value="${opts.rating}"><span class="f-range-val j-rval">${Number(opts.rating).toFixed(1)}</span><span class="f-stars j-stars" data-lit="${starsLit(opts.rating)}">${starsHtml(opts.rating)}</span></div></div>`;
-  const reviewField = `<div class="f-field j-review" style="display:${initSt === '已看' ? '' : 'none'}"><span class="f-label">影 评</span><textarea class="f-input j-review-t" placeholder="写点什么…">${esc(opts.review)}</textarea></div>`;
+  const reviewField = `<div class="f-field j-review" style="display:${initSt === '已看' ? '' : 'none'}"><span class="f-label">${t('影 评')}</span><textarea class="f-input j-review-t" placeholder="${t('写点什么…')}">${esc(opts.review)}</textarea></div>`;
   if (editing) {
     return `<div class="cn-modal" style="width:100%">
-    <div class="cn-modal-title">编辑影视</div>
+    <div class="cn-modal-title">${t('编辑影视')}</div>
     ${nameField}
-    <div class="f-field"><span class="f-label">类 型</span><div class="f-choice j-tags">${formChoicesHtml(formAllTags(), opts.typeTag, 'f-tag')}</div></div>
+    <div class="f-field"><span class="f-label">${t('类 型')}</span><div class="f-choice j-tags">${formChoicesHtml(formAllTags(), opts.typeTag, 'f-tag')}</div></div>
     ${stField}${stDateField}${ratingField}${reviewField}
-    <div class="dm-actions"><button class="dm-btn gold j-save">保存</button></div>
+    <div class="dm-actions"><button class="dm-btn gold j-save">${t('保存')}</button></div>
   </div>`;
   }
   // 解析按钮：转圈与文案分开两个节点——行为层改文案若用 textContent 会连转圈一起抹掉。
@@ -481,13 +482,13 @@ export function formModalHtml(opts: { editing: boolean; name: string; typeTag: s
   return `<div class="cn-modal cn-modal--flip" style="width:100%">
     <div class="form-flip j-flip">
       <div class="form-face form-face--front">
-        <div class="cn-modal-title">添加影视</div>
+        <div class="cn-modal-title">${t('添加影视')}</div>
         ${nameField}${stField}${stDateField}${ratingField}${reviewField}
-        <div class="dm-actions"><button class="dm-btn gold j-parse"><span class="f-spin"></span><span class="j-parse-text">解析</span></button></div>
+        <div class="dm-actions"><button class="dm-btn gold j-parse"><span class="f-spin"></span><span class="j-parse-text">${t('解析')}</span></button></div>
       </div>
       <div class="form-face form-face--back">
         <div class="j-back"></div>
-        <div class="dm-actions"><button class="dm-btn gold j-save">保存</button></div>
+        <div class="dm-actions"><button class="dm-btn gold j-save">${t('保存')}</button></div>
       </div>
     </div>
   </div>`;
@@ -529,12 +530,12 @@ interface FormBackOpts {
  *  出结果后可点开候选清单。渲染与就地更新共用同一份 markup（行为层别手拼第二份）。 */
 export function formTagChipHtml(typeTag: string, pending = false): string {
   if (pending) return '<span class="dm-chip dm-chip--pick is-pending"><span class="dm-skel"></span></span>';
-  return `<button type="button" class="dm-chip dm-chip--pick" data-pick="tag" style="background:${typeColor(getGroupForTag(typeTag) ?? '其他')}">${esc(typeTag)}</button>`;
+  return `<button type="button" class="dm-chip dm-chip--pick" data-pick="tag" style="background:${typeColor(getGroupForTag(typeTag) ?? '其他')}">${esc(t(typeTag))}</button>`;
 }
 
 /** 状态徽标：与分类同形制、同一套 dm-pick 机制 */
 export function formStChipHtml(stText: string): string {
-  return `<button type="button" class="dm-chip dm-chip--pick" data-pick="st" style="background:${ST_COLOR[stText] ?? '#888'}">${esc(stText)}</button>`;
+  return `<button type="button" class="dm-chip dm-chip--pick" data-pick="st" style="background:${ST_COLOR[stText] ?? '#888'}">${esc(t(stText))}</button>`;
 }
 
 /** 卡片背面（issue 395）：**与详情弹窗同形制**（dm-head + 豆瓣信息 + 热门短评）。
@@ -558,10 +559,10 @@ export function formBackHtml(d: FormPreviewData | null, o: FormBackOpts): string
   const dateText = (o.watchDate ?? '').slice(0, 10);
   const reviewText = (o.review ?? '').trim();
   const tagItems = formAllTags()
-    .map((t) => `<button type="button" class="dm-pick-item${t === o.typeTag ? ' is-on' : ''}" data-f-tag="${esc(t)}"><span class="dot" style="background:${typeColor(getGroupForTag(t) ?? '其他')}"></span>${esc(t)}</button>`)
+    .map((tag) => `<button type="button" class="dm-pick-item${tag === o.typeTag ? ' is-on' : ''}" data-f-tag="${esc(tag)}"><span class="dot" style="background:${typeColor(getGroupForTag(tag) ?? '其他')}"></span>${esc(t(tag))}</button>`)
     .join('');
   const stItems = ['想看', '在看', '已看']
-    .map((s) => `<button type="button" class="dm-pick-item${s === o.stText ? ' is-on' : ''}" data-f-st="${esc(s)}"><span class="dot" style="background:${ST_COLOR[s] ?? '#888'}"></span>${esc(s)}</button>`)
+    .map((s) => `<button type="button" class="dm-pick-item${s === o.stText ? ' is-on' : ''}" data-f-st="${esc(s)}"><span class="dot" style="background:${ST_COLOR[s] ?? '#888'}"></span>${esc(t(s))}</button>`)
     .join('');
   // 海报：骨架垫在底下，img 加载完加 is-ready 淡入（onload 顺带给 .dm-poster 收掉骨架动画）
   return `
@@ -578,9 +579,9 @@ export function formBackHtml(d: FormPreviewData | null, o: FormBackOpts): string
     </div>
     <div class="dm-pick-list" data-pick-list="tag">${tagItems}</div>
     <div class="dm-pick-list" data-pick-list="st">${stItems}</div>
-    ${rows.length ? '<div class="dm-sec">豆 瓣 信 息</div>' + rows.map(([k, v]) => `<div class="dm-kv"><span class="dm-kv-k">${k}</span><span class="dm-kv-v">${esc(v)}</span></div>`).join('') : ''}
-    ${d.doubanUrl ? `<div class="dm-kv"><span class="dm-kv-k">豆瓣链接</span><span class="dm-kv-v"><a href="${esc(d.doubanUrl)}" target="_blank" rel="noopener">${esc(d.doubanUrl)}</a></span></div>` : ''}
-    ${hot ? `<div class="dm-sec">热 门 短 评</div><div class="dm-quote">${esc(hot)}</div>` : ''}
+    ${rows.length ? `<div class="dm-sec">${t('豆 瓣 信 息')}</div>` + rows.map(([k, v]) => `<div class="dm-kv"><span class="dm-kv-k">${t(k)}</span><span class="dm-kv-v">${esc(v)}</span></div>`).join('') : ''}
+    ${d.doubanUrl ? `<div class="dm-kv"><span class="dm-kv-k">${t('豆瓣链接')}</span><span class="dm-kv-v"><a href="${esc(d.doubanUrl)}" target="_blank" rel="noopener">${esc(d.doubanUrl)}</a></span></div>` : ''}
+    ${hot ? `<div class="dm-sec">${t('热 门 短 评')}</div><div class="dm-quote">${esc(hot)}</div>` : ''}
   `;
 }
 
@@ -591,7 +592,7 @@ export function formBackHtml(d: FormPreviewData | null, o: FormBackOpts): string
 
 /** AI 推荐结果条目（插件 smartcat 返回与壳演示池字段不同，取兼容回退） */
 function aiRecName(r: any): string {
-  return r?.title || r?.name || '未命名';
+  return r?.title || r?.name || t('未命名');
 }
 function aiRecMeta(r: any): string {
   return r?.meta || [r?.type, r?.director].filter(Boolean).join(' · ');
@@ -611,32 +612,32 @@ export interface AiPageInput {
 export function aiPageHtml(inp: AiPageInput): string {
   if (inp.running) {
     return `<div class="ai-guide"><div class="ai-spin"></div>
-      <span class="ai-ic">${iconSpan(ICON.ai)}</span><div class="ai-title">${esc(inp.waitMsg || 'AI 正在分析你的观影口味…')}</div>
-      <div class="ai-sub">正在生成推荐，请稍候</div></div>`;
+      <span class="ai-ic">${iconSpan(ICON.ai)}</span><div class="ai-title">${esc(inp.waitMsg || t('AI 正在分析你的观影口味…'))}</div>
+      <div class="ai-sub">${t('正在生成推荐，请稍候')}</div></div>`;
   }
   if (inp.error) {
     return `<div class="ai-guide"><span class="ai-ic ai-err-ic">${iconSpan(ICON.ai)}</span>
-      <div class="ai-title">AI 分析失败</div><div class="ai-sub">${esc(inp.error)}</div>
-      <button class="ai-start j-ai-start" data-cinema-ai-start>重试</button></div>`;
+      <div class="ai-title">${t('AI 分析失败')}</div><div class="ai-sub">${esc(inp.error)}</div>
+      <button class="ai-start j-ai-start" data-cinema-ai-start>${t('重试')}</button></div>`;
   }
   if (inp.results && inp.results.length > 0) {
     const cards = inp.results.map((rec: any, i: number) => {
       const name = aiRecName(rec);
       const inLib = inp.inLibrary(name);
       return `<div class="rec-card"><div class="rec-main"><div class="rec-name">${esc(name)}
-        <a href="${esc(doubanSearchUrl(name))}" target="_blank" rel="noopener" title="在豆瓣搜索">${iconSpan(ICON.globe)}</a></div>
+        <a href="${esc(doubanSearchUrl(name))}" target="_blank" rel="noopener" title="${t('在豆瓣搜索')}">${iconSpan(ICON.globe)}</a></div>
         <div class="rec-meta">${esc(aiRecMeta(rec))}</div><div class="rec-reason">${esc(rec?.reason || '')}</div></div>
-        <button class="rec-add" data-rec-add="${i}"${inLib ? ' disabled' : ''}>${inLib ? '已在库中' : '＋ 想看'}</button></div>`;
+        <button class="rec-add" data-rec-add="${i}"${inLib ? ' disabled' : ''}>${inLib ? t('已在库中') : t('＋ 想看')}</button></div>`;
     }).join('');
-    return `<div class="ai-pref">偏好：<b>${esc(inp.pref)}</b></div>
+    return `<div class="ai-pref">${t('偏好：')}<b>${esc(inp.pref)}</b></div>
       <div class="rec-list">${cards}</div>
-      <div style="text-align:center;margin-top:14px"><button class="dm-btn j-ai-more" data-cinema-ai-start>${iconSpan(ICON.ai)}换一批</button></div>`;
+      <div style="text-align:center;margin-top:14px"><button class="dm-btn j-ai-more" data-cinema-ai-start>${iconSpan(ICON.ai)}${t('换一批')}</button></div>`;
   }
-  return `<div class="ai-pref">偏好：<b>${esc(inp.pref)}</b></div>
+  return `<div class="ai-pref">${t('偏好：')}<b>${esc(inp.pref)}</b></div>
     <div class="ai-guide">
-      <div class="ai-title">让 AI 读懂你的片库</div>
-      <div class="ai-sub">基于你的评分、影评与偏好标签生成荐片，<br>结果可直接加入想看清单</div>
-      <button class="ai-start j-ai-start" data-cinema-ai-start>${iconSpan(ICON.ai)}开始推荐</button></div>`;
+      <div class="ai-title">${t('让 AI 读懂你的片库')}</div>
+      <div class="ai-sub">${t('基于你的评分、影评与偏好标签生成荐片，<br>结果可直接加入想看清单')}</div>
+      <button class="ai-start j-ai-start" data-cinema-ai-start>${iconSpan(ICON.ai)}${t('开始推荐')}</button></div>`;
 }
 
 // ---------- 长按抽屉头部（动作行由 core/item-actions 统一渲染：见 ui.ts openSheet） ----------
@@ -645,7 +646,7 @@ export function aiPageHtml(inp: AiPageInput): string {
  *  移动端抽屉与桌面菜单统一走 core/item-actions（ADR：手势与浮层单源）。 */
 export function sheetHeadHtml(it: CinemaItem, posterUrl: string | null): string {
   return `<div class="cn-sheet-head">${posterUrl ? `<img class="cn-sheet-poster" src="${esc(posterUrl)}" onerror="this.remove()">` : ''}
-    <div><div class="cn-sheet-name">${esc(it.name)}</div><div class="cn-sheet-sub">${esc(it.year || '')} · ${esc(it.director || it.group)} · ${statusText(it.status)}</div></div></div>`;
+    <div><div class="cn-sheet-name">${esc(it.name)}</div><div class="cn-sheet-sub">${esc(it.year || '')} · ${esc(it.director || it.group)} · ${t(statusText(it.status))}</div></div></div>`;
 }
 
 /** 合并卡抽屉头部（同 class 同构，数据取卡片自身）：卡片没有「哪一个条目」可指——

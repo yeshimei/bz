@@ -9,6 +9,7 @@
  */
 import { saveSettings, tryGetSettings } from '../core/settings-provider';
 import { showTutorialModal, type TutorialModalHandle } from '../core/ui/tutorial-modal';
+import { t } from '../i18n';
 
 /** 第二大脑视频教程地址（作者本人的操作演示，B 站）。2026-11 发布；空串 = 未发布（保留兜底，防换片期） */
 export const SECONDBRAIN_TUTORIAL_URL = 'https://www.bilibili.com/video/BV1bR4s6dEjH';
@@ -26,8 +27,8 @@ export function openSecondBrainTutorial(): void {
   if (active) return;
   active = showTutorialModal({
     className: TUTORIAL_CLASS,
-    title: '三分钟看懂第二大脑',
-    desc: '索引怎么建、参考浮窗与问答怎么用、阅读器的书怎么并进来源分布——一集讲完。',
+    title: t('三分钟看懂第二大脑'),
+    desc: t('索引怎么建、参考浮窗与问答怎么用、阅读器的书怎么并进来源分布——一集讲完。'),
     url: SECONDBRAIN_TUTORIAL_URL,
     onClose: () => {
       active = null;

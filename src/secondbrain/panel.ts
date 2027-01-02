@@ -17,6 +17,7 @@
  */
 import type { App, TFile } from 'obsidian';
 import { notice } from '../core/notice';
+import { t } from '../i18n';
 import { bindMaskDismiss } from '../core/mask-dismiss';
 import { topifyZ } from '../core/z-order';
 import { mountIcons, uiResizable } from '../core/ui';
@@ -89,16 +90,16 @@ export interface PanelOptions {
  */
 export function confirmFullRebuild(): Promise<boolean> {
   return openFlowDialog({
-    title: '重新索引',
-    message: '将清空现有向量索引，按当前索引范围（三个盒子与额外检索目录）全部重嵌入（约等于首次初始化全量跑一遍）。期间参考侧边栏与对话的向量检索会降级为文本匹配。确定继续吗？',
+    title: t('重新索引'),
+    message: t('将清空现有向量索引，按当前索引范围（三个盒子与额外检索目录）全部重嵌入（约等于首次初始化全量跑一遍）。期间参考侧边栏与对话的向量检索会降级为文本匹配。确定继续吗？'),
     // 皮肤类（issue 291）：确认框挂 body，脱离主面板根，须显式带 .bz-sb-flow-dialog
     // 才拿到 --sb-* token（否则掉回 core 裸样式）；单源生效于三处入口
     className: 'bz-sb-flow-dialog',
     actions: [
-      { label: '取消', value: 'cancel' },
+      { label: t('取消'), value: 'cancel' },
       // 刻意不标 danger（issue 291 评审）：清空的是**可重建的派生数据**（向量索引按索引范围重嵌入即恢复），
       // 用户笔记与配置一字不动 —— 非不可逆数据破坏，故保留普通高亮主动作。
-      { label: '开始重建', value: 'ok', cta: true },
+      { label: t('开始重建'), value: 'ok', cta: true },
     ],
   }).then((v) => v === 'ok');
 }
@@ -241,7 +242,7 @@ export class SecondBrainPanel {
       if (this.store.isRefreshing()) {
         // 初始向量化仍在后台跑（关页重开场景）：先展示进度视图，不 await——
         // 背景 runInitialIndexView 完成后自行切内容态或重试按钮，panel.open() 不阻塞。
-        this.enterProgressView('正在初始化向量数据库');
+        this.enterProgressView(t('正在初始化向量数据库'));
         void this.runInitialIndexView();
         return;
       }
@@ -282,12 +283,12 @@ export class SecondBrainPanel {
     const desc = document.getElementById('bz-sb-onboard-desc');
     const btn = document.getElementById('bz-sb-init-btn') as HTMLButtonElement | null;
     const box = document.getElementById('bz-sb-init-progress');
-    if (title) title.textContent = '初始化向量数据库';
+    if (title) title.textContent = t('初始化向量数据库');
     if (desc) desc.style.display = 'block';
     if (btn) {
       btn.style.display = 'block';
       btn.disabled = false;
-      btn.textContent = '开始向量化';
+      btn.textContent = t('开始向量化');
     }
     if (box) box.style.display = 'none';
     if (onboard) onboard.style.display = 'flex';
@@ -312,7 +313,7 @@ export class SecondBrainPanel {
     if (btn) btn.style.display = 'none';
     if (box) box.style.display = 'flex';
     if (fill) fill.style.width = '0%';
-    if (resetStatus && status) status.textContent = '准备中…';
+    if (resetStatus && status) status.textContent = t('准备中…');
     if (onboard) onboard.style.display = 'flex';
     if (content) content.style.display = 'none';
     for (const b of this.popup?.querySelectorAll('.bz-sb-panel-func') ?? []) b.classList.add('bz-sb-btn-hidden');
@@ -326,7 +327,7 @@ export class SecondBrainPanel {
     const fill = document.getElementById('bz-sb-init-fill');
     return (msg: string) => {
       if (!status?.isConnected) return;
-      const m = msg.match(/向量化:\s*(\d+)\/(\d+)/);
+      const m = msg.match(/(\d+)\/(\d+)\s*chunks/);
       if (m && Number(m[2]) > 0) {
         fill!.style.width = Math.min(100, Math.round((Number(m[1]) / Number(m[2])) * 100)) + '%';
       }
@@ -337,7 +338,7 @@ export class SecondBrainPanel {
   /** 自动增量索引（ticket 108）：有待处理块 → 进度视图 → 完成后统计；
    *  ticket 3 假成功修复：有失败段 → toast 明示失败数（进度视图随即被内容态替代，仅靠状态行不可见） */
   private async runIncremental(): Promise<void> {
-    this.enterProgressView('正在同步索引');
+    this.enterProgressView(t('正在同步索引'));
     let lastMsg = '';
     try {
       await this.store.refresh((msg) => {
@@ -355,15 +356,15 @@ export class SecondBrainPanel {
     this.showContent(true);
     await this.renderStats();
     // 增量索引失败段数提示（与 vector-store 完成态文案同口径；成功不发——完成态已展示）
-    const fail = lastMsg.match(/^⚠️\s*(\d+)\s*段向量化失败/);
+    const fail = lastMsg.match(/^⚠️\s*(\d+)\s/);
     if (fail) {
-      notice(`第二大脑：${fail[1]} 段向量化失败，请检查 Ollama 服务`, 'warning');
+      notice(t('第二大脑：{n} 段向量化失败，请检查 Ollama 服务', { n: fail[1] }), 'warning');
     }
   }
 
   /** 全量重建（ticket 108「重新索引」）：清空 → 整库重嵌 → 统计；失败给原因可重试 */
   private async runRebuild(): Promise<void> {
-    this.enterProgressView('正在重建向量数据库');
+    this.enterProgressView(t('正在重建向量数据库'));
     const status = document.getElementById('bz-sb-init-status');
     this.initializing = true;
     try {
@@ -375,18 +376,18 @@ export class SecondBrainPanel {
         const box = document.getElementById('bz-sb-init-progress');
         if (box) box.style.display = 'flex';
         if (status) {
-          status.textContent = '重建未完成：正在检测本机 Ollama…';
+          status.textContent = t('重建未完成：正在检测本机 Ollama…');
           // 与初始化失败同一套诊断（服务没起 / 没模型 / 都在却跑不通）——重建失败的根因
           // 九成也是这两样，给一样的出路口径，别让两处文案各说一套。
           void this.diagnoseIndexFailure(status, '重建');
         }
-        this.revealInitBtn('重试重建');
+        this.revealInitBtn(t('重试重建'));
       }
     } catch (e: any) {
       console.warn('[secondbrain] 全量重建失败', e);
       if (status?.isConnected) {
-        status.textContent = '重建失败：' + (e?.message || e);
-        this.revealInitBtn('重试重建');
+        status.textContent = t('重建失败：') + (e?.message || e);
+        this.revealInitBtn(t('重试重建'));
       }
     } finally {
       this.initializing = false;
@@ -396,7 +397,7 @@ export class SecondBrainPanel {
   /** 换 Embedding 模型后的自动全量重建（issue 422/ADR-0182）：库内记录模型与当前配置不一致
    *  （含重启后 load 期已清库的两态）时由 render 分派到此——先提示原因再走重建全流程。 */
   private async runModelRebuild(): Promise<void> {
-    notice('Embedding 模型已更换，正在重建向量索引', 'info');
+    notice(t('Embedding 模型已更换，正在重建向量索引'), 'info');
     await this.runRebuild();
   }
 
@@ -492,7 +493,7 @@ export class SecondBrainPanel {
       if (!path) return;
       const f = this.app.vault.getAbstractFileByPath(path);
       if (f) void this.app.workspace.getLeaf(false).openFile(f as TFile);
-      else notice('文件不存在或已被移动', 'warning');
+      else notice(t('文件不存在或已被移动'), 'warning');
     });
 
     document.body.appendChild(mask);
@@ -509,7 +510,7 @@ export class SecondBrainPanel {
     this.refreshing = true;
     try {
       await this.store.refresh((msg) => {
-        if (msg.startsWith('向量化:') || msg.startsWith('✅ 向量化完成')) console.log(`[secondbrain] ${msg}`);
+        if (msg.startsWith('✅') || msg.startsWith('⚠️')) console.log(`[secondbrain] ${msg}`);
       });
     } catch (e) {
       console.warn('[secondbrain] 面板自动刷新失败', e);
@@ -529,7 +530,7 @@ export class SecondBrainPanel {
   private async runInitialIndexView(): Promise<void> {
     const status = document.getElementById('bz-sb-init-status');
     if (!status || !status.isConnected) return;
-    this.enterProgressView('正在初始化向量数据库');
+    this.enterProgressView(t('正在初始化向量数据库'));
     this.initializing = true;
     let sawCountedDone = false; // ✅ 向量化完成：N 篇…（ticket 3 起仅全部成功才发）
     let sawWarning = false; // ⚠️ 索引范围内没有文件
@@ -538,8 +539,8 @@ export class SecondBrainPanel {
       await this.store.refresh((msg) => {
         if (!status.isConnected) return; // 面板已销毁：不再写 DOM
         if (msg.startsWith('⚠️')) sawWarning = true;
-        if (msg.includes('段向量化失败')) sawFail = true;
-        if (msg.startsWith('✅ 向量化完成：')) sawCountedDone = true;
+        if (/^⚠️\s*\d/.test(msg)) sawFail = true;
+        if (msg.startsWith('✅')) sawCountedDone = true;
         this.progressObserver()(msg);
       });
       if (!status.isConnected) return;
@@ -548,26 +549,26 @@ export class SecondBrainPanel {
         await this.renderStats(); // 但统计必须立即渲染（skipRefresh 不带渲染）
       } else if (sawFail || sawCountedDone) {
         // [3]：失败段提示（缺 ✅ 完整完成）或全跑完仍未登记 → 判为 Ollama/数据不可用，先于「范围为空」提示
-        status.textContent = '没有成功向量化任何内容：正在检测本机 Ollama…';
-        this.revealInitBtn('重试初始化');
+        status.textContent = t('没有成功向量化任何内容：正在检测本机 Ollama…');
+        this.revealInitBtn(t('重试初始化'));
         // 一句话「请确认 Ollama 可用」等于没说：它没告诉用户是**服务没起**、**模型没拉**，
         // 还是**两者都在但这一段没跑通**——三种情况下一步完全不同。这里探一次服务，
         // 把结论写成能照做的动作；详细清单跟着「怎么装」弹窗一起给（每次会话一次）。
         void this.diagnoseIndexFailure(status, '初始化');
       } else if (sawWarning) {
-        status.textContent = '三个盒子与额外检索目录内都没有可索引的笔记：请检查 ⚙️ 设置中的「目录与分类」';
-        this.revealInitBtn('重试初始化');
+        status.textContent = t('三个盒子与额外检索目录内都没有可索引的笔记：请检查 ⚙️ 设置中的「目录与分类」');
+        this.revealInitBtn(t('重试初始化'));
       } else {
         // 有点文件、却没有一段可嵌文字（空文件 / 只有 frontmatter / 没有文字的空白板）：
         // 不是服务或配置问题，按用户口径停在引导态，文案说准是「没有正文」而非「未发现内容」
-        status.textContent = '没有可索引的正文：索引范围内的笔记都是空文件、只有 frontmatter，或是没有文字的空白板';
-        this.revealInitBtn('重试初始化');
+        status.textContent = t('没有可索引的正文：索引范围内的笔记都是空文件、只有 frontmatter，或是没有文字的空白板');
+        this.revealInitBtn(t('重试初始化'));
       }
     } catch (e: any) {
       console.warn('[secondbrain] 初始向量化失败', e);
       if (status.isConnected) {
-        status.textContent = '初始化失败：' + (e?.message || e);
-        this.revealInitBtn('重试初始化');
+        status.textContent = t('初始化失败：') + (e?.message || e);
+        this.revealInitBtn(t('重试初始化'));
       }
     } finally {
       this.initializing = false;
@@ -601,24 +602,24 @@ export class SecondBrainPanel {
   private async diagnoseIndexFailure(status: HTMLElement, what: '初始化' | '重建'): Promise<void> {
     const svc = await probeOllamaService();
     if (!status.isConnected) return;
-    const tail = IS_MOBILE ? '（移动端需在 AI 面板配置「移动端远程地址」）' : '';
-    const head = what === '初始化' ? '没有成功向量化任何内容' : '重建未完成';
+    const tail = IS_MOBILE ? t('（移动端需在 AI 面板配置「移动端远程地址」）') : '';
+    const head = what === '初始化' ? t('没有成功向量化任何内容') : t('重建未完成');
     if (!svc.up) {
       status.textContent =
-        `${head}：Ollama 没在运行。` +
-        'Windows 从开始菜单打开它（或命令行跑 ollama serve），macOS 打开 Ollama.app，任务栏出现羊驼图标后重试' +
+        t('{head}：Ollama 没在运行。', { head }) +
+        t('Windows 从开始菜单打开它（或命令行跑 ollama serve），macOS 打开 Ollama.app，任务栏出现羊驼图标后重试') +
         tail;
       this.offerDepsGuide(); // 服务都没起，重试多少次都一样——直接给「怎么装、怎么拉起来」
     } else if (!svc.models.length) {
       status.textContent =
-        `${head}：Ollama 在跑，但本机一个模型都还没拉。跑 ollama pull bge-m3（约 1.2 GB）后重试` + tail;
+        t('{head}：Ollama 在跑，但本机一个模型都还没拉。跑 ollama pull bge-m3（约 1.2 GB）后重试', { head }) + tail;
       this.offerDepsGuide(); // 同上：缺的是模型，不是重试能补的
     } else {
       // 两样都在还失败 = 这一段自己的问题（模型不兼容 / 文本太长 / 服务异常），
       // 不弹「怎么装」——那张表在这里帮不上忙，弹了只是打扰。
       status.textContent =
-        `${head}：Ollama 与模型都在，这一段却没跑通。可换 qwen3-embedding:8b 试试，` +
-        '或到「设置 → 关于 → 环境自检」看详细' + tail;
+        t('{head}：Ollama 与模型都在，这一段却没跑通。可换 qwen3-embedding:8b 试试，', { head }) +
+        t('或到「设置 → 关于 → 环境自检」看详细') + tail;
     }
   }
 
@@ -668,7 +669,7 @@ export class SecondBrainPanel {
 
     // 头行：计数 + 健康 pill
     const cnt = popup.querySelector('#bz-sb-cnt');
-    if (cnt) cnt.textContent = `${fmtCompact(stats.noteCount)} 篇 · ${fmtCompact(stats.chunkCount)} 段已入脑`;
+    if (cnt) cnt.textContent = t('{n} 篇 · {c} 段已入脑', { n: fmtCompact(stats.noteCount), c: fmtCompact(stats.chunkCount) });
     /* 书籍统计一次取齐：头行 / 来源分布 / 最近向量化三处共用——那是读阅读器索引的异步 IO，
        同一轮渲染里问三遍没有意义。共享关着或没装时两个值都是 null，面板完全不提书。 */
     const booksPromise = Promise.all([sharedBookStats(this.app), sharedBookList(this.app)]).then(
@@ -678,23 +679,23 @@ export class SecondBrainPanel {
       const base = cnt.textContent ?? '';
       void booksPromise.then(({ stats: bs }) => {
         if (!bs || !cnt.isConnected) return;
-        cnt.textContent = `${base} · ${fmtCompact(bs.books)} 本书`;
+        cnt.textContent = t('{base} · {b} 本书', { base, b: fmtCompact(bs.books) });
       });
     }
     const pill = popup.querySelector('#bz-sb-pill-txt');
-    if (pill) pill.textContent = healthy ? '索引健康' : `索引偏差 ${Math.abs(vecRows - stats.chunkCount)} 行`;
+    if (pill) pill.textContent = healthy ? t('索引健康') : t('索引偏差 {n} 行', { n: Math.abs(vecRows - stats.chunkCount) });
     popup.querySelector('.bz-sb-pill-dot')?.classList.toggle('bz-sb-pill-dot--warn', !healthy);
 
     // 统计带六卡（原型口径 + 真身存储卡；hover 精确值）
     const cards = popup.querySelector('#bz-sb-cards');
     if (cards) {
       cards.innerHTML = panelCardsHtml([
-        { v: fmtCompact(stats.noteCount), k: '笔记', tip: `共 ${stats.noteCount.toLocaleString()} 篇笔记`, acc: true },
-        { v: fmtCompact(stats.chunkCount), k: '段落', tip: `共 ${stats.chunkCount.toLocaleString()} 个向量块`, acc: true },
-        { v: fmtCompact(stats.totalChars), k: '字符', tip: `共 ${stats.totalChars.toLocaleString()} 字` },
-        { v: stats.dim > 0 ? `${stats.dim} 维` : '—', k: '向量维度', tip: `嵌入模型 ${CONFIG.EMBEDDING_MODEL} · 维度变更需重建索引` },
-        { v: `${stats.avgChunkLen} 字`, k: '平均段长', tip: `平均每篇 ${stats.avgChunksPerNote} 段` },
-        { v: vecBytes ? fmtBytes(metaBytes + vecBytes) : '—', k: '存储占用', tip: `meta ${fmtBytes(metaBytes)} + 向量 ${fmtBytes(vecBytes)}` },
+        { v: fmtCompact(stats.noteCount), k: t('笔记'), tip: t('共 {n} 篇笔记', { n: stats.noteCount.toLocaleString() }), acc: true },
+        { v: fmtCompact(stats.chunkCount), k: t('段落'), tip: t('共 {n} 个向量块', { n: stats.chunkCount.toLocaleString() }), acc: true },
+        { v: fmtCompact(stats.totalChars), k: t('字符'), tip: t('共 {n} 字', { n: stats.totalChars.toLocaleString() }) },
+        { v: stats.dim > 0 ? t('{n} 维', { n: stats.dim }) : '—', k: t('向量维度'), tip: t('嵌入模型 {m} · 维度变更需重建索引', { m: CONFIG.EMBEDDING_MODEL }) },
+        { v: t('{n} 字', { n: stats.avgChunkLen }), k: t('平均段长'), tip: t('平均每篇 {n} 段', { n: stats.avgChunksPerNote }) },
+        { v: vecBytes ? fmtBytes(metaBytes + vecBytes) : '—', k: t('存储占用'), tip: t('meta {m} + 向量 {v}', { m: fmtBytes(metaBytes), v: fmtBytes(vecBytes) }) },
       ]);
     }
 
@@ -703,7 +704,7 @@ export class SecondBrainPanel {
     if (trend) {
       trend.innerHTML = panelTrendHtml(stats.trend12w);
       const sum = popup.querySelector('#bz-sb-trend-sum');
-      if (sum) sum.textContent = stats.trend12w.reduce((a, b) => a + b, 0) + ' 篇';
+      if (sum) sum.textContent = t('{n} 篇', { n: stats.trend12w.reduce((a, b) => a + b, 0) });
     }
 
     // 来源分布树（展开集会话内记忆）——书的数据到了会再重渲一次，带上书籍节点
@@ -725,9 +726,9 @@ export class SecondBrainPanel {
     const log = popup.querySelector('#bz-sb-log');
     if (log) {
       log.innerHTML = panelLogHtml([
-        { text: `上次索引 ${stats.lastIndexedAt ? formatRelativeTime(stats.lastIndexedAt) : '—'}` },
-        { text: healthy ? '索引一致' : `向量 ${Math.round(vecRows)} 行 / 块 ${stats.chunkCount} 个`, warn: !healthy },
-        { text: vecBytes ? `占用 ${fmtBytes(metaBytes + vecBytes)}` : '暂无向量文件' },
+        { text: t('上次索引 {when}', { when: stats.lastIndexedAt ? formatRelativeTime(stats.lastIndexedAt) : '—' }) },
+        { text: healthy ? t('索引一致') : t('向量 {a} 行 / 块 {b} 个', { a: Math.round(vecRows), b: stats.chunkCount }), warn: !healthy },
+        { text: vecBytes ? t('占用 {size}', { size: fmtBytes(metaBytes + vecBytes) }) : t('暂无向量文件') },
       ]);
     }
 
@@ -753,7 +754,7 @@ export class SecondBrainPanel {
     const rootMax = Math.max(1, ...nodes.map((n) => n.chunks));
     dist.innerHTML = panelDistHtml(nodes, this.expandedDirs, colorOf, rootMax);
     const distN = popup.querySelector('#bz-sb-dist-n');
-    if (distN) distN.textContent = `${nodes.length} 个来源`;
+    if (distN) distN.textContent = t('{n} 个来源', { n: nodes.length });
     mountIcons(dist);
   }
 
@@ -763,7 +764,7 @@ export class SecondBrainPanel {
     if (!models.length) return undefined;
     const current = buildConfig().EMBEDDING_MODEL;
     if (models.includes(current)) return undefined;
-    return `书的向量模型：${models.join('、')}（当前嵌入模型 ${current}）——不一致时书只能看统计，问答里可能搜不到`;
+    return t('书的向量模型：{models}（当前嵌入模型 {current}）——不一致时书只能看统计，问答里可能搜不到', { models: models.join('、'), current });
   }
 
   /** 最近向量化：笔记与书按时间混排取最近 10 条（2026-11-08）；
@@ -782,7 +783,7 @@ export class SecondBrainPanel {
     }));
     recentEl.innerHTML = panelRecentHtml(rows);
     const recentN = popup.querySelector('#bz-sb-recent-n');
-    if (recentN) recentN.textContent = `最新 ${rows.length} 条`;
+    if (recentN) recentN.textContent = t('最新 {n} 条', { n: rows.length });
   }
 
   /** AI 库摘要 + 自动建链数 + 每周动态入口卡（secondbrain.json panel/link/weekly 段，异步回填；
@@ -805,7 +806,7 @@ export class SecondBrainPanel {
       if (log && linkedTotal) {
         log.insertAdjacentHTML(
           'beforeend',
-          `<span class="bz-sb-log-sep">·</span>${panelLogHtml([{ text: `自动建链 ${linkedTotal} 条` }])}`
+          `<span class="bz-sb-log-sep">·</span>${panelLogHtml([{ text: t('自动建链 {n} 条', { n: linkedTotal }) }])}`
         );
       }
       // issue 360：近期动态入口卡（有非空摘要才显示；点击开详情弹层）
@@ -851,16 +852,16 @@ export function secondBrainSettingsSchema(): SettingsSchema {
       {
         // 外观组（issue 246 占位单卡）：布局/主题各一档，域 UI 消费待皮肤设计时接入
         icon: 'palette',
-        name: '外观',
+        name: t('外观'),
         rows: [
-          { type: 'choiceCards', name: '面板布局', binding: { key: 'secondbrainSkin' }, options: [{ value: 'default', label: '对话', prevClass: 'bz-sp-prev-panel' }] },
-          { type: 'choiceCards', name: '面板主题', binding: { key: 'secondbrainSkinTheme' }, layoutKey: 'secondbrainSkin', options: [{ value: 'graphite', label: '石墨', layout: 'default', prevClass: 'bz-sp-prev-graphite' }] },
+          { type: 'choiceCards', name: t('面板布局'), binding: { key: 'secondbrainSkin' }, options: [{ value: 'default', label: t('对话'), prevClass: 'bz-sp-prev-panel' }] },
+          { type: 'choiceCards', name: t('面板主题'), binding: { key: 'secondbrainSkinTheme' }, layoutKey: 'secondbrainSkin', options: [{ value: 'graphite', label: t('石墨'), layout: 'default', prevClass: 'bz-sp-prev-graphite' }] },
         ],
       },
       {
         icon: 'folder-open',
         // 2026-09-12：组名「基础」→「服务」（内容全是 Ollama 连接与模型，原名字不达意）
-        name: '服务',
+        name: t('服务'),
         rows: [
           // 「Embedding 模型」行迁 AI 面板（issue 422/ADR-0182）；「Ollama 本地 URL」「移动端远程地址」
           // 两行同迁该组（issue 423/ADR-0183）；「本机局域网 IP」自查行与「局域网 IP 提示」行删除
@@ -870,23 +871,23 @@ export function secondBrainSettingsSchema(): SettingsSchema {
           {
             type: 'path',
             mode: 'multi',
-            name: '额外检索目录',
-            desc: '额外纳入检索的笔记文件夹',
+            name: t('额外检索目录'),
+            desc: t('额外纳入检索的笔记文件夹'),
             help:
-              '三个盒子（文献、卡片、主题）之外的额外检索范围，可填多个，用英文逗号分隔，按 vault 内相对路径解析。留空就是只额外检索三个盒子（bz-reader 的划线想法镜像目录始终在检索范围里，不用填）。' +
-              '加进来的目录在下一轮增量索引时进库，不需要重建整个索引；把目录摘掉也不会立刻清掉它已经建好的向量。',
+              t('三个盒子（文献、卡片、主题）之外的额外检索范围，可填多个，用英文逗号分隔，按 vault 内相对路径解析。留空就是只额外检索三个盒子（bz-reader 的划线想法镜像目录始终在检索范围里，不用填）。') +
+              t('加进来的目录在下一轮增量索引时进库，不需要重建整个索引；把目录摘掉也不会立刻清掉它已经建好的向量。'),
             binding: pathsOf('secondBrainAllowPaths'),
-            pickerTitle: '选择额外检索目录',
-            pickerDesc: '目录前缀语义：勾选祖先目录即覆盖其下全部子目录',
-            buttonText: '选择',
-            emptyText: '暂未选择（三个盒子已自动纳入）',
+            pickerTitle: t('选择额外检索目录'),
+            pickerDesc: t('目录前缀语义：勾选祖先目录即覆盖其下全部子目录'),
+            buttonText: t('选择'),
+            emptyText: t('暂未选择（三个盒子已自动纳入）'),
           },
           // 「启用」开关已删（2026-09-12 用户拍板：去掉启动开关，启动即无条件自动加载）
         ],
       },
       {
         icon: 'search',
-        name: '检索',
+        name: t('检索'),
         rows: [
           // 2026-09-23：检索组原为 text 行（每键自己 Number() + 钳制），改标准 number 行——
           // 键仍存字符串（消费侧 Number(x) || 默认，见 config.ts），故走 numStrBinding 适配器
@@ -894,26 +895,26 @@ export function secondBrainSettingsSchema(): SettingsSchema {
           // issue 424/ADR-0184：后四行（段落最小长度 / 上下文限制 / 防抖延迟毫秒 / 光标轮询毫秒）
           // 删除——前两者不再限制（分块全留），防抖 300ms 与轮询 500ms 固化为常量（config.ts）。
           {
-            type: 'number', name: '参考结果数 TopK', desc: '参考侧返回的近邻条数',
+            type: 'number', name: t('参考结果数 TopK'), desc: t('参考侧返回的近邻条数'),
             help:
-              '参考检索每次从向量库召回的近邻条数，1 到 50。它是重排之前的召回量：先按这个数把候选捞出来，再交给 rerank 重新排序，所以调大之后重排有更多可选，代价是每次检索的计算量更高。' +
-              '它只作用于参考面板，跟对话侧那一行各算各的，也不钳制对话的条数。',
+              t('参考检索每次从向量库召回的近邻条数，1 到 50。它是重排之前的召回量：先按这个数把候选捞出来，再交给 rerank 重新排序，所以调大之后重排有更多可选，代价是每次检索的计算量更高。') +
+              t('它只作用于参考面板，跟对话侧那一行各算各的，也不钳制对话的条数。'),
             binding: numStrBinding('secondBrainTopK', 20), min: 1, max: 50, step: 1,
           },
           {
-            type: 'number', name: '对话参考结果数', desc: '对话时注入上下文的参考条数',
+            type: 'number', name: t('对话参考结果数'), desc: t('对话时注入上下文的参考条数'),
             help:
-              '和小橘对话时，往上下文里注入多少条检索结果，1 到 50。它与上面的参考结果数各自独立召回、互不钳制，也不共用候选池。' +
-              '调大模型能看到更多材料，每次提问消耗的 token 也更高；对话保留多少轮历史是另一个键，不受这里影响。',
+              t('和小橘对话时，往上下文里注入多少条检索结果，1 到 50。它与上面的参考结果数各自独立召回、互不钳制，也不共用候选池。') +
+              t('调大模型能看到更多材料，每次提问消耗的 token 也更高；对话保留多少轮历史是另一个键，不受这里影响。'),
             binding: numStrBinding('secondBrainChatTopK', 20), min: 1, max: 50, step: 1,
           },
         ],
       },
       {
         icon: 'message-square',
-        name: '对话',
+        name: t('对话'),
         rows: [
-          { type: 'number', name: '最大历史记录', desc: '对话保留的历史轮数上限', binding: numStrBinding('secondBrainMaxHistory', 10), min: 1, max: 200, step: 1 },
+          { type: 'number', name: t('最大历史记录'), desc: t('对话保留的历史轮数上限'), binding: numStrBinding('secondBrainMaxHistory', 10), min: 1, max: 200, step: 1 },
           // 「AI 通道」跳转按钮已删（2026-09-12 用户拍板）：设置面板不放跳转移交类按钮
         ],
       },
@@ -927,5 +928,5 @@ export function secondBrainSettingsSchema(): SettingsSchema {
  *  2026-09-12 用户拍板三处删除：对话组「AI 通道」跳转行、整组「面板」（重新索引按钮行）、
  *  基础组「启用」开关（启动常驻，键 secondBrainEnabled 一并退役）。 */
 export function openSecondBrainSettings(_app?: App): void {
-  openSettingsModal({ title: '第二大脑设置', maxWidth: 520, schema: secondBrainSettingsSchema() });
+  openSettingsModal({ title: t('第二大脑设置'), maxWidth: 520, schema: secondBrainSettingsSchema() });
 }

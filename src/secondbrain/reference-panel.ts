@@ -16,6 +16,7 @@
 import { stripMdExt, formatRelativeTime } from '../core/utils';
 import type { App, TFile } from 'obsidian';
 import { notice } from '../core/notice';
+import { t } from '../i18n';
 import { allocZ } from '../core/z-order';
 import { openReaderJump } from '../core/reader-link';
 import { mountIcons } from '../core/ui';
@@ -90,20 +91,20 @@ export class ReferencePanel {
     this.denseBtn = document.createElement('button');
     this.denseBtn.className = 'bz-sb-float-btn';
     this.denseBtn.innerHTML = '<i data-lucide="list"></i>';
-    this.denseBtn.title = '切换：标题 / 标题+内容';
+    this.denseBtn.title = t('切换：标题 / 标题+内容');
     this.chatBtn = document.createElement('button');
     this.chatBtn.className = 'bz-sb-float-btn bz-sb-float-btn-chat';
     this.chatBtn.innerHTML = '<i data-lucide="message-square"></i>';
-    this.chatBtn.title = 'AI 对话';
+    this.chatBtn.title = t('AI 对话');
     this.chatBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       (this.app as any).commands?.executeCommandById?.('bz-secondbrain-chat');
     });
 
-    this.fw = new FloatWindow('灵感参考', {
+    this.fw = new FloatWindow(t('灵感参考'), {
       width: 400,
       headerRight: this.denseBtn,
-      subtitle: '从当前笔记联想',
+      subtitle: t('从当前笔记联想'),
       glyph: 'radar',
       minimal: true,
       onClose: () => this.destroyResources(),
@@ -167,7 +168,7 @@ export class ReferencePanel {
     this.resultsDiv.classList.toggle('bz-sb-ref-dense', this.denseMode);
     this.denseBtn.innerHTML = `<i data-lucide="${this.denseMode ? 'list-tree' : 'list'}"></i>`;
     mountIcons(this.denseBtn);
-    this.denseBtn.title = this.denseMode ? '切换：标题+内容' : '切换：仅标题';
+    this.denseBtn.title = this.denseMode ? t('切换：标题+内容') : t('切换：仅标题');
     motionDensitySettle(this.resultsDiv);
   }
 
@@ -175,7 +176,7 @@ export class ReferencePanel {
   toggleLock(): void {
     this.locked = !this.locked;
     this.renderContext();
-    notice(this.locked ? '已锁定当前上下文，停止自动跟随' : '已恢复跟随光标', 'info');
+    notice(this.locked ? t('已锁定当前上下文，停止自动跟随') : t('已恢复跟随光标'), 'info');
   }
 
   refreshWithDebounce(): void {
@@ -209,7 +210,7 @@ export class ReferencePanel {
       this.resetListState();
       this.lastSentence = '';
       this.renderContext();
-      this.showListState('打开一篇笔记，参考会跟着光标走');
+      this.showListState(t('打开一篇笔记，参考会跟着光标走'));
       return;
     }
     const query = getCurrentContext(ed);
@@ -217,7 +218,7 @@ export class ReferencePanel {
     this.renderContext();
     if (query.length < 2) {
       this.resetListState();
-      this.showListState('把光标放到正文里，这里会跟着联想');
+      this.showListState(t('把光标放到正文里，这里会跟着联想'));
       return;
     }
     if (!force && query === this.lastQuery && this.lastResults.length) return;
@@ -226,7 +227,7 @@ export class ReferencePanel {
     this.inflight?.abort();
     const ac = new AbortController();
     this.inflight = ac;
-    this.showListState('检索中…');
+    this.showListState(t('检索中…'));
     let degraded = false;
     try {
       const CONFIG = buildConfig();
@@ -244,19 +245,19 @@ export class ReferencePanel {
       this.lastUpdatedAt = Date.now();
       this.renderResults(results);
       this.renderContext();
-      if (degraded) this.appendListHint('⚠ 向量检索暂不可用，已降级为文本匹配');
+      if (degraded) this.appendListHint(t('⚠ 向量检索暂不可用，已降级为文本匹配'));
     } catch (err) {
       if (ac.signal.aborted) return;
       this.resetListState();
       console.warn('[secondbrain] 参考面板检索失败', err);
       if (this.isClosed) return;
-      this.showListState('检索失败：请检查 Ollama 服务后重试');
+      this.showListState(t('检索失败：请检查 Ollama 服务后重试'));
     }
   }
 
   /** 上下文卡（当前笔记 + 光标句 + 锁定/换一批） */
   private renderContext(): void {
-    const noteName = this.lastNoteName || '未打开笔记';
+    const noteName = this.lastNoteName || t('未打开笔记');
     const parent = this.lastNotePath.includes('/')
       ? this.lastNotePath.slice(0, this.lastNotePath.lastIndexOf('/'))
       : '';
@@ -269,7 +270,7 @@ export class ReferencePanel {
     });
     mountIcons(this.contextDiv);
     const sub = this.fw.header.querySelector('.bz-sb-float-sub');
-    if (sub) sub.textContent = this.locked ? '上下文已锁定' : '从当前笔记联想';
+    if (sub) sub.textContent = this.locked ? t('上下文已锁定') : t('从当前笔记联想');
   }
 
   /** 列表整体占位/错误提示（loading / 失败态，复用空态样式） */
@@ -294,17 +295,17 @@ export class ReferencePanel {
     const filtered = (results || []).filter((item) => item.path !== currentPath);
     this.lastResults = filtered;
     if (!filtered.length) {
-      this.resultsDiv.insertAdjacentHTML('beforeend', refStateHtml('暂无相关笔记'));
+      this.resultsDiv.insertAdjacentHTML('beforeend', refStateHtml(t('暂无相关笔记')));
       this.renderFoot(0, 0);
       return;
     }
     this.sourceOrder = this.buildSourceOrder();
     const strong = filtered.slice(0, Math.min(2, filtered.length));
     const near = filtered.slice(strong.length);
-    this.resultsDiv.insertAdjacentHTML('beforeend', refGroupHeadHtml('强相关', strong.length, '可直接引用'));
+    this.resultsDiv.insertAdjacentHTML('beforeend', refGroupHeadHtml(t('强相关'), strong.length, t('可直接引用')));
     for (const item of strong) this.resultsDiv.appendChild(this.createResultCard(item, 'strong'));
     if (near.length) {
-      this.resultsDiv.insertAdjacentHTML('beforeend', refGroupHeadHtml('擦边线索', near.length, '值得看一眼'));
+      this.resultsDiv.insertAdjacentHTML('beforeend', refGroupHeadHtml(t('擦边线索'), near.length, t('值得看一眼')));
       for (const item of near) this.resultsDiv.appendChild(this.createResultCard(item, 'near'));
     }
     this.renderFoot(filtered.length, this.countSources(filtered));
@@ -321,12 +322,12 @@ export class ReferencePanel {
 
   /** 命中笔记的段数与修改时间（原型卡片底部「2 段 · 今天 08:14」） */
   private hitMeta(item: SearchHit, pct: number): string {
-    if (item.bookId) return `书籍命中 · 匹配度 ${pct}%`;
+    if (item.bookId) return t('书籍命中 · 匹配度 {pct}%', { pct });
     const entry = this.store.meta?.notes?.[item.path];
     const chunks = entry?.chunks?.length || 0;
     const when = this.formatWhen(entry?.mtime);
-    const quality = pct >= 90 ? '高度重合' : '可作旁证';
-    return [chunks ? `${chunks} 段` : '', when, quality].filter(Boolean).join(' · ');
+    const quality = pct >= 90 ? t('高度重合') : t('可作旁证');
+    return [chunks ? t('{n} 段', { n: chunks }) : '', when, quality].filter(Boolean).join(' · ');
   }
 
   private formatWhen(mtime?: number): string {
@@ -337,11 +338,11 @@ export class ReferencePanel {
     yest.setDate(now.getDate() - 1);
     const hh = String(d.getHours()).padStart(2, '0');
     const mm = String(d.getMinutes()).padStart(2, '0');
-    if (d.toDateString() === now.toDateString()) return `今天 ${hh}:${mm}`;
-    if (d.toDateString() === yest.toDateString()) return `昨天 ${hh}:${mm}`;
+    if (d.toDateString() === now.toDateString()) return t('今天 {hh}:{mm}', { hh, mm });
+    if (d.toDateString() === yest.toDateString()) return t('昨天 {hh}:{mm}', { hh, mm });
     // 跨年补年份：否则去年 12 月与今年 12 月在卡上看起来是同一天
-    if (d.getFullYear() !== now.getFullYear()) return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
-    return `${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+    if (d.getFullYear() !== now.getFullYear()) return t('{y} 年 {m} 月 {d} 日', { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() });
+    return t('{m} 月 {d} 日', { m: d.getMonth() + 1, d: d.getDate() });
   }
 
   private countSources(items: SearchHit[]): number {
@@ -367,7 +368,7 @@ export class ReferencePanel {
     const panel = this;
     const card = document.createElement('div');
     const pct = relevancePct(item);
-    const source = item.bookId ? '书籍' : item.path.split('/')[0] || '（根目录）';
+    const source = item.bookId ? t('书籍') : item.path.split('/')[0] || '（根目录）';
     const color = item.bookId ? sbBookColor(item.bookId) : sbSourceColor(source, this.sourceOrder);
     const name = item.label || stripMdExt(item.path.replace(/^.*[\\/]/, ''));
     card.className = `bz-sb-ref-card bz-sb-ref-card--${kind}`;
@@ -572,7 +573,7 @@ export class ReferencePanel {
     }
     const file = this.app.vault.getAbstractFileByPath(item.path);
     if (!file) {
-      notice('文件不存在');
+      notice(t('文件不存在'));
       return;
     }
     jumpToChunk(file, item.chunk.slice(0, 30).trim(), true);
@@ -585,18 +586,18 @@ export class ReferencePanel {
   /** 插入引用到当前编辑器光标处（书命中不支持） */
   insertCite(item: SearchHit): void {
     if (item.bookId) {
-      notice('书籍命中不能插入笔记引用');
+      notice(t('书籍命中不能插入笔记引用'));
       return;
     }
     const ed = this.app.workspace.activeEditor?.editor;
     if (!ed) {
-      notice('没有打开的编辑器');
+      notice(t('没有打开的编辑器'));
       return;
     }
     // 链接用库内路径（不带 .md）：只看 basename 会在同名笔记间指到错的那篇
     const link = stripMdExt(item.path.replace(/\.md$/i, ''));
     ed.replaceSelection(`[[${link}]]`);
-    notice('已插入引用', 'success');
+    notice(t('已插入引用'), 'success');
   }
 
   /** 钉住是会话内视觉状态，不重排结果（重排会让用户刚看的卡片跳走） */
@@ -604,7 +605,7 @@ export class ReferencePanel {
     if (this.pinned.has(item.path)) this.pinned.delete(item.path);
     else this.pinned.add(item.path);
     btn.classList.toggle('is-on', this.pinned.has(item.path));
-    btn.innerHTML = `<i data-lucide="pin"></i>${this.pinned.has(item.path) ? '已钉住' : '钉住'}`;
+    btn.innerHTML = `<i data-lucide="pin"></i>${this.pinned.has(item.path) ? t('已钉住') : t('钉住')}`;
     mountIcons(btn);
   }
 
@@ -628,7 +629,7 @@ export class ReferencePanel {
     pathLabel.textContent = item.path;
     const scoreLabel = document.createElement('div');
     scoreLabel.className = 'bz-sb-ref-preview-score';
-    scoreLabel.textContent = `匹配度 ${relevancePct(item)}%`;
+    scoreLabel.textContent = t('匹配度 {pct}%', { pct: relevancePct(item) });
     const bodyDiv = document.createElement('div');
     bodyDiv.className = 'bz-sb-ref-preview-body';
     renderMarkdown(bodyDiv, item.chunk, this.app);

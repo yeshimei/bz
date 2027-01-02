@@ -17,6 +17,7 @@
  * 媒体素材（issue 445）：`[语音 …]` 转写与 `[图片]` 描述随文本进对话行，切批时顺带计数，
  * 提炼 prompt 据此说明标签含义并引导语音原话进 quotes、图片描述进 moments。
  */
+import { t } from '../i18n/strings';
 import type { FaceEvent, InterestItem, MomentItem, PersonProfile, QuoteItem, ThreadItem, UnifiedMessage } from './types';
 import { buildMediaNote, collectMediaStats, parseMediaTag } from './media';
 
@@ -496,9 +497,9 @@ export function extractJsonLoose(raw: string): unknown {
   const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
   if (fence) s = fence[1].trim();
   const start = s.search(/[{[]/);
-  if (start < 0) throw new Error('AI 回执里没有 JSON');
+  if (start < 0) throw new Error(t('AI 回执里没有 JSON'));
   const end = Math.max(s.lastIndexOf('}'), s.lastIndexOf(']'));
-  if (end <= start) throw new Error('AI 回执 JSON 不完整');
+  if (end <= start) throw new Error(t('AI 回执 JSON 不完整'));
   return JSON.parse(s.slice(start, end + 1));
 }
 
@@ -866,7 +867,7 @@ export async function buildFace(
 ): Promise<BuiltFace> {
   const { chunkOpts, mediaNote, statsNote, profile, sampleWarn: warnOverride, onProgress, onMaterial } = opts;
   const chunks = chunkMessages(messages, chunkOpts);
-  if (!chunks.length) throw new Error('没有可提炼的文本消息');
+  if (!chunks.length) throw new Error(t('没有可提炼的文本消息'));
   const batches: BatchExtract[] = [];
   for (let i = 0; i < chunks.length; i++) {
     batches.push(await extractBatch(askExtract, chunks[i], personName));
@@ -882,10 +883,10 @@ export async function buildFace(
   const sampleWarn = warnOverride ?? sampleWarnOf(messages.length);
   onProgress?.({ stage: 'person', done: 0, total: 1 });
   const person = (await askPortrait(buildPersonPrompt(personName, material, sampleWarn))).trim();
-  if (!person) throw new Error('卷一《其人》生成为空');
+  if (!person) throw new Error(t('卷一《其人》生成为空'));
   onProgress?.({ stage: 'bond', done: 0, total: 1 });
   const bond = (await askPortrait(buildBondPrompt(personName, material, sampleWarn))).trim();
-  if (!bond) throw new Error('卷二《相交》生成为空');
+  if (!bond) throw new Error(t('卷二《相交》生成为空'));
   // 时间线是次要产物：它失败不该把已经画好的双卷一起丢掉，故单独兜住
   let chronicle = '';
   if (merged.events.length) {

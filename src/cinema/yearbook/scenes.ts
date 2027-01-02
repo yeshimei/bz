@@ -14,6 +14,7 @@ import { escapeHtml as esc } from '../../core/utils';
 import { flapHtml, humanDurShort, dotted } from './kits';
 import { humanMinutes, YB_TITLE } from './data';
 import type { YbData } from './data';
+import { t } from '../../i18n/strings';
 
 /** 幕表：编号固定，引擎按顺序翻。hint 是底栏用的短名 */
 export interface YbSceneDef { id: string; name: string }
@@ -116,8 +117,8 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
         <span class="yb-years-cursor" data-r="cursor" aria-hidden="true"></span></div>
       <div class="yb-years-axis" data-r="axis">${yearTicks}</div>
       <div class="yb-years-meta">
-        <div class="yb-kv"><span class="yb-k">峰值年</span><b data-r="peak">—</b></div>
-        <div class="yb-kv"><span class="yb-k">逐年</span><b data-r="perYear">—</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('峰值年')}</span><b data-r="peak">—</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('逐年')}</span><b data-r="perYear">—</b></div>
       </div>
     </div>`, `${years.length} 个观影年 · 首尾相隔 ${data.spanDays} 天`));
 
@@ -133,10 +134,10 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
       let hit = 0;
       for (const [date, films] of data.days) if (date.slice(4) === key) { hit = films.length; break; }
       if (hit) n++;
-      const tip = hit ? `${m + 1} 月 ${d + 1} 日 · ${hit} 部${dayNames.get(key) ? ` · ${dayNames.get(key)}` : ''}` : '';
+      const tip = hit ? `${t('{m} 月 {d} 日', { m: m + 1, d: d + 1 })} · ${t('{n} 部', { n: hit })}${dayNames.get(key) ? ` · ${dayNames.get(key)}` : ''}` : '';
       return `<i class="yb-cell${hit ? ' on' : ''}${hit > 1 ? ' many' : ''}" data-r="cell" data-lv="${hit > 1 ? 2 : hit}" data-d="${d + 1}"${tip ? ` data-tip="${esc(tip)}"` : ''}></i>`;
     }).join('');
-    return `<div class="yb-month" data-r="mon" data-mi="${m}"><div class="yb-mon-hd"><b>${m + 1}</b><span>${n} 天</span></div><div class="yb-mon-grid">${cells}</div></div>`;
+    return `<div class="yb-month" data-r="mon" data-mi="${m}"><div class="yb-mon-hd"><b>${m + 1}</b><span>${t('{n} 天', { n })}</span></div><div class="yb-mon-grid">${cells}</div></div>`;
   }).join('');
   S.push(frame(3, '落笔的日子', '观影日期', `
     <div class="yb-days" data-r="grid">${monthCards}</div>`,
@@ -150,7 +151,7 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
     return `<div class="yb-spoke${i >= 5 ? ' is-wknd' : ''}${i === data.peakDay ? ' is-peak' : ''}" data-r="spoke" data-i="${i}"
       style="--a:${a.toFixed(2)}deg;--len:${(n / weekMax).toFixed(4)}">
       <i class="yb-spoke-bar" data-r="sbar"></i>
-      <span class="yb-spoke-lb" style="--a:${(-a).toFixed(2)}deg">周${WD[i]} <b>${n}</b></span>
+      <span class="yb-spoke-lb" style="--a:${(-a).toFixed(2)}deg">${t('周' + WD[i])} <b>${n}</b></span>
     </div>`;
   }).join('');
   const peakAngle = -90 + data.peakDay * (360 / 7);
@@ -159,13 +160,13 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
       <div class="yb-dial-face" data-r="face">
         ${weekSpokes}
         <span class="yb-dial-needle" data-r="needle" style="--a:${peakAngle.toFixed(2)}deg"></span>
-        <div class="yb-dial-hub"><b>${data.watchedCount}</b><span>部</span></div>
+        <div class="yb-dial-hub"><b>${data.watchedCount}</b><span>${t('部')}</span></div>
       </div>
       <div class="yb-dial-side">
-        <div class="yb-kv big"><span class="yb-k">最常落座</span><b>周${WD[data.peakDay]}<span class="yb-u">· ${data.weekN[data.peakDay]} 部</span></b></div>
-        <div class="yb-kv"><span class="yb-k">周末</span><b>${data.weekendN} 部</b></div>
-        <div class="yb-kv"><span class="yb-k">工作日</span><b>${data.watchedCount - data.weekendN} 部</b></div>
-        <p class="yb-sline">按观影日期落星期</p>
+        <div class="yb-kv big"><span class="yb-k">${t('最常落座')}</span><b>${t('周' + WD[data.peakDay])}<span class="yb-u"> · ${t('{n} 部', { n: data.weekN[data.peakDay] })}</span></b></div>
+        <div class="yb-kv"><span class="yb-k">${t('周末')}</span><b>${t('{n} 部', { n: data.weekendN })}</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('工作日')}</span><b>${t('{n} 部', { n: data.watchedCount - data.weekendN })}</b></div>
+        <p class="yb-sline">${t('按观影日期落星期')}</p>
       </div>
     </div>`, `观影日期 · 七个星期各落多少部 · 合计 ${data.watchedCount} 部`));
 
@@ -187,15 +188,15 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
   const ribPath = ribbonDays.map((_, i) => `${i ? 'L' : 'M'}${ribPt(i)[0].toFixed(1)} ${ribPt(i)[1].toFixed(1)}`).join(' ');
   const ribDots = ribbonDays.map((day, i) => {
     const [x, y] = ribPt(i);
-    return `<circle class="yb-rib-dot" data-r="ribdot" data-i="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3.4 + Math.min(day.n, 6) * 1.35).toFixed(1)}" data-tip="${dotted(day.d)} · ${day.n} 部"></circle>`;
+    return `<circle class="yb-rib-dot" data-r="ribdot" data-i="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3.4 + Math.min(day.n, 6) * 1.35).toFixed(1)}" data-tip="${esc(dotted(day.d))} · ${t('{n} 部', { n: day.n })}"></circle>`;
   }).join('');
   const busyTicks = data.busiest.films.slice(0, 82).map((f, i) =>
     `<i class="yb-busy-tick" data-r="btick" data-i="${i}" data-tip="${esc(f.name)}"></i>`).join('');
   S.push(frame(5, '连看与单日', '观影日期', `
     <div class="yb-ribbon">
       <div class="yb-ribbon-head">
-        <div class="yb-kv big"><span class="yb-k">最长连看</span><b>${digits(String(data.streak.days))}<span class="yb-u">天</span></b></div>
-        <p class="yb-sline">${data.streak.from ? `${data.streak.from} → ${data.streak.to} · 共 ${data.streak.films.length} 部` : '—'}</p>
+        <div class="yb-kv big"><span class="yb-k">${t('最长连看')}</span><b>${digits(String(data.streak.days))}<span class="yb-u">${t('天')}</span></b></div>
+        <p class="yb-sline">${data.streak.from ? `${data.streak.from} → ${data.streak.to} · ${t('共 {n} 部', { n: data.streak.films.length })}` : '—'}</p>
       </div>
       <div class="yb-ribbon-band">
         <svg class="yb-ribbon-svg" viewBox="0 0 ${RIB_W} ${RIB_H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -206,12 +207,12 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
       </div>
       <div class="yb-busy">
         <div class="yb-busy-hd">
-          <span class="yb-busy-k">单日落笔之最</span>
-          <b>${data.busiest.films.length}<span class="yb-u">部</span></b>
+          <span class="yb-busy-k">${t('单日落笔之最')}</span>
+          <b>${data.busiest.films.length}<span class="yb-u">${t('部')}</span></b>
           <em>${data.busiest.date}</em>
         </div>
         <div class="yb-busy-bar" data-r="bbar" aria-hidden="true">${busyTicks}</div>
-        <div class="yb-blist">${data.busiest.films.slice(0, 7).map((f) => `<span class="yb-btag" data-r="btag">${esc(f.name)}</span>`).join('')}${data.busiest.films.length > 7 ? `<span class="yb-btag more">…等 ${data.busiest.films.length} 部</span>` : ''}</div>
+        <div class="yb-blist">${data.busiest.films.slice(0, 7).map((f) => `<span class="yb-btag" data-r="btag">${esc(f.name)}</span>`).join('')}${data.busiest.films.length > 7 ? `<span class="yb-btag more">${t('…等 {n} 部', { n: data.busiest.films.length })}</span>` : ''}</div>
       </div>
     </div>`, `观影日期 · ${data.days.size} 个日子里最密的 ${data.streak.days} 天与最忙的一天`));
 
@@ -219,11 +220,11 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
   const maxBin = Math.max(1, ...data.bins.map((b) => b.films.length));
   const binBars = data.bins.map((b, i) => {
     const sample = b.films.slice(0, 3).map((f) => f.name).join('、');
-    const tip = `${b.label} · ${b.films.length} 部${sample ? ` · ${sample}` : ''}`;
+    const tip = `${t(b.label)} · ${t('{n} 部', { n: b.films.length })}${sample ? ` · ${sample}` : ''}`;
     return `<div class="yb-bin" data-r="bin" data-i="${i}" data-tip="${esc(tip)}">
       <span class="yb-bn" data-r="bn">${b.films.length}</span>
       <span class="yb-bbar" data-r="bbar" style="--ph:${(b.films.length / maxBin * 100).toFixed(1)}%"></span>
-      <span class="yb-bl">${esc(b.label)}</span></div>`;
+      <span class="yb-bl">${esc(t(b.label))}</span></div>`;
   }).join('');
   S.push(frame(6, '片长画像', '片长', `
     <div class="yb-len">
@@ -231,9 +232,9 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
       <div class="yb-len-reel" data-r="reel"><canvas data-cv="reel"></canvas></div>
       <div class="yb-len-side">
         <div class="yb-big yb-flap-row yb-flap-big" data-r="total">${flapHtml(zeroOf(humanMinutes(data.totalMinutes)))}</div>
-        <p class="yb-sline">把 ${data.minutes.length} 部的片长加起来</p>
-        <div class="yb-kv"><span class="yb-k">平均</span><b>${data.avgMinutes.toFixed(1)} 分钟</b></div>
-        <div class="yb-kv"><span class="yb-k">总计</span><b>${commaNum(data.totalMinutes)} 分钟</b></div>
+        <p class="yb-sline">${t('把 {n} 部的片长加起来', { n: data.minutes.length })}</p>
+        <div class="yb-kv"><span class="yb-k">${t('平均')}</span><b>${data.avgMinutes.toFixed(1)} ${t('分钟')}</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('总计')}</span><b>${commaNum(data.totalMinutes)} ${t('分钟')}</b></div>
       </div>
     </div>`, `片长 · ${data.minutes.length} 部有片长（${data.total - data.minutes.length} 部缺这个字段）`));
 
@@ -248,13 +249,13 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
         <span class="yb-rticks" data-r="rticks"></span>
         <span class="yb-rread" data-r="rread" aria-hidden="true"></span>
         <span class="yb-mark is-min" data-r="mark" style="--x:${atPos(data.shortestMin)}">
-          <em>${data.shortestMin} 分钟</em><i></i><b>${esc(data.shortest?.name ?? '—')}</b></span>
+          <em>${data.shortestMin} ${t('分钟')}</em><i></i><b>${esc(data.shortest?.name ?? '—')}</b></span>
         <span class="yb-mark is-max" data-r="mark" style="--x:${atPos(data.longestMin)}">
-          <em>${data.longestMin} 分钟</em><i></i><b>${esc(data.longest?.name ?? '—')}</b></span>
+          <em>${data.longestMin} ${t('分钟')}</em><i></i><b>${esc(data.longest?.name ?? '—')}</b></span>
       </div>
       <div class="yb-ext-cards">
-        ${data.shortest ? `<figure class="yb-xcard" data-r="xcard">${poster(data.shortest, posterOf)}<figcaption>最短 · ${esc(data.shortest.name)}</figcaption></figure>` : ''}
-        ${data.longest ? `<figure class="yb-xcard" data-r="xcard">${poster(data.longest, posterOf)}<figcaption>最长 · ${esc(data.longest.name)}</figcaption></figure>` : ''}
+        ${data.shortest ? `<figure class="yb-xcard" data-r="xcard">${poster(data.shortest, posterOf)}<figcaption>${t('最短')} · ${esc(data.shortest.name)}</figcaption></figure>` : ''}
+        ${data.longest ? `<figure class="yb-xcard" data-r="xcard">${poster(data.longest, posterOf)}<figcaption>${t('最长')} · ${esc(data.longest.name)}</figcaption></figure>` : ''}
       </div>
     </div>`, `片长 · 同一根尺子上的两端，差 ${span} 分钟`));
 
@@ -305,10 +306,10 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
       ? place(((geo[0] + 180) / 360) * 100, latY(geo[1]))
       : place(6 + (i % 3) * 4, 86);
     const rot = -13 + ((i * 47) % 26);
-    return `<div class="yb-stamp${geo ? '' : ' is-nogeo'}" data-r="stamp" data-i="${i}" data-tip="${esc(r.name)} · ${r.films.length} 部"
+    return `<div class="yb-stamp${geo ? '' : ' is-nogeo'}" data-r="stamp" data-i="${i}" data-tip="${esc(r.name)} · ${t('{n} 部', { n: r.films.length })}"
       style="--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%;--rot:${rot}deg">
       <span class="yb-stamp-ring" data-r="sring"></span>
-      <span class="yb-stamp-line"><b class="yb-stamp-n">${r.films.length}</b><i class="yb-stamp-u">部</i></span>
+      <span class="yb-stamp-line"><b class="yb-stamp-n">${r.films.length}</b><i class="yb-stamp-u">${t('部')}</i></span>
       <span class="yb-stamp-name">${esc(r.name)}</span></div>`;
   }).join('');
   S.push(frame(10, '出品印章', '制片国家/地区', `
@@ -322,13 +323,13 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
     <div class="yb-eras">
       <canvas data-cv="eras"></canvas>
       <div class="yb-era-tags" aria-hidden="true">
-        <span class="yb-era-tag up">片子出品的年份 · 1915 → 2026</span>
-        <span class="yb-era-tag down">你看的年份 · 2015 → 2026</span>
+        <span class="yb-era-tag up">${t('片子出品的年份 · 1915 → 2026')}</span>
+        <span class="yb-era-tag down">${t('你看的年份 · 2015 → 2026')}</span>
       </div>
       <div class="yb-era-side">
-        <div class="yb-kv"><span class="yb-k">最早看的片</span><b>${esc(data.oldest?.name ?? '—')}</b><em>${esc(data.oldest?.year ?? '')} 年</em></div>
-        <div class="yb-kv"><span class="yb-k">跨过的年头</span><b>${data.releaseYears.length ? Number(data.releaseYears[data.releaseYears.length - 1].y) - Number(data.releaseYears[0].y) : 0} 年</b></div>
-        <div class="yb-kv"><span class="yb-k">出片最密的一年</span><b data-r="denseY">—</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('最早看的片')}</span><b>${esc(data.oldest?.name ?? '—')}</b><em>${esc(data.oldest?.year ?? '')} ${t('年')}</em></div>
+        <div class="yb-kv"><span class="yb-k">${t('跨过的年头')}</span><b>${data.releaseYears.length ? Number(data.releaseYears[data.releaseYears.length - 1].y) - Number(data.releaseYears[0].y) : 0} ${t('年')}</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('出片最密的一年')}</span><b data-r="denseY">—</b></div>
       </div>
     </div>`, `上映日期 · ${data.releaseYears[0]?.y ?? '—'} → ${data.releaseYears[data.releaseYears.length - 1]?.y ?? '—'}，${data.releaseYears.length} 个年份有片`));
 
@@ -347,15 +348,15 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
     return `<span class="yb-aband" data-r="aband" data-i="${i}" style="--x0:${x0.toFixed(2)}%;--x1:${x1.toFixed(2)}%"></span>`;
   }).join('');
   const ageLegend = AGE_BANDS.map(([label], i) =>
-    `<span class="yb-aleg" data-r="aleg" data-i="${i}"><i></i>${esc(label)}<b>${data.ageBuckets[i].films.length}</b></span>`).join('');
+    `<span class="yb-aleg" data-r="aleg" data-i="${i}"><i></i>${esc(t(label))}<b>${data.ageBuckets[i].films.length}</b></span>`).join('');
   // 655 枚全铺会糊成一片：按步长抽样，但两端（最老 / 最新）必须留
   const ageStride = Math.max(1, Math.ceil(data.ageDots.length / 110));
   const ageShown = data.ageDots.filter((_, i) => i % ageStride === 0 || i === data.ageDots.length - 1).slice(0, 118);
   const ageDots = ageShown.map((d, i) =>
     `<i class="yb-adot" data-r="adot" data-i="${i}" style="--x:${agePos(d.age).toFixed(2)}%;--lane:${(i % 12) * 2.7}em"
-      data-tip="《${esc(d.it.name)}》 · ${d.age} 年">${poster(d.it, posterOf)}</i>`).join('');
+      data-tip="${t('《{name}》 · {age} 年', { name: esc(d.it.name), age: d.age })}">${poster(d.it, posterOf)}</i>`).join('');
   const ageTicks = [0, .25, .5, .75, 1].map((k) =>
-    `<span class="yb-atick" style="--x:${(k * 100).toFixed(1)}%">${Math.round(k * AGE_MAX)} 年</span>`).join('');
+    `<span class="yb-atick" style="--x:${(k * 100).toFixed(1)}%">${t('{n} 年', { n: Math.round(k * AGE_MAX) })}</span>`).join('');
   S.push(frame(12, '片龄横轴', '上映日期 · 观影日期', `
     <div class="yb-ageax">
       <div class="yb-ageax-plot" data-r="plot">
@@ -366,10 +367,10 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
         ${ageDots}
       </div>
       <div class="yb-ageax-side">
-        <div class="yb-kv big"><span class="yb-k">平均片龄</span><b>${digits(String(data.avgAge))}<span class="yb-u">年</span></b></div>
-        <div class="yb-kv"><span class="yb-k">最老的一部</span><b>${data.ageDots[0] ? `${data.ageDots[0].age} 年` : '—'}</b><em>${esc(data.ageDots[0]?.it.name ?? '')}</em></div>
-        <div class="yb-kv"><span class="yb-k">当年上映</span><b>${data.ageBuckets[0].films.length} 部</b></div>
-        <div class="yb-kv"><span class="yb-k">十年以上</span><b>${data.ageBuckets[3].films.length} 部</b></div>
+        <div class="yb-kv big"><span class="yb-k">${t('平均片龄')}</span><b>${digits(String(data.avgAge))}<span class="yb-u">${t('年')}</span></b></div>
+        <div class="yb-kv"><span class="yb-k">${t('最老的一部')}</span><b>${data.ageDots[0] ? `${t('{n} 年', { n: data.ageDots[0].age })}` : '—'}</b><em>${esc(data.ageDots[0]?.it.name ?? '')}</em></div>
+        <div class="yb-kv"><span class="yb-k">${t('当年上映')}</span><b>${t('{n} 部', { n: data.ageBuckets[0].films.length })}</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('十年以上')}</span><b>${t('{n} 部', { n: data.ageBuckets[3].films.length })}</b></div>
       </div>
     </div>`, `观影年 − 上映年 · 每枚海报是一部片（抽 ${ageShown.length} / ${data.ageDots.length} 部）· 轴右端是更老的片子`));
 
@@ -384,7 +385,7 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
   const scDots = data.scatter.map((d, i) => {
     const [x, y] = scPos(d);
     return `<i class="yb-sdot2${d.r >= 9 ? ' is-high' : d.r <= 4 ? ' is-low' : ''}" data-r="sdot2" data-i="${i}"
-      style="--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%" data-tip="《${esc(d.it.name)}》 ${d.r.toFixed(1)} 分 · ${d.y} 年"></i>`;
+      style="--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%" data-tip="${t('《{name}》 {r} 分 · {y} 年', { name: esc(d.it.name), r: d.r.toFixed(1), y: d.y })}"></i>`;
   }).join('');
   const maxMy = Math.max(1, ...data.myHist);
   // 右侧边缘直方：10 行（分数 10→1），条长 = 该分档部数
@@ -407,9 +408,9 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
         ${myEdge}
       </div>
       <div class="yb-hist-side">
-        <div class="yb-kv"><span class="yb-k">打过分</span><b>${data.ratedCount} 部</b></div>
-        <div class="yb-kv"><span class="yb-k">9 分以上</span><b>${data.nineUp.length} 部</b></div>
-        <div class="yb-kv"><span class="yb-k">最低</span><b>${data.rated.length ? (avgRating(data.rated[data.rated.length - 1]) ?? 0).toFixed(1) : '—'}</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('打过分')}</span><b>${t('{n} 部', { n: data.ratedCount })}</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('9 分以上')}</span><b>${t('{n} 部', { n: data.nineUp.length })}</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('最低')}</span><b>${data.rated.length ? (avgRating(data.rated[data.rated.length - 1]) ?? 0).toFixed(1) : '—'}</b></div>
       </div>
     </div>`, `评分 × 观影年 · ${data.scatter.length} 个点（每部片一枚）· 红 = 9 分以上`));
 
@@ -421,14 +422,14 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
       <span class="yb-mbar" data-r="mbar"></span><span class="yb-mn" data-r="mn">${n || ''}</span></div>`).join('');
   S.push(frame(14, '与豆瓣对照', '评分 · 豆瓣评分', `
     <div class="yb-mirror">
-      <div class="yb-mir-head up"><span>豆瓣评分</span><b class="yb-flap-row yb-flap-mini" data-r="flapDb">${flapHtml(zeroOf(data.avgDb.toFixed(2)))}</b></div>
+      <div class="yb-mir-head up"><span>${t('豆瓣评分')}</span><b class="yb-flap-row yb-flap-mini" data-r="flapDb">${flapHtml(zeroOf(data.avgDb.toFixed(2)))}</b></div>
       <div class="yb-mir-plot up">${mirrorBars(data.dbHist, 'up')}</div>
       <div class="yb-mir-axis"><span class="yb-mir-mean" data-r="mmean" data-to="db" style="--x:${(data.avgDb / 10 * 100).toFixed(1)}%"></span>
         <span class="yb-mir-mean mine" data-r="mmean" data-to="mine" style="--x:${(data.avgMine / 10 * 100).toFixed(1)}%"></span>
         ${Array.from({ length: 11 }, (_, i) => `<i>${i}</i>`).join('')}</div>
       <div class="yb-mir-plot down">${mirrorBars(data.myHist, 'down')}</div>
-      <div class="yb-mir-head down"><span>我的评分</span><b class="yb-flap-row yb-flap-mini" data-r="flapMine">${flapHtml(zeroOf(data.avgMine.toFixed(2)))}</b></div>
-      <div class="yb-mir-gap">比豆瓣 ${data.avgDiff >= 0 ? '高' : '低'} <b>${Math.abs(data.avgDiff).toFixed(2)}</b> 分</div>
+      <div class="yb-mir-head down"><span>${t('我的评分')}</span><b class="yb-flap-row yb-flap-mini" data-r="flapMine">${flapHtml(zeroOf(data.avgMine.toFixed(2)))}</b></div>
+      <div class="yb-mir-gap">${t('比豆瓣 {dir} <b>{diff}</b> 分', { dir: data.avgDiff >= 0 ? t('高') : t('低'), diff: Math.abs(data.avgDiff).toFixed(2) })}</div>
     </div>`, `同一批片的两套分 · ${data.diffs.length} 部两边都有分`));
 
   /* 15 打分天平 */
@@ -437,18 +438,18 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
     const db = parseFloat(it.doubanRating ?? '0');
     const mr = avgRating(it) ?? 0;
     return `<li class="yb-drow" data-r="drow"><span class="yb-dname">《${esc(it.name)}》</span>
-      <span class="yb-dvals">我 ${mr.toFixed(1)} · 豆 ${db.toFixed(1)} · <em>${mr - db >= 0 ? '+' : ''}${(mr - db).toFixed(1)}</em></span></li>`;
+      <span class="yb-dvals">${t('我')} ${mr.toFixed(1)} · ${t('豆')} ${db.toFixed(1)} · <em>${mr - db >= 0 ? '+' : ''}${(mr - db).toFixed(1)}</em></span></li>`;
   };
   S.push(frame(15, '打分天平', '评分 · 豆瓣评分', `
     <div class="yb-bal">
       <div class="yb-bal-beam" data-r="beam" style="--tilt:${tilt.toFixed(3)}">
         <span class="yb-bal-arm" data-r="arm"><i></i></span>
-        <span class="yb-bal-pan l" data-r="pan"><em>我的均分</em>${data.avgMine.toFixed(2)}</span>
-        <span class="yb-bal-pan r" data-r="pan"><em>豆瓣均分</em>${data.avgDb.toFixed(2)}</span>
+        <span class="yb-bal-pan l" data-r="pan"><em>${t('我的均分')}</em>${data.avgMine.toFixed(2)}</span>
+        <span class="yb-bal-pan r" data-r="pan"><em>${t('豆瓣均分')}</em>${data.avgDb.toFixed(2)}</span>
       </div>
       <div class="yb-bal-lists">
-        <div class="yb-bal-col"><h4 class="yb-h4">眼光独到 · 我 ≥ 豆 +0.9</h4><ul>${data.treasure.length ? data.treasure.map(diffRow).join('') : '<li class="yb-empty">暂无</li>'}</ul></div>
-        <div class="yb-bal-col"><h4 class="yb-h4">看走了眼 · 豆 ≥ 我 +1.5</h4><ul>${data.disappoint.length ? data.disappoint.map(diffRow).join('') : '<li class="yb-empty">暂无</li>'}</ul></div>
+        <div class="yb-bal-col"><h4 class="yb-h4">${t('眼光独到 · 我 ≥ 豆 +0.9')}</h4><ul>${data.treasure.length ? data.treasure.map(diffRow).join('') : `<li class="yb-empty">${t('暂无')}</li>`}</ul></div>
+        <div class="yb-bal-col"><h4 class="yb-h4">${t('看走了眼 · 豆 ≥ 我 +1.5')}</h4><ul>${data.disappoint.length ? data.disappoint.map(diffRow).join('') : `<li class="yb-empty">${t('暂无')}</li>`}</ul></div>
       </div>
     </div>`, `平均差 ${data.avgDiff >= 0 ? '+' : ''}${data.avgDiff.toFixed(2)} 分 · 只列差距最大的几部`));
 
@@ -461,9 +462,9 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
       <article class="yb-pod" data-r="pod" data-i="${i}">
         <span class="yb-pod-poster">${poster(it, posterOf)}</span>
         <span class="yb-pod-ring" data-r="pring"></span>
-        <span class="yb-pod-medal">${MEDALS[i]}</span>
+        <span class="yb-pod-medal">${t(MEDALS[i])}</span>
         <h3>《${esc(it.name)}》</h3>
-        <div class="yb-pod-score"><b>${(it.rating ?? 0).toFixed(1)}</b><span>豆 ${esc(it.doubanRating ?? '—')}</span></div>
+        <div class="yb-pod-score"><b>${(it.rating ?? 0).toFixed(1)}</b><span>${t('豆')} ${esc(it.doubanRating ?? '—')}</span></div>
       </article>
       <div class="yb-pod-block">
         <span class="yb-pod-rank">${i + 1}</span>
@@ -481,8 +482,8 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
     `<figure class="yb-tile" data-r="tile" data-i="${i}">${poster(it, posterOf)}<figcaption><b>${(avgRating(it) ?? 0).toFixed(1)}</b><span>${esc(it.name)}</span></figcaption></figure>`).join('');
   S.push(frame(17, '高分墙', '评分', `
     <div class="yb-ninewall">
-      <div class="yb-ninewall-meta"><b>${data.nineUp.length}</b><span>部 ≥ 9 分</span></div>
-      <div class="yb-ninewall-grid" data-r="grid">${wallTiles}${data.nineUp.length > wallLimit ? `<div class="yb-tile more" data-r="tile"><b>+${data.nineUp.length - wallLimit}</b><span>其余</span></div>` : ''}</div>
+      <div class="yb-ninewall-meta"><b>${data.nineUp.length}</b><span>${t('部 ≥ 9 分')}</span></div>
+      <div class="yb-ninewall-grid" data-r="grid">${wallTiles}${data.nineUp.length > wallLimit ? `<div class="yb-tile more" data-r="tile"><b>+${data.nineUp.length - wallLimit}</b><span>${t('其余')}</span></div>` : ''}</div>
     </div>`, `按评分从高到低 · 只摆前 ${wallLimit} 部`));
 
   /* 18 御用导演 */
@@ -491,7 +492,7 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
       <span class="yb-prank">${pad2(i + 1)}</span>
       <span class="yb-pname">${esc(p.name)}</span>
       <span class="yb-pbar" data-r="pbar" style="--w:${(p.films.length / data.directors[0].films.length * 100).toFixed(1)}%"></span>
-      <span class="yb-pn"><b>${p.films.length}</b> 部</span>
+      <span class="yb-pn"><b>${p.films.length}</b> ${t('部')}</span>
       <span class="yb-pshots">${p.films.slice(0, 4).map((f) => `<i data-r="pshot">${poster(f, posterOf)}</i>`).join('')}</span>
     </div>`).join('');
   S.push(frame(18, '御用导演', '导演', `<div class="yb-people">${dirRows}</div>`,
@@ -503,13 +504,13 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
   const actCards = data.actors.map((p, i) => {
     const a = (i - (actN - 1) / 2) * 13; // −32.5° … +32.5°
     return `<div class="yb-acard" data-r="acard" data-i="${i}" style="--a:${a.toFixed(2)}deg">
-      <div class="yb-acard-hd"><b>${esc(p.name)}</b><span>${p.films.length} 部</span></div>
+      <div class="yb-acard-hd"><b>${esc(p.name)}</b><span>${t('{n} 部', { n: p.films.length })}</span></div>
       <div class="yb-acard-imgs">${p.films.slice(0, 2).map((f) => `<i>${poster(f, posterOf)}</i>`).join('')}</div>
     </div>`;
   }).join('');
   S.push(frame(19, '座上常客', '主演', `
     <div class="yb-actors">
-      <div class="yb-attl" data-r="attl" aria-hidden="true"><i>座</i><i>上</i><i>常</i><i>客</i></div>
+      <div class="yb-attl" data-r="attl" aria-hidden="true">${t('座上常客')}</div>
       <div class="yb-arc" data-r="arc">${actCards}</div>
     </div>`,
     `按主演出现次数 · 只看 ≥ 2 部的（共 ${data.actors.length} 位）`));
@@ -517,7 +518,7 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
   /* 20 连映系列 */
   const seriesRows = data.series.map((s, i) =>
     `<div class="yb-ser" data-r="ser" data-i="${i}">
-      <div class="yb-ser-hd"><b>${esc(s.base)}</b><span>${s.films.length} 部</span></div>
+      <div class="yb-ser-hd"><b>${esc(s.base)}</b><span>${t('{n} 部', { n: s.films.length })}</span></div>
       <div class="yb-ser-stack" data-r="stack">${s.films.slice(0, 8).map((f, j) => `<i class="yb-ser-c" data-r="serC" style="--j:${j}">${poster(f, posterOf)}</i>`).join('')}</div>
     </div>`).join('');
   S.push(frame(20, '连映系列', 'tags · 上映日期', `
@@ -529,14 +530,14 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
     `<div class="yb-eprow" data-r="eprow" data-i="${i}">
       <span class="yb-epname">${esc(e.base)}</span>
       <span class="yb-eptape" data-r="eptape" style="--w:${(e.ep / Math.max(1, data.episodes[0].ep) * 100).toFixed(1)}%"><i class="yb-eptick" data-r="eptick"></i></span>
-      <span class="yb-epn"><b data-r="epn">0</b> 集</span></div>`).join('');
+      <span class="yb-epn"><b data-r="epn">0</b> ${t('集')}</span></div>`).join('');
   S.push(frame(21, '追剧深度', '季集', `
     <div class="yb-binge">
       <div class="yb-binge-rows">${epRows}</div>
       <div class="yb-binge-side">
-        <div class="yb-kv"><span class="yb-k">有集数</span><b>${data.episodes.length} 部</b></div>
-        <div class="yb-kv"><span class="yb-k">集数合计</span><b>${commaNum(data.epTotal)} 集</b></div>
-        <div class="yb-kv"><span class="yb-k">最长</span><b>${data.episodes[0]?.base ?? '—'}</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('有集数')}</span><b>${t('{n} 部', { n: data.episodes.length })}</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('集数合计')}</span><b>${commaNum(data.epTotal)} ${t('集')}</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('最长')}</span><b>${data.episodes[0]?.base ?? '—'}</b></div>
       </div>
     </div>`, `季集字段 = 该季集数（「622X」按 622 计）· 共 ${data.epItems} 部有值 · ${data.episodes.length} 个剧名`));
 
@@ -549,7 +550,7 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
   S.push(frame(22, '影评手记', '影评', `
     <div class="yb-notes">
       ${noteCards}
-      <div class="yb-notes-side"><b>${data.reviews.length >= 8 ? 156 : data.reviews.length}</b><span>篇写下的字</span></div>
+      <div class="yb-notes-side"><b>${data.reviews.length >= 8 ? 156 : data.reviews.length}</b><span>${t('篇写下的字')}</span></div>
     </div>`, `影评字段里的原话 · 逐字打出来`));
 
   /* 23 豆瓣短评 */
@@ -560,7 +561,7 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
   S.push(frame(23, '豆瓣短评', '热门短评', `
     <div class="yb-quotes">
       <div class="yb-lanes">${lanes}</div>
-      <div class="yb-quotes-side"><b>${data.hotComments.length >= 60 ? 449 : data.hotComments.length}</b><span>条热门短评</span></div>
+      <div class="yb-quotes-side"><b>${data.hotComments.length >= 60 ? 449 : data.hotComments.length}</b><span>${t('条热门短评')}</span></div>
     </div>`, `热门短评字段 · 长句截到 64 字`));
 
   /* 24 口味矩阵 */
@@ -575,10 +576,10 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
   S.push(frame(25, '落款', '全部字段', `
     <div class="yb-colo">
       <div class="yb-colo-grid">
-        <div class="yb-kv big"><b class="yb-flap-row yb-flap-big" data-r="flapTotal">${flapHtml(zeroOf(String(data.total)))}</b><span>部影视</span></div>
-        <div class="yb-kv big"><b class="yb-flap-row yb-flap-big" data-r="flapWatched">${flapHtml(zeroOf(String(data.watchedCount)))}</b><span>部已看</span></div>
-        <div class="yb-kv big"><b class="yb-flap-row yb-flap-big" data-r="flapDur">${flapHtml(zeroOf(humanDurShort(data.totalMinutes)))}</b><span>片长合计</span></div>
-        <div class="yb-kv big"><b class="yb-flap-row yb-flap-big" data-r="flapEp">${flapHtml(zeroOf(String(data.epTotal)))}</b><span>集剧集</span></div>
+        <div class="yb-kv big"><b class="yb-flap-row yb-flap-big" data-r="flapTotal">${flapHtml(zeroOf(String(data.total)))}</b><span>${t('部影视')}</span></div>
+        <div class="yb-kv big"><b class="yb-flap-row yb-flap-big" data-r="flapWatched">${flapHtml(zeroOf(String(data.watchedCount)))}</b><span>${t('部已看')}</span></div>
+        <div class="yb-kv big"><b class="yb-flap-row yb-flap-big" data-r="flapDur">${flapHtml(zeroOf(humanDurShort(data.totalMinutes)))}</b><span>${t('片长合计')}</span></div>
+        <div class="yb-kv big"><b class="yb-flap-row yb-flap-big" data-r="flapEp">${flapHtml(zeroOf(String(data.epTotal)))}</b><span>${t('集剧集')}</span></div>
       </div>
     </div>`, `${YB_TITLE} · ${data.yearMin}–${data.yearMax} · 共 ${YB_SCENES.length} 幕`));
 
@@ -600,7 +601,7 @@ export function yearbookOpenHtml(): string {
 export function yearbookFixedHtml(): string {
   return `<div class="yb-fixed">
     <div class="yb-shutter" data-r="shutter" aria-hidden="true"><i class="t"></i><i class="b"></i></div>
-    <div class="yb-rail" data-r="rail">${YB_SCENES.map((s, i) => `<i class="yb-rail-t" data-r="railT" data-i="${i}" title="${esc(s.name)}"></i>`).join('')}</div>
+    <div class="yb-rail" data-r="rail">${YB_SCENES.map((s, i) => `<i class="yb-rail-t" data-r="railT" data-i="${i}" title="${esc(t(s.name))}"></i>`).join('')}</div>
   </div>`;
 }
 function commaNum(n: number): string {

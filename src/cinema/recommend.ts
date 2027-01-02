@@ -16,6 +16,7 @@ import type { CinemaItem } from './state';
 import { M, noteSelfWrite } from './state';
 import { refreshDataAndView } from './data';
 import { enqueueDoubanFetch, IMPORT_GAP_MS } from './douban-queue';
+import { t } from '../i18n/strings';
 
 /** 类型 → 默认 tag（加入想看用） */
 const GROUP_DEFAULT_TAG: Record<string, string> = {
@@ -132,7 +133,7 @@ async function refineRecommend(first: any[]): Promise<any[]> {
   const taken = new Set<string>();
   const picked = dedupeRecommendations(first, taken).slice(0, RECOMMEND_TAKE);
   if (picked.length >= RECOMMEND_TAKE) return picked;
-  M.aiWaitMsg = `首轮候选在库较多，正在补充推荐…`;
+  M.aiWaitMsg = t('首轮候选在库较多，正在补充推荐…');
   M.renderFn?.();
   try {
     const profile = buildTasteProfile();
@@ -231,12 +232,12 @@ async function addMovieNote(app: App, name: string, type: string, opts: AddMovie
   const statusLabel = watched ? '已看' : doing ? '在看' : '想看';
   const trimmedName = typeof name === 'string' ? name.trim() : '';
   if (!trimmedName) {
-    if (!quiet) notice(watched ? '条目缺少片名，已跳过' : '推荐条目缺少片名，已跳过加入想看');
+    if (!quiet) notice(watched ? t('条目缺少片名，已跳过') : t('推荐条目缺少片名，已跳过加入想看'));
     return false;
   }
   // 非法字符校验（深审批A P3-7）：名称进文件名《X》.md，AI 返回的 title 不受控
   if (hasIllegalNameChar(trimmedName)) {
-    if (!quiet) notice(`${ILLEGAL_NAME_HINT}，已跳过${watched ? '' : '加入想看'}`, 'error');
+    if (!quiet) notice(t('{hint}，已跳过{tail}', { hint: t(ILLEGAL_NAME_HINT), tail: watched ? '' : t('加入想看') }), 'error');
     return false;
   }
   const tag = GROUP_DEFAULT_TAG[type] || '电影';
@@ -247,7 +248,7 @@ async function addMovieNote(app: App, name: string, type: string, opts: AddMovie
   const filePath = `${M.folderPath}/《${trimmedName}》.md`;
   const dup = app.vault.getAbstractFileByPath(filePath);
   if (dup) {
-    if (!quiet) notice(`影视「${trimmedName}」已在库中`);
+    if (!quiet) notice(t('影视「{name}」已在库中', { name: trimmedName }));
     return false;
   }
   const now = localNow();
@@ -281,7 +282,7 @@ async function addMovieNote(app: App, name: string, type: string, opts: AddMovie
         console.error('bz 影院：豆瓣短评写入影评失败（不影响建档）', e);
       }
     }
-    if (!quiet) notice(`已加入${statusLabel}：「${trimmedName}」`, 'success'); // 引号形制与全域一致（深审批A P3-16）
+    if (!quiet) notice(t('已加入{status}：「{name}」', { status: t(statusLabel), name: trimmedName }), 'success'); // 引号形制与全域一致（深审批A P3-16）
     // 事件补发（smartcat 行为流观察；ADR-0087 cinema 接管）
     emitDomainEvent('movie', {
       kind: 'created',
@@ -295,7 +296,7 @@ async function addMovieNote(app: App, name: string, type: string, opts: AddMovie
     if (!quiet) refreshDataAndView(app); // silent：调用方批量收尾统一刷
     return true;
   } catch (e) {
-    notifySaveError(e, `加入${statusLabel}`);
+    notifySaveError(e, t('加入{status}', { status: t(statusLabel) }));
     console.error(e);
     return false;
   }
@@ -336,7 +337,7 @@ async function runAIPage(app: App, opts: AIPageOpts): Promise<void> {
     const parsed = parseRecommendJson(raw);
     if (!parsed || parsed.length === 0) {
       M.aiRunning = false;
-      M.aiError = 'AI 分析失败：返回格式无法解析';
+      M.aiError = t('AI 分析失败：返回格式无法解析');
       M.renderFn?.();
       return;
     }
@@ -347,7 +348,7 @@ async function runAIPage(app: App, opts: AIPageOpts): Promise<void> {
     const final = opts.refine ? await opts.refine(parsed) : parsed;
     M.aiRunning = false;
     if (!final.length) {
-      M.aiError = '没有凑齐可推荐的库外新片，换一批再试';
+      M.aiError = t('没有凑齐可推荐的库外新片，换一批再试');
       M.renderFn?.();
       return;
     }
@@ -355,7 +356,7 @@ async function runAIPage(app: App, opts: AIPageOpts): Promise<void> {
     M.renderFn?.();
   } catch (e: any) {
     M.aiRunning = false;
-    M.aiError = 'AI 分析失败：' + (e.message || e);
+    M.aiError = t('AI 分析失败：{msg}', { msg: e.message || String(e) });
     M.renderFn?.();
   }
 }
@@ -368,12 +369,12 @@ async function runAIPage(app: App, opts: AIPageOpts): Promise<void> {
 export function runAIRecommend(app: App): Promise<void> {
   return runAIPage(app, {
     base: null, // 荐片模式（「换一批」重跑荐片而非找同类）
-    initWaitMsg: 'AI 正在分析你的观影口味…',
+    initWaitMsg: t('AI 正在分析你的观影口味…'),
     prepare: () => {
       const profile = buildTasteProfile();
       return {
         prompt: buildRecommendPrompt(profile, profile.recent),
-        waitMsg: `已分析 ${profile.total} 部观影历史，正在生成推荐…`,
+        waitMsg: t('已分析 {n} 部观影历史，正在生成推荐…', { n: profile.total }),
       };
     },
     refine: refineRecommend,
@@ -388,10 +389,10 @@ export function runAIRecommend(app: App): Promise<void> {
 export function runSimilarRecommend(item: CinemaItem, app: App): Promise<void> {
   return runAIPage(app, {
     base: item, // 记录基准影片供「换一批」重跑
-    initWaitMsg: 'AI 正在分析同类影片…',
+    initWaitMsg: t('AI 正在分析同类影片…'),
     prepare: () => ({
       prompt: buildSimilarPrompt(item, M.items.filter((i) => i.status === STATUS_WATCHED && i.name !== item.name)),
-      waitMsg: `已分析 ${M.items.length} 部影视，正在生成同类推荐…`,
+      waitMsg: t('已分析 {n} 部影视，正在生成同类推荐…', { n: M.items.length }),
     }),
   });
 }

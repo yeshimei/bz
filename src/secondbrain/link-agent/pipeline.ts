@@ -32,6 +32,7 @@ import { AI } from '../ai';
 import { judgeOrFallback } from '../../core/jev-fallback';
 import type { JevQuestion, JevAnswer } from '../../core/jev';
 import type { SearchHit } from '../vector-store';
+import { t } from '../../i18n/strings';
 import {
   computeBackfillTargets,
   inLinkScope,
@@ -411,18 +412,18 @@ export class LinkAgent {
     if (!this.notifyEnabled || opts?.silent) return outcome;
     if (outcome.status === 'done') {
       if (outcome.created > 0) {
-        notify(`自动关联：已为文献笔记新建关联 ${outcome.created} 条`, {
+        notify(t('自动关联：已为文献笔记新建关联 {n} 条', { n: outcome.created }), {
           type: 'success',
           dedupeKey: LINK_NOTE_NOW_NOTICE_KEY,
         });
       }
     } else if (outcome.status === 'queued') {
-      notify('自动关联：embedding 服务不可达，已入队待服务恢复后自动处理', {
+      notify(t('自动关联：embedding 服务不可达，已入队待服务恢复后自动处理'), {
         type: 'info',
         dedupeKey: LINK_NOTE_NOW_NOTICE_KEY,
       });
     } else if (outcome.status === 'failed') {
-      notify(`自动关联处理失败：${outcome.error}`, { type: 'warning', dedupeKey: LINK_ERROR_NOTICE_KEY });
+      notify(t('自动关联处理失败：{e}', { e: outcome.error }), { type: 'warning', dedupeKey: LINK_ERROR_NOTICE_KEY });
     }
     return outcome;
   }
@@ -761,7 +762,7 @@ export class LinkAgent {
     const notifyOn = this.notifyEnabled && !opts?.silent;
     let handle: NoticeHandle | null = null;
     if (notifyOn) {
-      handle = notify(`自动关联：处理中 0/${paths.length} 篇`, { type: 'progress', dedupeKey: LINK_BATCH_NOTICE_KEY });
+      handle = notify(t('自动关联：处理中 {cur}/{total} 篇', { cur: 0, total: paths.length }), { type: 'progress', dedupeKey: LINK_BATCH_NOTICE_KEY });
     }
     for (let i = 0; i < paths.length; i++) {
       const outcome = await this.processNote(paths[i], opts);
@@ -775,19 +776,19 @@ export class LinkAgent {
       }
       if (notifyOn) {
         // 同键合并：存活则原地更新消息并重置计时（notice 单框语义）
-        notify(`自动关联：处理中 ${i + 1}/${paths.length} 篇`, { type: 'progress', dedupeKey: LINK_BATCH_NOTICE_KEY });
+        notify(t('自动关联：处理中 {cur}/{total} 篇', { cur: i + 1, total: paths.length }), { type: 'progress', dedupeKey: LINK_BATCH_NOTICE_KEY });
       }
     }
     if (notifyOn) {
       if (summary.created > 0) {
-        notify(`本批新建关联 ${summary.created} 条`, { type: 'success', dedupeKey: LINK_BATCH_NOTICE_KEY });
+        notify(t('本批新建关联 {n} 条', { n: summary.created }), { type: 'success', dedupeKey: LINK_BATCH_NOTICE_KEY });
       } else {
         handle?.hide(); // N=0 静默：收起进行中帧
       }
       if (summary.failed > 0) {
         // 连续多次失败经合并通知提示一次（dedupeKey 同键合并 + 抑制窗口）；
         // 置于 notifyOn 门控内：silent 启动路径与 consumeQueue 同样全程静默
-        notify(`${summary.failed} 篇笔记关联处理失败，已入队稍后自动重试`, {
+        notify(t('{n} 篇笔记关联处理失败，已入队稍后自动重试', { n: summary.failed }), {
           type: 'warning',
           dedupeKey: LINK_ERROR_NOTICE_KEY,
         });
@@ -824,7 +825,7 @@ export class LinkAgent {
     const notifyOn = this.notifyEnabled && !opts?.silent;
     let handle: NoticeHandle | null = null;
     if (notifyOn) {
-      handle = notify(`待处理关联：处理中 0/${items.length} 篇`, { type: 'progress', dedupeKey: LINK_BATCH_NOTICE_KEY });
+      handle = notify(t('待处理关联：处理中 {cur}/{total} 篇', { cur: 0, total: items.length }), { type: 'progress', dedupeKey: LINK_BATCH_NOTICE_KEY });
     }
     for (let i = 0; i < items.length; i++) {
       const outcome = await this.processNote(items[i].path, { assumeReachable: true });
@@ -844,12 +845,12 @@ export class LinkAgent {
         await dequeuePath(items[i].path);
       }
       if (notifyOn) {
-        notify(`待处理关联：处理中 ${i + 1}/${items.length} 篇`, { type: 'progress', dedupeKey: LINK_BATCH_NOTICE_KEY });
+        notify(t('待处理关联：处理中 {cur}/{total} 篇', { cur: i + 1, total: items.length }), { type: 'progress', dedupeKey: LINK_BATCH_NOTICE_KEY });
       }
     }
     if (notifyOn) {
       if (summary.processed > 0) {
-        notify(`待处理关联已处理完毕：${summary.processed} 篇 / 新建 ${summary.created} 条`, {
+        notify(t('待处理关联已处理完毕：{processed} 篇 / 新建 {created} 条', { processed: summary.processed, created: summary.created }), {
           type: 'success',
           dedupeKey: LINK_BATCH_NOTICE_KEY,
         });
@@ -857,7 +858,7 @@ export class LinkAgent {
         handle?.hide();
       }
       if (summary.failed > 0) {
-        notify(`${summary.failed} 篇待处理关联处理失败，已保留队列下次重试`, {
+        notify(t('{n} 篇待处理关联处理失败，已保留队列下次重试', { n: summary.failed }), {
           type: 'warning',
           dedupeKey: LINK_ERROR_NOTICE_KEY,
         });
@@ -1009,7 +1010,7 @@ export class LinkAgent {
       }
     }
     if (removedTotal > 0 && !opts?.silent && this.notifyEnabled) {
-      notice(`已清理 ${removedTotal} 条失效关联`, 'delete');
+      notice(t('已清理 {n} 条失效关联', { n: removedTotal }), 'delete');
     }
     return removedTotal;
   }

@@ -30,6 +30,7 @@
  * 分工口径：引擎只负责跑到 status done 并把 BuildFace 等价产物挂在 job 上；
  * 人物卡写回（PeopleStore / ImportRecord / 面板刷新）由 ui 层（E2）订阅 done 完成。
  */
+import { t } from '../i18n/strings';
 import { createAI } from '../core/ai';
 import { proofreadPieces } from '../core/asr-proofread';
 import { onDomainEvent } from '../core/domain-bus';
@@ -308,7 +309,7 @@ export interface JobStartOptions {
    * 增量合并的旧脸谱引用覆盖（仅本次内存运行生效；断点续跑一律重读 PeopleStore 现有 digest——同源）。
    * 缺省读 PeopleStore 里该人物现有 digest。
    */
-  oldOf?: (t: JobTarget) => FaceDigest | undefined;
+  oldOf?: (target: JobTarget) => FaceDigest | undefined;
 }
 
 export interface JobResumeOptions {
@@ -391,7 +392,7 @@ export class JobStore {
    */
   async write(data: JobsData): Promise<void> {
     const safe = await getPeopleSafeStore();
-    if (!safe.unlocked) throw new Error('未解锁，无法保存任务');
+    if (!safe.unlocked) throw new Error(t('未解锁，无法保存任务'));
     const all = await safe.readAll();
     const want = new Map<string, PersonJob>();
     for (const j of data.queue) if (j?.talker) want.set(String(j.talker), j);
@@ -539,27 +540,27 @@ const PORTRAIT_FIXED_CALLS = 4;
 
 /** 切批说明：`消息 20773 条 → 35 批 · 共 39 次 AI 调用`（成文 = 其人 + 相交 + 纪事 + 档案提炼 4 次，见 PORTRAIT_FIXED_CALLS；每批条数 / 字数上限不上屏） */
 function chunkedMessage(msgCount: number, batchCount: number): string {
-  return `消息 ${msgCount} 条 → ${batchCount} 批 · 共 ${batchCount + PORTRAIT_FIXED_CALLS} 次 AI 调用`;
+  return t('消息 {msg} 条 → {batches} 批 · 共 {calls} 次 AI 调用', { msg: msgCount, batches: batchCount, calls: batchCount + PORTRAIT_FIXED_CALLS });
 }
 
 /** 抽样说明：`消息 91234 条 → 均匀抽样 60 批`（原批数 / 时段范围 / 首尾必保等机制说明不上屏） */
 function sampledMessage(msgCount: number, kept: number): string {
-  return `消息 ${msgCount} 条 → 均匀抽样 ${kept} 批`;
+  return t('消息 {msg} 条 → 均匀抽样 {kept} 批', { msg: msgCount, kept });
 }
 
 /** 逐批：`第 12/60 批 · 2026-05-01 ~ 2026-05-31 · 397 条` */
 function batchMessage(i: number, total: number, c: ChunkMeta): string {
-  return `第 ${i}/${total} 批 · ${c.from} ~ ${c.to} · ${c.count} 条`;
+  return t('第 {i}/{total} 批 · {from} ~ {to} · {count} 条', { i, total, from: c.from, to: c.to, count: c.count });
 }
 
 /** 成文：`素材：事件 214 · 原话 63 · 场景 88 · 特质 41`（尾段「→ 正在生成《其人》」与主行锚点重复，不再念一遍） */
 function materialMessage(c: MaterialCounts): string {
-  return `素材：事件 ${c.events} · 原话 ${c.quotes} · 场景 ${c.moments} · 特质 ${c.traits}`;
+  return t('素材：事件 {events} · 原话 {quotes} · 场景 {moments} · 特质 {traits}', { events: c.events, quotes: c.quotes, moments: c.moments, traits: c.traits });
 }
 
 /** 批失败重试中：`第 30/47 批失败，重试 1/2…`（具体原因进底部错误行，不在这句里念） */
 function batchRetryMessage(i: number, total: number, attempt: number, maxRetries: number): string {
-  return `第 ${i + 1}/${total} 批失败，重试 ${attempt}/${maxRetries}…`;
+  return t('第 {i}/{total} 批失败，重试 {attempt}/{max}…', { i: i + 1, total, attempt, max: maxRetries });
 }
 
 // ---------------- 快照 / 订阅 ----------------
@@ -646,13 +647,13 @@ function hasInjection(o: {
  * incremental.planIncremental 判「同一导出再导」的整份指纹的一半——记成本次提炼子集条数
  * （增量只跑 1 条就记 1）会让指纹永不命中，每次再导都判成 newer 白烧一遍（issue 523）。
  */
-function importRecordOf(t: JobTarget): NonNullable<PersonJob['importRecord']> {
+function importRecordOf(target: JobTarget): NonNullable<PersonJob['importRecord']> {
   return {
-    fileLabel: t.fileLabel,
-    skippedCount: t.skippedCount ?? 0,
-    messageCount: t.msgs.length,
-    timeFrom: new Date(t.msgs[0].ts).toISOString(),
-    timeTo: new Date(t.msgs[t.msgs.length - 1].ts).toISOString(),
+    fileLabel: target.fileLabel,
+    skippedCount: target.skippedCount ?? 0,
+    messageCount: target.msgs.length,
+    timeFrom: new Date(target.msgs[0].ts).toISOString(),
+    timeTo: new Date(target.msgs[target.msgs.length - 1].ts).toISOString(),
   };
 }
 
@@ -786,7 +787,7 @@ export async function startJobs(
 ): Promise<{ queued: string[]; skipped: string[]; resumed: string[] }> {
   if (describeOnlyBusy) {
     // 补充素材·描述单段在跑（509）：不与全链并发，本次目标全记跳过（重试即可）
-    return { queued: [], skipped: targets.map((t) => t.name || t.talker), resumed: [] };
+    return { queued: [], skipped: targets.map((x) => x.name || x.talker), resumed: [] };
   }
   if (!st) {
     st = {
@@ -807,7 +808,7 @@ export async function startJobs(
   st.safe = await getPeopleSafeStore();
   wireLock();
   if (!st.safe.unlocked) {
-    return { queued: [], skipped: targets.map((t) => t.name || t.talker), resumed: [] };
+    return { queued: [], skipped: targets.map((x) => x.name || x.talker), resumed: [] };
   }
   st.injected = hasInjection(opts)
     ? {
@@ -827,25 +828,25 @@ export async function startJobs(
   const skipped: string[] = [];
   const resumed: string[] = [];
   const chunkFull: Required<ChunkOptions> = { ...DEFAULTS, ...opts.chunkOpts };
-  for (const t of targets) {
-    const label = t.name || t.talker;
-    if (!t.msgs.length) {
+  for (const target of targets) {
+    const label = target.name || target.talker;
+    if (!target.msgs.length) {
       skipped.push(label);
       continue;
     }
-    if (st.runningJob === t.talker) {
+    if (st.runningJob === target.talker) {
       skipped.push(label); // 正在跑的同人不重复排队
       continue;
     }
-    const existing = entries.find((p) => p.id === t.talker);
+    const existing = entries.find((p) => p.id === target.talker);
     // 提炼集推导（auto 按增量计划；强制模式也用计划定提炼集，skip 照跳）
     let effective: 'full' | 'incremental';
     let digestMsgs: UnifiedMessage[];
     if (opts.mode === 'full') {
       effective = 'full';
-      digestMsgs = t.msgs;
+      digestMsgs = target.msgs;
     } else {
-      const plan = planIncremental(t.msgs, existing);
+      const plan = planIncremental(target.msgs, existing);
       if (plan.mode === 'skip' || !plan.msgs.length) {
         skipped.push(label);
         continue;
@@ -861,8 +862,8 @@ export async function startJobs(
     }
     const sampled = all.length > chunkFull.maxBatches;
     const chunks = sampled ? evenlySample(all, chunkFull.maxBatches) : all;
-    const fp = fingerprintOf(t.msgs);
-    const stats = computeStats(t.msgs, t.kindCounts ?? {});
+    const fp = fingerprintOf(target.msgs);
+    const stats = computeStats(target.msgs, target.kindCounts ?? {});
     const mediaNote = buildMediaNote({
       voiceCount: stats.voiceCount ?? 0,
       voiceTotalSec: stats.voiceTotalSec ?? 0,
@@ -873,26 +874,26 @@ export async function startJobs(
       recordingTotalSec: stats.recordingTotalSec ?? 0,
     });
     const now = nowIso();
-    const prev = st.queue.find((j) => j.talker === t.talker);
-    st.queue = st.queue.filter((j) => j.talker !== t.talker);
-    const importRecord = importRecordOf(t);
+    const prev = st.queue.find((j) => j.talker === target.talker);
+    st.queue = st.queue.filter((j) => j.talker !== target.talker);
+    const importRecord = importRecordOf(target);
     const noteMaterial = {
       mediaNote: mediaNote || undefined,
-      statsNote: t.insights ? buildStatsNote(t.insights, t.monthly) || undefined : undefined,
+      statsNote: target.insights ? buildStatsNote(target.insights, target.monthly) || undefined : undefined,
       // 手动档案段（issue 455）：入参优先，回落人物卡现有档案；排队时定稿（与 statsNote 同一语义）
-      profileNote: buildProfileNote(t.profile ?? existing?.profile) || undefined,
+      profileNote: buildProfileNote(target.profile ?? existing?.profile) || undefined,
     };
     // 续跑而非重烧（issue 453 主修）：同人 + 聊天仓未变 + 模式与切批参数一致 + 有已完成批次
     // ⇒ 复用旧任务对象，保留 results / batchesDone（error / interrupted 后重新点「画脸谱」
     // 走的正是这条——超大量人物唯一跑得完的方式；重建 = 从第 1 批重烧 AI）。
     if (prev && reusableJob(prev, fp, effective, chunkFull)) {
       Object.assign(prev, {
-        name: t.name,
-        fileLabel: t.fileLabel,
+        name: target.name,
+        fileLabel: target.fileLabel,
         importRecord,
         stats,
         material: { ...(prev.material ?? { traits: [], moments: [] }), ...noteMaterial },
-        message: `继续生成：已完成 ${prev.batchesDone}/${prev.chunks.length} 批`,
+        message: t('继续生成：已完成 {done}/{total} 批', { done: prev.batchesDone, total: prev.chunks.length }),
         status: 'paused' as JobStatus,
         error: undefined,
         updatedAt: now,
@@ -903,10 +904,10 @@ export async function startJobs(
       continue;
     }
     st.queue.push({
-      talker: t.talker,
-      name: t.name,
+      talker: target.talker,
+      name: target.name,
       mode: effective,
-      fileLabel: t.fileLabel,
+      fileLabel: target.fileLabel,
       status: 'paused', // 排队待跑（与用户暂停同态：runner 按序拾起）
       stage: 'chunked',
       msgCount: fp.msgCount,
@@ -923,8 +924,8 @@ export async function startJobs(
       stats,
       importRecord,
       message: sampled
-        ? sampledMessage(t.msgs.length, chunks.length)
-        : chunkedMessage(t.msgs.length, chunks.length),
+        ? sampledMessage(target.msgs.length, chunks.length)
+        : chunkedMessage(target.msgs.length, chunks.length),
       startedAt: now,
       updatedAt: now,
     });
@@ -969,7 +970,7 @@ export async function resumeJobs(app: unknown, ai: JobResumeOptions = {}): Promi
     }
     if (j.status === 'running') {
       j.status = 'interrupted';
-      j.message = '上次未完成，可从断点继续';
+      j.message = t('上次未完成，可从断点继续');
       j.updatedAt = nowIso();
       dirty = true;
     }
@@ -1113,7 +1114,7 @@ async function runQueue(): Promise<void> {
     // 交代在等什么；放弃条件（暂停 / 上锁 / 任务被删 / 描述段插队）由 keepWaiting 判。
     const prevMessage = job.message;
     if (!canAcquireHeavy('portrait')) {
-      job.message = '等待录音处理结束…';
+      job.message = t('等待录音处理结束…');
       emit();
     }
     const got = await waitHeavyGate('portrait', () => !!st && runnable() && !describeOnlyBusy && st.queue.includes(job) && job.status === 'paused');
@@ -1145,8 +1146,8 @@ function gone(job: PersonJob): boolean {
 /** prep 进程的协议回调（[bz-step]/[bz-p]/[bz-info] → job 进度；段完成即落盘断点账本） */
 function prepCallbacks(job: PersonJob): ExternalToolCallbacks {
   return {
-    onStep: (t) => {
-      job.message = t;
+    onStep: (msg) => {
+      job.message = msg;
       throttledEmit();
     },
     onProgress: (phase, pct) => {
@@ -1159,7 +1160,7 @@ function prepCallbacks(job: PersonJob): ExternalToolCallbacks {
       const before = prep.donePhases.length;
       if (!collectPrepInfo(prep, data)) return;
       if (prep.paused) {
-        job.message = typeof data.note === 'string' && data.note.trim() ? data.note.trim() : '本条做完即停';
+        job.message = typeof data.note === 'string' && data.note.trim() ? data.note.trim() : t('本条做完即停');
       } else if (prep.donePhases.length > before) {
         // 段完成：账本落盘（断点）+ 阶段行文案推进
         job.message = prepStageLine(prep);
@@ -1232,7 +1233,7 @@ async function runPrepStage(
   if (prep && prepAllDone(prep) && !pending.voices) return 'skipped';
   const dataRoot = dataRootOf();
   if (!dataRoot) {
-    await finish({ status: 'error', error: '数据根未配置——媒体导出与语音转写没有可跑的目录', message: '数据根未配置' });
+    await finish({ status: 'error', error: t('数据根未配置——媒体导出与语音转写没有可跑的目录'), message: t('数据根未配置') });
     return 'halted';
   }
   // 快检（issue 515 续）：盘上旁路表已就位时先试直接靶向升级（读盘毫秒级）——升级后待办清零
@@ -1245,7 +1246,7 @@ async function runPrepStage(
     const after = pendingMediaCounts(fresh?.msgs ?? []);
     if (!after.images && !after.voices) {
       job.prep = rollPrepLedger(job, totals); // 段进度齐账：已有账本只刷分母，不清 donePhases / failed
-      job.message = '预处理产物已覆盖全部待办，直接合并升级，无需起预处理进程';
+      job.message = t('预处理产物已覆盖全部待办，直接合并升级，无需起预处理进程');
       return 'skipped';
     }
     job.prep = rollPrepLedger(job, totals); // 覆盖不全：回落原路径前落账本（同样不清账）
@@ -1279,7 +1280,7 @@ async function runPrepStage(
   const settled = await Promise.race([session.done, gate]);
   st!.prepGate = null;
   if (gateFired || !settled) {
-    await finish({ status: 'paused', message: `已暂停 · ${prepStageLine(job.prep)}` });
+    await finish({ status: 'paused', message: t('已暂停 · {stage}', { stage: prepStageLine(job.prep) }) });
     return 'halted';
   }
 
@@ -1290,20 +1291,20 @@ async function runPrepStage(
   if (outcome.stopped) {
     // 中断（删除任务 / 换人跑）：杀进程留状态——产物幂等，续跑只补缺口
     clearPrepControl(dataRoot);
-    await finish({ status: 'paused', message: '已完成的部分保留' });
+    await finish({ status: 'paused', message: t('已完成的部分保留') });
     return 'halted';
   }
   if (result && result.ok === false) {
     // 密钥 / 解密类硬失败（工具预检 [bz-result]{ok:false,error}）：整链停给中文原因
     clearPrepControl(dataRoot);
-    const msg = typeof result.error === 'string' && String(result.error).trim() ? String(result.error).trim() : '预处理失败：工具报错，没有给出原因';
+    const msg = typeof result.error === 'string' && String(result.error).trim() ? String(result.error).trim() : t('预处理失败：工具报错，没有给出原因');
     await finish({ status: 'error', error: msg, message: msg });
     return 'halted';
   }
   if (result && result.stopped === true) {
     // 工具收到 stop 控制指令自己退的（控制文件被外部写 stop）：等同暂停，产物保留
     clearPrepControl(dataRoot);
-    await finish({ status: 'paused', message: '已完成的部分保留' });
+    await finish({ status: 'paused', message: t('已完成的部分保留') });
     return 'halted';
   }
   if (!outcome.ok || !result || result.ok !== true) {
@@ -1329,19 +1330,19 @@ async function proofreadVoiceSidecarIfEnabled(job: PersonJob, dataRoot: string, 
   const items = readPrepSidecars(dataRoot, talker)?.voice ?? [];
   const pending = pendingVoiceProofread(items);
   if (!pending.length) return;
-  const step = (t: string) => { job.message = t; void persist(); emit(); };
-  step(`LLM 校对语音条中（${pending.length} 条）…`);
+  const step = (msg: string) => { job.message = msg; void persist(); emit(); };
+  step(t('LLM 校对语音条中（{n} 条）…', { n: pending.length }));
   const res = await proofreadPieces(pending.map((v) => String(v.text ?? '')), {
     contextNote: '双人聊天语音消息逐条转写（口语，按时间先后排列）',
-    onProgress: (done, total) => step(`LLM 校对语音条 ${done}/${total} 批`),
+    onProgress: (done, total) => step(t('LLM 校对语音条 {done}/{total} 批', { done, total })),
   });
   if (res.failed) {
-    notice(`「${talker}」语音条 LLM 校对失败——按原文并仓，重跑任务可补校`, 'warning');
+    notice(t('「{name}」语音条 LLM 校对失败——按原文并仓，重跑任务可补校', { name: talker }), 'warning');
     return;
   }
   pending.forEach((v, k) => { v.text = res.texts[k]; v.proofread = true; });
   if (!writeVoiceSidecarRaw(dataRoot, talker, items)) {
-    notice(`「${talker}」语音条校对结果写回失败——按原文并仓`, 'warning');
+    notice(t('「{name}」语音条校对结果写回失败——按原文并仓', { name: talker }), 'warning');
   }
 }
 
@@ -1398,7 +1399,7 @@ async function runDescribeStage(job: PersonJob, finish: (patch: Partial<PersonJo
   if (!safe?.unlocked) {
     // 同 runJob 步 1：早退不留 running 孤儿——按上锁暂停落账，解锁自续
     pauseEngine(true);
-    await finish({ status: 'paused', message: '已暂停 · 保险库上锁——解锁后可继续' });
+    await finish({ status: 'paused', message: t('已暂停 · 保险库上锁——解锁后可继续') });
     return 'halted';
   }
   const ledger = describeOf(job);
@@ -1436,12 +1437,12 @@ async function runDescribeStage(job: PersonJob, finish: (patch: Partial<PersonJo
     const gate = st!.injected?.askDescribeConfirm;
     if (!gate) {
       led.skipped = true;
-      await finish({ describe: led, message: '已跳过图片描述，继续生成画像' });
+      await finish({ describe: led, message: t('已跳过图片描述，继续生成画像') });
       return 'skipped';
     }
     const label = describeModelLabelOf();
     job.stage = 'describe';
-    job.message = '等待确认图片描述…';
+    job.message = t('等待确认图片描述…');
     await persist();
     emit();
     let answer: 'start' | 'skip';
@@ -1463,7 +1464,7 @@ async function runDescribeStage(job: PersonJob, finish: (patch: Partial<PersonJo
     if (answer === 'skip') {
       // 跳过 ≠ 取消（ADR-0196 决策 8）：图片以空文本在仓（不进时间线），整链继续走到画像生成
       led.skipped = true;
-      await finish({ describe: led, message: '已跳过图片描述，继续生成画像' });
+      await finish({ describe: led, message: t('已跳过图片描述，继续生成画像') });
       return 'skipped';
     }
     led.confirmed = true;
@@ -1486,7 +1487,7 @@ async function runDescribeStage(job: PersonJob, finish: (patch: Partial<PersonJo
       continue;
     }
     if (st!.pauseRequested) {
-      await finish({ status: 'paused', message: `已暂停 · ${describeStageLine(i, batches.length)}` });
+      await finish({ status: 'paused', message: t('已暂停 · {stage}', { stage: describeStageLine(i, batches.length) }) });
       return 'halted';
     }
     if (gone(job)) return 'halted';
@@ -1503,7 +1504,7 @@ async function runDescribeStage(job: PersonJob, finish: (patch: Partial<PersonJo
     }
     readRefs += images.length;
     led.doneBatches = i; // 进行中口径（当前批未完，断点落在本批开头）
-    job.message = `本批 ${images.length} 张`; // 批号与主行锚点（`图片描述 3/82 批`）同义，这里只补本批张数
+    job.message = t('本批 {n} 张', { n: images.length }); // 批号与主行锚点（`图片描述 3/82 批`）同义，这里只补本批张数
     emit();
     // 批级重试（issue 453 同款）：退避再试，重试期间推快照；耗尽 → error 落账（可从失败批续跑）
     const context = contextWindowOf(msgs, batch[0].ts, batch[batch.length - 1].ts);
@@ -1526,12 +1527,12 @@ async function runDescribeStage(job: PersonJob, finish: (patch: Partial<PersonJo
           return 'halted';
         }
         attempt += 1;
-        job.message = `第 ${i + 1}/${batches.length} 批失败，重试 ${attempt}/${st!.retry.maxRetries}…`;
+        job.message = t('第 {i}/{total} 批失败，重试 {attempt}/{max}…', { i: i + 1, total: batches.length, attempt, max: st!.retry.maxRetries });
         emit();
         await st!.retry.sleep(RETRY_BACKOFF_MS[Math.min(attempt - 1, RETRY_BACKOFF_MS.length - 1)]);
         if (gone(job)) return 'halted';
         if (st!.pauseRequested) {
-          await finish({ status: 'paused', message: `已暂停 · ${describeStageLine(i, batches.length)}` });
+          await finish({ status: 'paused', message: t('已暂停 · {stage}', { stage: describeStageLine(i, batches.length) }) });
           return 'halted';
         }
       }
@@ -1545,7 +1546,7 @@ async function runDescribeStage(job: PersonJob, finish: (patch: Partial<PersonJo
       for (const item of images) {
         if (gone(job)) return 'halted';
         if (st!.pauseRequested) {
-          await finish({ status: 'paused', message: `已暂停 · ${describeStageLine(i, batches.length)}` });
+          await finish({ status: 'paused', message: t('已暂停 · {stage}', { stage: describeStageLine(i, batches.length) }) });
           return 'halted';
         }
         try {
@@ -1560,7 +1561,7 @@ async function runDescribeStage(job: PersonJob, finish: (patch: Partial<PersonJo
         }
       }
       if (missed.length) led.sensitive = (led.sensitive ?? 0) + missed.length;
-      job.message = `本批 ${images.length} 张中 ${missed.length} 张被判敏感，已标注跳过`;
+      job.message = t('本批 {n} 张中 {m} 张被判敏感，已标注跳过', { n: images.length, m: missed.length });
       emit();
     }
     // 本批合并进聊天仓（ADR-0197：插件是唯一写入者；走 safe.write 串行链，批级 checkpoint）
@@ -1585,7 +1586,7 @@ async function runDescribeStage(job: PersonJob, finish: (patch: Partial<PersonJo
   // 两种都该停下手说清楚，而不是继续烧 4 次成文调用（用户实测：1 条新增素材白烧 5 次）。
   if (readRefs === 0 && pendingCount > 0) {
     led.unreadable = pendingCount;
-    await finish({ describe: led, message: `图片描述 0/${batches.length} 批` });
+    await finish({ describe: led, message: t('图片描述 0/{total} 批', { total: batches.length }) });
     return 'unreadable';
   }
   // 敏感标注是终态、不会重跑（ADR-0224）。这里不通知——通知归 UI 层（引擎不碰 DOM，
@@ -1613,9 +1614,9 @@ export function isDescribeOnlyBusy(): boolean {
  * 临时任务不入持久队列：入队跑、跑完摘（进度经 snapshot 推给 UI，与画谱 describe 同一套渲染）。
  */
 export async function runDescribeOnly(app: unknown, talker: string): Promise<{ ok: boolean; skipped?: boolean; reason?: string }> {
-  if (describeOnlyBusy) return { ok: false, reason: '已有描述任务在跑' };
+  if (describeOnlyBusy) return { ok: false, reason: t('已有描述任务在跑') };
   if (st && (st.runningJob || st.queue.some((j) => j.status === 'paused'))) {
-    return { ok: false, reason: '画谱任务进行中——等它跑完再补描述' };
+    return { ok: false, reason: t('画谱任务进行中——等它跑完再补描述') };
   }
   describeOnlyBusy = true; // 同步占位（早于一切 await）：与 startJobs 入口检查互掐时不再双方过检
   const prevInjected = st?.injected ?? null;
@@ -1638,7 +1639,7 @@ export async function runDescribeOnly(app: unknown, talker: string): Promise<{ o
     st.store = new JobStore(app);
     st.safe = await getPeopleSafeStore();
     wireLock();
-    if (!st.safe.unlocked) return { ok: false, reason: '保险库上锁' };
+    if (!st.safe.unlocked) return { ok: false, reason: t('保险库上锁') };
     st.injected = { ...(st.injected ?? {}), askDescribeConfirm: async () => 'start' };
 
     const entries = await new PeopleStore(app).list();
@@ -1648,7 +1649,7 @@ export async function runDescribeOnly(app: unknown, talker: string): Promise<{ o
       talker,
       name,
       mode: 'incremental',
-      fileLabel: '补充素材',
+      fileLabel: t('补充素材'),
       status: 'running',
       stage: 'describe',
       msgCount: 0,
@@ -1656,7 +1657,7 @@ export async function runDescribeOnly(app: unknown, talker: string): Promise<{ o
       chunks: [],
       batchesDone: 0,
       results: [],
-      message: '准备图片描述…',
+      message: t('准备图片描述…'),
       startedAt: now,
       updatedAt: now,
     };
@@ -1677,12 +1678,12 @@ export async function runDescribeOnly(app: unknown, talker: string): Promise<{ o
     try {
       const r = await runDescribeStage(job, finish);
       if (job.status === 'error') return { ok: false, reason: job.error };
-      if (r === 'halted') return { ok: false, reason: '描述没有跑完（保险库上锁或任务被移除），稍后重试' };
+      if (r === 'halted') return { ok: false, reason: t('描述没有跑完（保险库上锁或任务被移除），稍后重试') };
       // 零可读（ADR-0225 决策 3）：runJob 那条路会收尾说清楚、不往下烧；这里必须**同样不算成功**，
       // 否则按钮回一句「描述完成，已并进时间线」，实际 0 张——用户以为做完了，账还欠着。
       if (r === 'unreadable') {
         const n = job.describe?.unreadable ?? 0;
-        return { ok: false, reason: `${n} 张图片的源图损坏或缺失，一张都没描述成功` };
+        return { ok: false, reason: t('{n} 张图片的源图损坏或缺失，一张都没描述成功', { n }) };
       }
       return { ok: true, skipped: r === 'skipped' };
     } finally {
@@ -1724,7 +1725,7 @@ async function runJob(job: PersonJob): Promise<void> {
       // 上锁竞态：早退不能把任务留在 running 态——resume()/runQueue 只受理 paused，
       // running 是没人拾起的孤儿（引擎堵死到重启）。按上锁暂停落账，解锁广播自续（wireLock）。
       pauseEngine(true);
-      await finish({ status: 'paused', message: '已暂停 · 保险库上锁——解锁后可继续' });
+      await finish({ status: 'paused', message: t('已暂停 · 保险库上锁——解锁后可继续') });
       return;
     }
     const storeBefore = (await safe.read(job.talker))?.store ?? null;
@@ -1746,7 +1747,7 @@ async function runJob(job: PersonJob): Promise<void> {
       const merged = await mergePrepArtifactsIntoStore(safe, job.talker, dataRootOf());
       if (gone(job)) return;
       if (merged && merged.voice + merged.images > 0) {
-        job.message = `预处理完成${job.prep?.failed ? `，${job.prep.failed} 条失败待补齐` : ''}，开始组装素材…`;
+        job.message = t('预处理完成{fail}，开始组装素材…', { fail: job.prep?.failed ? t('，{n} 条失败待补齐', { n: job.prep.failed }) : '' });
       }
     }
 
@@ -1763,7 +1764,7 @@ async function runJob(job: PersonJob): Promise<void> {
       await finish({
         stage: 'done',
         status: 'done',
-        message: `本次没有可提炼的内容：${n} 张图片的源图损坏或缺失，无法生成描述`,
+        message: t('本次没有可提炼的内容：{n} 张图片的源图损坏或缺失，无法生成描述', { n }),
       });
       return;
     }
@@ -1783,8 +1784,8 @@ async function runJob(job: PersonJob): Promise<void> {
       // 英文 TypeError。startJobs 的空守卫管起跑，这里管续跑——拦下说人话。
       await finish({
         status: 'error',
-        error: '聊天记录是空的——数据可能已被清空，请重新导入聊天数据后再画',
-        message: '聊天记录为空，无法提炼',
+        error: t('聊天记录是空的——数据可能已被清空，请重新导入聊天数据后再画'),
+        message: t('聊天记录为空，无法提炼'),
       });
       return;
     }
@@ -1798,7 +1799,7 @@ async function runJob(job: PersonJob): Promise<void> {
     } else {
       const plan = planIncremental(bucketMsgs, existing);
       if (plan.mode === 'skip' || !plan.msgs.length) {
-        await finish({ status: 'error', error: '没有可提炼的新消息，请删除任务后重新生成', message: '没有可提炼的新消息' });
+        await finish({ status: 'error', error: t('没有可提炼的新消息，请删除任务后重新生成'), message: t('没有可提炼的新消息') });
         return;
       }
       digestMsgs = plan.msgs;
@@ -1809,7 +1810,7 @@ async function runJob(job: PersonJob): Promise<void> {
     const optsC: Required<ChunkOptions> = { ...DEFAULTS, ...job.chunkOpts };
     const all = chunkMessages(digestMsgs, { ...optsC, maxBatches: Number.MAX_SAFE_INTEGER });
     if (!all.length) {
-      await finish({ status: 'error', error: '没有可提炼的文本消息', message: '没有可提炼的文本消息' });
+      await finish({ status: 'error', error: t('没有可提炼的文本消息'), message: t('没有可提炼的文本消息') });
       return;
     }
     const sampled = all.length > optsC.maxBatches;
@@ -1830,7 +1831,7 @@ async function runJob(job: PersonJob): Promise<void> {
       if (keep < job.batchesDone) {
         job.results = job.results.slice(0, keep);
         job.batchesDone = keep;
-        job.message = `素材升级重切为 ${metas.length} 批——前 ${keep} 批边界没变接着用，其余重跑`;
+        job.message = t('素材升级重切为 {total} 批——前 {keep} 批边界没变接着用，其余重跑', { total: metas.length, keep });
       }
     }
     if (refresh) {
@@ -1875,7 +1876,7 @@ async function runJob(job: PersonJob): Promise<void> {
       if (gate) {
         const label = describeModelLabelOf();
         job.stage = 'chunked';
-        job.message = '等待确认画像生成…';
+        job.message = t('等待确认画像生成…');
         await persist();
         emit();
         let answer: 'start' | 'cancel';
@@ -1909,7 +1910,7 @@ async function runJob(job: PersonJob): Promise<void> {
     for (let i = job.batchesDone; i < total; i++) {
       if (st!.pauseRequested) {
         // 状态词由主行承担（`已暂停 · …`），message 只留批位
-        await finish({ status: 'paused', message: `${job.batchesDone}/${total} 批` });
+        await finish({ status: 'paused', message: t('{done}/{total} 批', { done: job.batchesDone, total }) });
         return;
       }
       if (gone(job)) return;
@@ -1938,7 +1939,7 @@ async function runJob(job: PersonJob): Promise<void> {
           await st!.retry.sleep(RETRY_BACKOFF_MS[Math.min(attempt - 1, RETRY_BACKOFF_MS.length - 1)]);
           if (gone(job)) return;
           if (st!.pauseRequested) {
-            await finish({ status: 'paused', message: `${job.batchesDone}/${total} 批` });
+            await finish({ status: 'paused', message: t('{done}/{total} 批', { done: job.batchesDone, total }) });
             return;
           }
         }
@@ -1992,7 +1993,7 @@ async function runJob(job: PersonJob): Promise<void> {
     }
     if (gone(job)) return;
     if (!person) {
-      await finish({ status: 'error', error: '卷一《其人》生成为空' });
+      await finish({ status: 'error', error: t('卷一《其人》生成为空') });
       return;
     }
     job.person = person;
@@ -2002,7 +2003,7 @@ async function runJob(job: PersonJob): Promise<void> {
 
     // 5.5 卷二《相交》（必产：空则判 error，批次成果保留可续跑）——引擎侧阶段键仍为 bond，
     //     上屏名与详情折页名逐字对齐（其人 / 相交 / 纪事）
-    await finish({ stage: 'bond', message: '《其人》完成，正在生成《相交》…' });
+    await finish({ stage: 'bond', message: t('《其人》完成，正在生成《相交》…') });
     let bond = '';
     try {
       bond = (await asks.portrait(buildBondPrompt(job.name, material, sampleWarn, job.mode === 'incremental' ? existing?.digest?.bond : undefined))).trim();
@@ -2013,7 +2014,7 @@ async function runJob(job: PersonJob): Promise<void> {
     }
     if (gone(job)) return;
     if (!bond) {
-      await finish({ status: 'error', error: '卷二《相交》生成为空' });
+      await finish({ status: 'error', error: t('卷二《相交》生成为空') });
       return;
     }
     job.bond = bond;
@@ -2022,7 +2023,7 @@ async function runJob(job: PersonJob): Promise<void> {
     emit();
 
     // 6. 纪事（次要产物：失败不阻断；编年时间线 + 按月交往事件，落进《纪事》折）
-    await finish({ stage: 'chronicle', message: '《相交》完成，正在生成《纪事》…' });
+    await finish({ stage: 'chronicle', message: t('《相交》完成，正在生成《纪事》…') });
     let chronicle = '';
     if (merged.events.length) {
       try {
@@ -2048,7 +2049,7 @@ async function runJob(job: PersonJob): Promise<void> {
     //     任何失败不阻断画谱主流程——job.aiProfile 拿不到就留空。手填档案以「已知档案」进
     //     prompt 声明不要覆盖；落盘侧（ui.persistJobDone）再用 fillProfile 只填空白兜一道。
     if (merged.events.length || merged.quotes.length || merged.moments.length || merged.traits.length) {
-      await finish({ message: '《纪事》完成，正在提炼人物档案…' });
+      await finish({ message: t('《纪事》完成，正在提炼人物档案…') });
       try {
         const aiProfile = parseProfileReply(
           await asks.portrait(buildProfileExtractPrompt(job.name, profileExtractMaterial(merged), knownProfileText(existing?.profile)))
@@ -2083,7 +2084,7 @@ async function runJob(job: PersonJob): Promise<void> {
     if (gone(job)) return;
     // 上锁竞态（读记录 / 落盘被锁打断）：协作暂停而非判错——批级断点保留，解锁后可续
     if (!st?.safe?.unlocked) {
-      await finish({ status: 'paused', message: '保险库已上锁，解锁后继续' });
+      await finish({ status: 'paused', message: t('保险库已上锁，解锁后继续') });
       return;
     }
     await finish({ status: 'error', error: errorMessage(e) });

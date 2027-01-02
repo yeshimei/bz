@@ -21,6 +21,7 @@
  * 进程会话模块级单例：暂停后进程待命，恢复复用同一进程（不重起）；重启 Obsidian 后会话
  * 自然消失，续跑重起进程由工具的产物幂等补缺口。
  */
+import { t } from '../i18n/strings';
 import { runExternalTool, type ExternalToolCallbacks, type ExternalToolHandle, type ExternalToolSpec, type ExternalToolOutcome } from '../core/external-tool';
 import { safeToolBase } from '../core/tool-runtime';
 import { BZ_FACE_INSTALL_HINT, pathArg, quotePythonArg } from './sync';
@@ -42,17 +43,17 @@ export const PREP_PHASES = ['media', 'derive', 'map', 'transcribe'] as const;
 
 /** 阶段词 → 中文标签（未知词回落空串） */
 export function prepPhaseLabel(phase: string | null): string {
-  return (phase && PREP_PHASE_LABELS[phase]) || '';
+  return phase && PREP_PHASE_LABELS[phase] ? t(PREP_PHASE_LABELS[phase]) : '';
 }
 
 /** 阶段行文案（进度块主行 / job.message 同源）：`媒体导出 312/1631` / `语音转写 40%` / `图片关联表…` */
 export function prepStageLine(prog: PrepProgress): string {
   const label = prepPhaseLabel(prog.phase);
-  if (!label) return prog.donePhases.length >= PREP_PHASES.length ? '预处理完成' : '预处理中…';
+  if (!label) return prog.donePhases.length >= PREP_PHASES.length ? t('预处理完成') : t('预处理中…');
   const c = prog.counts[prog.phase as string];
-  if (c && c.total > 0) return `${label} ${c.done}/${c.total}`;
-  if (prog.pct != null) return `${label} ${Math.round(prog.pct)}%`;
-  return `${label}…`;
+  if (c && c.total > 0) return t('{label} {d}/{t}', { label, d: c.done, t: c.total });
+  if (prog.pct != null) return t('{label} {pct}%', { label, pct: Math.round(prog.pct) });
+  return t('{label}…', { label });
 }
 
 // ---------------- 段进度模型（挂在 job 上落盘；纯元数据无原文） ----------------
@@ -430,16 +431,16 @@ const DOCTOR_HINT = '到终端运行 bz-face doctor 可自检环境';
 /** 非 0 退出 / 无结果行时的错误面归类（人话 + 下一步动作） */
 export function classifyPrepFailure(outcome: ExternalToolOutcome): { message: string; hint: string } {
   const msg = outcome.error?.message ?? '';
-  if (/ENOENT/.test(msg)) return { message: '未找到 bz-face 命令', hint: BZ_FACE_INSTALL_HINT };
-  if (/EACCES|权限/.test(msg)) return { message: 'bz-face 命令没有执行权限', hint: '检查命令权限，或重新 link 后重试' };
+  if (/ENOENT/.test(msg)) return { message: t('未找到 bz-face 命令'), hint: t(BZ_FACE_INSTALL_HINT) };
+  if (/EACCES|权限/.test(msg)) return { message: t('bz-face 命令没有执行权限'), hint: t('检查命令权限，或重新 link 后重试') };
   const stderr = outcome.stderr || '';
   if (/ModuleNotFoundError|ImportError/.test(stderr) || /ModuleNotFoundError|ImportError/.test(msg)) {
-    return { message: 'Python 缺少预处理依赖', hint: `${DOCTOR_HINT}，按提示安装缺的依赖后重试` };
+    return { message: t('Python 缺少预处理依赖'), hint: t('到终端运行 bz-face doctor 可自检环境，按提示安装缺的依赖后重试') };
   }
   if (/微信|数据根|联系人不|chat\.json/.test(msg)) return { message: firstLine(msg), hint: '' }; // 工具给的中文引导已含下一步动作
   return {
-    message: firstLine(msg || '预处理进程异常退出，没有给出原因'),
-    hint: /bz-face|doctor|pip|npm/.test(msg) ? '' : DOCTOR_HINT,
+    message: firstLine(msg || t('预处理进程异常退出，没有给出原因')),
+    hint: /bz-face|doctor|pip|npm/.test(msg) ? '' : t(DOCTOR_HINT),
   };
 }
 

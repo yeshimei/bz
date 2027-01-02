@@ -16,6 +16,7 @@
 import { stripMdExt } from '../core/utils';
 import type { App } from 'obsidian';
 import { escManager } from '../core/esc-manager';
+import { t } from '../i18n';
 import { notice } from '../core/notice';
 import { mountIcons } from '../core/ui';
 import { buildConfig } from './config';
@@ -73,8 +74,8 @@ export class MobilePanel {
 
     this.pillRef = document.createElement('button');
     this.pillRef.className = 'bz-sb-mb-pill active';
-    this.pillRef.title = '参考';
-    this.pillRef.setAttribute('aria-label', '参考');
+    this.pillRef.title = t('参考');
+    this.pillRef.setAttribute('aria-label', t('参考'));
     this.pillRef.innerHTML = '<i data-lucide="radar"></i>';
     this.pillChat = document.createElement('button');
     this.pillChat.className = 'bz-sb-mb-pill';
@@ -105,7 +106,7 @@ export class MobilePanel {
     miniDot.className = 'bz-sb-mb-mini-dot';
     const miniLabel = document.createElement('span');
     miniLabel.className = 'bz-sb-mb-mini-label';
-    miniLabel.textContent = '参考';
+    miniLabel.textContent = t('参考');
     this.mini.appendChild(miniDot);
     this.mini.appendChild(miniLabel);
 
@@ -235,7 +236,7 @@ export class MobilePanel {
 
   private updateMiniLabel(): void {
     const label = this.mini.querySelector('.bz-sb-mb-mini-label');
-    if (label) label.textContent = this.mode === 'ref' ? '参考' : 'AI';
+    if (label) label.textContent = this.mode === 'ref' ? t('参考') : 'AI';
   }
 
   switchTab(tab: 'ref' | 'chat'): void {
@@ -298,7 +299,7 @@ export class MobilePanel {
       console.warn('[secondbrain] 移动端检索失败', e);
       this.refResults = [];
       // ticket 141：与桌面 reference-panel 同款真实错误提示（不再吞成「暂无相关笔记」）
-      this.refError = '检索失败：请检查 Ollama 服务后重试';
+      this.refError = t('检索失败：请检查 Ollama 服务后重试');
     }
     if (this.mode === 'ref') this.renderRefTab();
   }
@@ -318,7 +319,7 @@ export class MobilePanel {
       const empty = document.createElement('div');
       empty.className = 'bz-sb-mb-empty';
       // ticket 141：检索失败给真实错误（与桌面同款文案），仅空结果才是「暂无相关笔记」
-      empty.textContent = this.refError || '暂无相关笔记';
+      empty.textContent = this.refError || t('暂无相关笔记');
       this.body.appendChild(empty);
       return;
     }
@@ -374,7 +375,7 @@ export class MobilePanel {
             if (navigator.vibrate) navigator.vibrate(30);
             const file = this.app.vault.getAbstractFileByPath(item.path);
             if (!file) {
-              notice('文件不存在');
+              notice(t('文件不存在'));
               return;
             }
             jumpToChunk(file, item.chunk.slice(0, 30).trim(), false);
@@ -416,11 +417,11 @@ export class MobilePanel {
     const input = document.createElement('input');
     input.className = 'bz-sb-mb-chat-input';
     input.type = 'text';
-    input.placeholder = '向第二大脑提问，回车发送…';
+    input.placeholder = t('向第二大脑提问，回车发送…');
     const sendBtn = document.createElement('button');
     sendBtn.className = 'bz-sb-mb-chat-send';
-    sendBtn.setAttribute('aria-label', '发送');
-    sendBtn.title = '发送';
+    sendBtn.setAttribute('aria-label', t('发送'));
+    sendBtn.title = t('发送');
     sendBtn.innerHTML = '<i data-lucide="send"></i>';
     inputRow.appendChild(lens);
     inputRow.appendChild(input);
@@ -447,7 +448,7 @@ export class MobilePanel {
 
     for (const msg of this.chatHistory) this.appendChatMsg(msg.role, msg.content);
     if (!this.chatHistory.length) {
-      this.appendChatMsg('assistant', `你好！每次提问会独立检索 ${Object.keys(this.store.notes).length} 篇笔记作答。`);
+      this.appendChatMsg('assistant', t('你好！每次提问会独立检索 {n} 篇笔记作答。', { n: Object.keys(this.store.notes).length }));
     }
 
     const send = async () => {
@@ -474,7 +475,7 @@ export class MobilePanel {
           this.chatHistory = this.chatHistory.slice(-CONFIG.MAX_HISTORY * 2);
         }
       } catch (e: any) {
-        this.appendChatMsg('assistant', '出错了：' + (e?.message || e));
+        this.appendChatMsg('assistant', t('出错了：') + (e?.message || e));
       } finally {
         sendBtn.disabled = false;
       }
@@ -493,7 +494,7 @@ export class MobilePanel {
     div.className = `bz-sb-mb-chat-msg ${role}`;
     const who = document.createElement('div');
     who.className = 'bz-sb-mb-chat-who';
-    who.innerHTML = `<i data-lucide="${role === 'user' ? 'send' : 'brain'}"></i>${role === 'user' ? '刚问' : '第二大脑'}`;
+    who.innerHTML = `<i data-lucide="${role === 'user' ? 'send' : 'brain'}"></i>${role === 'user' ? t('刚问') : t('第二大脑')}`;
     const bubble = document.createElement('div');
     bubble.className = 'bz-sb-mb-chat-bubble';
     if (role === 'assistant') {

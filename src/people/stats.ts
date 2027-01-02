@@ -4,6 +4,7 @@
  * 落盘只有聚合数字，不含聊天原文（与 ADR-0191 §2 隐私口径一致）。
  * issue 445：顺带累计媒体素材（语音条数 / 总时长 / 图片张数，见 media.ts）。
  */
+import { t } from '../i18n/strings';
 import type { ContactStats, UnifiedMessage } from './types';
 import { collectMediaStats } from './media';
 
@@ -92,10 +93,10 @@ export function computeStats(messages: UnifiedMessage[], kindCounts: Record<stri
 
 /** 时延自适应展示：45 秒 / 12 分钟 / 3 小时；0（无样本）显示「无样本」 */
 export function formatReplySec(sec: number): string {
-  if (!Number.isFinite(sec) || sec <= 0) return '无样本';
-  if (sec < 60) return `${Math.max(1, Math.round(sec))} 秒`;
-  if (sec < 3600) return `${Math.max(1, Math.round(sec / 60))} 分钟`;
-  return `${Math.max(1, Math.round(sec / 3600))} 小时`;
+  if (!Number.isFinite(sec) || sec <= 0) return t('无样本');
+  if (sec < 60) return t('{n} 秒', { n: Math.max(1, Math.round(sec)) });
+  if (sec < 3600) return t('{n} 分钟', { n: Math.max(1, Math.round(sec / 60)) });
+  return t('{n} 小时', { n: Math.max(1, Math.round(sec / 3600)) });
 }
 
 /** 大数缩写：999 → '999'，1234 → '1.2k'，12345 → '12.3k'，123456 → '123k' */

@@ -27,6 +27,7 @@ import {
   type FaceRunOptions,
   type MergedMaterial,
 } from './digest';
+import { t } from '../i18n/strings';
 import type { FaceDigest, FaceEvent, ManualEvent, PersonEntry, PersonProfile, UnifiedMessage } from './types';
 
 export type IncrementalPlan = {
@@ -96,7 +97,7 @@ export async function buildFaceIncremental(
 ): Promise<BuiltFace> {
   const { mediaNote, statsNote, profile, sampleWarn: warnOverride, onProgress, onMaterial, existingTexts } = opts;
   const chunks = chunkMessages(msgs);
-  if (!chunks.length) throw new Error('没有可提炼的文本消息');
+  if (!chunks.length) throw new Error(t('没有可提炼的文本消息'));
   const batches: BatchExtract[] = [];
   for (let i = 0; i < chunks.length; i++) {
     batches.push(await extractBatch(askExtract, chunks[i], name));
@@ -113,10 +114,10 @@ export async function buildFaceIncremental(
   const sampleWarn = warnOverride ?? sampleWarnOf(msgs.length);
   onProgress?.({ stage: 'person', done: 0, total: 1 });
   const person = (await askPortrait(buildPersonPrompt(name, material, sampleWarn, existingTexts?.person))).trim();
-  if (!person) throw new Error('卷一《其人》生成为空');
+  if (!person) throw new Error(t('卷一《其人》生成为空'));
   onProgress?.({ stage: 'bond', done: 0, total: 1 });
   const bond = (await askPortrait(buildBondPrompt(name, material, sampleWarn, existingTexts?.bond))).trim();
-  if (!bond) throw new Error('卷二《相交》生成为空');
+  if (!bond) throw new Error(t('卷二《相交》生成为空'));
   // 时间线是次要产物：失败不阻断双卷（与 digest.buildFace 同口径）
   let chronicle = '';
   if (merged.events.length) {

@@ -15,6 +15,7 @@
  */
 import type { App } from 'obsidian';
 import type { SearchHit } from './vector-store';
+import { t } from '../i18n/strings';
 
 export interface ReaderBookHit {
   bookId: string;
@@ -196,7 +197,7 @@ export async function searchSharedBooks(
 export function bookHitToSearchHit(hit: ReaderBookHit): SearchHit {
   const title = String(hit.title ?? '').trim();
   const chapter = String(hit.chapter ?? '').trim();
-  const name = title || chapter || '书';
+  const name = title || chapter || t('书');
   const label = `《${name}》${chapter && chapter !== title ? ` · ${chapter}` : ''}`;
   return {
     path: label,

@@ -6,6 +6,7 @@
  * 图标 `<i data-lucide>` 占位。jsdom 无布局值依赖（本层不读 offsetWidth 等布局口径）。
  */
 import { esc, iconSpan } from '../../../core/ui/str';
+import { t } from '../../../i18n/strings';
 import { GROUP_ORDER } from '../../constants';
 import {
   ICON, ST_COLOR, statusText, typeColor,
@@ -22,17 +23,17 @@ export function midnightDeskHtml(): string {
   return `<section class="bz-cinema--midnight bz-main-panel" data-cinema-root="midnight">
     <div class="d-body">
       <aside class="d-rail">
-        <div class="rail-brand"><h1>影院</h1><div class="en">CINEMA CLUB</div></div>
+        <div class="rail-brand"><h1>${t('影院')}</h1><div class="en">CINEMA CLUB</div></div>
         <div class="rail-sec">
-          <div class="rail-label">类 型</div>
+          <div class="rail-label">${t('类 型')}</div>
           <div class="j-groups"></div>
-          <div class="rail-label" style="padding-top:14px">状 态</div>
+          <div class="rail-label" style="padding-top:14px">${t('状 态')}</div>
           <div class="j-status"></div>
           <div class="j-lists"></div>
         </div>
         <div class="rail-foot">
-          <button class="rail-item j-tool" data-tool="ai">${iconSpan(ICON.ai)}AI 荐片</button>
-          <button class="rail-item j-tool" data-film-open>${iconSpan(ICON.stat)}观影分析</button>
+          <button class="rail-item j-tool" data-tool="ai">${iconSpan(ICON.ai)}${t('AI 荐片')}</button>
+          <button class="rail-item j-tool" data-film-open>${iconSpan(ICON.stat)}${t('观影分析')}</button>
         </div>
       </aside>
       <div class="d-main j-view"></div>
@@ -43,18 +44,18 @@ export function midnightDeskHtml(): string {
 /** mob 壳（移动端独立自绘；j-mtitle/j-mcnt/j-chips/j-mq/j-mview 为渲染挂点） */
 export function midnightMobHtml(): string {
   return `<section class="mob bz-cinema--midnight bz-panel-mtop bz-main-panel" data-cinema-root="midnight">
-    <div class="m-head"><h2 class="j-mtitle">全部</h2><span class="cnt j-mcnt"></span>
+    <div class="m-head"><h2 class="j-mtitle">${t('全部')}</h2><span class="cnt j-mcnt"></span>
       <span class="m-acts">
-        <button class="add j-madd bz-touch-target bz-touch-target--lg" data-cinema-add title="添加影片">${iconSpan(ICON.add)}</button>
-        <button class="m-tool j-import bz-touch-target bz-touch-target--lg" title="导入片单">${iconSpan(ICON.import)}</button>
-        <button class="m-tool j-import-mine bz-touch-target bz-touch-target--lg" title="从豆瓣导入我的标记">${iconSpan(ICON.mine)}</button>
-        <button class="m-tool j-mai bz-touch-target bz-touch-target--lg" title="AI 荐片">${iconSpan(ICON.ai)}</button>
-        <button class="m-tool j-mstat bz-touch-target bz-touch-target--lg" title="观影分析" data-film-open>${iconSpan(ICON.stat)}</button>
-        <button class="m-tool j-mclose bz-touch-target bz-touch-target--lg" title="关闭">${iconSpan(ICON.close)}</button>
+        <button class="add j-madd bz-touch-target bz-touch-target--lg" data-cinema-add title="${t('添加影片')}">${iconSpan(ICON.add)}</button>
+        <button class="m-tool j-import bz-touch-target bz-touch-target--lg" title="${t('导入片单')}">${iconSpan(ICON.import)}</button>
+        <button class="m-tool j-import-mine bz-touch-target bz-touch-target--lg" title="${t('从豆瓣导入我的标记')}">${iconSpan(ICON.mine)}</button>
+        <button class="m-tool j-mai bz-touch-target bz-touch-target--lg" title="${t('AI 荐片')}">${iconSpan(ICON.ai)}</button>
+        <button class="m-tool j-mstat bz-touch-target bz-touch-target--lg" title="${t('观影分析')}" data-film-open>${iconSpan(ICON.stat)}</button>
+        <button class="m-tool j-mclose bz-touch-target bz-touch-target--lg" title="${t('关闭')}">${iconSpan(ICON.close)}</button>
       </span>
     </div>
     <div class="m-chips j-chips"></div>
-    <label class="m-search">${iconSpan(ICON.search)}<input class="j-mq" placeholder="搜索片名、类型、导演、主演、影评…"><button type="button" class="q-clear" data-cinema-clear title="清空搜索" aria-label="清空搜索" hidden>${iconSpan(ICON.close)}</button></label>
+    <label class="m-search">${iconSpan(ICON.search)}<input class="j-mq" placeholder="${t('搜索片名、类型、导演、主演、影评…')}"><button type="button" class="q-clear" data-cinema-clear title="${t('清空搜索')}" aria-label="${t('清空搜索')}" hidden>${iconSpan(ICON.close)}</button></label>
     <div class="m-scroll j-mview"></div>
   </section>`;
 }
@@ -62,7 +63,7 @@ export function midnightMobHtml(): string {
 // ---------- 侧栏 / chips ----------
 
 const railRow = (on: boolean, attr: string, color: string, name: string, n: number) =>
-  `<button class="rail-item${on ? ' is-on' : ''}" ${attr}><span class="dot" style="background:${color}"></span>${esc(name)}<span class="n">${n}</span></button>`;
+  `<button class="rail-item${on ? ' is-on' : ''}" ${attr}><span class="dot" style="background:${color}"></span>${esc(t(name))}<span class="n">${n}</span></button>`;
 
 /** 侧栏 rail（类型 + 状态 + 片单三组；计数 = **卡片**数——合并开后「剧集 9」与网格 9 张卡对得上，
  *  不是「库里 33 个季笔记」那种点了对不上的数）。
@@ -91,7 +92,7 @@ export function railHtml(cards: CardEntry[], view: CinemaView, lists: string[] =
   }
   let listsHtml = '';
   if (lists.length) {
-    listsHtml = '<div class="rail-label" style="padding-top:14px">片 单</div>';
+    listsHtml = `<div class="rail-label" style="padding-top:14px">${t('片 单')}</div>`;
     for (const name of lists) {
       const n = cards.filter((e) => cardInList(e, name)).length;
       listsHtml += railRow(listOn && view.listFilter === name, `data-l="${esc(name)}"`, 'var(--gold)', name, n);
@@ -107,15 +108,15 @@ export function railHtml(cards: CardEntry[], view: CinemaView, lists: string[] =
  *  绝对定位外扩不触发横滑容器额外滚动宽度；desk 的 rail/seg 等鼠标惯用件不挂）。 */
 export function chipsHtml(view: CinemaView, lists: string[] = []): string {
   const listOn = view.view === 'list';
-  let html = `<button class="chip bz-touch-target--lg${listOn && !view.typeFilter && !view.statusFilter && !view.listFilter ? ' is-on' : ''}" data-c="all">${iconSpan(ICON.grid)}全部</button>`;
+  let html = `<button class="chip bz-touch-target--lg${listOn && !view.typeFilter && !view.statusFilter && !view.listFilter ? ' is-on' : ''}" data-c="all">${iconSpan(ICON.grid)}${t('全部')}</button>`;
   for (const name of GROUP_ORDER) {
-    html += `<button class="chip bz-touch-target--lg${listOn && view.typeFilter === name && !view.statusFilter ? ' is-on' : ''}" data-c="${name}">${name}</button>`;
+    html += `<button class="chip bz-touch-target--lg${listOn && view.typeFilter === name && !view.statusFilter ? ' is-on' : ''}" data-c="${name}">${t(name)}</button>`;
   }
   for (const s of ['想看', '在看', '已看'] as const) {
-    html += `<button class="chip bz-touch-target--lg${listOn && view.statusFilter === s ? ' is-on' : ''}" data-s="${s}">${s}</button>`;
+    html += `<button class="chip bz-touch-target--lg${listOn && view.statusFilter === s ? ' is-on' : ''}" data-s="${s}">${t(s)}</button>`;
   }
   for (const name of lists) {
-    html += `<button class="chip bz-touch-target--lg${listOn && view.listFilter === name ? ' is-on' : ''}" data-l="${esc(name)}">${iconSpan(ICON.shelf)}${esc(name)}</button>`;
+    html += `<button class="chip bz-touch-target--lg${listOn && view.listFilter === name ? ' is-on' : ''}" data-l="${esc(name)}">${iconSpan(ICON.shelf)}${esc(t(name))}</button>`;
   }
   return html;
 }
@@ -127,10 +128,10 @@ export function chipsHtml(view: CinemaView, lists: string[] = []): string {
  *  点击由 ui.ts 的 sec 级委托（data-cinema-tut）接住，URL 不落纯层。
  *  视觉全部落 styles.css（cn-empty-hint / cn-empty-clear），纯层不带内联样式。 */
 export function emptyPageHtml(filtered: boolean): string {
-  return `<div class="cn-empty-page"><div class="big">${filtered ? '无匹配影片' : '影片空空如也'}</div>
+  return `<div class="cn-empty-page"><div class="big">${filtered ? t('无匹配影片') : t('影片空空如也')}</div>
     ${filtered
-      ? '<button class="dm-btn j-clear cn-empty-clear" data-cinema-clear>清空筛选</button>'
-      : '<span class="cn-empty-hint">点右上「添加影片」开始记录</span><button class="cn-tut" type="button" data-cinema-tut>看视频教程 →</button>'}</div>`;
+      ? `<button class="dm-btn j-clear cn-empty-clear" data-cinema-clear>${t('清空筛选')}</button>`
+      : `<span class="cn-empty-hint">${t('点右上「添加影片」开始记录')}</span><button class="cn-tut" type="button" data-cinema-tut>${t('看视频教程 →')}</button>`}</div>`;
 }
 
 /** ai/stat 页头（返回钮 + 标题 + 计数） */
@@ -175,12 +176,12 @@ function cardsHtml(cards: CardEntry[], inp: MidnightRenderInput): string {
  *  rail-foot 里与 AI/分析两个视图工具混排，不好看；挪到「添加」旁的图标动作位）：
  *  j-import = 贴链接导入豆瓣片单，j-import-mine = 从豆瓣导入我账号的标记（想看/在看/看过，走 cookie） */
 export function listHeadHtml(inp: MidnightRenderInput): string {
-  return `<div class="d-head"><h2 class="j-title">${esc(inp.title)}</h2><span class="cnt j-cnt">· ${inp.cards.length} 部</span>
-    <button class="add j-add" data-cinema-add>${iconSpan(ICON.add)}添加影片</button><button class="imp j-import" title="导入片单">${iconSpan(ICON.import)}</button><button class="imp j-import-mine" title="从豆瓣导入我的标记">${iconSpan(ICON.mine)}</button></div>`;
+  return `<div class="d-head"><h2 class="j-title">${esc(inp.title)}</h2><span class="cnt j-cnt">${t('· {n} 部', { n: inp.cards.length })}</span>
+    <button class="add j-add" data-cinema-add>${iconSpan(ICON.add)}${t('添加影片')}</button><button class="imp j-import" title="${t('导入片单')}">${iconSpan(ICON.import)}</button><button class="imp j-import-mine" title="${t('从豆瓣导入我的标记')}">${iconSpan(ICON.mine)}</button></div>`;
 }
 export function listToolsHtml(view: CinemaView): string {
-  return `<div class="d-tools"><label class="d-search">${iconSpan(ICON.search)}<input class="j-q" placeholder="搜索片名、类型、导演、主演、影评…" value="${esc(view.searchKeyword)}"><button type="button" class="q-clear" data-cinema-clear title="清空搜索" aria-label="清空搜索"${view.searchKeyword ? '' : ' hidden'}>${iconSpan(ICON.close)}</button></label>
-    <div class="seg j-sort">${([['date', '最近观看'], ['created', '加入先后'], ['rating', '按评分']] as const).map(([k, l]) => `<button data-k="${k}" class="${view.sortMode === k ? 'is-on' : ''}">${l}</button>`).join('')}</div></div>`;
+  return `<div class="d-tools"><label class="d-search">${iconSpan(ICON.search)}<input class="j-q" placeholder="${t('搜索片名、类型、导演、主演、影评…')}" value="${esc(view.searchKeyword)}"><button type="button" class="q-clear" data-cinema-clear title="${t('清空搜索')}" aria-label="${t('清空搜索')}"${view.searchKeyword ? '' : ' hidden'}>${iconSpan(ICON.close)}</button></label>
+    <div class="seg j-sort">${([['date', '最近观看'], ['created', '加入先后'], ['rating', '按评分']] as const).map(([k, l]) => `<button data-k="${k}" class="${view.sortMode === k ? 'is-on' : ''}">${t(l)}</button>`).join('')}</div></div>`;
 }
 
 // ---------- 渲染胶水（desk/mob 各自回填挂点；两侧同构执行） ----------
@@ -202,7 +203,7 @@ export function renderMidnightDesk(root: HTMLElement, inp: MidnightRenderInput):
   root.querySelectorAll<HTMLElement>('.rail-foot .j-tool')
     .forEach((b) => b.classList.toggle('is-on', v.view === 'ai' && b.dataset.tool === 'ai'));
   if (v.view === 'ai') {
-    view.innerHTML = spHeadHtml('AI 荐片', inp.aiCount ? `· ${inp.aiCount} 部` : '') + `<div class="sp-body">${inp.aiHtml}</div>`;
+    view.innerHTML = spHeadHtml(t('AI 荐片'), inp.aiCount ? t('· {n} 部', { n: inp.aiCount }) : '') + `<div class="sp-body">${inp.aiHtml}</div>`;
   } else {
     const body = inp.cards.length
       ? `<div class="d-scroll"><div class="grid" style="grid-template-columns:repeat(${inp.cols},1fr)">${cardsHtml(inp.cards, inp)}</div></div>`
@@ -214,10 +215,10 @@ export function renderMidnightDesk(root: HTMLElement, inp: MidnightRenderInput):
 /** mob 渲染：标题/计数 + 主视图（list=m-grid / ai=sp-body）+ chips */
 export function renderMidnightMob(root: HTMLElement, inp: MidnightRenderInput): void {
   const v = inp.view;
-  const t = v.view === 'list' ? inp.title : 'AI 荐片';
+  const titleText = v.view === 'list' ? inp.title : t('AI 荐片');
   const titleEl = root.querySelector('.j-mtitle');
   const cntEl = root.querySelector('.j-mcnt');
-  if (titleEl) titleEl.textContent = t;
+  if (titleEl) titleEl.textContent = titleText;
   if (cntEl) cntEl.textContent = v.view === 'list' ? `· ${inp.cards.length}` : '';
   // 深审批 B #2/#3：搜索框值回显（mob 壳是静态 input，重开面板按旧词过滤而框空白 = 隐形筛选；
   // 与 desk 的 value 绑定同源口径，保「会话内搜索词存续」语义）+ 尾 ✕ 显隐随词同步（有词才显示）

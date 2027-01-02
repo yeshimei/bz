@@ -14,6 +14,7 @@ import type { DescSkip } from './datasource';
 // 会话流标签 → 图标（issue 529；chat.ts 是零依赖纯逻辑，两侧共用同一张词表）
 import { chatTagIcon } from './chat';
 import { bondOf, personOf } from './types';
+import { t } from '../i18n';
 
 // ---------------- 自持小件（纯 DOM helper；与旧 ui.ts 同款签名） ----------------
 
@@ -81,7 +82,7 @@ export function formatDay(ts: number): string {
 export function formatCount(n: number): string {
   if (n >= 10000) {
     const w = (n / 10000).toFixed(n % 10000 >= 100 ? 1 : 0);
-    return `${w.endsWith('.0') ? w.slice(0, -2) : w} 万`;
+    return t('{w} 万', { w: w.endsWith('.0') ? w.slice(0, -2) : w });
   }
   return n.toLocaleString('en-US');
 }
@@ -89,9 +90,9 @@ export function formatCount(n: number): string {
 /** 秒 → 人读时长（回复时延 / 语音总时长） */
 export function formatReplySec(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) return '—';
-  if (sec < 60) return `${Math.round(sec)} 秒`;
-  if (sec < 3600) return `${Math.round(sec / 60)} 分`;
-  return `${(sec / 3600).toFixed(1)} 时`;
+  if (sec < 60) return t('{n} 秒', { n: Math.round(sec) });
+  if (sec < 3600) return t('{n} 分', { n: Math.round(sec / 60) });
+  return t('{n} 时', { n: (sec / 3600).toFixed(1) });
 }
 
 /**
@@ -124,18 +125,18 @@ export function mediaLabel(s: MediaShape | null | undefined): string {
   if (!s) return '';
   const parts: string[] = [];
   if (s.voiceCount > 0) {
-    parts.push(`语音 ${s.voiceCount} 条`);
+    parts.push(t('语音 {n} 条', { n: s.voiceCount }));
     if (s.voiceTotalSec > 0) parts.push(formatDuration(s.voiceTotalSec));
   }
-  if (s.imageCount > 0) parts.push(`图片 ${s.imageCount} 张`);
+  if (s.imageCount > 0) parts.push(t('图片 {n} 张', { n: s.imageCount }));
   return parts.join(' · ');
 }
 
 /** 秒 → `N 分` / `N.N 时`（语音总时长） */
 export function formatDuration(sec: number): string {
-  if (sec < 60) return `${Math.round(sec)} 秒`;
-  if (sec < 3600) return `${Math.round(sec / 60)} 分`;
-  return `${(sec / 3600).toFixed(1)} 时`;
+  if (sec < 60) return t('{n} 秒', { n: Math.round(sec) });
+  if (sec < 3600) return t('{n} 分', { n: Math.round(sec / 60) });
+  return t('{n} 时', { n: (sec / 3600).toFixed(1) });
 }
 
 /** 路径 → 可加载的资源 URI。
@@ -206,8 +207,8 @@ export function panelShell(): HTMLElement {
       el('div', 'bz-people-spread', { 'data-people-spread': '' }),
     ]),
     el('div', 'bz-people-tabs', [
-      button('bz-people-tab', '找一找', { 'data-people-dialog': 'find' }),
-      button('bz-people-tab', '数据源', { 'data-people-dialog': 'ds' }),
+      button('bz-people-tab', t('找一找'), { 'data-people-dialog': 'find' }),
+      button('bz-people-tab', t('数据源'), { 'data-people-dialog': 'ds' }),
     ]),
     el('div', 'bz-people-jobs-slot', { 'data-people-jobs-slot': '' }),
     el('div', 'bz-people-banner-slot', { 'data-people-banner-slot': '' }),
@@ -288,11 +289,11 @@ const JOBS_ACTIONS: Record<JobsUiStatus, { label: string; hook: string } | null>
   // 运行中不再给「暂停」钮（issue 502 续）：画谱是一次想看完的连续过程，
   // 摆在眼前的暂停反而诱发误触；要中断就关面板 / 换人跑，任务本身留断点可续。
   running: null,
-  paused: { label: '继续生成', hook: 'data-people-jobs-resume' },
-  interrupted: { label: '继续生成', hook: 'data-people-jobs-resume' },
+  paused: { get label() { return t('继续生成'); }, hook: 'data-people-jobs-resume' },
+  interrupted: { get label() { return t('继续生成'); }, hook: 'data-people-jobs-resume' },
   // issue 453：error 也出「继续生成」——451 已放宽 resume 接受 error（从 batchesDone 续跑）。
   // 450 时这里只有「删除任务」，把用户逼到别的入口（详情头 / 数据源弹窗）去「重新画」，那才是重烧。
-  error: { label: '继续生成', hook: 'data-people-jobs-resume' },
+  error: { get label() { return t('继续生成'); }, hook: 'data-people-jobs-resume' },
   done: null,
 };
 
@@ -301,10 +302,10 @@ const JOBS_ACTIONS: Record<JobsUiStatus, { label: string; hook: string } | null>
  *  running 保持无动作（502：要中断关面板留断点）；done 无动作（产物已入保库，进度块等收起）；
  *  仅「接不上」的 error（漂移判废）维持单枚「删除任务」——续跑必然再判废，删了重来才对。 */
 function jobsActionsOf(s: JobsBlockState): Array<{ label: string; hook: string }> {
-  if (s.status === 'error' && s.resumable === false) return [{ label: '删除任务', hook: 'data-people-jobs-dismiss' }];
+  if (s.status === 'error' && s.resumable === false) return [{ label: t('删除任务'), hook: 'data-people-jobs-dismiss' }];
   const main = JOBS_ACTIONS[s.status];
   if (!main) return [];
-  return s.status === 'done' ? [main] : [main, { label: '取消', hook: 'data-people-jobs-cancel' }];
+  return s.status === 'done' ? [main] : [main, { label: t('取消'), hook: 'data-people-jobs-cancel' }];
 }
 
 /**
@@ -328,10 +329,10 @@ function describeStagePart(s: JobsBlockState): string | null {
  */
 export function jobsStageLabel(stage: string | undefined): string | null {
   switch (stage) {
-    case 'chunked': return '正在切批组装素材…';
-    case 'person': return '正在生成《其人》…';
-    case 'bond': return '正在生成《相交》…';
-    case 'chronicle': return '正在生成《纪事》…';
+    case 'chunked': return t('正在切批组装素材…');
+    case 'person': return t('正在生成《其人》…');
+    case 'bond': return t('正在生成《相交》…');
+    case 'chronicle': return t('正在生成《纪事》…');
     default: return null;
   }
 }
@@ -339,9 +340,9 @@ export function jobsStageLabel(stage: string | undefined): string | null {
 /** 状态词段（主行头；running 无词） */
 function jobsStatusPrefix(status: JobsUiStatus): string {
   switch (status) {
-    case 'paused': return '已暂停';
-    case 'interrupted': return '上次中断';
-    case 'error': return '生成失败';
+    case 'paused': return t('已暂停');
+    case 'interrupted': return t('上次中断');
+    case 'error': return t('生成失败');
     default: return '';
   }
 }
@@ -355,13 +356,13 @@ function jobsAnchor(s: JobsBlockState): string {
   if (prep) return prep;
   const desc = describeStagePart(s);
   if (desc) return desc;
-  if (s.status === 'error') return `已完成 ${s.batchesDone}/${s.batchesTotal} 批`;
+  if (s.status === 'error') return t('已完成 {done}/{total} 批', { done: s.batchesDone, total: s.batchesTotal });
   if (s.status === 'interrupted') return '';
   const stage = jobsStageLabel(s.stage);
   if (stage) return stage;
   // 暂停面不报批位：批号只在运行中当锚点（批位随 message 细节补，避免与「第 N 批」各说一遍）
   if (s.status === 'paused') return '';
-  return s.batchesTotal > 0 ? `第 ${Math.min(s.batchesDone + 1, s.batchesTotal)}/${s.batchesTotal} 批` : '';
+  return s.batchesTotal > 0 ? t('第 {done}/{total} 批', { done: Math.min(s.batchesDone + 1, s.batchesTotal), total: s.batchesTotal }) : '';
 }
 
 /** 骨架化（判重用的粗比对：状态语 / 连接符 / 省略号不参与，`正在生成《纪事》…` ≡ `《纪事》`） */
@@ -410,12 +411,12 @@ export interface JobsMainLine {
  * error 面不挂细节（原因由底部错误行承担）；done 只有一句（该态不上屏，见 ui.renderJobs）。
  */
 export function jobsMainLine(s: JobsBlockState): JobsMainLine {
-  if (s.status === 'done') return { head: '脸谱已生成', detail: '' };
+  if (s.status === 'done') return { head: t('脸谱已生成'), detail: '' };
   const anchor = jobsAnchor(s);
   const detail = s.status === 'error' ? '' : stripStatusWord((s.message ?? '').trim(), s.status);
   const merged = mergeAnchorDetail(anchor, detail);
   const head = [jobsStatusPrefix(s.status), merged.anchor].filter(Boolean).join(' · ');
-  return { head: head || '正在生成', detail: merged.detail };
+  return { head: head || t('正在生成'), detail: merged.detail };
 }
 
 /**
@@ -437,11 +438,11 @@ export function jobsNote(s: JobsBlockState): HTMLElement {
   if (s.queueTotal > 1) {
     const who = el('div', 'bz-people-jobs-who');
     who.append(
-      text('第 '),
+      text(t('第 ')),
       textEl('b', String(Math.min(Math.max(1, s.queueIndex), s.queueTotal))),
       text('/'),
       textEl('span', String(s.queueTotal)),
-      text(` 位 · ${s.name || s.talker}`),
+      text(t(' 位 · {name}', { name: s.name || s.talker })),
     );
     block.appendChild(who);
   }
@@ -460,7 +461,7 @@ export function jobsNote(s: JobsBlockState): HTMLElement {
   // 469 失败分流：prep 段有计账失败（单条媒体 / 语音）且任务不在跑 → 出「重试失败项」
   // （工具幂等只补失败项；AI 段已完成的批次照常保留）
   if (s.prep && s.prep.failed > 0 && s.status !== 'running' && s.status !== 'done') {
-    foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '重试失败项', { 'data-people-jobs-prep-retry': '' }));
+    foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('重试失败项'), { 'data-people-jobs-prep-retry': '' }));
   }
   for (const action of jobsActionsOf(s)) {
     foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', action.label, { [action.hook]: '' }));
@@ -514,7 +515,7 @@ function turnStrip(dir: 'prev' | 'next', side: TurnSide): HTMLElement | null {
   if (side.flips <= 0) return null;
   const b = el('button', `bz-people-turn bz-people-turn-${dir === 'prev' ? 'l' : 'r'}`, {
     'data-people-turn': dir,
-    'aria-label': dir === 'prev' ? `往前翻一摊（前面还有 ${side.pages} 页）` : `往后翻一摊（后面还有 ${side.pages} 页）`,
+    'aria-label': dir === 'prev' ? t('往前翻一摊（前面还有 {n} 页）', { n: side.pages }) : t('往后翻一摊（后面还有 {n} 页）', { n: side.pages }),
   }) as HTMLButtonElement;
   b.type = 'button';
   return b;
@@ -589,39 +590,39 @@ export interface FoldCardJob {
 export function albumSealOf(p: PersonEntry, job: FoldCardJob | null): AlbumSeal {
   const name = p.name || p.id;
   if (job && job.status !== 'done' && job.queued) {
-    return { state: 'queued', text: '等', title: `「${name}」排在队里，等着画`, action: null };
+    return { state: 'queued', text: t('等'), title: t('「{name}」排在队里，等着画', { name }), action: null };
   }
   if (job && job.status !== 'done') {
-    const prog = job.batchesTotal ? `${job.batchesDone}/${job.batchesTotal} 批` : '尚未切批';
+    const prog = job.batchesTotal ? t('{done}/{total} 批', { done: job.batchesDone, total: job.batchesTotal }) : t('尚未切批');
     if (job.status === 'running') {
       const pct = job.describePct ?? job.prepPct ?? jobsPercent(job.batchesDone, job.batchesTotal, job.stagesDone);
       return {
         state: 'running',
-        text: '画',
+        text: t('画'),
         pct,
-        title: `正在生成「${name}」的脸谱（${prog}）——点这里在本批做完后暂停`,
+        title: t('正在生成「{name}」的脸谱（{prog}）——点这里在本批做完后暂停', { name, prog }),
         action: 'pause',
       };
     }
     if (job.status === 'error' && !job.resumable) {
-      return { state: 'halted', text: '停', title: `「${name}」上次生成中断且接不上（消息集已变）——去详情页重新生成`, action: null };
+      return { state: 'halted', text: t('停'), title: t('「{name}」上次生成中断且接不上（消息集已变）——去详情页重新生成', { name }), action: null };
     }
     return {
       state: 'halted',
-      text: job.status === 'error' ? '停' : '歇',
-      title: `「${name}」${job.status === 'error' ? '上次生成失败' : '上次没画完'}（${prog}）——去详情页从断点继续，已画完的批次不重画`,
+      text: job.status === 'error' ? t('停') : t('歇'),
+      title: t('「{name}」{reason}（{prog}）——去详情页从断点继续，已画完的批次不重画', { name, reason: job.status === 'error' ? t('上次生成失败') : t('上次没画完'), prog }),
       action: null,
     };
   }
   // 旧单卷脸谱（只有 portrait）先认出来：它虽有 digest，但「旧版」这枚印要提醒重画一次
-  if (isLegacyFace(p)) return { state: 'legacy', text: '旧', title: `「${name}」的脸谱还是旧版单卷——去详情页重画一次`, action: null };
+  if (isLegacyFace(p)) return { state: 'legacy', text: t('旧'), title: t('「{name}」的脸谱还是旧版单卷——去详情页重画一次', { name }), action: null };
   // 「已画」判据与 deleteTierOf 同源：只认三卷正文任一非空——空壳 digest（字段全空）不算已画，
   // 否则墙上盖「已画」印、详情三折全是「还没生成」、删除却按未画谱走，同一份数据两处判定打架
   if (p.digest && (personOf(p.digest) || bondOf(p.digest) || p.digest.chronicle)) {
     return {
       state: 'drawn',
-      text: p.lastProcessedTs ? '画' : '绘',
-      title: `「${name}」的脸谱已画到这天——去详情页用新导入的消息补画（没有新消息会跳过）`,
+      text: p.lastProcessedTs ? t('画') : t('绘'),
+      title: t('「{name}」的脸谱已画到这天——去详情页用新导入的消息补画（没有新消息会跳过）', { name }),
       action: null,
     };
   }
@@ -640,7 +641,7 @@ export function albumSealNode(p: PersonEntry, job: FoldCardJob | null): HTMLElem
   if (seal.state === 'running') {
     const b = el('button', 'bz-people-seal bz-people-seal-run', {
       'data-people-seal-act': 'pause',
-      'aria-label': `暂停生成：${p.name || p.id}`,
+      'aria-label': t('暂停生成：{name}', { name: p.name || p.id }),
       title: seal.title,
     }) as HTMLButtonElement;
     b.type = 'button';
@@ -730,20 +731,20 @@ export function albumPhoto(ph: AlbumPhoto, opts: AlbumCellOpts = {}): HTMLElemen
     tabindex: '0',
     role: 'button',
     style: `--i:${index}`,
-    'aria-label': `${name} · ${formatCount(msgsOf(p))} 条消息`,
+    'aria-label': t('{name} · {n} 条消息', { name, n: formatCount(msgsOf(p)) }),
   });
   const print = el('div', 'bz-people-print');
   print.appendChild(el('div', 'bz-people-photo', avatarNode(name, avatar)));
-  if (todo) print.appendChild(el('div', 'bz-people-blank', text('还没洗出来')));
+  if (todo) print.appendChild(el('div', 'bz-people-blank', text(t('还没洗出来'))));
   const sealNode = albumSealNode(p, job);
   if (sealNode) print.appendChild(sealNode);
-  if (fresh > 0) print.appendChild(el('div', 'bz-people-fresh', text(`新 ${formatCount(fresh)}`)));
-  if (due) print.appendChild(el('div', 'bz-people-due', { title: `${due.what} · ${due.date}` }, text(`${due.what} ${due.days} 天`)));
+  if (fresh > 0) print.appendChild(el('div', 'bz-people-fresh', text(t('新 {n}', { n: formatCount(fresh) }))));
+  if (due) print.appendChild(el('div', 'bz-people-due', { title: t('{what} · {date}', { what: due.what, date: due.date }) }, text(t('{what} {days} 天', { what: due.what, days: due.days }))));
   const meta = job && job.status !== 'done'
-    ? (job.queued ? '排队中'
-      : job.status === 'running' ? `画谱中 ${job.describePct ?? job.prepPct ?? jobsPercent(job.batchesDone, job.batchesTotal, job.stagesDone)}%`
-        : job.status === 'error' ? '失败待续' : '已暂停')
-    : `${formatCount(msgsOf(p))} 条`;
+    ? (job.queued ? t('排队中')
+      : job.status === 'running' ? t('画谱中 {pct}%', { pct: job.describePct ?? job.prepPct ?? jobsPercent(job.batchesDone, job.batchesTotal, job.stagesDone) })
+        : job.status === 'error' ? t('失败待续') : t('已暂停'))
+    : t('{n} 条', { n: formatCount(msgsOf(p)) });
   print.appendChild(el('div', 'bz-people-cap', [
     el('span', 'bz-people-name', text(vtName(name))),
     el('span', `bz-people-meta${job && job.status === 'running' ? ' bz-people-meta-run' : ''}`, text(meta)),
@@ -755,7 +756,7 @@ export function albumPhoto(ph: AlbumPhoto, opts: AlbumCellOpts = {}): HTMLElemen
 /** 空位：这一格还没贴上人 */
 export function albumVacant(): HTMLElement {
   const s = el('span', 'bz-people-vacs');
-  s.append(text('空位'), el('br'), text('等新照片'));
+  s.append(text(t('空位')), el('br'), text(t('等新照片')));
   return el('div', 'bz-people-cell bz-people-vacant', s);
 }
 
@@ -770,8 +771,8 @@ export function albumBlankPage(): HTMLElement {
   }
   return el('div', 'bz-people-page', [
     el('div', 'bz-people-page-head', [
-      headChip('空页'),
-      el('span', 'bz-people-head-right', el('span', 'bz-people-head-note', text('还没贴到这一页'))),
+      headChip(t('空页')),
+      el('span', 'bz-people-head-right', el('span', 'bz-people-head-note', text(t('还没贴到这一页')))),
     ]),
     albumSleeve(rows),
   ]);
@@ -790,10 +791,10 @@ function rowNote(a: AlbumPhoto | null, b: AlbumPhoto | null): string {
   if (!a || !b) return '';
   const ta = (a.p.profile?.tags ?? []).filter(Boolean);
   const tb = (b.p.profile?.tags ?? []).filter(Boolean);
-  for (const t of ta) if (tb.includes(t)) return `都算「${t}」`;
+  for (const tag of ta) if (tb.includes(tag)) return t('都算「{tag}」', { tag });
   const ya = (a.p.imports.map((r) => r.timeFrom).sort()[0] ?? '').slice(0, 4);
   const yb = (b.p.imports.map((r) => r.timeFrom).sort()[0] ?? '').slice(0, 4);
-  if (ya && ya === yb) return `${ya} 年认识的`;
+  if (ya && ya === yb) return t('{year} 年认识的', { year: ya });
   return '';
 }
 
@@ -832,12 +833,12 @@ export function albumPage(cells: Array<AlbumPhoto | null>, no: number, totalPeop
     textEl('span', String(pageTotal(totalPeople))),
   ])));
   if (no === 1) {
-    head.appendChild(el('span', 'bz-people-head-label', text('最近说过话的')));
+    head.appendChild(el('span', 'bz-people-head-label', text(t('最近说过话的'))));
     const l = el('span', 'bz-people-head-ledger');
     l.append(
-      text('共 '), textEl('b', formatCount(totalPeople)), text(' 位 · '),
-      textEl('b', formatCount(ledger.msgs)), text(' 条 · '),
-      textEl('b', String(ledger.faces)), text(' 张脸谱'),
+      text(t('共 ')), textEl('b', formatCount(totalPeople)), text(t(' 位 · ')),
+      textEl('b', formatCount(ledger.msgs)), text(t(' 条 · ')),
+      textEl('b', String(ledger.faces)), text(t(' 张脸谱')),
     );
     head.appendChild(el('span', 'bz-people-head-right', l));
   } else {
@@ -857,16 +858,16 @@ export function lockCover(boot = false): HTMLElement {
   const spread = el('div', `bz-people-spread bz-people-lockwrap${boot ? ' bz-people-boot' : ''}`);
   const cover = el('div', 'bz-people-cover', [
     el('div', 'bz-people-cover-band'),
-    el('div', 'bz-people-cover-title', text('脸谱')),
-    el('div', 'bz-people-cover-sub', text('人物消息脸谱')),
+    el('div', 'bz-people-cover-title', text(t('脸谱'))),
+    el('div', 'bz-people-cover-sub', text(t('人物消息脸谱'))),
     el('div', 'bz-people-clasp', el('i', 'bz-ic', { 'data-lucide': 'lock', 'aria-hidden': 'true' })),
-    el('div', 'bz-people-cover-hint', text('脸谱数据在加密保库里 —— 解锁后才能查看。聊天原文只在本机提炼，不落盘。')),
+    el('div', 'bz-people-cover-hint', text(t('脸谱数据在加密保库里 —— 解锁后才能查看。聊天原文只在本机提炼，不落盘。'))),
   ]);
   const acts = el('div', 'bz-people-cover-acts', [
-    button('bz-people-btn', '取消', { 'data-people-lock': 'cancel' }),
+    button('bz-people-btn', t('取消'), { 'data-people-lock': 'cancel' }),
     iconButton('unlock', 'bz-people-btn bz-people-btn-acc', { 'data-people-lock': 'unlock' }),
   ]);
-  acts.lastElementChild!.appendChild(text(' 解锁保险库'));
+  acts.lastElementChild!.appendChild(text(t(' 解锁保险库')));
   cover.appendChild(acts);
   spread.appendChild(cover);
   const wrap = el('div', 'bz-people-page-wrap', { 'data-people-scroll': 'wrap' }, spread);
@@ -912,19 +913,19 @@ export function albumEmpty(): HTMLElement {
   }
   const left = el('div', 'bz-people-page', [
     el('div', 'bz-people-page-head', [
-      headChip('空册'),
-      el('span', 'bz-people-head-label', text('相册簿还是空的')),
-      el('span', 'bz-people-head-right', el('span', 'bz-people-head-note', text('空位都留着'))),
+      headChip(t('空册')),
+      el('span', 'bz-people-head-label', text(t('相册簿还是空的'))),
+      el('span', 'bz-people-head-right', el('span', 'bz-people-head-note', text(t('空位都留着')))),
     ]),
     albumSleeve(rows),
   ]);
   const right = el('div', 'bz-people-page', [
-    el('div', 'bz-people-page-head', [headChip('空册'), el('span', 'bz-people-head-label', text('第一张照片等着贴'))]),
+    el('div', 'bz-people-page-head', [headChip(t('空册')), el('span', 'bz-people-head-label', text(t('第一张照片等着贴')))]),
     el('div', 'bz-people-empty', [
       el('div', 'bz-people-empty-mark', emptyMark()),
-      writeOut('还没贴一张照片'),
-      el('div', 'bz-people-empty-hint', text('打开「数据源」勾选联系人导入，再点「画脸谱」——AI 会为对方修一册脸谱：画像、性格、共同回忆，洗成照片贴进来。聊天原文只在本机提炼，不落盘。')),
-      button('bz-people-btn bz-people-btn-acc', '打开数据源', { 'data-people-dialog': 'ds' }),
+      writeOut(t('还没贴一张照片')),
+      el('div', 'bz-people-empty-hint', text(t('打开「数据源」勾选联系人导入，再点「画脸谱」——AI 会为对方修一册脸谱：画像、性格、共同回忆，洗成照片贴进来。聊天原文只在本机提炼，不落盘。'))),
+      button('bz-people-btn bz-people-btn-acc', t('打开数据源'), { 'data-people-dialog': 'ds' }),
     ]),
   ]);
   const spread = el('div', 'bz-people-spread', { 'data-people-spread': '' }, [left, albumGutter(), right]);
@@ -947,23 +948,23 @@ export function albumLoad(done: number, total: number | null): HTMLElement {
   const pct = total && total > 0 ? Math.min(100, Math.round((done / total) * 100)) : null;
   const left = el('div', 'bz-people-page', [
     el('div', 'bz-people-page-head', [
-      headChip('解密中'),
-      el('span', 'bz-people-head-label', text('正在解密联系人数据')),
-      el('span', 'bz-people-head-right', el('span', 'bz-people-head-note', text('解密完就摊开'))),
+      headChip(t('解密中')),
+      el('span', 'bz-people-head-label', text(t('正在解密联系人数据'))),
+      el('span', 'bz-people-head-right', el('span', 'bz-people-head-note', text(t('解密完就摊开')))),
     ]),
     el('div', 'bz-people-empty', [
       el('div', 'bz-people-load-figure', [
         el('span', 'bz-people-load-num', { 'data-people-load-num': '' }, text(String(done))),
         // 分母 span 常驻（清单未读到先只显「位」，paintLoadCount 读到后原位补 `/ N 位`）
-        el('span', 'bz-people-load-total', text(total ? `/ ${total} 位` : '位')),
+        el('span', 'bz-people-load-total', text(total ? t('/ {total} 位', { total }) : t('位'))),
       ]),
       el('div', 'bz-people-load-bar', { 'aria-hidden': 'true' },
         el('div', 'bz-people-load-fill', { 'data-people-load-fill': '', style: `width:${pct ?? 0}%` })),
-      el('div', 'bz-people-empty-hint', text(total ? '保库记录逐位解密中——先不急着看，摊开就好。' : '保库记录逐位解密中——清单还在读，先不急着看。')),
+      el('div', 'bz-people-empty-hint', text(total ? t('保库记录逐位解密中——先不急着看，摊开就好。') : t('保库记录逐位解密中——清单还在读，先不急着看。'))),
     ]),
   ]);
   const right = el('div', 'bz-people-page', [
-    el('div', 'bz-people-page-head', [headChip('解密中'), el('span', 'bz-people-head-label', text('解密完就摊开')), el('span', 'bz-people-head-right', el('span', 'bz-people-head-note', text('先不急着看')))]),
+    el('div', 'bz-people-page-head', [headChip(t('解密中')), el('span', 'bz-people-head-label', text(t('解密完就摊开'))), el('span', 'bz-people-head-right', el('span', 'bz-people-head-note', text(t('先不急着看'))))]),
     albumSleeve(rows),
   ]);
   const spread = el('div', 'bz-people-spread bz-people-spread-load', { 'data-people-spread': '' }, [left, albumGutter(), right]);
@@ -974,7 +975,7 @@ export function albumLoad(done: number, total: number | null): HTMLElement {
 export function statsText(people: PersonEntry[]): string {
   const total = people.reduce((s, p) => s + p.imports.reduce((x, r) => x + r.messageCount, 0), 0);
   const faces = people.filter((p) => p.digest).length;
-  return people.length ? `${people.length} 位人物 · ${formatCount(total)} 条消息 · ${faces} 张脸谱` : '还没有人物';
+  return people.length ? t('{n} 位人物 · {msgs} 条消息 · {faces} 张脸谱', { n: people.length, msgs: formatCount(total), faces }) : t('还没有人物');
 }
 
 // ---------------- 详情：对面翻开的那一页 ----------------
@@ -1016,34 +1017,34 @@ export interface DetailOpts {
 /** 头上那枚印：待画 / 旧版 / 画谱中 / 画到 + 日期（日期折两行小字，方框里放得下不溢出） */
 function stampNode(p: PersonEntry, job: FoldCardJob | null): Node | Node[] {
   const seal = albumSealOf(p, job);
-  if (seal.state === 'none') return text('待画');
-  if (seal.state === 'legacy') return text('旧版');
-  if (seal.state === 'queued' || seal.state === 'running' || seal.state === 'halted') return text('画谱中');
-  if (!p.lastProcessedTs) return text('已画');
+  if (seal.state === 'none') return text(t('待画'));
+  if (seal.state === 'legacy') return text(t('旧版'));
+  if (seal.state === 'queued' || seal.state === 'running' || seal.state === 'halted') return text(t('画谱中'));
+  if (!p.lastProcessedTs) return text(t('已画'));
   const [y, mo, day] = formatDay(p.lastProcessedTs).split('-');
   // 「2026-」/「03-12」两行摆（em 是 block）：日期在窄印里断在连字符上，读起来还是一串
-  return [text('画到 '), el('em', undefined, text(`${y}-`)), el('em', undefined, text(`${mo}-${day}`))];
+  return [text(t('画到 ')), el('em', undefined, text(`${y}-`)), el('em', undefined, text(`${mo}-${day}`))];
 }
 
 function detailFacts(p: PersonEntry, facts: DtFacts): HTMLElement | null {
   const out: HTMLElement[] = [];
   const me = Math.max(0, Math.min(100, Math.round(facts.mePct)));
   const duoVal = el('span', 'bz-people-fact-v');
-  duoVal.append(text('我 '), textEl('b', `${me}%`), text(' · TA '), textEl('b', `${100 - me}%`));
+  duoVal.append(text(t('我 ')), textEl('b', `${me}%`), text(t(' · TA ')), textEl('b', `${100 - me}%`));
   out.push(el('div', 'bz-people-fact', [
-    el('span', 'bz-people-fact-k', text('谁先开口')),
+    el('span', 'bz-people-fact-k', text(t('谁先开口'))),
     el('span', 'bz-people-fact-bar', el('i', '', { style: `width:${me}%` })),
     duoVal,
   ]));
   if (facts.month) {
     const v = el('span', 'bz-people-fact-v');
-    v.append(text(`${facts.month[0]} · `), textEl('b', formatCount(facts.month[1])), text(' 条'));
-    out.push(el('div', 'bz-people-fact', [el('span', 'bz-people-fact-k', text('最热的一月')), v]));
+    v.append(text(`${facts.month[0]} · `), textEl('b', formatCount(facts.month[1])), text(t(' 条')));
+    out.push(el('div', 'bz-people-fact', [el('span', 'bz-people-fact-k', text(t('最热的一月'))), v]));
   }
   if (facts.images || facts.voices) {
     const v = el('span', 'bz-people-fact-v');
-    v.append(text('图 '), textEl('b', formatCount(facts.images)), text(' · 语 '), textEl('b', formatCount(facts.voices)));
-    out.push(el('div', 'bz-people-fact', [el('span', 'bz-people-fact-k', text('素材水位')), v]));
+    v.append(text(t('图 ')), textEl('b', formatCount(facts.images)), text(t(' · 语 ')), textEl('b', formatCount(facts.voices)));
+    out.push(el('div', 'bz-people-fact', [el('span', 'bz-people-fact-k', text(t('素材水位'))), v]));
   }
   return out.length ? el('div', 'bz-people-dt-facts', out) : null;
 }
@@ -1056,9 +1057,9 @@ export function detailPage(p: PersonEntry, opts: DetailOpts): HTMLElement {
   const to = p.imports.map((r) => r.timeTo).sort().pop() ?? '';
   const page = el('div', `bz-people-page bz-people-dpage bz-people-sit-${opts.side === 'left' ? 'l' : 'r'}`, { 'data-people-detail': p.id });
   const head = el('div', 'bz-people-page-head');
-  head.appendChild(el('span', 'bz-people-head-label', text(`脸谱 · ${name}`)));
+  head.appendChild(el('span', 'bz-people-head-label', text(t('脸谱 · {name}', { name }))));
   head.appendChild(el('span', 'bz-people-head-right',
-    button('bz-people-close', '合上这页', { 'data-people-act': 'back' })));
+    button('bz-people-close', t('合上这页'), { 'data-people-act': 'back' })));
   page.appendChild(head);
 
   const body = el('div', 'bz-people-pagebody', { 'data-people-scroll': 'detail' });
@@ -1076,19 +1077,19 @@ export function detailPage(p: PersonEntry, opts: DetailOpts): HTMLElement {
   const due = dueSoonOf(p);
   if (due) {
     const line = el('div', 'bz-people-due-line');
-    line.append(el('i', 'bz-ic', { 'data-lucide': 'gift', 'aria-hidden': 'true' }), el('span', '', text(`${due.what} · ${due.date}（还有 ${due.days} 天）`)));
+    line.append(el('i', 'bz-ic', { 'data-lucide': 'gift', 'aria-hidden': 'true' }), el('span', '', text(t('{what} · {date}（还有 {days} 天）', { what: due.what, date: due.date, days: due.days }))));
     side.appendChild(line);
   }
   const meta = el('div', 'bz-people-dt-meta');
   meta.append(
-    textEl('b', formatCount(total)), text(' 条消息 · '),
-    textEl('span', formatCount(p.imports.length)), text(' 次导入'),
+    textEl('b', formatCount(total)), text(t(' 条消息 · ')),
+    textEl('span', formatCount(p.imports.length)), text(t(' 次导入')),
   );
   meta.appendChild(el('br'));
-  meta.append(text(p.digest?.generatedAt ? `脸谱生成于 ${p.digest.generatedAt.slice(0, 10)}` : '还没画过脸谱'));
+  meta.append(text(p.digest?.generatedAt ? t('脸谱生成于 {date}', { date: p.digest.generatedAt.slice(0, 10) }) : t('还没画过脸谱')));
   if (from && to) {
     meta.appendChild(el('br'));
-    meta.append(text(`交往 ${from.slice(0, 10)} ~ ${to.slice(0, 10)}`));
+    meta.append(text(t('交往 {from} ~ {to}', { from: from.slice(0, 10), to: to.slice(0, 10) })));
   }
   side.appendChild(meta);
   const facts = opts.facts ? detailFacts(p, opts.facts) : null;
@@ -1104,21 +1105,21 @@ export function detailPage(p: PersonEntry, opts: DetailOpts): HTMLElement {
       el('span', 'bz-people-act-hint', text(gen.hint)),
     ]),
     el('button', 'bz-people-act', { 'data-people-act': 'note' }, [
-      el('i', 'bz-ic', { 'data-lucide': 'import', 'aria-hidden': 'true' }), el('span', '', text('补充素材')),
+      el('i', 'bz-ic', { 'data-lucide': 'import', 'aria-hidden': 'true' }), el('span', '', text(t('补充素材'))),
     ]),
     el('button', 'bz-people-act', { 'data-people-act': 'stats' }, [
-      el('i', 'bz-ic', { 'data-lucide': 'bar-chart-3', 'aria-hidden': 'true' }), el('span', '', text('互动统计')),
+      el('i', 'bz-ic', { 'data-lucide': 'bar-chart-3', 'aria-hidden': 'true' }), el('span', '', text(t('互动统计'))),
     ]),
     el('button', 'bz-people-act', { 'data-people-act': 'prof' }, [
-      el('i', 'bz-ic', { 'data-lucide': 'contact', 'aria-hidden': 'true' }), el('span', '', text('补充背景')),
+      el('i', 'bz-ic', { 'data-lucide': 'contact', 'aria-hidden': 'true' }), el('span', '', text(t('补充背景'))),
     ]),
     el('button', 'bz-people-act', { 'data-people-act': 'del', 'data-people-del': p.id }, [
-      el('i', 'bz-ic', { 'data-lucide': 'trash-2', 'aria-hidden': 'true' }), el('span', '', text('删除联系人')),
+      el('i', 'bz-ic', { 'data-lucide': 'trash-2', 'aria-hidden': 'true' }), el('span', '', text(t('删除联系人'))),
     ]),
     // issue 529：这里原来是第二枚「合上这页」（与页眉右上角那枚完全重复）——换成聊天入口：
     // 聊天仓里那几万条消息终于有地方看（关页仍走页眉右上角那枚）
     el('button', 'bz-people-act', { 'data-people-act': 'chat' }, [
-      el('i', 'bz-ic', { 'data-lucide': 'message-circle', 'aria-hidden': 'true' }), el('span', '', text('查看聊天')),
+      el('i', 'bz-ic', { 'data-lucide': 'message-circle', 'aria-hidden': 'true' }), el('span', '', text(t('查看聊天'))),
     ]),
   ]);
   for (const b of Array.from(acts.children)) (b as HTMLButtonElement).type = 'button';
@@ -1126,11 +1127,11 @@ export function detailPage(p: PersonEntry, opts: DetailOpts): HTMLElement {
 
   // 三折签：其人 / 相交 / 纪事
   const tabs = el('div', 'bz-people-ftabs', FOLD_TITLES.map(([id, label]) =>
-    button(`bz-people-ftab${opts.fold === id ? ' on' : ''}`, label, { 'data-people-fold': id, 'data-people-leaf-head': id })));
+    button(`bz-people-ftab${opts.fold === id ? ' on' : ''}`, t(label), { 'data-people-fold': id, 'data-people-leaf-head': id })));
   body.appendChild(tabs);
   const title = FOLD_TITLES.find(([id]) => id === opts.fold)?.[2] ?? '';
   body.appendChild(el('div', 'bz-people-fsheet', [
-    el('div', 'bz-people-fsheet-head', el('span', 'bz-people-fsheet-title', text(title))),
+    el('div', 'bz-people-fsheet-head', el('span', 'bz-people-fsheet-title', text(t(title)))),
     el('div', `bz-people-fsheet-body${opts.foldIn ? ' bz-people-in' : ''}`, opts.body),
   ]));
   page.appendChild(body);
@@ -1141,10 +1142,10 @@ export function detailPage(p: PersonEntry, opts: DetailOpts): HTMLElement {
 function genActionOf(p: PersonEntry, job: FoldCardJob | null): { label: string; hint: string; icon: string } {
   const seal = albumSealOf(p, job);
   if (seal.state === 'running' || seal.state === 'queued' || seal.state === 'halted') {
-    return { label: '继续生成', hint: '不从头重烧', icon: 'refresh-cw' };
+    return { label: t('继续生成'), hint: t('不从头重烧'), icon: 'refresh-cw' };
   }
-  if (seal.state === 'drawn' || seal.state === 'legacy') return { label: '补画脸谱', hint: '用新导入的消息', icon: 'paintbrush' };
-  return { label: '画脸谱', hint: '用已导入的消息生成', icon: 'paintbrush' };
+  if (seal.state === 'drawn' || seal.state === 'legacy') return { label: t('补画脸谱'), hint: t('用新导入的消息'), icon: 'paintbrush' };
+  return { label: t('画脸谱'), hint: t('用已导入的消息生成'), icon: 'paintbrush' };
 }
 
 /** 这一行两人的共同点用的标签贴纸（档案页与详情页共用一枚） */
@@ -1197,12 +1198,12 @@ function noteRow(m: ManualEvent, pendingDel = false): HTMLElement {
   ]);
   if (pendingDel) {
     row.appendChild(el('span', 'bz-people-note-ask', [
-      textEl('span', '撕掉这张？'),
-      button('bz-people-note-del-ok', '撕掉', { 'data-people-note-del-ok': m.id }),
-      button('bz-people-note-del-no', '取消', { 'data-people-note-del-cancel': m.id }),
+      textEl('span', t('撕掉这张？')),
+      button('bz-people-note-del-ok', t('撕掉'), { 'data-people-note-del-ok': m.id }),
+      button('bz-people-note-del-no', t('取消'), { 'data-people-note-del-cancel': m.id }),
     ]));
   } else {
-    row.appendChild(button('bz-people-note-del', '撕掉', { 'data-people-note-del': m.id }));
+    row.appendChild(button('bz-people-note-del', t('撕掉'), { 'data-people-note-del': m.id }));
   }
   return row;
 }
@@ -1225,44 +1226,44 @@ export function clipList(cls: string, items: HTMLElement[], first: number, moreT
 
 /** 其人折正文（卷一《其人》）：markdown + 性格特质 + 代表原话 + 最近在聊什么 + 留下的片刻 */
 export function foldPersonBody(mdRoot: HTMLElement | null, p: PersonEntry): HTMLElement[] {
-  const out: HTMLElement[] = [mdRoot ?? foldHint('其人画像还没生成——画一次脸谱就会写出来。')];
+  const out: HTMLElement[] = [mdRoot ?? foldHint(t('其人画像还没生成——画一次脸谱就会写出来。'))];
   const traits = p.digest?.traits ?? [];
   if (traits.length) {
-    out.push(secTitle('性格特质'), clipList(
+    out.push(secTitle(t('性格特质')), clipList(
       'bz-people-traits',
-      traits.map((t) => el('span', 'bz-people-trait', text(t))),
+      traits.map((x) => el('span', 'bz-people-trait', text(x))),
       12,
-      `…另有 ${traits.length - 12} 条`,
+      t('…另有 {n} 条', { n: traits.length - 12 }),
     ));
   }
   const quotes = p.digest?.quotes ?? [];
   if (quotes.length) {
-    out.push(secTitle('代表原话'), clipList(
+    out.push(secTitle(t('代表原话')), clipList(
       'bz-people-quotes',
       quotes.map((q) => el('div', 'bz-people-quote-card', [
         el('div', 'bz-people-quote-text', text(`「${q.text}」`)),
-        el('div', 'bz-people-quote-meta', text(`${q.who === '我' ? '我' : p.name} · ${q.ts}`)),
+        el('div', 'bz-people-quote-meta', text(`${q.who === '我' ? t('我') : p.name} · ${q.ts}`)),
       ])),
       8,
-      `…另有 ${quotes.length - 8} 条`,
+      t('…另有 {n} 条', { n: quotes.length - 8 }),
     ));
   }
   const interests = p.digest?.interests ?? [];
   if (interests.length) {
-    out.push(secTitle('最近在聊什么'), clipList(
+    out.push(secTitle(t('最近在聊什么')), clipList(
       'bz-people-md bz-people-ints',
-      interests.map((t) => el('div', 'bz-people-it', [el('span', 'bz-people-date', text(t.ts)), el('span', '', text(t.topic))])),
+      interests.map((x) => el('div', 'bz-people-it', [el('span', 'bz-people-date', text(x.ts)), el('span', '', text(x.topic))])),
       10,
-      `…另有 ${interests.length - 10} 条`,
+      t('…另有 {n} 条', { n: interests.length - 10 }),
     ));
   }
   const moments = p.digest?.moments ?? [];
   if (moments.length) {
-    out.push(secTitle('留下的片刻'), clipList(
+    out.push(secTitle(t('留下的片刻')), clipList(
       'bz-people-md bz-people-moms',
-      moments.map((t) => el('div', 'bz-people-it', [el('span', 'bz-people-date', text(t.ts)), el('span', '', text(t.summary))])),
+      moments.map((x) => el('div', 'bz-people-it', [el('span', 'bz-people-date', text(x.ts)), el('span', '', text(x.summary))])),
       6,
-      `…另有 ${moments.length - 6} 个片刻`,
+      t('…另有 {n} 个片刻', { n: moments.length - 6 }),
     ));
   }
   return out;
@@ -1270,15 +1271,15 @@ export function foldPersonBody(mdRoot: HTMLElement | null, p: PersonEntry): HTML
 
 /** 相交折正文（卷二《相交》）：markdown + 未竟之事 */
 export function foldBondBody(mdRoot: HTMLElement | null, p: PersonEntry): HTMLElement[] {
-  const out: HTMLElement[] = [mdRoot ?? foldHint('关系画像还没生成——画一次脸谱就会写出来。')];
+  const out: HTMLElement[] = [mdRoot ?? foldHint(t('关系画像还没生成——画一次脸谱就会写出来。'))];
   const threads = p.digest?.threads ?? [];
   if (threads.length) {
-    out.push(secTitle('未竟之事'), clipList(
+    out.push(secTitle(t('未竟之事')), clipList(
       // 与另两处同形列表（`bz-people-ints` / `bz-people-moms`）保持一致，给一枚专有类名好让调用方锚定
       'bz-people-md bz-people-thr',
-      threads.map((t) => el('div', 'bz-people-it', [el('span', 'bz-people-date', text(t.ts)), el('span', '', text(t.text))])),
+      threads.map((x) => el('div', 'bz-people-it', [el('span', 'bz-people-date', text(x.ts)), el('span', '', text(x.text))])),
       8,
-      `…另有 ${threads.length - 8} 条`,
+      t('…另有 {n} 条', { n: threads.length - 8 }),
     ));
   }
   return out;
@@ -1290,7 +1291,7 @@ export function foldEventsBody(p: PersonEntry, noteDelPending: string | null = n
   const chron = p.digest?.chronicle ?? '';
   if (chron) {
     out.push(el('div', 'bz-people-chron', miniMarkdown(chron)));
-    out.push(el('div', 'bz-people-ev-divider', el('span', '', text('纪事 · 按月'))));
+    out.push(el('div', 'bz-people-ev-divider', el('span', '', text(t('纪事 · 按月')))));
   }
   const events = p.digest?.events ?? [];
   if (events.length) {
@@ -1309,20 +1310,20 @@ export function foldEventsBody(p: PersonEntry, noteDelPending: string | null = n
         el('div', `bz-people-ev${e.kind === 'major' ? ' bz-people-major' : ''}`, [
           el('span', 'bz-people-ev-ts', text(e.ts)),
           el('span', 'bz-people-ev-sum', text(e.summary)),
-        ])), 14, `…同月另有 ${evs.length - 14} 条`);
+        ])), 14, t('…同月另有 {n} 条', { n: evs.length - 14 }));
       const head = el('button', 'bz-people-mon-head', { 'data-people-mon': m }) as HTMLButtonElement;
       head.type = 'button';
-      head.append(el('span', 'bz-people-mon-plus', text('+')), el('span', 'bz-people-mon-chip', text(m)), el('span', 'bz-people-mon-cnt', text(`${evs.length} 条`)));
+      head.append(el('span', 'bz-people-mon-plus', text('+')), el('span', 'bz-people-mon-chip', text(m)), el('span', 'bz-people-mon-cnt', text(t('{n} 条', { n: evs.length }))));
       // 默认全收着（复评：首月不再自动展开）；点开的状态留在 DOM 上，滚动不再触发整页重画（turnTo 钉住详情摊）
       wrap.appendChild(el('div', 'bz-people-mon', [head, el('div', 'bz-people-mon-body', inner)]));
     });
     out.push(wrap);
   } else if (!out.length) {
-    out.push(foldHint('交往纪事还没生成——画一次脸谱就会排出来。'));
+    out.push(foldHint(t('交往纪事还没生成——画一次脸谱就会排出来。')));
   }
   const manual = p.manualEvents ?? [];
   if (manual.length) {
-    out.push(secTitle('随手记'), el('div', 'bz-people-notes', manual.map((m) => noteRow(m, noteDelPending === m.id))));
+    out.push(secTitle(t('随手记')), el('div', 'bz-people-notes', manual.map((m) => noteRow(m, noteDelPending === m.id))));
   }
   return out;
 }
@@ -1369,9 +1370,9 @@ export function statsPopBody(card: HTMLElement | null, p: PersonEntry): HTMLElem
     // 画完脸谱落盘时才算得出来；真·旧版数据（无 stats）→ 再导一次即可（issue 454）
     const poolOnly = p.imports.some((r) => r.stats && !r.stats.monthly?.length);
     out.push(el('div', 'bz-people-empty-hint', { 'data-people-data-hint': '' }, text(poolOnly
-      ? '这些消息还没画过脸谱——画完脸谱后这里会有完整的互动统计（月度分布 / 回复时延 / 活跃时段）。'
-      : '这次导入还没有互动统计（旧版数据）。从数据源再导入一次即可生成。')));
-  } else out.push(el('div', 'bz-people-empty-hint', { 'data-people-data-hint': '' }, text('还没有导入记录。')));
+      ? t('这些消息还没画过脸谱——画完脸谱后这里会有完整的互动统计（月度分布 / 回复时延 / 活跃时段）。')
+      : t('这次导入还没有互动统计（旧版数据）。从数据源再导入一次即可生成。'))));
+  } else out.push(el('div', 'bz-people-empty-hint', { 'data-people-data-hint': '' }, text(t('还没有导入记录。'))));
   return out;
 }
 
@@ -1395,7 +1396,7 @@ export function monthlyChart(monthly: Array<[string, number]>): HTMLElement | nu
   const chart = el('div', 'bz-people-chart');
   for (const [month, n] of monthly) {
     const h = max > 0 ? Math.max(Math.round((n / max) * 100), 4) : 0;
-    chart.appendChild(el('div', 'bz-people-col', { title: `${month} · ${n} 条` },
+    chart.appendChild(el('div', 'bz-people-col', { title: t('{month} · {n} 条', { month, n }) },
       el('div', 'bz-people-col-bar', { style: `height:${h}%` })));
   }
   const labels = el('div', 'bz-people-chart-labels');
@@ -1410,7 +1411,7 @@ export function monthlyChart(monthly: Array<[string, number]>): HTMLElement | nu
 /** 指标行（谁主动 / 回复时延 / 活跃时段 / 消息形态）——条形与数值由调用方算好注入 */
 export function insRow(label: string, mid: HTMLElement | string, val: string): HTMLElement {
   return el('div', 'bz-people-ins-row', [
-    el('span', 'bz-people-ins-label', text(label)),
+    el('span', 'bz-people-ins-label', text(label)), // label 由调用方经 t() 传入
     typeof mid === 'string' ? el('span', '', text('')) : mid,
     el('span', 'bz-people-ins-val', text(val)),
   ]);
@@ -1428,7 +1429,7 @@ export function hourStrip(hourly: number[]): { strip: HTMLElement; peak: number;
   const max = Math.max(...hourly);
   const strip = el('div', 'bz-people-strip', hourly.map((n, i) => {
     const h = max > 0 && n > 0 ? Math.max(Math.round((n / max) * 100), 6) : 0;
-    return el('div', 'bz-people-strip-bar', { style: `height:${h}%`, title: `${i} 点 · ${n} 条` });
+    return el('div', 'bz-people-strip-bar', { style: `height:${h}%`, title: t('{i} 点 · {n} 条', { i, n }) });
   }));
   return { strip, peak: hourly.indexOf(max), total };
 }
@@ -1453,45 +1454,45 @@ export function profileView(prof: PersonProfile | undefined): HTMLElement {
   const listText = (arr?: string[]) => (arr ?? []).filter(Boolean).join('、');
   if (prof?.socials?.length) {
     rows.push(el('div', 'bz-people-prof-row', [
-      el('span', 'bz-people-prof-label', text('社交账号')),
+      el('span', 'bz-people-prof-label', text(t('社交账号'))),
       el('span', 'bz-people-prof-value', text(prof.socials.map((s) => [s.platform, s.handle].filter(Boolean).join(' ')).filter(Boolean).join(' · '))),
     ]));
   }
-  if (prof?.birthday?.trim()) addRow('生日', prof.birthday.trim());
-  if (prof?.nickname?.trim()) addRow('称呼', prof.nickname.trim());
-  if (prof?.metVia?.trim()) addRow('认识方式', prof.metVia.trim());
-  if (prof?.metAt?.trim()) addRow('认识时间', prof.metAt.trim());
-  if (prof?.hometown?.trim()) addRow('家乡 / 现居', prof.hometown.trim());
-  if (prof?.job?.trim()) addRow('职业', prof.job.trim());
-  if (prof?.personality?.trim()) addRow('性格', prof.personality.trim());
-  if (prof?.interests?.length) addRow('兴趣爱好', listText(prof.interests));
-  if (prof?.habits?.trim()) addRow('作息 / 习惯', prof.habits.trim());
-  if (prof?.quote?.trim()) addRow('口头禅', prof.quote.trim());
-  if (prof?.likes?.length) addRow('喜欢', listText(prof.likes));
-  if (prof?.dislikes?.length) addRow('反感 / 雷点', listText(prof.dislikes));
-  if (prof?.recentLife?.trim()) addRow('近况', prof.recentLife.trim());
+  if (prof?.birthday?.trim()) addRow(t('生日'), prof.birthday.trim());
+  if (prof?.nickname?.trim()) addRow(t('称呼'), prof.nickname.trim());
+  if (prof?.metVia?.trim()) addRow(t('认识方式'), prof.metVia.trim());
+  if (prof?.metAt?.trim()) addRow(t('认识时间'), prof.metAt.trim());
+  if (prof?.hometown?.trim()) addRow(t('家乡 / 现居'), prof.hometown.trim());
+  if (prof?.job?.trim()) addRow(t('职业'), prof.job.trim());
+  if (prof?.personality?.trim()) addRow(t('性格'), prof.personality.trim());
+  if (prof?.interests?.length) addRow(t('兴趣爱好'), listText(prof.interests));
+  if (prof?.habits?.trim()) addRow(t('作息 / 习惯'), prof.habits.trim());
+  if (prof?.quote?.trim()) addRow(t('口头禅'), prof.quote.trim());
+  if (prof?.likes?.length) addRow(t('喜欢'), listText(prof.likes));
+  if (prof?.dislikes?.length) addRow(t('反感 / 雷点'), listText(prof.dislikes));
+  if (prof?.recentLife?.trim()) addRow(t('近况'), prof.recentLife.trim());
   if (prof?.relationships?.length) {
-    addRow('身边人', prof.relationships
+    addRow(t('身边人'), prof.relationships
       .map((r) => (r.who && r.relation ? `${r.who}（${r.relation}）` : r.who || r.relation))
       .filter(Boolean)
       .join('、'));
   }
   if (prof?.importantDates?.length) {
-    addRow('重要日子', prof.importantDates
+    addRow(t('重要日子'), prof.importantDates
       .map((d) => [d.date, d.what].filter(Boolean).join(' '))
       .filter(Boolean)
       .join('、'));
   }
   if (prof?.tags?.length) {
     rows.push(el('div', 'bz-people-prof-row', [
-      el('span', 'bz-people-prof-label', text('标签')),
-      el('span', 'bz-people-prof-tags', prof.tags.filter(Boolean).map((t) => el('span', 'bz-people-chip', text(t)))),
+      el('span', 'bz-people-prof-label', text(t('标签'))),
+      el('span', 'bz-people-prof-tags', prof.tags.filter(Boolean).map((x) => el('span', 'bz-people-chip', text(x)))),
     ]));
   }
-  if (prof?.note?.trim()) addRow('备注', prof.note.trim());
+  if (prof?.note?.trim()) addRow(t('备注'), prof.note.trim());
   rows.push(el('div', 'bz-people-prof-actions', [
-    button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '编辑档案', { 'data-people-prof-edit': '' }),
-    button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', 'AI 补充', { 'data-people-prof-ai': '', title: 'AI 读交往素材推断缺失字段，填进表单待你确认' }),
+    button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('编辑档案'), { 'data-people-prof-edit': '' }),
+    button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('AI 补充'), { 'data-people-prof-ai': '', title: t('AI 读交往素材推断缺失字段，填进表单待你确认') }),
   ]));
   return el('div', 'bz-people-prof', rows);
 }
@@ -1508,34 +1509,34 @@ function profInput(value: string, placeholder: string, attr: [string, string], c
 
 export function socialRow(platform: string, handle: string): HTMLElement {
   return el('div', 'bz-people-prof-subrow', [
-    profInput(platform, '平台（微信 / 微博…）', ['data-people-prof-social-platform', '']),
-    profInput(handle, '账号', ['data-people-prof-social-handle', '']),
-    button('bz-people-ico bz-people-ico-sm', '×', { 'data-people-prof-social-del': '', 'aria-label': '删除这条社交账号' }),
+    profInput(platform, t('平台（微信 / 微博…）'), ['data-people-prof-social-platform', '']),
+    profInput(handle, t('账号'), ['data-people-prof-social-handle', '']),
+    button('bz-people-ico bz-people-ico-sm', '×', { 'data-people-prof-social-del': '', 'aria-label': t('删除这条社交账号') }),
   ]);
 }
 
 /** 身边人行（issue 487：复用 socials 的行模式与 data 钩子风格）：who + relation */
 export function relationRow(who: string, relation: string): HTMLElement {
   return el('div', 'bz-people-prof-subrow', [
-    profInput(who, '称呼（如 老妈）', ['data-people-prof-rel-who', '']),
-    profInput(relation, '关系（如 母亲）', ['data-people-prof-rel-relation', '']),
-    button('bz-people-ico bz-people-ico-sm', '×', { 'data-people-prof-rel-del': '', 'aria-label': '删除这条身边人' }),
+    profInput(who, t('称呼（如 老妈）'), ['data-people-prof-rel-who', '']),
+    profInput(relation, t('关系（如 母亲）'), ['data-people-prof-rel-relation', '']),
+    button('bz-people-ico bz-people-ico-sm', '×', { 'data-people-prof-rel-del': '', 'aria-label': t('删除这条身边人') }),
   ]);
 }
 
 /** 重要日子行（issue 487：复用 socials 的行模式与 data 钩子风格）：date + what */
 export function dateRow(date: string, what: string): HTMLElement {
   return el('div', 'bz-people-prof-subrow', [
-    profInput(date, '日子（如 05-20 / 每年立冬）', ['data-people-prof-date-date', '']),
-    profInput(what, '是什么日子', ['data-people-prof-date-what', '']),
-    button('bz-people-ico bz-people-ico-sm', '×', { 'data-people-prof-date-del': '', 'aria-label': '删除这条重要日子' }),
+    profInput(date, t('日子（如 05-20 / 每年立冬）'), ['data-people-prof-date-date', '']),
+    profInput(what, t('是什么日子'), ['data-people-prof-date-what', '']),
+    button('bz-people-ico bz-people-ico-sm', '×', { 'data-people-prof-date-del': '', 'aria-label': t('删除这条重要日子') }),
   ]);
 }
 
-export function tagChip(t: string): HTMLElement {
+export function tagChip(tag: string): HTMLElement {
   return el('span', 'bz-people-tag-chip', [
-    el('span', 'bz-people-prof-tag-text', text(t)),
-    button('bz-people-ico bz-people-ico-sm', '×', { 'data-people-prof-tag-del': '', 'aria-label': `删除标签 ${t}` }),
+    el('span', 'bz-people-prof-tag-text', text(tag)),
+    button('bz-people-ico bz-people-ico-sm', '×', { 'data-people-prof-tag-del': '', 'aria-label': t('删除标签 {tag}', { tag }) }),
   ]);
 }
 
@@ -1558,35 +1559,35 @@ export function profileEditor(prof: PersonProfile | undefined): HTMLElement {
   const relRows = (prof?.relationships ?? []).map((r) => relationRow(r.who, r.relation));
   const dateRows = (prof?.importantDates ?? []).map((d) => dateRow(d.date, d.what));
   const tagList = el('div', 'bz-people-tag-edit', { 'data-people-prof-tag-list': '' }, (prof?.tags ?? []).map((t) => tagChip(t)));
-  const tagInput = profInput('', '加标签…', ['data-people-prof-tag-input', ''], 'bz-people-input bz-people-tag-input');
+  const tagInput = profInput('', t('加标签…'), ['data-people-prof-tag-input', ''], 'bz-people-input bz-people-tag-input');
   return el('div', 'bz-people-prof bz-people-prof-edit', [
-    group('社交账号', 'data-people-prof-social-list', '+ 社交账号', 'data-people-prof-add-social', socialRows),
-    grid('生日', profInput(prof?.birthday ?? '', 'YYYY-MM-DD 或 MM-DD', ['data-people-prof-field', 'birthday'])),
-    grid('称呼', profInput(prof?.nickname ?? '', 'TA 喜欢被怎么称呼', ['data-people-prof-field', 'nickname'])),
-    grid('认识方式', profInput(prof?.metVia ?? '', '怎么认识的', ['data-people-prof-field', 'metVia'])),
-    grid('认识时间', profInput(prof?.metAt ?? '', '比如 2023 年夏天', ['data-people-prof-field', 'metAt'])),
-    grid('家乡 / 现居', profInput(prof?.hometown ?? '', '家乡 · 现居', ['data-people-prof-field', 'hometown'])),
-    grid('职业', profInput(prof?.job ?? '', '职业', ['data-people-prof-field', 'job'])),
-    grid('性格', profInput(prof?.personality ?? '', '性格特点，一段话', ['data-people-prof-field', 'personality'])),
-    grid('兴趣爱好', profInput(listText(prof?.interests), '顿号分隔，如 爬山、摇滚、推理小说', ['data-people-prof-field', 'interests'])),
-    grid('口头禅', profInput(prof?.quote ?? '', '口头禅 / 代表句', ['data-people-prof-field', 'quote'])),
-    grid('喜欢', profInput(listText(prof?.likes), '顿号分隔：话题 / 送礼参考', ['data-people-prof-field', 'likes'])),
-    grid('反感 / 雷点', profInput(listText(prof?.dislikes), '顿号分隔：反感的事 / 雷点', ['data-people-prof-field', 'dislikes'])),
-    grid('作息 / 习惯', profInput(prof?.habits ?? '', '作息 / 生活习惯', ['data-people-prof-field', 'habits'])),
-    grid('近况', profInput(prof?.recentLife ?? '', '最近在忙什么 / 状态', ['data-people-prof-field', 'recentLife'])),
-    group('身边人', 'data-people-prof-rel-list', '+ 身边人', 'data-people-prof-add-rel', relRows),
-    group('重要日子', 'data-people-prof-date-list', '+ 重要日子', 'data-people-prof-add-date', dateRows),
+    group(t('社交账号'), 'data-people-prof-social-list', t('+ 社交账号'), 'data-people-prof-add-social', socialRows),
+    grid(t('生日'), profInput(prof?.birthday ?? '', t('YYYY-MM-DD 或 MM-DD'), ['data-people-prof-field', 'birthday'])),
+    grid(t('称呼'), profInput(prof?.nickname ?? '', t('TA 喜欢被怎么称呼'), ['data-people-prof-field', 'nickname'])),
+    grid(t('认识方式'), profInput(prof?.metVia ?? '', t('怎么认识的'), ['data-people-prof-field', 'metVia'])),
+    grid(t('认识时间'), profInput(prof?.metAt ?? '', t('比如 2023 年夏天'), ['data-people-prof-field', 'metAt'])),
+    grid(t('家乡 / 现居'), profInput(prof?.hometown ?? '', t('家乡 · 现居'), ['data-people-prof-field', 'hometown'])),
+    grid(t('职业'), profInput(prof?.job ?? '', t('职业'), ['data-people-prof-field', 'job'])),
+    grid(t('性格'), profInput(prof?.personality ?? '', t('性格特点，一段话'), ['data-people-prof-field', 'personality'])),
+    grid(t('兴趣爱好'), profInput(listText(prof?.interests), t('顿号分隔，如 爬山、摇滚、推理小说'), ['data-people-prof-field', 'interests'])),
+    grid(t('口头禅'), profInput(prof?.quote ?? '', t('口头禅 / 代表句'), ['data-people-prof-field', 'quote'])),
+    grid(t('喜欢'), profInput(listText(prof?.likes), t('顿号分隔：话题 / 送礼参考'), ['data-people-prof-field', 'likes'])),
+    grid(t('反感 / 雷点'), profInput(listText(prof?.dislikes), t('顿号分隔：反感的事 / 雷点'), ['data-people-prof-field', 'dislikes'])),
+    grid(t('作息 / 习惯'), profInput(prof?.habits ?? '', t('作息 / 生活习惯'), ['data-people-prof-field', 'habits'])),
+    grid(t('近况'), profInput(prof?.recentLife ?? '', t('最近在忙什么 / 状态'), ['data-people-prof-field', 'recentLife'])),
+    group(t('身边人'), 'data-people-prof-rel-list', t('+ 身边人'), 'data-people-prof-add-rel', relRows),
+    group(t('重要日子'), 'data-people-prof-date-list', t('+ 重要日子'), 'data-people-prof-add-date', dateRows),
     el('div', 'bz-people-prof-row', [
-      el('span', 'bz-people-prof-label', text('标签')),
+      el('span', 'bz-people-prof-label', text(t('标签'))),
       tagList,
       tagInput,
-      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '+ 标签', { 'data-people-prof-tag-add': '' }),
+      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('+ 标签'), { 'data-people-prof-tag-add': '' }),
     ]),
-    grid('备注', profInput(prof?.note ?? '', '一句话备注', ['data-people-prof-field', 'note'])),
+    grid(t('备注'), profInput(prof?.note ?? '', t('一句话备注'), ['data-people-prof-field', 'note'])),
     el('div', 'bz-people-prof-actions', [
-      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', 'AI 补充', { 'data-people-prof-ai': '', title: 'AI 只填空白字段，填完你可检查再保存' }),
-      button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', '保存档案', { 'data-people-prof-save': '' }),
-      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '取消', { 'data-people-prof-cancel': '' }),
+      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('AI 补充'), { 'data-people-prof-ai': '', title: t('AI 只填空白字段，填完你可检查再保存') }),
+      button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', t('保存档案'), { 'data-people-prof-save': '' }),
+      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('取消'), { 'data-people-prof-cancel': '' }),
     ]),
   ]);
 }
@@ -1600,9 +1601,9 @@ export function profilePopBody(p: PersonEntry, editing: boolean, leaveConfirm = 
   if (hasProf || editing) out.push(editing ? profileEditor(p.profile) : profileView(p.profile));
   if (!hasProf && !editing) {
     out.push(el('div', 'bz-people-prof-entry bz-people-prof-entry-solo', [
-      el('span', 'bz-people-prof-entry-hint', text('聊天之外的也可以记：')),
-      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '补人物档案', { 'data-people-prof-new': '' }),
-      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', 'AI 补充', { 'data-people-prof-ai': '', title: 'AI 读交往素材推断档案，填进表单待你确认' }),
+      el('span', 'bz-people-prof-entry-hint', text(t('聊天之外的也可以记：'))),
+      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('补人物档案'), { 'data-people-prof-new': '' }),
+      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('AI 补充'), { 'data-people-prof-ai': '', title: t('AI 读交往素材推断档案，填进表单待你确认') }),
     ]));
   }
   return out;
@@ -1632,7 +1633,7 @@ export function subPage(opts: SubPageOpts, body: HTMLElement[]): HTMLElement {
   if (opts.meta) head.appendChild(el('span', 'bz-people-head-note', text(opts.meta)));
   const right = el('span', 'bz-people-head-right');
   for (const n of opts.head ?? []) right.appendChild(n);
-  right.appendChild(button('bz-people-close', '合上这页', { 'data-people-close': '' }));
+  right.appendChild(button('bz-people-close', t('合上这页'), { 'data-people-close': '' }));
   head.appendChild(right);
   page.appendChild(head);
   page.appendChild(el('div', 'bz-people-pagebody', { 'data-people-scroll': 'pop' }, body));
@@ -1646,18 +1647,18 @@ export function subPage(opts: SubPageOpts, body: HTMLElement[]): HTMLElement {
  */
 export function dsPage(s: DsModalState): HTMLElement {
   const body: HTMLElement[] = [];
-  body.push(el('div', 'bz-people-ds-path', text(`${s.dataDir}${s.scannedAt ? ` · 扫描于 ${s.scannedAt}` : ''}`)));
+  body.push(el('div', 'bz-people-ds-path', text(s.scannedAt ? t('{dir} · 扫描于 {at}', { dir: s.dataDir, at: s.scannedAt }) : s.dataDir)));
   if (s.notice) body.push(el('div', 'bz-people-notice bz-people-ds-notice', { 'data-people-ds-notice': '' }, text(s.notice)));
   if (s.sync) body.push(dsSyncLineNode(s.sync));
   if (!s.rows) {
     // 空态按状态分支（B 组审查 P3）：扫描进行中别再说「还没扫描」；未配置数据根要指路设置
     body.push(el('div', 'bz-people-empty-hint', text(s.desktopOnly
-      ? '数据源导入仅桌面端支持（要读库外文件夹）——手机 / 平板上仍可查看已画好的脸谱。'
+      ? t('数据源导入仅桌面端支持（要读库外文件夹）——手机 / 平板上仍可查看已画好的脸谱。')
       : s.scanning
-        ? '正在扫描联系人目录…'
+        ? t('正在扫描联系人目录…')
         : !s.dataDir
-          ? '还没扫描。到「设置 → 脸谱 → 数据源」粘贴数据根目录路径，再点右上「同步」。'
-          : '还没扫描。点右上「同步」从微信取数，或等同步完成后自动刷新。')));
+          ? t('还没扫描。到「设置 → 脸谱 → 数据源」粘贴数据根目录路径，再点右上「同步」。')
+          : t('还没扫描。点右上「同步」从微信取数，或等同步完成后自动刷新。'))));
   } else {
     // 过滤框（D 组拍板）：复用找一找的 findbox 结构与样式口径；只裁显示不动勾选
     const fbox = el('div', 'bz-people-findbox');
@@ -1666,27 +1667,27 @@ export function dsPage(s: DsModalState): HTMLElement {
     finp.className = 'bz-people-input';
     finp.value = s.filter;
     finp.setAttribute('data-people-ds-filter', '');
-    finp.setAttribute('placeholder', '按名字过滤联系人…');
+    finp.setAttribute('placeholder', t('按名字过滤联系人…'));
     fbox.appendChild(finp);
-    if (s.filter.trim()) fbox.appendChild(iconButton('x', 'bz-people-ico bz-people-ico-sm', { 'data-people-ds-filter-clear': '', 'aria-label': '清空过滤' }));
+    if (s.filter.trim()) fbox.appendChild(iconButton('x', 'bz-people-ico bz-people-ico-sm', { 'data-people-ds-filter-clear': '', 'aria-label': t('清空过滤') }));
     body.push(fbox);
     if (!s.rows.length) {
       // 扫过但没人，分两种说：没填过滤字 = 目录里真没扫到人；填了 = 过滤无结果
       body.push(el('div', 'bz-people-empty-hint', text(s.filter.trim()
-        ? `没匹配「${s.filter.trim()}」的联系人——清掉过滤字再看全名单。`
-        : '这个目录里没有扫到联系人——确认微信已登录、同步已完成，或数据根目录选对了。')));
+        ? t('没匹配「{q}」的联系人——清掉过滤字再看全名单。', { q: s.filter.trim() })
+        : t('这个目录里没有扫到联系人——确认微信已登录、同步已完成，或数据根目录选对了。'))));
     } else {
       const list = el('div', 'bz-people-ds-list', { 'data-people-ds-list': '' });
       for (const r of s.rows) list.appendChild(dsRow(r, s.selected.includes(r.name), s.groupEnabled === true));
       body.push(list);
       const legend = el('div', 'bz-people-ds-legend');
       legend.append(
-        el('span', '', [el('i', 'bz-people-ds-dot-ok'), text('有更新')]),
-        el('span', '', [el('i', 'bz-people-ds-dot-idle'), text('已导无更新')]),
-        el('span', '', [el('i', 'bz-people-ds-dot-none'), text('未导入')]),
+        el('span', '', [el('i', 'bz-people-ds-dot-ok'), text(t('有更新'))]),
+        el('span', '', [el('i', 'bz-people-ds-dot-idle'), text(t('已导无更新'))]),
+        el('span', '', [el('i', 'bz-people-ds-dot-none'), text(t('未导入'))]),
       );
       if (s.rows.some((r) => (r.newCount ?? 0) > 0)) {
-        legend.appendChild(button('bz-people-ds-pickfresh', '勾有更新的', { 'data-people-ds-pickfresh': '' }));
+        legend.appendChild(button('bz-people-ds-pickfresh', t('勾有更新的'), { 'data-people-ds-pickfresh': '' }));
       }
       body.push(legend);
     }
@@ -1694,7 +1695,7 @@ export function dsPage(s: DsModalState): HTMLElement {
   const foot = el('div', 'bz-people-pop-foot');
   foot.appendChild(el('span', 'bz-people-ds-count', { 'data-people-ds-count': '' }, text(footerLabel(s))));
   foot.appendChild(el('span', 'bz-people-spacer'));
-  const imp = button('bz-people-btn bz-people-btn-acc', s.importing ? '导入中…' : '导入所选', { 'data-people-ds-import': '' });
+  const imp = button('bz-people-btn bz-people-btn-acc', s.importing ? t('导入中…') : t('导入所选'), { 'data-people-ds-import': '' });
   if (s.importing || s.syncing) imp.setAttribute('disabled', '');
   foot.appendChild(imp);
   // 右上角动作位（issue 465）：语义从「重读目录」升级为「同步——从微信重新取数」；
@@ -1702,22 +1703,22 @@ export function dsPage(s: DsModalState): HTMLElement {
   // （导入循环在读写数据根，同步工具同时写会撞半截产物——双向守卫的渲染半边）
   const head: HTMLElement[] = [];
   head.push(s.syncing
-    ? button('bz-people-btn bz-people-btn-sm', '停止', { 'data-people-ds-sync-stop': '', title: '停止同步——已导出的部分保留，重跑可续传' })
-    : button('bz-people-btn bz-people-btn-sm', '同步', {
+    ? button('bz-people-btn bz-people-btn-sm', t('停止'), { 'data-people-ds-sync-stop': '', title: t('停止同步——已导出的部分保留，重跑可续传') })
+    : button('bz-people-btn bz-people-btn-sm', t('同步'), {
         'data-people-ds-sync': '',
-        title: '从微信重新解密并导出，需要微信已登录',
-        ...(s.importing ? { disabled: '', title: '正在导入所选——等导入完成再同步' } : {}),
+        title: t('从微信重新解密并导出，需要微信已登录'),
+        ...(s.importing ? { disabled: '', title: t('正在导入所选——等导入完成再同步') } : {}),
       }));
   const meta = s.syncing
-    ? '正在同步…'
+    ? t('正在同步…')
     : s.scanning
-      ? '正在扫描…'
+      ? t('正在扫描…')
       : s.rows
         ? (s.filter.trim()
-          ? `${s.rows.length} / 共 ${s.totalRows} 位` // 过滤中（D 组）：N / 总 M 位
-          : `${s.rows.length} 位联系人${s.hiddenGroups ? ` · ${s.hiddenGroups} 个群聊未纳入` : ''}`)
+          ? t('{n} / 共 {total} 位', { n: s.rows.length, total: s.totalRows }) // 过滤中（D 组）：N / 总 M 位
+          : t('{n} 位联系人{groups}', { n: s.rows.length, groups: s.hiddenGroups ? t(' · {g} 个群聊未纳入', { g: s.hiddenGroups }) : '' }))
         : '';
-  return subPage({ title: '数据源', meta, head, foot, hook: 'ds' }, body);
+  return subPage({ title: t('数据源'), meta, head, foot, hook: 'ds' }, body);
 }
 
 /**
@@ -1737,12 +1738,12 @@ export function genPage(info: GenerationConfirmInfo): HTMLElement {
   const num = (v: number): string => v.toLocaleString('en-US'); // 1,289 / 20,773；两位数以内原样
 
   if (info.empty) {
-    const who = info.skipped?.length ? `「${info.skipped.join('」「')}」` : '这些联系人';
-    body.push(el('div', 'bz-people-gen-none', text(`${who}没有新消息，也没有待描述 / 待转写 / 待校对的素材，无需重新生成。`)));
+    const who = info.skipped?.length ? `「${info.skipped.join('」「')}」` : t('这些联系人');
+    body.push(el('div', 'bz-people-gen-none', text(t('{who}没有新消息，也没有待描述 / 待转写 / 待校对的素材，无需重新生成。', { who }))));
     body.push(el('div', 'bz-people-gen-actions', [
-      button('bz-people-btn bz-people-btn-acc', '开始生成', { 'data-people-gen-start': '', disabled: '' }),
+      button('bz-people-btn bz-people-btn-acc', t('开始生成'), { 'data-people-gen-start': '', disabled: '' }),
     ]));
-    return subPage({ title: '开始生成脸谱', hook: 'gen' }, body);
+    return subPage({ title: t('开始生成脸谱'), hook: 'gen' }, body);
   }
 
   /** 一行；`zero` = 这一行上的数全为 0（那就不出——用户拍板不为「0」占一行）。
@@ -1765,41 +1766,41 @@ export function genPage(info: GenerationConfirmInfo): HTMLElement {
     body.push(el('div', 'bz-people-gen-rows', out));
   };
 
-  group('本趟要处理的素材', [
-    row(!info.voices && !info.voiceProofread, '微信语音条',
-      `${num(info.voices)} 条待转写`, info.voiceProofread ? `${num(info.voiceProofread)} 条待 LLM 校对` : ''),
-    row(!info.images && !info.imagesDescribed, '图片',
-      `${num(info.images)} 张待描述`, info.imagesDescribed ? `${num(info.imagesDescribed)} 张已描述` : ''),
-    row(!info.materials && !info.materialsTotal, '聊天记录',
-      `${num(info.materials)} 条`, info.materialsTotal ? `仓内共 ${num(info.materialsTotal)} 条` : '', true),
-    row(!info.recs && !info.recProofread, '录音',
-      `${num(info.recs)} 条`, info.recProofread ? `${num(info.recProofread)} 条待校对` : ''),
-    row(!info.mediaFail, '源图损坏/缺失', `${num(info.mediaFail)} 张`),
+  group(t('本趟要处理的素材'), [
+    row(!info.voices && !info.voiceProofread, t('微信语音条'),
+      t('{n} 条待转写', { n: num(info.voices) }), info.voiceProofread ? t('{n} 条待 LLM 校对', { n: num(info.voiceProofread) }) : ''),
+    row(!info.images && !info.imagesDescribed, t('图片'),
+      t('{n} 张待描述', { n: num(info.images) }), info.imagesDescribed ? t('{n} 张已描述', { n: num(info.imagesDescribed) }) : ''),
+    row(!info.materials && !info.materialsTotal, t('聊天记录'),
+      t('{n} 条', { n: num(info.materials) }), info.materialsTotal ? t('仓内共 {n} 条', { n: num(info.materialsTotal) }) : '', true),
+    row(!info.recs && !info.recProofread, t('录音'),
+      t('{n} 条', { n: num(info.recs) }), info.recProofread ? t('{n} 条待校对', { n: num(info.recProofread) }) : ''),
+    row(!info.mediaFail, t('源图损坏/缺失'), t('{n} 张', { n: num(info.mediaFail) })),
   ]);
-  group('中间工序', [
-    row(false, '并仓', ''),
-    row(!info.batches, '采集提炼', `${num(info.batches)} 批`),
+  group(t('中间工序'), [
+    row(false, t('并仓'), ''),
+    row(!info.batches, t('采集提炼'), t('{n} 批', { n: num(info.batches) })),
   ]);
-  group('重画', [
-    row(false, '三卷', '《其人》《相交》《纪事》'),
-    row(false, '补充背景', '十维档案回填'),
+  group(t('重画'), [
+    row(false, t('三卷'), t('《其人》《相交》《纪事》')),
+    row(false, t('补充背景'), t('十维档案回填')),
   ]);
-  group('落盘', [row(false, '账', '')]);
+  group(t('落盘'), [row(false, t('账'), '')]);
 
   body.push(el('div', 'bz-people-gen-actions', [
-    button('bz-people-btn bz-people-btn-acc', '开始生成', { 'data-people-gen-start': '' }),
+    button('bz-people-btn bz-people-btn-acc', t('开始生成'), { 'data-people-gen-start': '' }),
   ]));
-  return subPage({ title: '开始生成脸谱', hook: 'gen' }, body);
+  return subPage({ title: t('开始生成脸谱'), hook: 'gen' }, body);
 }
 
 /** 互动统计册页 */
 export function statsPage(p: PersonEntry, body: HTMLElement[]): HTMLElement {
-  return subPage({ title: '互动统计', meta: p.name, hook: 'stats' }, body);
+  return subPage({ title: t('互动统计'), meta: p.name, hook: 'stats' }, body);
 }
 
 /** 补充背景册页 */
 export function profPage(p: PersonEntry, body: HTMLElement[], editing: boolean): HTMLElement {
-  return subPage({ title: '补充背景', meta: editing ? `${p.name} · 编辑中` : p.name, hook: 'prof' }, body);
+  return subPage({ title: t('补充背景'), meta: editing ? t('{name} · 编辑中', { name: p.name }) : p.name, hook: 'prof' }, body);
 }
 
 /**
@@ -1809,10 +1810,10 @@ export function profPage(p: PersonEntry, body: HTMLElement[], editing: boolean):
  */
 export function profLeaveAsk(): HTMLElement {
   return el('div', 'bz-people-prof-leaveask', [
-    el('span', 'bz-people-prof-leaveask-tx', text('改动还没保存——放弃？')),
+    el('span', 'bz-people-prof-leaveask-tx', text(t('改动还没保存——放弃？'))),
     el('span', 'bz-people-prof-leaveask-acts', [
-      button('bz-people-btn bz-people-btn-sm bz-people-btn-danger', '放弃', { 'data-people-prof-leave-ok': '' }),
-      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '继续编辑', { 'data-people-prof-leave-cancel': '' }),
+      button('bz-people-btn bz-people-btn-sm bz-people-btn-danger', t('放弃'), { 'data-people-prof-leave-ok': '' }),
+      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('继续编辑'), { 'data-people-prof-leave-cancel': '' }),
     ]),
   ]);
 }
@@ -1830,25 +1831,25 @@ export interface MyAvatarRowState {
 
 /** 来源那一句话（如实说清「现在用的是哪张」，别让用户猜） */
 function myAvatarSourceText(s: MyAvatarRowState): string {
-  if (s.source === 'custom') return '当前：自定义图片（存在 vault 的 CONFIG/FACES/我 里）';
-  if (s.source === 'wechat') return '当前：微信数据里扒出来的本人头像';
+  if (s.source === 'custom') return t('当前：自定义图片（存在 vault 的 CONFIG/FACES/我 里）');
+  if (s.source === 'wechat') return t('当前：微信数据里扒出来的本人头像');
   return s.noDataRoot
-    ? '当前：还没设置——先配好数据根再同步，或者直接传一张'
-    : '当前：还没设置——跑一次同步就能拿到微信里的本人头像，也可以直接传一张';
+    ? t('当前：还没设置——先配好数据根再同步，或者直接传一张')
+    : t('当前：还没设置——跑一次同步就能拿到微信里的本人头像，也可以直接传一张');
 }
 
 /** 「我的头像」设置行：预览 + 上传 / 恢复默认（交互在 settings.ts） */
 export function myAvatarRow(s: MyAvatarRowState): HTMLElement {
   const box = el('div', 'bz-people-setava', { 'data-people-setava': '' });
   box.appendChild(s.url
-    ? el('img', 'bz-people-setava-img', { src: avatarUri(s.url), alt: '我的头像' })
-    : el('span', 'bz-people-setava-txt', text('我')));
+    ? el('img', 'bz-people-setava-img', { src: avatarUri(s.url), alt: t('我的头像') })
+    : el('span', 'bz-people-setava-txt', text(t('我'))));
   const col = el('div', 'bz-people-setava-col');
   col.appendChild(el('div', 'bz-people-setava-hint', text(myAvatarSourceText(s))));
   col.appendChild(el('div', 'bz-people-setava-acts', [
     // 组件库按钮（设置面板的控件基线；面板是本行唯一消费面——ADR-0153 起原生设置页只留跳转）
-    button('bz-btn bz-btn--primary bz-btn--sm', '上传图片…', { 'data-people-setava-pick': '' }),
-    button('bz-btn bz-btn--ghost bz-btn--sm', '恢复默认', { 'data-people-setava-reset': '' }),
+    button('bz-btn bz-btn--primary bz-btn--sm', t('上传图片…'), { 'data-people-setava-pick': '' }),
+    button('bz-btn bz-btn--ghost bz-btn--sm', t('恢复默认'), { 'data-people-setava-reset': '' }),
   ]));
   box.appendChild(col);
   return box;
@@ -1903,7 +1904,7 @@ export function chatStream(lines: ChatLine[], opts: ChatStreamOpts = {}): HTMLEl
   for (const l of lines) {
     if (l.sep) list.appendChild(el('div', 'bz-people-chat-sep', el('span', '', text(l.sep))));
     const row = el('div', `bz-people-chat-row${l.me ? ' me' : ''}${l.side ? ' side' : ''}${l.name ? ' named' : ''}`);
-    row.appendChild(el('div', 'bz-people-chat-ava', avatarNode(l.who || (l.me ? '我' : '?'), l.avatar)));
+    row.appendChild(el('div', 'bz-people-chat-ava', avatarNode(l.who || (l.me ? t('我') : '?'), l.avatar)));
     const col = el('div', 'bz-people-chat-col');
     if (l.name) col.appendChild(el('div', 'bz-people-chat-who', text(l.name)));
     const bub = el('div', 'bz-people-chat-bub');
@@ -1915,7 +1916,7 @@ export function chatStream(lines: ChatLine[], opts: ChatStreamOpts = {}): HTMLEl
       bub.appendChild(chip);
     }
     if (l.text) bub.appendChild(el('span', 'bz-people-chat-tx', text(l.text)));
-    if (!l.tag && !l.text) bub.appendChild(el('span', 'bz-people-chat-tx', text('（空消息）')));
+    if (!l.tag && !l.text) bub.appendChild(el('span', 'bz-people-chat-tx', text(t('（空消息）'))));
     col.appendChild(bub);
     row.appendChild(col);
     list.appendChild(row);
@@ -1928,7 +1929,7 @@ export function chatStream(lines: ChatLine[], opts: ChatStreamOpts = {}): HTMLEl
  *  真 button（不是 div + role）：键盘 Enter / 空格照旧可点，焦点环与宿主基线一套走。 */
 export function chatMoreBar(hidden: number): HTMLElement {
   return el('button', 'bz-people-chat-more', { 'data-people-chat-more': '', type: 'button' },
-    text(hidden > 0 ? `更早的消息（还有 ${formatCount(hidden)} 条）` : '更早的消息'));
+    text(hidden > 0 ? t('更早的消息（还有 {n} 条）', { n: formatCount(hidden) }) : t('更早的消息')));
 }
 
 /** 聊天页展示态（ui 侧备好；lines 时间升序，最后一条 = 最新） */
@@ -1954,23 +1955,23 @@ export interface ChatViewState {
 export function chatPage(s: ChatViewState): HTMLElement {
   const body: HTMLElement[] = [];
   if (s.loading) {
-    body.push(el('div', 'bz-people-empty-hint', text('正在读聊天记录…')));
+    body.push(el('div', 'bz-people-empty-hint', text(t('正在读聊天记录…'))));
   } else if (s.error) {
     body.push(el('div', 'bz-people-empty-hint', text(s.error)));
   } else if (!s.total) {
-    body.push(el('div', 'bz-people-empty-hint', text('聊天仓里还没有这个人的消息——先在「补充素材」里补几笔，或到数据源导入微信记录。')));
+    body.push(el('div', 'bz-people-empty-hint', text(t('聊天仓里还没有这个人的消息——先在「补充素材」里补几笔，或到数据源导入微信记录。'))));
   } else {
     body.push(chatStream(s.lines, {
       more: s.hasMore ? chatMoreBar(s.total - s.lines.length) : null,
-      empty: '这一页没有可显示的消息。',
+      empty: t('这一页没有可显示的消息。'),
     }));
   }
   const foot = el('div', 'bz-people-chat-bar');
   foot.appendChild(el('div', 'bz-people-chat-readonly', text(
-    s.total ? `只读 · 来自微信导入的聊天记录 · 共 ${formatCount(s.total)} 条` : '只读 · 来自微信导入的聊天记录',
+    s.total ? t('只读 · 来自微信导入的聊天记录 · 共 {n} 条', { n: formatCount(s.total) }) : t('只读 · 来自微信导入的聊天记录'),
   )));
-  if (s.lines.length) foot.appendChild(button('bz-people-chat-jump', '回到最新', { 'data-people-chat-bottom': '' }));
-  return subPage({ title: '聊天记录', meta: s.name, hook: 'chat', foot }, body);
+  if (s.lines.length) foot.appendChild(button('bz-people-chat-jump', t('回到最新'), { 'data-people-chat-bottom': '' }));
+  return subPage({ title: t('聊天记录'), meta: s.name, hook: 'chat', foot }, body);
 }
 
 // ---------------- 补充素材册页（issue 509 / ADR-0212：文本 / 图片 / 录音三页签） ----------------
@@ -2113,21 +2114,21 @@ export interface SuppRecTurnLine {
 }
 
 const SUPP_REC_LABEL: Record<SuppRecRowStatus, string> = {
-  pending: '待处理',
-  queued: '排队中',
-  running: '转写中',
-  interrupted: '已中断',
-  failed: '失败',
-  'awaiting-merge': '待并仓',
-  merged: '已并入',
+  get pending() { return t('待处理'); },
+  get queued() { return t('排队中'); },
+  get running() { return t('转写中'); },
+  get interrupted() { return t('已中断'); },
+  get failed() { return t('失败'); },
+  get 'awaiting-merge'() { return t('待并仓'); },
+  get merged() { return t('已并入'); },
 };
 
 /** 录音处理阶段链（issue 511；展示单源——key 与 recording.RecordingStage 同构） */
 const SUPP_REC_STAGES: Array<{ key: SuppRecRowState['stage'] & string; label: string }> = [
-  { key: 'load', label: '启动模型' },
-  { key: 'vad', label: 'VAD 切窗' },
-  { key: 'voiceprint', label: '声纹分离' },
-  { key: 'transcribe', label: '逐轮转写' },
+  { key: 'load', get label() { return t('启动模型'); } },
+  { key: 'vad', get label() { return t('VAD 切窗'); } },
+  { key: 'voiceprint', get label() { return t('声纹分离'); } },
+  { key: 'transcribe', get label() { return t('逐轮转写'); } },
 ];
 
 /** 阶段名（ui 拼 running 文案用：progress.text 缺席时兜底「<阶段名>…」） */
@@ -2160,13 +2161,13 @@ export function applyRecStageChain(chain: HTMLElement, cur: NonNullable<SuppRecR
 export function suppPage(p: PersonEntry, tab: SuppTab, image: SuppImageViewState, rec: SuppRecViewState, today: string, noteDelPending: string | null = null): HTMLElement {
   const body: HTMLElement[] = [];
   body.push(el('div', 'bz-people-ftabs bz-people-supp-tabs', SUPP_TABS.map(([id, label, hint]) =>
-    button(`bz-people-ftab${tab === id ? ' on' : ''}`, label, { 'data-people-supp-tab': id, title: hint }))));
+    button(`bz-people-ftab${tab === id ? ' on' : ''}`, t(label), { 'data-people-supp-tab': id, title: t(hint) }))));
   if (tab === 'text') {
     body.push(noteAddRow(today));
     // 已记的几笔就列在下面（复评：就地管理，不用翻到纪事折里找）——新的在上
     const notes = [...(p.manualEvents ?? [])].sort((a, b) => b.ts.localeCompare(a.ts));
     body.push(el('div', 'bz-people-supp-stat', text(
-      notes.length ? `已记 ${notes.length} 笔` : '还没记过——上面写一条，就落在这一列。',
+      notes.length ? t('已记 {n} 笔', { n: notes.length }) : t('还没记过——上面写一条，就落在这一列。'),
     )));
     if (notes.length) {
       body.push(el('div', 'bz-people-notes bz-people-supp-notes', notes.map((m) => noteRow(m, noteDelPending === m.id))));
@@ -2176,13 +2177,13 @@ export function suppPage(p: PersonEntry, tab: SuppTab, image: SuppImageViewState
   } else {
     body.push(...suppRecBody(rec));
   }
-  return subPage({ title: '补充素材', meta: p.name, hook: 'note' }, body);
+  return subPage({ title: t('补充素材'), meta: p.name, hook: 'note' }, body);
 }
 
 function suppImageBody(s: SuppImageViewState): HTMLElement[] {
   const out: HTMLElement[] = [];
   out.push(el('div', 'bz-people-supp-acts', [
-    button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', '选图片…', { 'data-people-supp-img-pick': '' }),
+    button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', t('选图片…'), { 'data-people-supp-img-pick': '' }),
   ]));
   if (s.queue.length) {
     const list = el('div', 'bz-people-supp-qlist');
@@ -2195,35 +2196,35 @@ function suppImageBody(s: SuppImageViewState): HTMLElement[] {
       ts.value = suppLocalTsValue(it.ts);
       ts.setAttribute('data-people-supp-img-ts', String(i));
       row.appendChild(ts);
-      row.appendChild(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', it.peer ? '对方发的' : '我发的', {
+      row.appendChild(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', it.peer ? t('对方发的') : t('我发的'), {
         'data-people-supp-img-peer': String(i),
-        title: '点一下换归属（默认对方发的）',
+        title: t('点一下换归属（默认对方发的）'),
       }));
-      row.appendChild(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '×', { 'data-people-supp-img-drop': String(i), 'aria-label': '移除' }));
+      row.appendChild(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '×', { 'data-people-supp-img-drop': String(i), 'aria-label': t('移除') }));
       list.appendChild(row);
     });
     out.push(list);
     out.push(el('div', 'bz-people-supp-acts', [
-      button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', `落盘并导入 ${s.queue.length} 张`, { 'data-people-supp-img-import': '' }),
+      button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', t('落盘并导入 {n} 张', { n: s.queue.length }), { 'data-people-supp-img-import': '' }),
     ]));
   }
   // 终态标注如实报（ADR-0225）：这两类描述不了，不说清就被当成「又漏了 / 又重扫」的神秘数字
   const unusable = s.broken + s.missing;
   const unusableNote = unusable > 0
-    ? ` · ${[s.broken > 0 ? `源图损坏 ${s.broken} 张` : '', s.missing > 0 ? `源图缺失 ${s.missing} 张` : '']
-        .filter(Boolean).join('、')}（无法描述）`
+    ? t(' · {list}（无法描述）', { list: [s.broken > 0 ? t('源图损坏 {n} 张', { n: s.broken }) : '', s.missing > 0 ? t('源图缺失 {n} 张', { n: s.missing }) : '']
+        .filter(Boolean).join('、') })
     : '';
   out.push(el('div', 'bz-people-supp-stat', text(
     s.imported > 0
-      ? `已入库图片 ${s.imported} 张${s.undescribed > 0 ? ` · 未描述 ${s.undescribed} 张` : ' · 全部有描述'}${unusableNote}`
-      : '还没补过图片。',
+      ? t('已入库图片 {n} 张{rest}{unusable}', { n: s.imported, rest: s.undescribed > 0 ? t(' · 未描述 {n} 张', { n: s.undescribed }) : t(' · 全部有描述'), unusable: unusableNote })
+      : t('还没补过图片。'),
   )));
   if (s.imported > 0 && s.undescribed > 0) {
     out.push(el('div', 'bz-people-supp-acts', [
-      button('bz-people-btn bz-people-btn-sm', s.describeBusy ? '描述进行中…' : `生成描述（${s.modelLabel}）`, {
+      button('bz-people-btn bz-people-btn-sm', s.describeBusy ? t('描述进行中…') : t('生成描述（{model}）', { model: s.modelLabel }), {
         'data-people-supp-img-desc': '',
         ...(s.describeBusy ? { disabled: '' } : {}),
-        title: '用 AI 面板当前模型给未描述的图片写画面描述，按张计费',
+        title: t('用 AI 面板当前模型给未描述的图片写画面描述，按张计费'),
       }),
     ]));
   }
@@ -2246,20 +2247,20 @@ function suppImgCell(
   const box = el('div', 'bz-people-supp-imgbox');
   box.appendChild(el('img', 'bz-people-supp-imgthumb', {
     src: it.url, alt: cap, loading: 'lazy',
-    'data-people-supp-img-view': it.img, title: '点开看大图',
+    'data-people-supp-img-view': it.img, title: t('点开看大图'),
   }));
   box.appendChild(button('bz-people-supp-imgdel', '×', {
     'data-people-supp-img-del': it.img,
-    'aria-label': '删掉这张',
-    title: '从时间线里删掉这张（原件留在数据根，不会动）',
+    'aria-label': t('删掉这张'),
+    title: t('从时间线里删掉这张（原件留在数据根，不会动）'),
   }));
-  if (it.skip) box.appendChild(el('div', 'bz-people-supp-imgsens', text(it.label ?? '敏感')));
+  if (it.skip) box.appendChild(el('div', 'bz-people-supp-imgsens', text(it.label ?? t('敏感'))));
   if (imgDel === it.img) {
     box.appendChild(el('div', 'bz-people-supp-imgask', [
-      el('div', 'bz-people-supp-imgask-tx', text('删掉这张？')),
+      el('div', 'bz-people-supp-imgask-tx', text(t('删掉这张？'))),
       el('div', 'bz-people-supp-imgask-acts', [
-        button('bz-people-supp-imgask-yes', '删掉', { 'data-people-supp-img-del-ok': it.img }),
-        button('bz-people-supp-imgask-no', '取消', { 'data-people-supp-img-del-cancel': '' }),
+        button('bz-people-supp-imgask-yes', t('删掉'), { 'data-people-supp-img-del-ok': it.img }),
+        button('bz-people-supp-imgask-no', t('取消'), { 'data-people-supp-img-del-cancel': '' }),
       ]),
     ]));
   }
@@ -2268,19 +2269,19 @@ function suppImgCell(
   // 没有撤回入口的错杀不可挽回。点一下 = 解除标注并重试描述（计费授权由这一次点击承担，
   // 与「生成描述」按钮同口径——它是个显式动作，不再二次弹确认）。
   if (it.skip === 'sensitive') {
-    cell.appendChild(button('bz-people-supp-imgcap bz-people-supp-imgcap-sens', '敏感 · 解除', {
+    cell.appendChild(button('bz-people-supp-imgcap bz-people-supp-imgcap-sens', t('敏感 · 解除'), {
       'data-people-supp-img-unsens': it.img,
-      title: '这张被判为敏感内容、已跳过描述——点一下解除标注并重试',
+      title: t('这张被判为敏感内容、已跳过描述——点一下解除标注并重试'),
     }));
   } else if (it.skip) {
     // 源图损坏 / 缺失（ADR-0225）：磁盘事实，不是启发式判定——不给「解除」按钮（那只会把用户
     // 送进「解除 → 又跳过 → 再标注」的空转）。修好后重新导出媒体，下一轮 prep 自动放回队列。
     cell.appendChild(el('div', 'bz-people-supp-imgcap bz-people-supp-imgcap-none', {
-      title: `${it.skip === 'broken' ? '源图打不开（文件本身损坏）' : '源图没导出（数据根里只有微信缩略图）'}，无法生成描述——重新导出媒体后会自动重试`,
-    }, text(it.label ?? '无法描述')));
+      title: t('{reason}，无法生成描述——重新导出媒体后会自动重试', { reason: it.skip === 'broken' ? t('源图打不开（文件本身损坏）') : t('源图没导出（数据根里只有微信缩略图）') }),
+    }, text(it.label ?? t('无法描述'))));
   } else {
     cell.appendChild(el('div', `bz-people-supp-imgcap${cap ? '' : ' bz-people-supp-imgcap-none'}`,
-      { title: cap || '未描述' }, text(cap || '未描述')));
+      { title: cap || t('未描述') }, text(cap || t('未描述'))));
   }
   return cell;
 }
@@ -2288,7 +2289,7 @@ function suppImgCell(
 /** 网格尾部哨兵（hidden > 0 才有）：滚到自动追加一片，点了也追加（IO 怪异时的兜底） */
 function suppImgMore(hidden: number): HTMLElement {
   return el('button', 'bz-people-supp-imgmore', { 'data-people-supp-img-more': '', type: 'button' },
-    text(`还有 ${hidden} 张 · 继续看`));
+    text(t('还有 {n} 张 · 继续看', { n: hidden })));
 }
 
 /**
@@ -2318,28 +2319,28 @@ function suppRecBody(s: SuppRecViewState): HTMLElement[] {
   const out: HTMLElement[] = [];
   const refLine = el('div', 'bz-people-supp-ref');
   refLine.append(
-    text('声纹参考：'),
-    textEl('b', s.ref === 'building' ? '构建中…' : s.ref === 'ready' ? '已建' : '未建'),
+    text(t('声纹参考：')),
+    textEl('b', s.ref === 'building' ? t('构建中…') : s.ref === 'ready' ? t('已建') : t('未建')),
   );
   if (s.ref !== 'building' && !s.refConfirm) {
-    refLine.appendChild(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', s.ref === 'ready' ? '重建质心' : '建质心', {
+    refLine.appendChild(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', s.ref === 'ready' ? t('重建质心') : t('建质心'), {
       'data-people-supp-rec-ref': '',
-      title: '从该联系人的微信语音按归属建声纹参考（本地跑，几分钟）',
+      title: t('从该联系人的微信语音按归属建声纹参考（本地跑，几分钟）'),
     }));
   }
   out.push(refLine);
   // 重建是覆盖式重跑：点一下先要二次确认（复评）——只在**已建**时问（没建过没有可覆盖的）
   if (s.ref === 'ready' && s.refConfirm) {
     out.push(el('div', 'bz-people-supp-reffirm', [
-      el('div', 'bz-people-supp-reffirm-tx', text('重建会覆盖现在的声纹质心——确认重建？')),
+      el('div', 'bz-people-supp-reffirm-tx', text(t('重建会覆盖现在的声纹质心——确认重建？'))),
       el('div', 'bz-people-supp-reffirm-acts', [
-        button('bz-people-btn bz-people-btn-sm bz-people-btn-danger', '确认重建', { 'data-people-supp-rec-ref-ok': '' }),
-        button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '取消', { 'data-people-supp-rec-ref-cancel': '' }),
+        button('bz-people-btn bz-people-btn-sm bz-people-btn-danger', t('确认重建'), { 'data-people-supp-rec-ref-ok': '' }),
+        button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('取消'), { 'data-people-supp-rec-ref-cancel': '' }),
       ]),
     ]));
   }
   out.push(el('div', 'bz-people-supp-acts', [
-    button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', '添加录音…', { 'data-people-supp-rec-add': '' }),
+    button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', t('添加录音…'), { 'data-people-supp-rec-add': '' }),
   ]));
   if (s.queue.length) out.push(...suppRecQueueBody(s.queue));
   // 疑似重复巡检（issue 516 Q3）：只报不清——同一份录音换了名会被当两条，删哪条得你来定
@@ -2347,10 +2348,10 @@ function suppRecBody(s: SuppRecViewState): HTMLElement[] {
   if (dups.length) {
     const warn = el('div', 'bz-people-supp-dups');
     warn.appendChild(el('div', 'bz-people-supp-dupshead', text(
-      `库里有 ${dups.length} 组疑似重复（内容一样、名字不同）——没有自动删，你看过再定：`,
+      t('库里有 {n} 组疑似重复（内容一样、名字不同）——没有自动删，你看过再定：', { n: dups.length }),
     )));
     for (const g of dups) {
-      warn.appendChild(el('div', 'bz-people-supp-duprow', { title: '这些文件字节完全相同' }, text(g.join('  ＝  '))));
+      warn.appendChild(el('div', 'bz-people-supp-duprow', { title: t('这些文件字节完全相同') }, text(g.join('  ＝  '))));
     }
     out.push(warn);
   }
@@ -2358,11 +2359,11 @@ function suppRecBody(s: SuppRecViewState): HTMLElement[] {
   const orphanN = s.rows.filter((r) => r.orphan).length;
   if (orphanN) {
     out.push(el('div', 'bz-people-supp-orphans', text(
-      `有 ${orphanN} 条录音的原件已不在磁盘，但聊天仓里的转写轮次还在（仍计入统计、也进画谱素材）——在下面标「源已失」的行点「删除」即可清掉。`,
+      t('有 {n} 条录音的原件已不在磁盘，但聊天仓里的转写轮次还在（仍计入统计、也进画谱素材）——在下面标「源已失」的行点「删除」即可清掉。', { n: orphanN }),
     )));
   }
   if (!s.rows.length) {
-    out.push(el('div', 'bz-people-empty-hint', text('还没有录音。AAC / M4A / MP3 都行——时间默认取文件名或文件属性，说话人分离与转写交给本地管线。')));
+    out.push(el('div', 'bz-people-empty-hint', text(t('还没有录音。AAC / M4A / MP3 都行——时间默认取文件名或文件属性，说话人分离与转写交给本地管线。'))));
     return out;
   }
   const list = el('div', 'bz-people-supp-list');
@@ -2382,10 +2383,10 @@ function recDelConfirm(r: SuppRecRowState, del: NonNullable<SuppRecViewState['de
   const inLedger = r.status === 'merged' || r.status === 'awaiting-merge';
   box.appendChild(el('div', 'bz-people-del-line', text(
     r.orphan
-      ? `这条录音的原件已不在磁盘——删除会清掉聊天仓里那 ${r.turns ?? 0} 条转写轮次，统计与画谱素材跟着减${del.drawn ? '；脸谱正文不会跟着变，要反映得重新画谱（花钱）' : ''}。`
+      ? t('这条录音的原件已不在磁盘——删除会清掉聊天仓里那 {n} 条转写轮次，统计与画谱素材跟着减{tail}。', { n: r.turns ?? 0, tail: del.drawn ? t('；脸谱正文不会跟着变，要反映得重新画谱（花钱）') : '' })
       : inLedger
-        ? `删除会把这条录音的转写轮次从聊天仓一并清掉${del.drawn ? '；脸谱正文不会跟着变，要反映得重新画谱（花钱）' : ''}。`
-        : `这条还没进聊天仓——删除只清账本与派生档${del.drawn ? '；脸谱正文不会跟着变' : ''}。`,
+        ? t('删除会把这条录音的转写轮次从聊天仓一并清掉{tail}。', { tail: del.drawn ? t('；脸谱正文不会跟着变，要反映得重新画谱（花钱）') : '' })
+        : t('这条还没进聊天仓——删除只清账本与派生档{tail}。', { tail: del.drawn ? t('；脸谱正文不会跟着变') : '' }),
   )));
   // 原件勾选框：孤儿行的原件早就没了（勾了只是空动作也说不清），不给这个勾
   if (!r.orphan) {
@@ -2396,12 +2397,12 @@ function recDelConfirm(r: SuppRecRowState, del: NonNullable<SuppRecViewState['de
     ck.checked = del.alsoFile;
     ck.setAttribute('data-people-supp-rec-del-file', r.file);
     label.appendChild(ck);
-    label.appendChild(text(' 同时删除录音原件（不勾只清账本，之后可重跑）'));
+    label.appendChild(text(t(' 同时删除录音原件（不勾只清账本，之后可重跑）')));
     box.appendChild(label);
   }
   box.appendChild(el('div', 'bz-people-supp-rowfoot', [
-    button('bz-people-btn bz-people-btn-sm bz-people-btn-danger', '确认删除', { 'data-people-supp-rec-del-ok': r.file }),
-    button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '取消', { 'data-people-supp-rec-del-cancel': r.file }),
+    button('bz-people-btn bz-people-btn-sm bz-people-btn-danger', t('确认删除'), { 'data-people-supp-rec-del-ok': r.file }),
+    button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('取消'), { 'data-people-supp-rec-del-cancel': r.file }),
   ]));
   return box;
 }
@@ -2417,13 +2418,13 @@ function suppRecQueueBody(queue: SuppRecQueueItem[]): HTMLElement[] {
   queue.forEach((it, i) => {
     const row = el('div', `bz-people-supp-qrow${it.startMs === null ? ' need-ts' : ''}${it.suspect && !it.keep ? ' suspect' : ''}`);
     row.appendChild(el('span', 'bz-people-supp-qname', { title: it.path }, text(it.name)));
-    if (it.dupOf) row.appendChild(el('span', 'bz-people-supp-qwarn', { title: `与库里「${it.dupOf}」内容相同` }, text('重复')));
-    if (it.checking) row.appendChild(el('span', 'bz-people-supp-qwarn', text('抽检中…')));
+    if (it.dupOf) row.appendChild(el('span', 'bz-people-supp-qwarn', { title: t('与库里「{name}」内容相同', { name: it.dupOf }) }, text(t('重复'))));
+    if (it.checking) row.appendChild(el('span', 'bz-people-supp-qwarn', text(t('抽检中…'))));
     else if (it.suspect) {
       row.appendChild(el('span', 'bz-people-supp-qwarn bz-people-supp-qwarn-hard', {
-        title: `抽检听不出「我」或该联系人的声音（可能选错了录音）——默认跳过，确认要导就点右钮`,
-      }, text(it.keep ? '存疑·已允许' : '听着不像你们俩')));
-      row.appendChild(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', it.keep ? '仍然导入：已允许' : '仍然导入', {
+        title: t('抽检听不出「我」或该联系人的声音（可能选错了录音）——默认跳过，确认要导就点右钮'),
+      }, text(it.keep ? t('存疑·已允许') : t('听着不像你们俩'))));
+      row.appendChild(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', it.keep ? t('仍然导入：已允许') : t('仍然导入'), {
         'data-people-supp-rec-keep': String(i),
       }));
     }
@@ -2432,7 +2433,7 @@ function suppRecQueueBody(queue: SuppRecQueueItem[]): HTMLElement[] {
       sel.className = 'bz-people-input bz-people-supp-qcand';
       sel.setAttribute('data-people-supp-rec-cand', String(i));
       sel.setAttribute('data-people-supp-rec-path', it.path); // 身份钩子：ui 侧按 path 认条目（下标在队列增删后会串位）
-      sel.setAttribute('title', '文件名只给了「周X / N点N分」这类相对信息——选一个候选日期');
+      sel.setAttribute('title', t('文件名只给了「周X / N点N分」这类相对信息——选一个候选日期'));
       it.candidates.forEach((c) => {
         const o = document.createElement('option');
         o.value = String(c);
@@ -2448,23 +2449,23 @@ function suppRecQueueBody(queue: SuppRecQueueItem[]): HTMLElement[] {
     ts.value = it.startMs === null ? '' : suppLocalTsValue(it.startMs);
     ts.setAttribute('data-people-supp-rec-ts', String(i));
     ts.setAttribute('data-people-supp-rec-path', it.path); // 身份钩子：队列重排后 harvest 仍认得这条（B 组审查 P1）
-    if (it.startMs === null) ts.setAttribute('placeholder', '必填：这条录音的起点');
+    if (it.startMs === null) ts.setAttribute('placeholder', t('必填：这条录音的起点'));
     row.appendChild(ts);
-    row.appendChild(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '×', { 'data-people-supp-rec-drop': String(i), 'aria-label': '移除' }));
+    row.appendChild(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '×', { 'data-people-supp-rec-drop': String(i), 'aria-label': t('移除') }));
     list.appendChild(row);
   });
   out.push(list);
   const miss = queue.filter((q) => q.startMs === null).length;
   const suspect = queue.filter((q) => q.suspect && !q.keep).length;
   out.push(el('div', 'bz-people-supp-acts', [
-    button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', `落盘并导入 ${queue.length - suspect} 条`, { 'data-people-supp-rec-import': '' }),
+    button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', t('落盘并导入 {n} 条', { n: queue.length - suspect }), { 'data-people-supp-rec-import': '' }),
   ]));
   out.push(el('div', 'bz-people-pop-note', text(
     miss > 0
-      ? `有 ${miss} 条还没确认起点（标红处）——录音起点决定整条转写的绝对时间，填完再落盘。`
+      ? t('有 {n} 条还没确认起点（标红处）——录音起点决定整条转写的绝对时间，填完再落盘。', { n: miss })
       : suspect > 0
-        ? `有 ${suspect} 条抽检听不出你或该联系人的声音（可能选错了录音）——默认不导入；确认没错就点「仍然导入」。`
-        : '起点 = 这条录音开始录的时刻（不是复制进来的时刻）；转写轮次的绝对时间靠它推。之后也能在行上改。',
+        ? t('有 {n} 条抽检听不出你或该联系人的声音（可能选错了录音）——默认不导入；确认没错就点「仍然导入」。', { n: suspect })
+        : t('起点 = 这条录音开始录的时刻（不是复制进来的时刻）；转写轮次的绝对时间靠它推。之后也能在行上改。'),
   )));
   return out;
 }
@@ -2486,13 +2487,13 @@ function recTurnsPreview(lines: SuppRecTurnLine[], meAvatar: string, otherAvatar
       who: l.speaker,
       // 旁音轮不是联系人本人的声音：名字上屏，一眼看清这条为什么不进聊天仓
       ...(l.side ? { name: l.speaker } : {}),
-      text: l.text || '（空转写）',
+      text: l.text || t('（空转写）'),
       side: l.side,
     };
   }), {
     // 录音头（issue 516 Q22）：不新造消息，把「这条录音是什么、并成了几段」贴在全轮列表顶上
-    head: `逐轮时间轴 · ${lines.length} 轮 · 并成 ${segN} 段${sideN ? ` · 旁音 ${sideN}（不进聊天仓）` : ''}`,
-    empty: '账本里还没有轮次——转写跑完才会有。',
+    head: t('逐轮时间轴 · {n} 轮 · 并成 {seg} 段{side}', { n: lines.length, seg: segN, side: sideN ? t(' · 旁音 {n}（不进聊天仓）', { n: sideN }) : '' }),
+    empty: t('账本里还没有轮次——转写跑完才会有。'),
   });
 }
 
@@ -2504,7 +2505,7 @@ function suppRecRow(r: SuppRecRowState, del?: SuppRecViewState['del'], startEdit
   head.appendChild(el(
     'span',
     `bz-people-supp-badge bz-people-supp-badge-${r.orphan ? 'orphan' : r.status}`,
-    text(r.orphan ? '源已失' : SUPP_REC_LABEL[r.status]),
+    text(r.orphan ? t('源已失') : SUPP_REC_LABEL[r.status]),
   ));
   row.appendChild(head);
   if (del) {
@@ -2514,7 +2515,7 @@ function suppRecRow(r: SuppRecRowState, del?: SuppRecViewState['del'], startEdit
   if (turnsView?.file === r.file) {
     row.appendChild(recTurnsPreview(turnsView.lines, turnsView.meAvatar, turnsView.otherAvatar));
     row.appendChild(el('div', 'bz-people-supp-rowfoot', [
-      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '收起', { 'data-people-supp-rec-turns-close': r.file }),
+      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('收起'), { 'data-people-supp-rec-turns-close': r.file }),
     ]));
     return row;
   }
@@ -2531,38 +2532,38 @@ function suppRecRow(r: SuppRecRowState, del?: SuppRecViewState['del'], startEdit
     // running 的 meta 自建：ptext / elapsed 包 data 属性，tickRecRows 每秒原位定点更新（不整行重画）
     const meta = el('div', 'bz-people-supp-rowmeta');
     meta.appendChild(el('span', undefined, { 'data-rec-ptext': '' }, text(r.phaseText)));
-    if (r.mode === 'me-only') meta.appendChild(text(' · 单质心：非我即对方'));
-    if (r.mode === 'blind') meta.appendChild(text(' · 无质心：盲分'));
-    if (r.turns !== undefined) meta.appendChild(text(` · ${r.turns} 轮`));
+    if (r.mode === 'me-only') meta.appendChild(text(t(' · 单质心：非我即对方')));
+    if (r.mode === 'blind') meta.appendChild(text(t(' · 无质心：盲分')));
+    if (r.turns !== undefined) meta.appendChild(text(t(' · {n} 轮', { n: r.turns })));
     if (r.elapsed) {
       meta.appendChild(text(' · '));
-      meta.appendChild(el('span', undefined, { 'data-rec-elapsed': '' }, text(`已 ${r.elapsed}`)));
+      meta.appendChild(el('span', undefined, { 'data-rec-elapsed': '' }, text(t('已 {elapsed}', { elapsed: r.elapsed }))));
     }
     row.appendChild(meta);
-    const stop = button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '停止', { 'data-people-supp-rec-stop': r.file });
+    const stop = button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('停止'), { 'data-people-supp-rec-stop': r.file });
     row.appendChild(el('div', 'bz-people-supp-rowfoot', [stop]));
     return row;
   }
   if (r.status === 'queued') {
     // 排队中（ADR-0218 决策 5）：全局一条串行跑，排队行只给「移出队列」——这条不对就走，
     // 要腾机器用进度块的「清空队列」。排队 / 处理中的行不给删除（issue 516 Q14）。
-    row.appendChild(el('div', 'bz-people-supp-rowmeta', text(`排队中 · 第 ${r.queuePos ?? 1} 位`)));
-    const out = button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '移出队列', { 'data-people-supp-rec-dequeue': r.file });
+    row.appendChild(el('div', 'bz-people-supp-rowmeta', text(t('排队中 · 第 {pos} 位', { pos: r.queuePos ?? 1 }))));
+    const out = button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('移出队列'), { 'data-people-supp-rec-dequeue': r.file });
     row.appendChild(el('div', 'bz-people-supp-rowfoot', [out]));
     return row;
   }
   const bits: string[] = [];
   if (r.phaseText) bits.push(r.phaseText);
-  if (r.mode === 'me-only') bits.push('单质心：非我即对方');
-  if (r.mode === 'blind') bits.push('无质心：盲分');
-  if (r.orphan) bits.push(`原件已不在磁盘 · 仓内 ${r.turns ?? 0} 条转写轮次仍在统计与素材`);
-  else if (r.turns !== undefined) bits.push(`${r.turns} 轮`);
-  if (r.sideSpeaks) bits.push(`已滤 ${r.sideSpeaks} 轮旁音`);
+  if (r.mode === 'me-only') bits.push(t('单质心：非我即对方'));
+  if (r.mode === 'blind') bits.push(t('无质心：盲分'));
+  if (r.orphan) bits.push(t('原件已不在磁盘 · 仓内 {n} 条转写轮次仍在统计与素材', { n: r.turns ?? 0 }));
+  else if (r.turns !== undefined) bits.push(t('{n} 轮', { n: r.turns }));
+  if (r.sideSpeaks) bits.push(t('已滤 {n} 轮旁音', { n: r.sideSpeaks }));
   if (bits.length) row.appendChild(el('div', 'bz-people-supp-rowmeta', text(bits.join(' · '))));
   // 起点（ADR-0217：一等数据，行上可见可改）——绝对时间的唯一来源。孤儿行没元数据可改。
   if (startEdit && !r.orphan) {
     const line = el('div', 'bz-people-supp-startrow');
-    line.appendChild(el('span', undefined, text('起点')));
+    line.appendChild(el('span', undefined, text(t('起点'))));
     const inp = document.createElement('input');
     inp.type = 'datetime-local';
     inp.className = 'bz-people-input bz-people-supp-qts';
@@ -2571,24 +2572,24 @@ function suppRecRow(r: SuppRecRowState, del?: SuppRecViewState['del'], startEdit
     line.appendChild(inp);
     row.appendChild(line);
   } else if (!r.orphan && r.startMs !== undefined) {
-    row.appendChild(el('div', 'bz-people-supp-rowmeta', text(`起点 ${suppLocalTsValue(r.startMs).replace('T', ' ')}`)));
+    row.appendChild(el('div', 'bz-people-supp-rowmeta', text(t('起点 {time}', { time: suppLocalTsValue(r.startMs).replace('T', ' ') }))));
   }
   const foot: HTMLElement[] = [];
   if (r.status === 'failed' && r.errText) foot.push(el('span', 'bz-people-jobs-err', text(r.errText)));
-  if (r.status === 'pending') foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '处理', { 'data-people-supp-rec-run': r.file }));
-  if (r.status === 'interrupted') foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '续跑', { 'data-people-supp-rec-run': r.file }));
-  if (r.status === 'failed') foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '重试', { 'data-people-supp-rec-run': r.file }));
-  if (r.status === 'awaiting-merge') foot.push(button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', '并仓', { 'data-people-supp-rec-merge': r.file, title: '转写完成但还没进时间线——点这里按轮次并仓' }));
+  if (r.status === 'pending') foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('处理'), { 'data-people-supp-rec-run': r.file }));
+  if (r.status === 'interrupted') foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('续跑'), { 'data-people-supp-rec-run': r.file }));
+  if (r.status === 'failed') foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('重试'), { 'data-people-supp-rec-run': r.file }));
+  if (r.status === 'awaiting-merge') foot.push(button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', t('并仓'), { 'data-people-supp-rec-merge': r.file, title: t('转写完成但还没进时间线——点这里按轮次并仓') }));
   // 孤儿行（issue 528）：原件与 sidecar 都不在，改起点 / 查看轮次无从谈起——只留「删除」，那正是清掉它的唯一入口
   if (!r.orphan) {
-    if (startEdit) foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '收起', { 'data-people-supp-rec-start-cancel': r.file }));
-    else foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '改起点', { 'data-people-supp-rec-start-edit': r.file, title: '录音开始录的时刻——改完绝对时间跟着重排（已并仓的同步回写）' }));
+    if (startEdit) foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('收起'), { 'data-people-supp-rec-start-cancel': r.file }));
+    else foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('改起点'), { 'data-people-supp-rec-start-edit': r.file, title: t('录音开始录的时刻——改完绝对时间跟着重排（已并仓的同步回写）') }));
     if (r.turns !== undefined) {
-      foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '查看轮次', { 'data-people-supp-rec-turns': r.file, title: '逐轮时间轴（含被滤的旁音轮）——复核我们没误杀' }));
+      foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('查看轮次'), { 'data-people-supp-rec-turns': r.file, title: t('逐轮时间轴（含被滤的旁音轮）——复核我们没误杀') }));
     }
   }
   // 删除入口：处理中 / 排队中不给（issue 516 Q14）——先「停止」/「移出队列」再删
-  foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '删除', { 'data-people-supp-rec-del': r.file, title: r.orphan ? '清掉这条录音在聊天仓里的转写轮次（原件早已不在磁盘）' : '删掉这条录音（二次确认里可勾选是否连原件一起删）' }));
+  foot.push(button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('删除'), { 'data-people-supp-rec-del': r.file, title: r.orphan ? t('清掉这条录音在聊天仓里的转写轮次（原件早已不在磁盘）') : t('删掉这条录音（二次确认里可勾选是否连原件一起删）') }));
   if (foot.length) row.appendChild(el('div', 'bz-people-supp-rowfoot', foot));
   return row;
 }
@@ -2608,18 +2609,18 @@ export function recNote(rows: SuppRecRowState[]): HTMLElement {
   const block = el('div', 'bz-people-jobs', { 'data-people-rec-note': '', role: 'status' });
   const running = rows.filter((r) => r.status === 'running').length;
   const waiting = rows.filter((r) => r.status === 'queued').length;
-  block.appendChild(el('div', 'bz-people-jobs-who', text(`录音处理 · ${running} 条在跑${waiting ? ` · ${waiting} 条等待` : ''}`)));
+  block.appendChild(el('div', 'bz-people-jobs-who', text(t('录音处理 · {running} 条在跑{wait}', { running, wait: waiting ? t(' · {n} 条等待', { n: waiting }) : '' }))));
   for (const r of rows) {
     if (r.status !== 'running' && r.status !== 'queued' && r.status !== 'interrupted') continue;
     const line = el('div', 'bz-people-jobs-main', text(r.file));
-    const detail = r.status === 'queued' ? `排队中 · 第 ${r.queuePos ?? 1} 位` : r.phaseText;
+    const detail = r.status === 'queued' ? t('排队中 · 第 {pos} 位', { pos: r.queuePos ?? 1 }) : r.phaseText;
     if (detail) line.appendChild(el('span', 'bz-people-jobs-detail', text(` · ${detail}`)));
     block.appendChild(line);
   }
   // 清空队列（腾机器；与行上的「移出队列」语义正交——那条不对 / 全部不跑了）
   if (waiting) {
     block.appendChild(el('div', 'bz-people-jobs-foot', [
-      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', '清空队列', { 'data-people-rec-clear-queue': '' }),
+      button('bz-people-btn bz-people-btn-ghost bz-people-btn-sm', t('清空队列'), { 'data-people-rec-clear-queue': '' }),
     ]));
   }
   return block;
@@ -2634,18 +2635,18 @@ export function recNote(rows: SuppRecRowState[]): HTMLElement {
 export function delPage(p: PersonEntry, tier: DeleteTier): HTMLElement {
   const body: HTMLElement[] = [el('div', 'bz-people-del-who', text(`「${p.name}」`))];
   body.push(el('div', 'bz-people-del-line', text(tier === 'drawn'
-    ? '这个人已经有画成的脸谱——删除会连同脸谱正文、聊天仓、随手记与头像一起销毁，不可恢复。'
+    ? t('这个人已经有画成的脸谱——删除会连同脸谱正文、聊天仓、随手记与头像一起销毁，不可恢复。')
     : tier === 'unfinished'
-      ? '这个人的脸谱还没画完——删掉要从头再画，未完成的任务一并停掉。'
-      : '这个人还没画过脸谱——删掉之后要重新导入才能再画。')));
+      ? t('这个人的脸谱还没画完——删掉要从头再画，未完成的任务一并停掉。')
+      : t('这个人还没画过脸谱——删掉之后要重新导入才能再画。'))));
   body.push(el('div', 'bz-people-del-note', text(tier === 'drawn'
-    ? '要删除，请重输主密码确认。'
-    : '数据源目录与聊天原文不动，之后可以重新导入。')));
+    ? t('要删除，请重输主密码确认。')
+    : t('数据源目录与聊天原文不动，之后可以重新导入。'))));
   if (tier === 'drawn') {
     const pw = document.createElement('input');
     pw.type = 'password';
     pw.className = 'bz-people-input bz-people-del-pw-input';
-    pw.placeholder = '主密码';
+    pw.placeholder = t('主密码');
     pw.autocomplete = 'off';
     pw.setAttribute('data-people-del-pw', '');
     body.push(el('div', 'bz-people-del-pw', [
@@ -2655,11 +2656,11 @@ export function delPage(p: PersonEntry, tier: DeleteTier): HTMLElement {
     ]));
   }
   const actions = el('div', 'bz-people-del-actions', [
-    button('bz-people-btn', '取消', { 'data-people-del-cancel': '' }),
-    button('bz-people-btn bz-people-btn-acc', '删除', { 'data-people-del-ok': '' }),
+    button('bz-people-btn', t('取消'), { 'data-people-del-cancel': '' }),
+    button('bz-people-btn bz-people-btn-acc', t('删除'), { 'data-people-del-ok': '' }),
   ]);
   body.push(actions);
-  return subPage({ title: '删除联系人', hook: 'del', side: undefined }, body);
+  return subPage({ title: t('删除联系人'), hook: 'del', side: undefined }, body);
 }
 
 // ---------------- 找一找（几十位翻页嫌慢，按名字 / 标签把人捞出来） ----------------
@@ -2682,22 +2683,22 @@ export function findPage(opts: { q: string; total: number; rows: FindRow[]; tags
   inp.className = 'bz-people-input';
   inp.value = q;
   inp.setAttribute('data-people-find', '');
-  inp.setAttribute('placeholder', '名字或标签，比如「摄影」「表妹」「阿澈」…');
+  inp.setAttribute('placeholder', t('名字或标签，比如「摄影」「表妹」「阿澈」…'));
   box.appendChild(inp);
-  if (q) box.appendChild(iconButton('x', 'bz-people-ico bz-people-ico-sm', { 'data-people-find-clear': '', 'aria-label': '清空' }));
+  if (q) box.appendChild(iconButton('x', 'bz-people-ico bz-people-ico-sm', { 'data-people-find-clear': '', 'aria-label': t('清空') }));
   body.push(box);
   if (!q) {
-    body.push(el('div', 'bz-people-empty-hint', text(`共 ${opts.total} 位，输一个字就能把人捞出来，点一下就翻到 TA 那页。`)));
-    if (opts.tags.length) body.push(el('div', 'bz-people-find-tags', opts.tags.map((t) => button('bz-people-stk', t, { 'data-people-find-tag': t }))));
+    body.push(el('div', 'bz-people-empty-hint', text(t('共 {total} 位，输一个字就能把人捞出来，点一下就翻到 TA 那页。', { total: opts.total }))));
+    if (opts.tags.length) body.push(el('div', 'bz-people-find-tags', opts.tags.map((tag) => button('bz-people-stk', tag, { 'data-people-find-tag': tag }))));
   } else if (!opts.rows.length) {
-    body.push(el('div', 'bz-people-empty-hint', text(`没找到「${q}」这个人。换个字试试，或者去「数据源」看看是不是还没导进来。`)));
+    body.push(el('div', 'bz-people-empty-hint', text(t('没找到「{q}」这个人。换个字试试，或者去「数据源」看看是不是还没导进来。', { q }))));
   } else {
-    body.push(el('div', 'bz-people-find-n', text(`找到 ${opts.rows.length} 位`)));
+    body.push(el('div', 'bz-people-find-n', text(t('找到 {n} 位', { n: opts.rows.length }))));
     const list = el('div', 'bz-people-ds-list');
     for (const r of opts.rows) {
       const name = r.p.name || r.p.id;
       const tags = (r.p.profile?.tags ?? []).filter(Boolean).join(' · ');
-      const state = r.state === 'todo' ? '待画' : r.state === 'drawing' ? '画谱中' : r.state === 'legacy' ? '旧版' : '已画';
+      const state = r.state === 'todo' ? t('待画') : r.state === 'drawing' ? t('画谱中') : r.state === 'legacy' ? t('旧版') : t('已画');
       const row = el('button', 'bz-people-find-row', { 'data-people-find-open': r.p.id }) as HTMLButtonElement;
       row.type = 'button';
       row.append(
@@ -2706,13 +2707,13 @@ export function findPage(opts: { q: string; total: number; rows: FindRow[]; tags
           el('span', 'bz-people-find-name', text(name)),
           el('span', 'bz-people-find-meta', text(tags)),
         ]),
-        el('span', 'bz-people-find-side', text(`第 ${r.page} 页 ${r.half} · ${state}`)),
+        el('span', 'bz-people-find-side', text(t('第 {page} 页 {half} · {state}', { page: r.page, half: r.half === '左' ? t('左') : t('右'), state }))),
       );
       list.appendChild(row);
     }
     body.push(list);
   }
-  return subPage({ title: '找一找', meta: q ? `「${q}」` : `共 ${opts.total} 位`, hook: 'find' }, body);
+  return subPage({ title: t('找一找'), meta: q ? t('「{q}」', { q }) : t('共 {total} 位', { total: opts.total }), hook: 'find' }, body);
 }
 
 /** 合并横幅：同一个人的多份记录并成一张时，横贴在册子上沿的一条纸 */
@@ -2720,7 +2721,7 @@ export function mergeBanner(msg: string, calm = false): HTMLElement {
   const box = el('div', `bz-people-banner${calm ? ' bz-people-banner-calm' : ''}`);
   box.appendChild(el('i', 'bz-ic', { 'data-lucide': calm ? 'database' : 'layers', 'aria-hidden': 'true' }));
   box.appendChild(el('span', 'bz-people-banner-tx', text(msg)));
-  box.appendChild(button('bz-people-banner-x', '×', { 'data-people-banner-close': '', 'aria-label': '收起' }));
+  box.appendChild(button('bz-people-banner-x', '×', { 'data-people-banner-close': '', 'aria-label': t('收起') }));
   return box;
 }
 
@@ -2731,11 +2732,11 @@ export function noteAddRow(today: string): HTMLElement {
   date.className = 'bz-people-input bz-people-note-date';
   date.value = today;
   date.setAttribute('data-people-note-date', '');
-  const txt = profInput('', '一句话记下这一天……', ['data-people-note-text', ''], 'bz-people-input bz-people-note-text');
+  const txt = profInput('', t('一句话记下这一天……'), ['data-people-note-text', ''], 'bz-people-input bz-people-note-text');
   return el('div', 'bz-people-note-add', [
     date,
     txt,
-    button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', '记一笔', { 'data-people-note-save': '' }),
+    button('bz-people-btn bz-people-btn-acc bz-people-btn-sm', t('记一笔'), { 'data-people-note-save': '' }),
   ]);
 }
 
@@ -2792,7 +2793,7 @@ export function miniMarkdown(md: string): HTMLElement {
     const line = raw.trim();
     if (!line) { list = null; quote = null; continue; }
     if (line.startsWith('## ')) { openSec(line.slice(3).trim()); continue; }
-    if (!sec) openSec('概述');
+    if (!sec) openSec(t('概述'));
     if (line.startsWith('### ')) {
       list = null; quote = null;
       body!.appendChild(textEl('h5', line.slice(4)));
@@ -2907,17 +2908,17 @@ export function dsWaterOf(row: DsRowState, groupEnabled = false): { k: string; l
   if (row.isGroup && !groupEnabled) return null;
   // 完整聊天已经导出来了、还没入库：中间态（停在导出阶段时，导完的那几位就停在这儿）。
   // 已入库的就算导出账还在，也该走后面的「无新素材」—— 所以这儿先看 imported
-  if (row.exported && !row.imported) return { k: 'exported', label: '已导出 · 待入库' };
-  if (!row.imported) return { k: 'full', label: `全新 · ${formatCount(row.rawCount)} 条` };
-  if (row.newCount > 0) return { k: 'newer', label: row.newApprox ? '增量 · 有新消息' : `增量 · ${formatCount(row.newCount)} 条` };
-  return { k: 'skip', label: '无新素材' };
+  if (row.exported && !row.imported) return { k: 'exported', label: t('已导出 · 待入库') };
+  if (!row.imported) return { k: 'full', label: t('全新 · {n} 条', { n: formatCount(row.rawCount) }) };
+  if (row.newCount > 0) return { k: 'newer', label: row.newApprox ? t('增量 · 有新消息') : t('增量 · {n} 条', { n: formatCount(row.newCount) }) };
+  return { k: 'skip', label: t('无新素材') };
 }
 
 /** 水位行文案（行尾灰字）：未导入 / 已导 N 条 · 画到日期 / · 未画脸谱 */
 export function dsWatermark(row: DsRowState): string {
-  if (!row.imported) return '未导入';
-  const drawn = row.processedTs ? `画到 ${formatDay(row.processedTs).slice(5)}` : '未画脸谱';
-  return `已导 ${formatCount(row.rawCount)} 条 · ${drawn}`;
+  if (!row.imported) return t('未导入');
+  const drawn = row.processedTs ? t('画到 {date}', { date: formatDay(row.processedTs).slice(5) }) : t('未画脸谱');
+  return t('已导 {n} 条 · {drawn}', { n: formatCount(row.rawCount), drawn });
 }
 
 /** 数据源行：勾选框 + 头像 + 名 / 条数 + 右侧水位签与已导账。
@@ -2931,17 +2932,17 @@ export function dsRow(row: DsRowState, on: boolean, groupEnabled = false): HTMLE
   // tabindex（D 组键盘可达）：勾选框可聚焦，Space 切勾选由 ui 的 keydown 委托接（与点击同账）
   const box = el('span', 'bz-people-ds-box', { 'data-people-ds-check': row.name, role: 'checkbox', tabindex: '0', 'aria-checked': on ? 'true' : 'false' },
     on ? el('i', 'bz-ic', { 'data-lucide': 'check', 'aria-hidden': 'true' }) : text(''));
-  const name = row.displayName + (row.isGroup ? '（群）' : '');
+  const name = row.displayName + (row.isGroup ? t('（群）') : '');
   return el('label', cls, [
     box,
     row.isGroup ? text('') : el('span', 'bz-people-ds-ava', avatarNode(row.displayName || row.name, row.avatar ?? '')),
     el('span', 'bz-people-ds-main', [
       el('span', 'bz-people-ds-name', text(name)),
-      el('span', 'bz-people-ds-meta', text([`${formatCount(row.rawCount)} 条`, row.media].filter(Boolean).join(' · '))),
+      el('span', 'bz-people-ds-meta', text([t('{n} 条', { n: formatCount(row.rawCount) }), row.media].filter(Boolean).join(' · '))),
     ]),
     el('span', 'bz-people-ds-side', [
       water ? el('span', `bz-people-ds-water bz-people-ds-w-${water.k}`, text(water.label)) : text(''),
-      el('span', 'bz-people-ds-mark', text(groupOff ? '未纳入' : dsWatermark(row))),
+      el('span', 'bz-people-ds-mark', text(groupOff ? t('未纳入') : dsWatermark(row))),
     ]),
   ]);
 }
@@ -2952,7 +2953,7 @@ export function dsRow(row: DsRowState, on: boolean, groupEnabled = false): HTMLE
 function footerLabel(s: DsModalState): string {
   const groupEnabled = s.groupEnabled === true;
   const picked = (s.allRows ?? s.rows ?? []).filter((r) => s.selected.includes(r.name));
-  if (!picked.length) return '未勾选联系人';
+  if (!picked.length) return t('未勾选联系人');
   const n = { full: 0, newer: 0, skip: 0, exported: 0 };
   let msgs = 0;
   for (const r of picked) {
@@ -2963,14 +2964,14 @@ function footerLabel(s: DsModalState): string {
     else if (w.k === 'newer') { n.newer++; msgs += r.newCount; }
     else if (w.k === 'skip') n.skip++;
   }
-  if (picked.length && n.skip === picked.length) return '所选暂无新素材（已导过的会被跳过）';
+  if (picked.length && n.skip === picked.length) return t('所选暂无新素材（已导过的会被跳过）');
   const bits = [
-    n.full ? `全新 ${n.full} 位` : '',
-    n.newer ? `增量 ${n.newer} 位` : '',
-    n.exported ? `待入库 ${n.exported} 位` : '',
-    n.skip ? `跳过 ${n.skip} 位` : '',
+    n.full ? t('全新 {n} 位', { n: n.full }) : '',
+    n.newer ? t('增量 {n} 位', { n: n.newer }) : '',
+    n.exported ? t('待入库 {n} 位', { n: n.exported }) : '',
+    n.skip ? t('跳过 {n} 位', { n: n.skip }) : '',
   ].filter(Boolean);
-  return `已选 ${picked.length} 位 · 将并入 ${formatCount(msgs)} 条${bits.length ? `（${bits.join(' · ')}）` : ''}`;
+  return t('已选 {picked} 位 · 将并入 {msgs} 条{bits}', { picked: picked.length, msgs: formatCount(msgs), bits: bits.length ? t('（{list}）', { list: bits.join(' · ') }) : '' });
 }
 
 /** 同步条：和进度便签同一套小纸条（黄纸 + 一道虚边），出错那档才转红 */
@@ -2999,5 +3000,5 @@ export function dsSyncLineNode(line: DsSyncLine): HTMLElement {
 
 /** 导入记录 meta（详情页账目行） */
 export function importMeta(rec: ImportRecord, textMsgs: number): string {
-  return `${rec.timeFrom.slice(0, 7)} ~ ${rec.timeTo.slice(0, 7)} · 共 ${formatCount(textMsgs)} 条文本（形态占比含图片/语音等全部消息形态）`;
+  return t('{from} ~ {to} · 共 {n} 条文本（形态占比含图片/语音等全部消息形态）', { from: rec.timeFrom.slice(0, 7), to: rec.timeTo.slice(0, 7), n: formatCount(textMsgs) });
 }

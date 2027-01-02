@@ -25,6 +25,7 @@ import { topifyZ } from '../core/z-order';
 import { registerPanelEsc, unregisterPanelEsc } from '../core/esc-manager';
 import { trapPanelFocus } from '../core/ui/focus-trap';
 import { bindImeSafeInput, type BzImeSafeInputHandle } from '../core/ui/ime';
+import { t } from '../i18n';
 import { getApp } from '../core/app';
 import { onDomainEvent } from '../core/domain-bus';
 import { ENCRYPT_UNLOCK_CHANGED_CHANNEL } from '../encrypt/data';
@@ -369,9 +370,9 @@ let recTurnsFile: string | null = null;
 let recRefConfirm = false;
 /** 终态标注的界面文案（单源：图片格子角标、汇总行、通知共读；取值见 DescSkip） */
 const SKIP_LABEL: Record<DescSkip, string> = {
-  [SENSITIVE_SKIP]: '敏感',
-  [BROKEN_SKIP]: '源图损坏',
-  [MISSING_SKIP]: '源图缺失',
+  get [SENSITIVE_SKIP]() { return t('敏感'); },
+  get [BROKEN_SKIP]() { return t('源图损坏'); },
+  get [MISSING_SKIP]() { return t('源图缺失'); },
 };
 
 /** 聊天仓侧事实缓存（弹窗渲染是同步的：开页异步刷，刷完重画） */
@@ -511,7 +512,7 @@ export function openPeoplePanel(app?: unknown): void {
         const ok = await unlockGate();
         if (!ok) {
           pendingDs = false; // 取消解锁：数据源直开的账也一并清（B 组审查 P2）
-          notice('脸谱数据在保险库里——解锁后才能查看', 'info');
+          notice(t('脸谱数据在保险库里——解锁后才能查看'), 'info');
           return;
         }
       }
@@ -530,7 +531,7 @@ export function openPeoplePanel(app?: unknown): void {
       await restoreJobsView();
     } catch (e) {
       console.warn('[people] 打开面板失败:', e);
-      notice('脸谱面板打开失败，请重试', 'error');
+      notice(t('脸谱面板打开失败，请重试'), 'error');
     } finally {
       opening = false;
     }
@@ -739,13 +740,13 @@ async function runLegacyMigration(): Promise<void> {
     if (out.migrated > 0) {
       recordCache = null;
       const extra = out.keptBack.length
-        ? '。旧明文文件校验未全部通过，暂未删除（下次打开自动重试）'
-        : '，旧明文文件已清理';
-      notice(`已把 ${out.migrated} 位联系人的数据迁入保险库加密记录${extra}`, 'success');
+        ? t('。旧明文文件校验未全部通过，暂未删除（下次打开自动重试）')
+        : t('，旧明文文件已清理');
+      notice(t('已把 {n} 位联系人的数据迁入保险库加密记录{extra}', { n: out.migrated, extra }), 'success');
     }
   } catch (e) {
     console.warn('[people] 存量迁移失败:', e);
-    notice('存量数据迁移没有完成，将在下次打开时重试', 'warning');
+    notice(t('存量数据迁移没有完成，将在下次打开时重试'), 'warning');
   }
 }
 
@@ -802,9 +803,9 @@ export function closePeoplePanel(): void {
   closeDsState();
   if (findDebounce !== null) { clearTimeout(findDebounce); findDebounce = null; } // 关面板不欠一次重画
   if (dsFilterDebounce !== null) { clearTimeout(dsFilterDebounce); dsFilterDebounce = null; }
-  if (backgrounded) notice('已转后台继续生成，重开面板查看进度', 'info');
+  if (backgrounded) notice(t('已转后台继续生成，重开面板查看进度'), 'info');
   // 录音转写在跑（D 组拍板）：关面板不杀进程，与画谱后台同一口径交代去向
-  if (recBackgrounded) notice('录音转写转后台继续，重开面板查看进度', 'info');
+  if (recBackgrounded) notice(t('录音转写转后台继续，重开面板查看进度'), 'info');
 }
 
 function closeDsState(): void {
@@ -842,7 +843,7 @@ async function openDsIfIdle(): Promise<void> {
   await ensureJobsBoot();
   await ensureJobsWatch();
   if (!overlay) return;
-  if (jobsRunning()) { notice('正在生成脸谱，请等这批结束再开数据源', 'info'); return; }
+  if (jobsRunning()) { notice(t('正在生成脸谱，请等这批结束再开数据源'), 'info'); return; }
   openDs();
 }
 
@@ -959,15 +960,15 @@ function dsSyncLine(): DsSyncLine | null {
   const s = syncState();
   if (s.outcome === 'idle') return null;
   if (s.outcome === 'running') {
-    const label = syncPhaseLabel(s.phase) || '正在同步';
+    const label = syncPhaseLabel(s.phase) || t('正在同步');
     const pos = s.phase === 'contacts' && s.contactsTotal ? ` ${s.contactsDone}/${s.contactsTotal}` : '';
-    const elapsed = s.startedAt != null ? ` · 已 ${formatSyncElapsed(Date.now() - s.startedAt)}` : '';
+    const elapsed = s.startedAt != null ? t(' · 已 {el}', { el: formatSyncElapsed(Date.now() - s.startedAt) }) : '';
     return { status: 'running', text: label + pos + elapsed, sub: s.step, contact: s.lastContact, pct: s.pct, hint: '', failures: [] };
   }
   if (s.outcome === 'ok') {
     return {
       status: 'ok',
-      text: s.stats.failed > 0 ? `同步完成（${s.stats.failed} 位失败）` : '同步完成',
+      text: s.stats.failed > 0 ? t('同步完成（{n} 位失败）', { n: s.stats.failed }) : t('同步完成'),
       sub: s.message || describeSyncStats(s.stats),
       contact: '',
       pct: 100,
@@ -978,15 +979,15 @@ function dsSyncLine(): DsSyncLine | null {
   if (s.outcome === 'stopped') {
     return {
       status: 'stopped',
-      text: '已停止',
-      sub: `已导出的部分保留——本次已更新 ${s.stats.written} 位，重跑可续传`,
+      text: t('已停止'),
+      sub: t('已导出的部分保留——本次已更新 {n} 位，重跑可续传', { n: s.stats.written }),
       contact: '',
       pct: null,
       hint: s.hint,
       failures: [],
     };
   }
-  return { status: 'error', text: '同步失败', sub: s.message, contact: '', pct: null, hint: s.hint, failures: [] };
+  return { status: 'error', text: t('同步失败'), sub: s.message, contact: '', pct: null, hint: s.hint, failures: [] };
 }
 
 /** 同步状态跟帧：运行中优先原位推进进度行（不重建弹窗）+ 心跳起表；首帧 / 终态走整渲染 */
@@ -1044,12 +1045,12 @@ function updateSyncLine(): boolean {
 /** 点「同步」（数据根未配置等错误面由 startSync 落状态，经订阅回调渲染） */
 function handleSyncClick(): void {
   if (isSyncing()) return;
-  if (jobsRunning()) { notice('正在生成脸谱——等这批结束再同步', 'info'); return; }
+  if (jobsRunning()) { notice(t('正在生成脸谱——等这批结束再同步'), 'info'); return; }
   // 导入进行中不同步（双向守卫的另一半）：导入循环在逐人读写数据根，同步工具同时写
   // 会撞上半截产物——导入按钮在 syncing 时禁用，这侧也不能漏
-  if (dsImporting) { notice('正在导入所选——等导入完成再同步', 'info'); return; }
+  if (dsImporting) { notice(t('正在导入所选——等导入完成再同步'), 'info'); return; }
   if (!isDesktop()) {
-    dsNotice = '同步仅桌面端支持（需要调用外部工具 bz-face）。';
+    dsNotice = t('同步仅桌面端支持（需要调用外部工具 bz-face）。');
     renderAlbum();
     return;
   }
@@ -1068,10 +1069,10 @@ function applySyncLockdown(): void {
     if (lock) {
       b.disabled = true;
       b.setAttribute('data-people-sync-lock', '1');
-      b.title = '同步进行中——等同步完成再画脸谱';
+      b.title = t('同步进行中——等同步完成再画脸谱');
       // 理由亮在按钮上（507 二审与画谱锁同口径）：hint 平时收着，锁住时 CSS 放它出来
       const hint = b.querySelector<HTMLElement>('.bz-people-act-hint');
-      if (hint) hint.textContent = '等同步完成';
+      if (hint) hint.textContent = t('等同步完成');
     } else if (b.hasAttribute('data-people-sync-lock')) {
       // 解锁（同步终态后）：恢复可点。title 由下一次节点重建还原（印章原位刷新 / renderBody）。
       b.disabled = false;
@@ -1104,9 +1105,9 @@ function applyJobsLockdown(): void {
     overlay?.querySelectorAll<HTMLButtonElement>('[data-people-act="generate"], [data-people-seal-act]').forEach((b) => {
       b.disabled = true;
       b.setAttribute('data-people-rec-lock', '1');
-      b.title = '正在处理录音——录完再画脸谱';
+      b.title = t('正在处理录音——录完再画脸谱');
       const hint = b.querySelector<HTMLElement>('.bz-people-act-hint');
-      if (hint) hint.textContent = '等录音跑完';
+      if (hint) hint.textContent = t('等录音跑完');
     });
     return;
   }
@@ -1117,9 +1118,9 @@ function applyJobsLockdown(): void {
   const who = active?.name || active?.talker || '';
   const running = active?.status === 'running';
   const why = running
-    ? `正在给「${who}」画谱——一位一位来，等它画完再画这位`
-    : `「${who}」那一趟还没收工——先接着画它（或删掉它的任务），再画这位`;
-  const short = running ? `等「${who}」画完` : '先接上没画完的那位';
+    ? t('正在给「{who}」画谱——一位一位来，等它画完再画这位', { who })
+    : t('「{who}」那一趟还没收工——先接着画它（或删掉它的任务），再画这位', { who });
+  const short = running ? t('等「{who}」画完', { who }) : t('先接上没画完的那位');
   overlay?.querySelectorAll<HTMLElement>('[data-people-detail]').forEach((page) => {
     const id = page.dataset.peopleDetail ?? '';
     if (queue.some((j) => j.talker === id)) return; // 这一位自己有任务（在跑 / 排队 / 待续）：照旧可点
@@ -1127,9 +1128,9 @@ function applyJobsLockdown(): void {
     if (!btn) return;
     btn.disabled = true;
     btn.setAttribute('data-people-jobs-lock', '1');
-    btn.title = who ? why : '已有画谱在进行——等它收工再画这位';
+    btn.title = who ? why : t('已有画谱在进行——等它收工再画这位');
     const hint = btn.querySelector<HTMLElement>('.bz-people-act-hint');
-    if (hint) hint.textContent = who ? short : '等前一位收工';
+    if (hint) hint.textContent = who ? short : t('等前一位收工');
   });
 }
 
@@ -1209,7 +1210,7 @@ async function runScan(force = false): Promise<void> {
     }
   } catch (e) {
     console.warn('[people] 数据源扫描失败:', e);
-    dsNotice = '扫描失败：读不到数据文件夹或文件格式不对。';
+    dsNotice = t('扫描失败：读不到数据文件夹或文件格式不对。');
   }
   if (seq !== dsScanSeq) return; // 过期扫描：不落账、不动 dsScanning（新一轮掌管这些状态）
   dsScanning = false;
@@ -1262,15 +1263,15 @@ async function importDsSelected(): Promise<void> {
   if (!overlay || !dataDir || dsImporting || dsScanning || jobsRunning() || isSyncing()) return;
   // 群聊能出现在 dsContacts = 设置已放开（runScan 按 peopleIncludeGroups 筛过），导入照单全收
   const chosen = (dsContacts ?? []).filter((c) => dsSelected.has(c.name));
-  if (!chosen.length) { notice('还没有勾选联系人', 'warning'); return; }
+  if (!chosen.length) { notice(t('还没有勾选联系人'), 'warning'); return; }
   if (!isDesktop()) {
-    dsNotice = '数据源导入仅桌面端支持（需要读取库外文件夹）。';
+    dsNotice = t('数据源导入仅桌面端支持（需要读取库外文件夹）。');
     renderAlbum();
     return;
   }
   dsImporting = true;
   dsGenerateable = false;
-  dsNotice = '正在导入聊天仓…';
+  dsNotice = t('正在导入聊天仓…');
   renderAlbum();
   const opts = normalizeOptionsFromSettings();
   const now = new Date().toISOString();
@@ -1289,9 +1290,9 @@ async function importDsSelected(): Promise<void> {
       })
       .map((c) => c.name);
     if (missing.length) {
-      updateImportNotice('正在导出所选联系人的完整聊天…');
+      updateImportNotice(t('正在导出所选联系人的完整聊天…'));
       const run = startContactsExport({ dataRoot: dataDir, contacts: missing }, (ev) => {
-        updateImportNotice(`正在导出「${ev.name}」的完整聊天（${ev.idx}/${ev.total}）…`);
+        updateImportNotice(t('正在导出「{name}」的完整聊天（{idx}/{total}）…', { name: ev.name, idx: ev.idx, total: ev.total }));
       });
       exportRun = run; // 面板关闭时中止（closePeoplePanel）
       const res = await run.done;
@@ -1299,26 +1300,26 @@ async function importDsSelected(): Promise<void> {
       if (!overlay) return; // 面板已关，中止导入
       if (res.stopped) {
         markExported(missing, dataDir); // 已导出的那几位落「已导出 · 待入库」水位
-        dsNotice = '导出已停止——已完成的部分保留，重新点「导入所选」可续';
+        dsNotice = t('导出已停止——已完成的部分保留，重新点「导入所选」可续');
         dsImporting = false;
         renderAlbum();
         return;
       }
       if (!res.ok) {
         markExported(missing, dataDir);
-        dsNotice = `导出失败：${res.error}`;
+        dsNotice = t('导出失败：{err}', { err: res.error });
         if (res.hint) notice(res.hint, 'warning');
         dsImporting = false;
         renderAlbum();
         return;
       }
-      updateImportNotice('正在导入聊天仓…');
+      updateImportNotice(t('正在导入聊天仓…'));
     }
     // ② 归一合并（存量 chat.json 直接用；导出轮写好的也在此读）。
     //    D 组拍板：逐人进度原位刷进导入通知行（i/total），多人并仓不再是黑箱。
     for (const [i, c] of chosen.entries()) {
       if (!overlay) return; // 面板已关，中止
-      updateImportNotice(`正在并入「${c.displayName}」（${i + 1}/${chosen.length}）…`);
+      updateImportNotice(t('正在并入「{name}」（{idx}/{total}）…', { name: c.displayName, idx: i + 1, total: chosen.length }));
       const bundle = readContactBundle(dataDir, c.name);
       if (!bundle) { readFail.push(c.name); continue; }
       const norm = normalizeChatJson(bundle.raws, opts, { voice: bundle.voice, imageDesc: bundle.imageDesc });
@@ -1341,7 +1342,7 @@ async function importDsSelected(): Promise<void> {
     }
   } catch (e) {
     console.warn('[people] 聊天仓导入失败:', e);
-    dsNotice = '导入失败：读数据文件时出错。';
+    dsNotice = t('导入失败：读数据文件时出错。');
     dsImporting = false;
     renderAlbum();
     return;
@@ -1352,9 +1353,9 @@ async function importDsSelected(): Promise<void> {
   // 置空重读是兜底：快照与新写入永不脱钩（徐雯静实案：导入后同会话画谱读空仓）。
   recordCache = null;
   const fresh = [...addedOf.values()].reduce((s, n) => s + n, 0);
-  const summary = `已导入（新增 ${fresh} 条）${readFail.length ? ` · ${readFail.length} 位读文件失败` : ''}`;
+  const summary = t('已导入（新增 {n} 条）{fail}', { n: fresh, fail: readFail.length ? t(' · {n} 位读文件失败', { n: readFail.length }) : '' });
   // D 组拍板：数据源页不再有「画脸谱」钮——导完指去详情页动作列逐人补画
-  dsNotice = fresh > 0 && !readFail.length ? `${summary}。到对应联系人的详情页点「画脸谱」生成。` : summary;
+  dsNotice = fresh > 0 && !readFail.length ? t('{summary}。到对应联系人的详情页点「画脸谱」生成。', { summary }) : summary;
   dsGenerateable = fresh > 0 && !readFail.length;
   // 这一趟导进来的从勾选里摘掉（issue 507）：水位已经落到「无新素材」，留着勾选等于等着重复入账。
   // dsLastImported 仍记着这一趟的名单：合页时新照片飞回册页靠它点名。
@@ -1376,7 +1377,7 @@ async function importDsSelected(): Promise<void> {
   }
   // 导入完成即合上数据源这一页（issue 507）：新照片飞回册页，这一页留到下次要用再开
   // （横幅走「不打断手上动作」那档：导入是状态告知，不该像出错那样抢眼）
-  showBanner(`${summary}——新照片飞回册页了`, true);
+  showBanner(t('{summary}——新照片飞回册页了', { summary }), true);
   closeDialog();
 }
 
@@ -1393,9 +1394,9 @@ async function importDsSelected(): Promise<void> {
 async function generateOne(id?: string, opts: { force?: boolean } = {}): Promise<void> {
   const name = id ?? detailId;
   if (!store || !name) return;
-  if (isSyncing()) { notice('正在同步微信数据——同步完成后再画脸谱', 'info'); return; } // ADR-0196 决策 10
+  if (isSyncing()) { notice(t('正在同步微信数据——同步完成后再画脸谱'), 'info'); return; } // ADR-0196 决策 10
   if (!opts.force && resumeExisting(name)) return;
-  if (jobsBusy()) { notice('已有生成在进行——等它完成或暂停后再画', 'info'); return; }
+  if (jobsBusy()) { notice(t('已有生成在进行——等它完成或暂停后再画'), 'info'); return; }
   let target: GenTarget | null = null;
   try {
     const pv = (await records()).get(name)?.store;
@@ -1407,7 +1408,7 @@ async function generateOne(id?: string, opts: { force?: boolean } = {}): Promise
         msgs: unified,
         kindCounts: pv?.kindCounts ?? {},
         skippedCount: 0,
-        fileLabel: `数据源:${name}`,
+        fileLabel: t('数据源:{name}', { name }),
         insights: pv?.insights,
         pending: mediaLedgerCounts(pv?.msgs ?? []),
       };
@@ -1415,7 +1416,7 @@ async function generateOne(id?: string, opts: { force?: boolean } = {}): Promise
   } catch (e) {
     console.warn('[people] 读取聊天仓失败:', e);
   }
-  if (!target) { notice('还没有可画的消息素材——点右上「数据源」导入后再画', 'warning'); return; }
+  if (!target) { notice(t('还没有可画的消息素材——点右上「数据源」导入后再画'), 'warning'); return; }
   await startGeneration([target]);
 }
 
@@ -1428,10 +1429,10 @@ function resumeExisting(name: string): boolean {
   const pending = (jobsCache?.queue ?? []).find((j) => j.talker === name);
   if (!pending || pending.status === 'running' || pending.status === 'done') return false;
   if (jobs().resume(name)) {
-    notice(`「${name}」从第 ${pending.batchesDone + 1} 批继续——已完成的 ${pending.batchesDone} 批不重画`, 'info');
+    notice(t('「{name}」从第 {next} 批继续——已完成的 {done} 批不重画', { name, next: pending.batchesDone + 1, done: pending.batchesDone }), 'info');
     return true;
   }
-  notice(`「${name}」的消息集已变，断点接不上——点印章上的「重新生成」会从头重画`, 'warning');
+  notice(t('「{name}」的消息集已变，断点接不上——点印章上的「重新生成」会从头重画', { name }), 'warning');
   return true;
 }
 
@@ -1598,7 +1599,7 @@ export async function startGeneration(targets: GenTarget[]): Promise<void> {
   // 严格单跑（issue 531）：录音处理在跑 = 重进程闸门被录音持有——画谱不与它并发，
   // 也不悄悄排队（点了就明说，录完再点）
   if (runningRecordingItems().length > 0) {
-    notice('正在处理录音——同一时刻只跑一件事，录音跑完再画脸谱', 'warning');
+    notice(t('正在处理录音——同一时刻只跑一件事，录音跑完再画脸谱'), 'warning');
     return;
   }
   const { runnable, skipped } = await planTargets(targets);
@@ -1610,12 +1611,12 @@ export async function startGeneration(targets: GenTarget[]): Promise<void> {
   }
   const answer = await askGenerationConfirm(buildGenerationConfirmInfo(runnable));
   if (answer !== 'start') {
-    notice('已取消，本次不生成', 'info');
+    notice(t('已取消，本次不生成'), 'info');
     return;
   }
-  for (const t of runnable) {
-    targetsInFlight.set(t.talker, t);
-    jobsPersisted.delete(t.talker); // 同人重新生成：上一次的落盘幂等标记不复用
+  for (const x of runnable) {
+    targetsInFlight.set(x.talker, x);
+    jobsPersisted.delete(x.talker); // 同人重新生成：上一次的落盘幂等标记不复用
   }
   let engineSkipped = 0;
   let resumed: string[] = [];
@@ -1630,9 +1631,9 @@ export async function startGeneration(targets: GenTarget[]): Promise<void> {
   const started = runnable.length - engineSkipped;
   const fresh = Math.max(0, started - resumed.length);
   const parts: string[] = [];
-  if (fresh > 0) parts.push(`已开始生成 ${fresh} 张脸谱（后台进行，可关面板）`);
-  if (resumed.length) parts.push(`${resumed.join('、')} 接着上次没画完的批次继续（已完成的不重烧）`);
-  if (skipped.length + engineSkipped > 0) parts.push(`${skipped.length + engineSkipped} 位没有新消息、无需重画`);
+  if (fresh > 0) parts.push(t('已开始生成 {n} 张脸谱（后台进行，可关面板）', { n: fresh }));
+  if (resumed.length) parts.push(t('{names} 接着上次没画完的批次继续（已完成的不重烧）', { names: resumed.join('、') }));
+  if (skipped.length + engineSkipped > 0) parts.push(t('{n} 位没有新消息、无需重画', { n: skipped.length + engineSkipped }));
   if (parts.length) notice(parts.join('，'), 'success');
   renderNote();
 }
@@ -1680,7 +1681,7 @@ function recordingPendingOf(talker: string): { recs: number; recProofread: numbe
     const side = readRecordingSidecar(root, talker, f);
     if (!recordingTurnsComplete(side)) { recs++; continue; } // 还没转写齐（含未处理 / 中断 / 失败）
     if (proofreadOn && side && side.proofread !== true
-      && (side.turns ?? []).some((t) => String(t.text ?? '').trim() !== '')) recProofread++;
+      && (side.turns ?? []).some((turn) => String(turn.text ?? '').trim() !== '')) recProofread++;
   }
   return { recs, recProofread };
 }
@@ -1707,21 +1708,21 @@ function buildGenerationConfirmInfo(runnable: GenTarget[], skipped: string[] = [
   let recProofread = 0;
   let mediaFail = 0;
   let batches = 0;
-  for (const t of runnable) {
-    const led = t.pending ?? { images: 0, described: 0, voices: 0, mediaFail: 0, total: 0 };
+  for (const x of runnable) {
+    const led = x.pending ?? { images: 0, described: 0, voices: 0, mediaFail: 0, total: 0 };
     // issue 514 增量口径：newer 只报新增集，其余报全量时间线
-    materials += t.mode === 'newer' ? (t.planCount ?? t.msgs.length) : t.msgs.length;
+    materials += x.mode === 'newer' ? (x.planCount ?? x.msgs.length) : x.msgs.length;
     materialsTotal += led.total;
     images += led.images;
     imagesDescribed += led.described;
     voices += led.voices;
     mediaFail += led.mediaFail;
-    if (proofreadOn) voiceProofread += voiceProofreadCountOf(t.talker);
-    const rc = recordingPendingOf(t.talker);
+    if (proofreadOn) voiceProofread += voiceProofreadCountOf(x.talker);
+    const rc = recordingPendingOf(x.talker);
     recs += rc.recs;
     recProofread += rc.recProofread;
     // maxBatches 放开：上限是引擎的调度事，不是报账事（报的数就该是实打实会跑的段数）
-    batches += chunkMessages(t.planMsgs ?? t.msgs, { ...DEFAULTS, maxBatches: Number.MAX_SAFE_INTEGER }).length;
+    batches += chunkMessages(x.planMsgs ?? x.msgs, { ...DEFAULTS, maxBatches: Number.MAX_SAFE_INTEGER }).length;
   }
   return {
     materials,
@@ -1767,33 +1768,33 @@ async function planTargets(targets: GenTarget[]): Promise<{ runnable: GenTarget[
   const people = await store.list();
   const runnable: GenTarget[] = [];
   const skipped: string[] = [];
-  for (const t of targets) {
-    const existing = people.find((p) => p.id === t.talker);
-    const plan = planIncremental(t.msgs, existing);
-    if (plan.mode === 'skip' || onlyWatermarkMsgs(plan, existing, t.pending)) {
+  for (const x of targets) {
+    const existing = people.find((p) => p.id === x.talker);
+    const plan = planIncremental(x.msgs, existing);
+    if (plan.mode === 'skip' || onlyWatermarkMsgs(plan, existing, x.pending)) {
       // skip 只可能发生在已有导入的人物上；顺带应用改名，并给 440 之前的旧数据补一份
       // 互动统计到最近一条导入记录（没有记录则不动）
       if (existing) {
         let imports = existing.imports;
         if (imports.length && !imports.some((r) => r.stats)) {
           imports = [...imports].sort((a, b) => b.importedAt.localeCompare(a.importedAt));
-          imports[0] = { ...imports[0], stats: computeStats(t.msgs, t.kindCounts) };
-          await store.upsert({ ...existing, name: t.name, imports });
+          imports[0] = { ...imports[0], stats: computeStats(x.msgs, x.kindCounts) };
+          await store.upsert({ ...existing, name: x.name, imports });
         } else {
-          await store.upsert({ ...existing, name: t.name });
+          await store.upsert({ ...existing, name: x.name });
         }
       }
-      skipped.push(t.name);
+      skipped.push(x.name);
       continue;
     }
     if (plan.mode === 'older') {
-      notice(`「${t.name}」这批 ${plan.msgs.length} 条消息早于上次提炼点，将作为补充素材提炼`);
+      notice(t('「{name}」这批 {n} 条消息早于上次提炼点，将作为补充素材提炼', { name: x.name, n: plan.msgs.length }));
     } else if (plan.olderCount > 0) {
-      notice(`「${t.name}」另有 ${plan.olderCount} 条消息早于上次提炼点，本次不重复提炼`);
+      notice(t('「{name}」另有 {n} 条消息早于上次提炼点，本次不重复提炼', { name: x.name, n: plan.olderCount }));
     }
     // issue 455：档案与跨导入月度密度在这里带上（statsNote 组装在引擎内，入参经 JobTarget 传入）
     // issue 513：提炼模式带出 → 开工单逐人提示（older = 补录合并重画）
-    runnable.push({ ...t, mode: plan.mode, planCount: plan.msgs.length, planMsgs: plan.msgs, profile: existing?.profile, monthly: mergedMonthlyOf(existing?.imports ?? []) });
+    runnable.push({ ...x, mode: plan.mode, planCount: plan.msgs.length, planMsgs: plan.msgs, profile: existing?.profile, monthly: mergedMonthlyOf(existing?.imports ?? []) });
   }
   return { runnable, skipped };
 }
@@ -1815,12 +1816,12 @@ async function persistJobDone(job: JobView, target?: GenTarget): Promise<void> {
       // 只说清楚 + 把任务清出队列（不清 = 进度块挂着一条永远不动的 done），不写导入记录 / 不动
       // 锚点：本次确实什么都没提炼，下次补画照旧从同一水位续。
       if (job.describe?.unreadable) {
-        notice(`「${name}」${job.message ?? '本次没有可提炼的内容'}`, 'warning');
+        notice(t('「{name}」{msg}', { name, msg: job.message ?? t('本次没有可提炼的内容') }), 'warning');
         jobs().removeJob(talker);
         if (overlay) void renderAlbum();
         return;
       }
-      notice(`「${name}」生成完成但其人画像为空`, 'warning');
+      notice(t('「{name}」生成完成但其人画像为空', { name }), 'warning');
       return;
     }
     const store = new PeopleStore(getApp());
@@ -1828,7 +1829,7 @@ async function persistJobDone(job: JobView, target?: GenTarget): Promise<void> {
     if (!existing) {
       // 任务收尾前联系人已被删（删人 vs done 落盘竞速）：不复活——下面的 upsert 会给已删的
       // 人重建空壳卡（聊天仓已随删除清空，画像成了无源之水）。结果作废，任务清出队列。
-      notice(`「${name}」的联系人已删除，本次生成结果不再保存`, 'info');
+      notice(t('「{name}」的联系人已删除，本次生成结果不再保存', { name }), 'info');
       jobs().removeJob(talker);
       if (overlay) void renderAlbum();
       return;
@@ -1836,7 +1837,7 @@ async function persistJobDone(job: JobView, target?: GenTarget): Promise<void> {
     const now = new Date().toISOString();
     const msgs = target?.msgs;
     const rec: ImportRecord = {
-      file: target?.fileLabel ?? job.importRecord?.fileLabel ?? job.fileLabel ?? `数据源:${talker}`,
+      file: target?.fileLabel ?? job.importRecord?.fileLabel ?? job.fileLabel ?? t('数据源:{name}', { name: talker }),
       importedAt: now,
       // messageCount 是「这一份导出的可消费消息条数」——与 timeFrom / timeTo 同口径（同取 msgs），
       // 也与导入路径（ui 层 importMsgs：msgs.length）一致。它有两个消费者：界面的「消息总数」，
@@ -1876,11 +1877,11 @@ async function persistJobDone(job: JobView, target?: GenTarget): Promise<void> {
     if (Number.isFinite(lastTs)) {
       await store.setLastProcessedTs(talker, Math.max(existing?.lastProcessedTs ?? 0, lastTs));
     }
-    notice(`「${name}」的脸谱已生成`, 'success');
+    notice(t('「{name}」的脸谱已生成', { name }), 'success');
     // 敏感标注是终态、不会重跑（ADR-0224）：不说一句用户会以为图漏了；说了还得告诉他去哪儿撤
     const sens = job.describe?.sensitive ?? 0;
     if (sens > 0) {
-      notice(`其中 ${sens} 张图片被判敏感已跳过描述——图片页签里可以解除标注并重试`, 'warning');
+      notice(t('其中 {n} 张图片被判敏感已跳过描述——图片页签里可以解除标注并重试', { n: sens }), 'warning');
     }
     jobs().removeJob(talker); // 产物已入保库记录：done 任务清出队列，进度块自然收起
     if (overlay) {
@@ -1889,7 +1890,7 @@ async function persistJobDone(job: JobView, target?: GenTarget): Promise<void> {
     }
   } catch (e) {
     if (target) targetsInFlight.set(talker, target); // 落盘失败放回：下个快照重试
-    notifyActionError(e, `写入「${name}」的脸谱`);
+    notifyActionError(e, t('写入「{name}」的脸谱', { name }));
   }
 }
 
@@ -2014,15 +2015,15 @@ function jobsAction(kind: 'resume' | 'dismiss' | 'prep-retry' | 'cancel'): void 
     const doneBatches = job?.batchesDone ?? 0;
     const label = job?.name || who;
     void openFlowDialog({
-      title: '取消这次画脸谱',
-      message: `「${label}」已完成的批次断点将一并丢弃${doneBatches > 0 ? `（已完成 ${doneBatches} 批）` : ''}，之后要画得从头再来。`,
+      title: t('取消这次画脸谱'),
+      message: t('「{label}」已完成的批次断点将一并丢弃{done}，之后要画得从头再来。', { label, done: doneBatches > 0 ? t('（已完成 {n} 批）', { n: doneBatches }) : '' }),
       actions: [
-        { label: '继续画', value: 'cancel' },
-        { label: '取消任务', value: 'ok', danger: true },
+        { label: t('继续画'), value: 'cancel' },
+        { label: t('取消任务'), value: 'ok', danger: true },
       ],
     }).then((v) => {
       if (v !== 'ok') return;
-      if (api.removeJob(who)) notice('已取消这次画脸谱——详情页可重新补画', 'delete');
+      if (api.removeJob(who)) notice(t('已取消这次画脸谱——详情页可重新补画'), 'delete');
       renderNote();
       void renderAlbum();
     });
@@ -2031,23 +2032,23 @@ function jobsAction(kind: 'resume' | 'dismiss' | 'prep-retry' | 'cancel'): void 
   if (kind === 'prep-retry') {
     const who = talker || currentJobsItem()?.talker || '';
     if (!who) return;
-    if (api.retryPrepFailures?.(who)) notice('重试失败项——已完成的产物与批次不重跑', 'info');
+    if (api.retryPrepFailures?.(who)) notice(t('重试失败项——已完成的产物与批次不重跑'), 'info');
     return;
   }
   if (kind === 'resume') {
-    if (isSyncing()) { notice('正在同步微信数据——同步完成后再继续生成', 'info'); return; } // ADR-0196 决策 10
+    if (isSyncing()) { notice(t('正在同步微信数据——同步完成后再继续生成'), 'info'); return; } // ADR-0196 决策 10
     const who = talker || currentJobsItem()?.talker || '';
     if (!who) return;
     // resume 受理失败（描述单段占线 / 上锁 / 任务已漂移判废等）不报成功——印章路径同款口径
     if (!api.resume(who)) {
-      notice('现在续不了这一趟——看进度块里的原因（可能要先删了重新生成）', 'warning');
+      notice(t('现在续不了这一趟——看进度块里的原因（可能要先删了重新生成）'), 'warning');
       return;
     }
-    notice('继续生成——已完成的批次不重画', 'info');
+    notice(t('继续生成——已完成的批次不重画'), 'info');
     return;
   }
   if (talker && api.removeJob(talker)) {
-    notice('已删除该任务', 'delete');
+    notice(t('已删除该任务'), 'delete');
     renderNote();
   }
 }
@@ -2132,18 +2133,18 @@ function detailFactsOf(p: PersonEntry): DetailOpts['facts'] {
 async function sealAction(kind: string, id: string): Promise<void> {
   const api = jobs();
   // 同步运行中印章全灰（applySyncLockdown）——这里拦程序路径（ADR-0196 决策 10）
-  if (isSyncing()) { notice('正在同步微信数据——同步完成后再操作脸谱', 'info'); return; }
+  if (isSyncing()) { notice(t('正在同步微信数据——同步完成后再操作脸谱'), 'info'); return; }
   if (kind === 'pause') {
     api.pauseJobs();
-    notice('这一批做完就暂停', 'info');
+    notice(t('这一批做完就暂停'), 'info');
     return;
   }
   if (kind === 'resume') {
     const pending = (jobsCache?.queue ?? []).find((j) => j.talker === id);
-    if (!api.resume(id)) { notice('这个任务接不上了，请点「重新生成」', 'info'); return; }
+    if (!api.resume(id)) { notice(t('这个任务接不上了，请点「重新生成」'), 'info'); return; }
     notice(pending
-      ? `「${id}」从第 ${pending.batchesDone + 1} 批继续——已完成的 ${pending.batchesDone} 批不重画`
-      : '继续生成——已完成的批次不重画', 'info');
+      ? t('「{id}」从第 {next} 批继续——已完成的 {done} 批不重画', { id, next: pending.batchesDone + 1, done: pending.batchesDone })
+      : t('继续生成——已完成的批次不重画'), 'info');
     return;
   }
   // draw（未画谱）/ redraw（补画 · 重新生成）都走 generateOne：它内部先认可续任务；
@@ -2155,10 +2156,10 @@ async function sealAction(kind: string, id: string): Promise<void> {
 // ---------------- 事件委托（issue 505：册子单页的钩子全集） ----------------
 
 function onOverlayClick(e: MouseEvent): void {
-  const t = e.target as HTMLElement;
+  const ev = e.target as HTMLElement;
   // 反光：点照片那一下也把反光带到那张
   // —— 册子：抽照片 / 翻摊 / 合上（先于其它分支，照片在整个册面上） ——
-  const pocket = t.closest<HTMLElement>('[data-people-pocket]');
+  const pocket = ev.closest<HTMLElement>('[data-people-pocket]');
   if (pocket) {
     if (mergeFromId) {
       const id = pocket.dataset.peoplePocket ?? '';
@@ -2166,7 +2167,7 @@ function onOverlayClick(e: MouseEvent): void {
       return;
     }
     // 印是照片格的子节点，须先于抽照片判定：画谱中那枚点一下 = 本批做完后暂停
-    const seal = t.closest<HTMLElement>('[data-people-seal-act]');
+    const seal = ev.closest<HTMLElement>('[data-people-seal-act]');
     if (seal) {
       const id = pocket.dataset.peoplePocket ?? '';
       if (id) void sealAction(seal.dataset.peopleSealAct ?? '', id);
@@ -2176,35 +2177,35 @@ function onOverlayClick(e: MouseEvent): void {
     if (id) pullPhoto(id);
     return;
   }
-  const turn = t.closest<HTMLElement>('[data-people-turn]');
+  const turn = ev.closest<HTMLElement>('[data-people-turn]');
   if (turn) { turnTo(turn.dataset.peopleTurn === 'prev' ? 'prev' : 'next'); return; }
   // —— 生成进度便签动作（450：继续 / 删除任务；469 加重试失败项） ——
-  if (t.closest('[data-people-jobs-resume]')) { jobsAction('resume'); return; }
-  if (t.closest('[data-people-jobs-prep-retry]')) { jobsAction('prep-retry'); return; }
-  if (t.closest('[data-people-jobs-dismiss]')) { jobsAction('dismiss'); return; }
-  if (t.closest('[data-people-jobs-cancel]')) { jobsAction('cancel'); return; }
+  if (ev.closest('[data-people-jobs-resume]')) { jobsAction('resume'); return; }
+  if (ev.closest('[data-people-jobs-prep-retry]')) { jobsAction('prep-retry'); return; }
+  if (ev.closest('[data-people-jobs-dismiss]')) { jobsAction('dismiss'); return; }
+  if (ev.closest('[data-people-jobs-cancel]')) { jobsAction('cancel'); return; }
   // —— 小签 / 弹窗（数据源 / 找一找 / 统计 / 档案 / 记一笔 / 删除 / 开工单） ——
-  const dlg = t.closest<HTMLElement>('[data-people-dialog]');
+  const dlg = ev.closest<HTMLElement>('[data-people-dialog]');
   if (dlg) { void openDialogByHook(dlg.dataset.peopleDialog ?? ''); return; }
-  if (t.closest('[data-people-close]')) { guardProfLeave(closeDialog); return; }
-  if (t.closest('[data-people-banner-close]')) { banner = null; renderBanner(); return; }
+  if (ev.closest('[data-people-close]')) { guardProfLeave(closeDialog); return; }
+  if (ev.closest('[data-people-banner-close]')) { banner = null; renderBanner(); return; }
   // —— 聊天页（issue 529）：往上放更早的一页 / 回到最新 ——
-  if (t.closest('[data-people-chat-more]')) { growChat(); return; }
+  if (ev.closest('[data-people-chat-more]')) { growChat(); return; }
   // 「回到最新」直接滚，不值得为一次滚动重画整册（重画还得再走一遍滚动还原）
-  if (t.closest('[data-people-chat-bottom]')) {
+  if (ev.closest('[data-people-chat-bottom]')) {
     const box = overlay?.querySelector<HTMLElement>('[data-people-sub="chat"] [data-people-scroll]');
     if (box) box.scrollTop = box.scrollHeight;
     return;
   }
   // —— 数据源册页 ——
-  if (t.closest('[data-people-ds-sync]')) { handleSyncClick(); return; }
-  if (t.closest('[data-people-ds-sync-stop]')) { stopSync(); return; }
-  if (t.closest('[data-people-ds-pickfresh]')) { pickFresh(); return; }
+  if (ev.closest('[data-people-ds-sync]')) { handleSyncClick(); return; }
+  if (ev.closest('[data-people-ds-sync-stop]')) { stopSync(); return; }
+  if (ev.closest('[data-people-ds-pickfresh]')) { pickFresh(); return; }
   // 过滤清空（D 组）：恢复全列表并把焦点交回输入框
-  if (t.closest('[data-people-ds-filter-clear]')) { dsFilter = ''; void renderAlbum().then(() => focusDsFilter()); return; }
-  if (t.closest('[data-people-ds-import]')) { void importDsSelected(); return; }
-  const dsRow = t.closest<HTMLElement>('.bz-people-ds-row');
-  if (dsRow && t.closest('[data-people-ds-list]')) {
+  if (ev.closest('[data-people-ds-filter-clear]')) { dsFilter = ''; void renderAlbum().then(() => focusDsFilter()); return; }
+  if (ev.closest('[data-people-ds-import]')) { void importDsSelected(); return; }
+  const dsRow = ev.closest<HTMLElement>('.bz-people-ds-row');
+  if (dsRow && ev.closest('[data-people-ds-list]')) {
     // 目录键从勾选框钩子取（issue 501：行上显示名与目录键已分离，显示名不可回推键）
     const name = dsRow.querySelector<HTMLElement>('[data-people-ds-check]')?.dataset.peopleDsCheck ?? '';
     // 群聊（未纳入）与「已导入且无新素材」两档都不可勾（issue 507：后者原来还能勾，导了等于白导）
@@ -2216,10 +2217,10 @@ function onOverlayClick(e: MouseEvent): void {
     return;
   }
   // —— 找一找 ——
-  if (t.closest('[data-people-find-clear]')) { findQuery = ''; void renderAlbum().then(() => focusFind()); return; }
-  const ftag = t.closest<HTMLElement>('[data-people-find-tag]');
+  if (ev.closest('[data-people-find-clear]')) { findQuery = ''; void renderAlbum().then(() => focusFind()); return; }
+  const ftag = ev.closest<HTMLElement>('[data-people-find-tag]');
   if (ftag) { findQuery = ftag.dataset.peopleFindTag ?? ''; void renderAlbum().then(() => focusFind()); return; }
-  const frow = t.closest<HTMLElement>('[data-people-find-open]');
+  const frow = ev.closest<HTMLElement>('[data-people-find-open]');
   if (frow) {
     const id = frow.dataset.peopleFindOpen ?? '';
     const { sorted } = pagination(listCache);
@@ -2230,7 +2231,7 @@ function onOverlayClick(e: MouseEvent): void {
     return;
   }
   // —— 详情页动作 ——
-  const act = t.closest<HTMLElement>('[data-people-act]');
+  const act = ev.closest<HTMLElement>('[data-people-act]');
   if (act) {
     const kind = act.dataset.peopleAct ?? '';
     if (kind === 'back') { closePerson(); return; }
@@ -2243,7 +2244,7 @@ function onOverlayClick(e: MouseEvent): void {
     if (kind === 'del') { void handleDelete(act.dataset.peopleDel ?? detailId ?? ''); return; }
   }
   // —— 折页切换 / 「另有 N 条」摊开 / 月组开合 / 撕掉随手记 ——
-  const foldTab = t.closest<HTMLElement>('[data-people-fold]');
+  const foldTab = ev.closest<HTMLElement>('[data-people-fold]');
   if (foldTab) {
     const id = foldTab.dataset.peopleFold as FoldId | undefined;
     if (!id) return;
@@ -2265,27 +2266,27 @@ function onOverlayClick(e: MouseEvent): void {
     return;
   }
   // 「另有 N 条」：原地把收着的那几条摊开，按钮自己退场（issue 507；六处列表同一套）
-  const more = t.closest<HTMLElement>('[data-people-more]');
+  const more = ev.closest<HTMLElement>('[data-people-more]');
   if (more) {
     const box = more.parentElement;
     box?.querySelectorAll<HTMLElement>('.bz-people-more-hide').forEach((n) => n.classList.remove('bz-people-more-hide'));
     more.remove();
     return;
   }
-  const mon = t.closest<HTMLElement>('[data-people-mon]');
+  const mon = ev.closest<HTMLElement>('[data-people-mon]');
   if (mon) {
     mon.closest<HTMLElement>('.bz-people-mon')?.classList.toggle('on');
     return;
   }
-  const noteDel = t.closest<HTMLElement>('[data-people-note-del]');
+  const noteDel = ev.closest<HTMLElement>('[data-people-note-del]');
   if (noteDel) {
     // 撕掉先就地确认（D 组拍板，照 suppImgask 的行内范式）：单击不删
     noteDelPending = noteDel.dataset.peopleNoteDel ?? null;
     void renderAlbum();
     return;
   }
-  if (t.closest('[data-people-note-del-cancel]')) { noteDelPending = null; void renderAlbum(); return; }
-  const noteDelOk = t.closest<HTMLElement>('[data-people-note-del-ok]');
+  if (ev.closest('[data-people-note-del-cancel]')) { noteDelPending = null; void renderAlbum(); return; }
+  const noteDelOk = ev.closest<HTMLElement>('[data-people-note-del-ok]');
   if (noteDelOk) {
     const id = noteDelOk.dataset.peopleNoteDelOk ?? '';
     noteDelPending = null;
@@ -2293,11 +2294,11 @@ function onOverlayClick(e: MouseEvent): void {
     return;
   }
   // —— 合并 / 删除确认页 ——
-  if (t.closest('[data-people-merge-cancel]')) { mergeFromId = null; mergeToId = null; void renderAlbum(); return; }
-  if (t.closest('[data-people-merge-confirm]')) { void handleMergeConfirm(); return; }
-  if (t.closest('[data-people-del-cancel]')) { closeDialog(); return; }
-  if (t.closest('[data-people-del-ok]')) {
-    const btn = t.closest<HTMLButtonElement>('[data-people-del-ok]')!;
+  if (ev.closest('[data-people-merge-cancel]')) { mergeFromId = null; mergeToId = null; void renderAlbum(); return; }
+  if (ev.closest('[data-people-merge-confirm]')) { void handleMergeConfirm(); return; }
+  if (ev.closest('[data-people-del-cancel]')) { closeDialog(); return; }
+  if (ev.closest('[data-people-del-ok]')) {
+    const btn = ev.closest<HTMLButtonElement>('[data-people-del-ok]')!;
     const p = listCache.find((x) => x.id === detailId) ?? null;
     if (!p) return;
     if (openedTier === 'drawn') void confirmDeleteFromPage(p, btn);
@@ -2305,33 +2306,33 @@ function onOverlayClick(e: MouseEvent): void {
     return;
   }
   // —— 开工单 ——
-  if (t.closest('[data-people-gen-start]')) { answerGenConfirm('start'); return; }
+  if (ev.closest('[data-people-gen-start]')) { answerGenConfirm('start'); return; }
   // —— 档案与随手记（编辑态行内增删） ——
-  if (t.closest('[data-people-prof-new]') || t.closest('[data-people-prof-edit]')) { profEditId = detailId; profDirty = false; profLeaveConfirm = false; requestProfRender(); return; }
-  if (t.closest('[data-people-prof-leave-ok]')) { discardProfEdit(); return; }
-  if (t.closest('[data-people-prof-leave-cancel]')) { keepProfEdit(); return; }
-  if (t.closest('[data-people-prof-cancel]')) { clearProfEditState(); requestProfRender(); return; }
-  if (t.closest('[data-people-prof-save]')) { void saveProfile(); return; }
-  if (t.closest('[data-people-prof-ai]')) { void aiFillProfile(); return; }
-  if (t.closest('[data-people-prof-add-social]')) { markProfDirty(); overlay?.querySelector<HTMLElement>('[data-people-prof-social-list]')?.appendChild(socialRow('', '')); return; }
-  if (t.closest('[data-people-prof-add-rel]')) {
+  if (ev.closest('[data-people-prof-new]') || ev.closest('[data-people-prof-edit]')) { profEditId = detailId; profDirty = false; profLeaveConfirm = false; requestProfRender(); return; }
+  if (ev.closest('[data-people-prof-leave-ok]')) { discardProfEdit(); return; }
+  if (ev.closest('[data-people-prof-leave-cancel]')) { keepProfEdit(); return; }
+  if (ev.closest('[data-people-prof-cancel]')) { clearProfEditState(); requestProfRender(); return; }
+  if (ev.closest('[data-people-prof-save]')) { void saveProfile(); return; }
+  if (ev.closest('[data-people-prof-ai]')) { void aiFillProfile(); return; }
+  if (ev.closest('[data-people-prof-add-social]')) { markProfDirty(); overlay?.querySelector<HTMLElement>('[data-people-prof-social-list]')?.appendChild(socialRow('', '')); return; }
+  if (ev.closest('[data-people-prof-add-rel]')) {
     markProfDirty();
     overlay?.querySelector<HTMLElement>('[data-people-prof-rel-list]')?.appendChild(relationRow('', ''));
     return;
   }
-  if (t.closest('[data-people-prof-add-date]')) {
+  if (ev.closest('[data-people-prof-add-date]')) {
     markProfDirty();
     overlay?.querySelector<HTMLElement>('[data-people-prof-date-list]')?.appendChild(dateRow('', ''));
     return;
   }
-  if (t.closest('[data-people-prof-rel-del]')) { markProfDirty(); t.closest('.bz-people-prof-subrow')?.remove(); return; }
-  if (t.closest('[data-people-prof-date-del]')) { markProfDirty(); t.closest('.bz-people-prof-subrow')?.remove(); return; }
-  if (t.closest('[data-people-prof-social-del]')) { markProfDirty(); t.closest('.bz-people-prof-subrow')?.remove(); return; }
-  if (t.closest('[data-people-prof-tag-add]')) { addTagChip(); return; }
-  if (t.closest('[data-people-prof-tag-del]')) { markProfDirty(); t.closest('.bz-people-tag-chip')?.remove(); return; }
-  if (t.closest('[data-people-note-save]')) { void saveManualNote(); return; }
+  if (ev.closest('[data-people-prof-rel-del]')) { markProfDirty(); ev.closest('.bz-people-prof-subrow')?.remove(); return; }
+  if (ev.closest('[data-people-prof-date-del]')) { markProfDirty(); ev.closest('.bz-people-prof-subrow')?.remove(); return; }
+  if (ev.closest('[data-people-prof-social-del]')) { markProfDirty(); ev.closest('.bz-people-prof-subrow')?.remove(); return; }
+  if (ev.closest('[data-people-prof-tag-add]')) { addTagChip(); return; }
+  if (ev.closest('[data-people-prof-tag-del]')) { markProfDirty(); ev.closest('.bz-people-tag-chip')?.remove(); return; }
+  if (ev.closest('[data-people-note-save]')) { void saveManualNote(); return; }
   // —— 补充素材页（issue 509） ——
-  const suppTabBtn = t.closest<HTMLElement>('[data-people-supp-tab]');
+  const suppTabBtn = ev.closest<HTMLElement>('[data-people-supp-tab]');
   if (suppTabBtn) {
     suppTab = (suppTabBtn.getAttribute('data-people-supp-tab') as SuppTab | null) ?? 'text';
     recRefConfirm = false; // 换页签收起没点完的质心重建确认
@@ -2342,41 +2343,41 @@ function onOverlayClick(e: MouseEvent): void {
     return;
   }
   // 网格哨兵（issue 519）：滚到自动追加（IO），点了也追加——兜底 IO 怪异的环境
-  if (t.closest('[data-people-supp-img-more]')) { armSuppImgMore(growSuppImgGrid()); return; }
-  if (t.closest('[data-people-supp-img-pick]')) { void suppPickImages(); return; }
-  const imgDrop = t.closest<HTMLElement>('[data-people-supp-img-drop]');
+  if (ev.closest('[data-people-supp-img-more]')) { armSuppImgMore(growSuppImgGrid()); return; }
+  if (ev.closest('[data-people-supp-img-pick]')) { void suppPickImages(); return; }
+  const imgDrop = ev.closest<HTMLElement>('[data-people-supp-img-drop]');
   if (imgDrop) { suppImages.splice(Number(imgDrop.getAttribute('data-people-supp-img-drop')), 1); void renderAlbum(); return; }
-  const imgPeer = t.closest<HTMLElement>('[data-people-supp-img-peer]');
+  const imgPeer = ev.closest<HTMLElement>('[data-people-supp-img-peer]');
   if (imgPeer) {
     const it = suppImages[Number(imgPeer.getAttribute('data-people-supp-img-peer'))];
     if (it) it.peer = !it.peer;
     void renderAlbum();
     return;
   }
-  if (t.closest('[data-people-supp-img-import]')) { void suppImportImages(); return; }
-  if (t.closest('[data-people-supp-img-desc]')) { void suppDescribe(); return; }
+  if (ev.closest('[data-people-supp-img-import]')) { void suppImportImages(); return; }
+  if (ev.closest('[data-people-supp-img-desc]')) { void suppDescribe(); return; }
   // 敏感格子的撤回入口（ADR-0224）：一键 = 解除标注 + 重跑描述，点击本身即计费授权
-  const imgUnsens = t.closest<HTMLElement>('[data-people-supp-img-unsens]');
+  const imgUnsens = ev.closest<HTMLElement>('[data-people-supp-img-unsens]');
   if (imgUnsens) {
     void suppUnmarkSensitive(imgUnsens.getAttribute('data-people-supp-img-unsens') ?? '');
     return;
   }
   // 留影格：点图开大图 / 叉开二次确认 / 确认或取消（复评）
-  const imgView = t.closest<HTMLElement>('[data-people-supp-img-view]');
+  const imgView = ev.closest<HTMLElement>('[data-people-supp-img-view]');
   if (imgView) { openImgViewer(imgView.getAttribute('data-people-supp-img-view') ?? ''); return; }
-  const imgDel = t.closest<HTMLElement>('[data-people-supp-img-del]');
+  const imgDel = ev.closest<HTMLElement>('[data-people-supp-img-del]');
   if (imgDel) { suppImgDelPending = imgDel.getAttribute('data-people-supp-img-del'); void renderAlbum(); return; }
-  if (t.closest('[data-people-supp-img-del-cancel]')) { suppImgDelPending = null; void renderAlbum(); return; }
-  const imgDelOk = t.closest<HTMLElement>('[data-people-supp-img-del-ok]');
+  if (ev.closest('[data-people-supp-img-del-cancel]')) { suppImgDelPending = null; void renderAlbum(); return; }
+  const imgDelOk = ev.closest<HTMLElement>('[data-people-supp-img-del-ok]');
   if (imgDelOk) {
     const img = imgDelOk.getAttribute('data-people-supp-img-del-ok') ?? '';
     suppImgDelPending = null;
     void suppDeleteImage(img);
     return;
   }
-  if (t.closest('[data-people-supp-rec-add]')) { void suppPickRecordings(); return; }
+  if (ev.closest('[data-people-supp-rec-add]')) { void suppPickRecordings(); return; }
   // （录音起点候选下拉不在这：select 只认 change 委托——click 会把展开的下拉合上，见 buildPanelShell）
-  const recDrop = t.closest<HTMLElement>('[data-people-supp-rec-drop]');
+  const recDrop = ev.closest<HTMLElement>('[data-people-supp-rec-drop]');
   if (recDrop) {
     // 移出队列（B 组审查 P1）：先 harvest 再 splice——renderAlbum 开头的 harvest 按旧 DOM 下标
     // 写新数组，删第 k 条后其后所有录音的起点会被前一条的值串位覆盖
@@ -2385,58 +2386,58 @@ function onOverlayClick(e: MouseEvent): void {
     void renderAlbum();
     return;
   }
-  const recKeep = t.closest<HTMLElement>('[data-people-supp-rec-keep]');
+  const recKeep = ev.closest<HTMLElement>('[data-people-supp-rec-keep]');
   if (recKeep) {
     const it = suppRecQueue[Number(recKeep.getAttribute('data-people-supp-rec-keep'))];
     if (it) it.keep = !it.keep;
     void renderAlbum();
     return;
   }
-  if (t.closest('[data-people-supp-rec-import]')) { void suppImportRecordings(); return; }
-  const recDel = t.closest<HTMLElement>('[data-people-supp-rec-del]');
+  if (ev.closest('[data-people-supp-rec-import]')) { void suppImportRecordings(); return; }
+  const recDel = ev.closest<HTMLElement>('[data-people-supp-rec-del]');
   if (recDel) {
     recDelPending = recDel.getAttribute('data-people-supp-rec-del') ?? null;
     recDelAlsoFile = true; // 默认勾选（原意 = 整条消失）
     void renderAlbum();
     return;
   }
-  if (t.closest('[data-people-supp-rec-del-cancel]')) {
+  if (ev.closest('[data-people-supp-rec-del-cancel]')) {
     recDelPending = null;
     void renderAlbum();
     return;
   }
-  const recDelOk = t.closest<HTMLElement>('[data-people-supp-rec-del-ok]');
+  const recDelOk = ev.closest<HTMLElement>('[data-people-supp-rec-del-ok]');
   if (recDelOk) {
     void suppDeleteRecording(recDelOk.getAttribute('data-people-supp-rec-del-ok') ?? '');
     return;
   }
-  const recStartBtn = t.closest<HTMLElement>('[data-people-supp-rec-start-edit]');
+  const recStartBtn = ev.closest<HTMLElement>('[data-people-supp-rec-start-edit]');
   if (recStartBtn) {
     recStartEditFile = recStartBtn.getAttribute('data-people-supp-rec-start-edit');
     void renderAlbum();
     return;
   }
-  if (t.closest('[data-people-supp-rec-start-cancel]')) {
+  if (ev.closest('[data-people-supp-rec-start-cancel]')) {
     recStartEditFile = null;
     void renderAlbum();
     return;
   }
-  const recTurns = t.closest<HTMLElement>('[data-people-supp-rec-turns]');
+  const recTurns = ev.closest<HTMLElement>('[data-people-supp-rec-turns]');
   if (recTurns) {
     recTurnsFile = recTurns.getAttribute('data-people-supp-rec-turns');
     void renderAlbum();
     return;
   }
-  if (t.closest('[data-people-supp-rec-turns-close]')) {
+  if (ev.closest('[data-people-supp-rec-turns-close]')) {
     recTurnsFile = null;
     void renderAlbum();
     return;
   }
-  const recRun = t.closest<HTMLElement>('[data-people-supp-rec-run]');
+  const recRun = ev.closest<HTMLElement>('[data-people-supp-rec-run]');
   if (recRun) { void suppRunRecording(recRun.getAttribute('data-people-supp-rec-run') ?? ''); return; }
-  const recMerge = t.closest<HTMLElement>('[data-people-supp-rec-merge]');
+  const recMerge = ev.closest<HTMLElement>('[data-people-supp-rec-merge]');
   if (recMerge && detailId) { void suppMergeRecording(detailId, recMerge.getAttribute('data-people-supp-rec-merge') ?? ''); return; }
-  const recStop = t.closest<HTMLElement>('[data-people-supp-rec-stop]');
+  const recStop = ev.closest<HTMLElement>('[data-people-supp-rec-stop]');
   if (recStop) {
     // 510 修存量缺陷：注册表键是 sidecar 路径，此前把文件名当键传 → 停止按钮其实是 no-op；
     // 现按 sidecar 路径寻键，并带任务三参走协作式停止（写该任务专属 rec-control 文件，90s 未退兜底杀）
@@ -2447,7 +2448,7 @@ function onOverlayClick(e: MouseEvent): void {
     return;
   }
   // 重建才问「覆盖」（复评）：没建过（按钮是「建质心」）没有可覆盖的东西，直接开工
-  if (t.closest('[data-people-supp-rec-ref]')) {
+  if (ev.closest('[data-people-supp-rec-ref]')) {
     const talker = detailId;
     const root = suppDataRoot();
     if (!talker || !root || voiceprintRefStatus(root, talker) !== 'ready') { void suppBuildVoiceprintRef(); return; }
@@ -2455,9 +2456,9 @@ function onOverlayClick(e: MouseEvent): void {
     void renderAlbum();
     return;
   }
-  if (t.closest('[data-people-supp-rec-ref-ok]')) { recRefConfirm = false; void suppBuildVoiceprintRef(); return; }
-  if (t.closest('[data-people-supp-rec-ref-cancel]')) { recRefConfirm = false; void renderAlbum(); return; }
-  const recDeq = t.closest<HTMLElement>('[data-people-supp-rec-dequeue]');
+  if (ev.closest('[data-people-supp-rec-ref-ok]')) { recRefConfirm = false; void suppBuildVoiceprintRef(); return; }
+  if (ev.closest('[data-people-supp-rec-ref-cancel]')) { recRefConfirm = false; void renderAlbum(); return; }
+  const recDeq = ev.closest<HTMLElement>('[data-people-supp-rec-dequeue]');
   if (recDeq) {
     // 排队行「移出队列」：这条不对了就走（与进度块的「清空队列」语义正交，ADR-0218 决策 7）
     const file = recDeq.getAttribute('data-people-supp-rec-dequeue') ?? '';
@@ -2466,14 +2467,14 @@ function onOverlayClick(e: MouseEvent): void {
     void renderAlbum();
     return;
   }
-  if (t.closest('[data-people-rec-clear-queue]')) {
+  if (ev.closest('[data-people-rec-clear-queue]')) {
     const n = clearRecordingQueue();
-    notice(n > 0 ? `已清空队列（${n} 条）` : '队列已是空的', 'info');
+    notice(n > 0 ? t('已清空队列（{n} 条）', { n }) : t('队列已是空的'), 'info');
     void renderAlbum();
     return;
   }
   // —— 上锁封面 ——
-  const lock = t.closest<HTMLElement>('[data-people-lock]');
+  const lock = ev.closest<HTMLElement>('[data-people-lock]');
   if (lock) {
     if (lock.dataset.peopleLock === 'cancel') { closePeoplePanel(); return; }
     void (async () => {
@@ -2522,14 +2523,14 @@ function updateDsFooter(): void {
   const fresh = sel.reduce((s, c) => s + (c.newApprox ? 0 : c.newCount), 0);
   const approx = sel.filter((c) => c.newApprox && c.newCount > 0).length;
   const bits = [
-    ...(fresh ? [`新素材 ${fresh} 条`] : []),
-    ...(approx ? [`${approx} 位有新消息`] : []),
+    ...(fresh ? [t('新素材 {n} 条', { n: fresh })] : []),
+    ...(approx ? [t('{n} 位有新消息', { n: approx })] : []),
   ];
   const label = !sel.length
-    ? '未勾选联系人'
+    ? t('未勾选联系人')
     : bits.length
-      ? `已选 ${sel.length} 位 · ${bits.join(' · ')}`
-      : `已选 ${sel.length} 位 · 所选暂无新素材`;
+      ? t('已选 {n} 位 · {bits}', { n: sel.length, bits: bits.join(' · ') })
+      : t('已选 {n} 位 · 所选暂无新素材', { n: sel.length });
   const count = overlay?.querySelector<HTMLElement>('[data-people-ds-count]');
   if (count) count.textContent = label;
 }
@@ -2667,7 +2668,7 @@ function findPageState(avatars?: Map<string, string>): HTMLElement {
     for (const p of sorted) {
       const name = p.name || p.id;
       const tags = (p.profile?.tags ?? []).filter(Boolean);
-      if (!name.includes(q) && !tags.some((t) => t.includes(q))) continue;
+      if (!name.includes(q) && !tags.some((tag) => tag.includes(q))) continue;
       const at = sorted.indexOf(p);
       const job = sealJobOf(jobViews().get(p.id));
       const seal = albumSealOf(p, job);
@@ -2709,11 +2710,11 @@ async function loadChatRows(id: string): Promise<void> {
     const recs = await records();
     const rec = recs.get(id);
     // 记录读不出来时如实说：不要拿「还没有这个人的消息」冒充空仓
-    if (!rec) err = '读不到这个人的聊天记录——保险库记录缺失或损坏，重开面板再试一次。';
+    if (!rec) err = t('读不到这个人的聊天记录——保险库记录缺失或损坏，重开面板再试一次。');
     else rows = chatLinesOf(rec.store.msgs);
   } catch (e) {
     console.warn('[people] 读取聊天记录失败:', e);
-    err = '读聊天记录时出错了——重开面板再试一次。';
+    err = t('读聊天记录时出错了——重开面板再试一次。');
   }
   if (dialog?.kind !== 'chat' || detailId !== id) return;
   chatAll = rows;
@@ -2742,7 +2743,7 @@ function chatPageState(p: PersonEntry, avatars?: Map<string, string>): ChatViewS
       ...(l.key ? { key: l.key } : {}),
       me: l.me,
       avatar: l.me ? meAvatar : otherAvatar,
-      who: l.me ? '我' : l.who || name,
+      who: l.me ? t('我') : l.who || name,
       ...(group && !l.me && l.who ? { name: l.who } : {}),
       ...(l.tag ? { tag: l.tag } : {}),
       text: l.text,
@@ -3218,7 +3219,7 @@ function paintLoadCount(): void {
   if (!num) return;
   num.textContent = String(loadDone);
   const totalEl = overlay.querySelector<HTMLElement>('.bz-people-load-total');
-  if (totalEl) totalEl.textContent = loadTotal != null ? `/ ${loadTotal} 位` : '位';
+  if (totalEl) totalEl.textContent = loadTotal != null ? t('/ {n} 位', { n: loadTotal }) : t('位');
   const pct = loadTotal && loadTotal > 0 ? Math.min(100, Math.round((loadDone / loadTotal) * 100)) : null;
   const fill = overlay.querySelector<HTMLElement>('[data-people-load-fill]');
   if (fill) fill.style.width = `${pct ?? 0}%`;
@@ -3249,7 +3250,7 @@ async function records(): Promise<Map<string, PeopleSafeRecord>> {
       }, failedStat);
       // 单条坏记录不再拖垮全墙（readAll 已跳过），但损坏必须让人知道
       if (failedStat.failedCount > 0) {
-        notice(`有 ${failedStat.failedCount} 条记录损坏，无法读取`, 'warning');
+        notice(t('有 {n} 条记录损坏，无法读取', { n: failedStat.failedCount }), 'warning');
       }
       recordCache = map;
       return map;
@@ -3278,7 +3279,7 @@ function poolRecord(id: string, contact: StoreContact | undefined): ImportRecord
   const msgs = storeToUnified(contact.msgs ?? []);
   if (!msgs.length) return null;
   return {
-    file: `数据源:${id}`,
+    file: t('数据源:{name}', { name: id }),
     importedAt: contact.updatedAt || new Date(msgs[msgs.length - 1].ts).toISOString(),
     messageCount: msgs.length,
     skippedCount: 0,
@@ -3354,7 +3355,7 @@ function focusFind(): void {
  * 只删保库记录（人物卡 + 聊天仓 + 脸谱 + 随手记 + 头像附件）；数据源目录与聊天原文不动，可重新导入。
  */
 async function handleDelete(id: string): Promise<void> {
-  if (!store) { notice('保险库未解锁——先解锁再删', 'info'); return; }
+  if (!store) { notice(t('保险库未解锁——先解锁再删'), 'info'); return; }
   const open = (p: PersonEntry): void => {
     openedTier = deleteTierOf(p, jobViews().get(id) ?? null);
     // 开工单开着时直接翻删除页（B 组 P1 漏的两条路之二）：先结清再覆盖，别把确认页挂死
@@ -3367,7 +3368,7 @@ async function handleDelete(id: string): Promise<void> {
   const here = listCache.find((x) => x.id === id) ?? null;
   if (here) { open(here); return; }
   const p = (await store.list()).find((x) => x.id === id) ?? null;
-  if (!p) { notice('这位联系人已不在库里', 'info'); await renderAlbum(); return; }
+  if (!p) { notice(t('这位联系人已不在库里'), 'info'); await renderAlbum(); return; }
   open(p);
 }
 
@@ -3393,16 +3394,16 @@ function setDelError(msg: string): void {
 async function confirmDeleteFromPage(p: PersonEntry, btn: HTMLButtonElement): Promise<void> {
   const input = overlay?.querySelector<HTMLInputElement>('[data-people-del-pw]') ?? null;
   const pw = input?.value ?? '';
-  if (!pw) { setDelError('请输入主密码确认'); input?.focus(); return; }
+  if (!pw) { setDelError(t('请输入主密码确认')); input?.focus(); return; }
   const label = btn.textContent;
   btn.disabled = true;
-  btn.textContent = '正在确认…';
+  btn.textContent = t('正在确认…');
   try {
     if (await getSafeManager().verifyPassword(pw)) { await deletePerson(p); return; }
-    setDelError('主密码不对，再试一次。');
+    setDelError(t('主密码不对，再试一次。'));
     if (input) { input.value = ''; input.focus(); }
   } catch (e) {
-    setDelError(`校验失败：${e instanceof Error ? e.message : String(e)}`);
+    setDelError(t('校验失败：{err}', { err: e instanceof Error ? e.message : String(e) }));
   } finally {
     // 删成功后本页连同详情一起销毁，这里的复位只对「失败留下」那条路有意义
     if (btn.isConnected) { btn.disabled = false; btn.textContent = label; }
@@ -3431,14 +3432,14 @@ async function deletePerson(p: PersonEntry): Promise<void> {
     detailId = null;
     dialog = null;
     const recAny = rec.stopped > 0 || rec.dequeued > 0;
-    const why = stopped && recAny ? '，未完成的画谱任务与录音转写一并停掉'
-      : stopped ? '，未完成的任务一并停掉' // 单引擎档文案不变（既有口径）
-        : recAny ? '，未完成的录音转写一并停掉'
+    const why = stopped && recAny ? t('，未完成的画谱任务与录音转写一并停掉')
+      : stopped ? t('，未完成的任务一并停掉') // 单引擎档文案不变（既有口径）
+        : recAny ? t('，未完成的录音转写一并停掉')
           : '';
-    notice(`已删除「${p.name}」${why}`, 'delete');
+    notice(t('已删除「{name}」{why}', { name: p.name, why }), 'delete');
     void renderAlbum();
   } catch (e) {
-    notifyActionError(e, `删除「${p.name}」`);
+    notifyActionError(e, t('删除「{name}」', { name: p.name }));
   }
 }
 
@@ -3485,23 +3486,23 @@ function buildInsightsCard(p: PersonEntry, liveKinds?: Record<string, number> | 
   const byMe = s.initiatedByMe ?? 0;
   const byOther = s.initiatedByOther ?? 0;
   const initiated = byMe + byOther;
-  rows.appendChild(insRow('谁主动', initiated
+  rows.appendChild(insRow(t('谁主动'), initiated
     ? duoBar(Math.round((byMe / initiated) * 100), Math.round((byOther / initiated) * 100))
-    : duoBar(0, 0), initiated ? `我 ${byMe} · 对方 ${byOther}` : '暂无会话'));
+    : duoBar(0, 0), initiated ? t('我 {me} · 对方 {other}', { me: byMe, other: byOther }) : t('暂无会话')));
   // 回复时延（issue 449）：优先中位数（更抗刷屏失真），旧数据无中位数字段回落平均
-  rows.appendChild(insRow('回复时延', '', `我 ${formatReplySec(replyLatencySec(s.myMedianReplySec, s.myAvgReplySec))} · 对方 ${formatReplySec(replyLatencySec(s.otherMedianReplySec, s.otherAvgReplySec))}`));
+  rows.appendChild(insRow(t('回复时延'), '', t('我 {me} · 对方 {other}', { me: formatReplySec(replyLatencySec(s.myMedianReplySec, s.myAvgReplySec)), other: formatReplySec(replyLatencySec(s.otherMedianReplySec, s.otherAvgReplySec)) })));
   // 活跃时段：双方合计的 24 小时分布
   const hourly = (s.myHourly ?? []).map((n, i) => n + (s.otherHourly?.[i] ?? 0));
   const max = hourly.length ? Math.max(...hourly) : 0;
   const total = hourly.reduce((a, n) => a + n, 0);
   const strip = el('div', 'bz-people-strip', hourly.map((n, i) => {
     const h = max > 0 && n > 0 ? Math.max(Math.round((n / max) * 100), 6) : 0;
-    return el('div', 'bz-people-strip-bar', { style: `height:${h}%`, title: `${i} 点 · ${n} 条` });
+    return el('div', 'bz-people-strip-bar', { style: `height:${h}%`, title: t('{i} 点 · {n} 条', { i, n }) });
   }));
-  rows.appendChild(insRow('活跃时段', strip, total ? `峰值 ${hourly.indexOf(max)} 点` : '—'));
+  rows.appendChild(insRow(t('活跃时段'), strip, total ? t('峰值 {i} 点', { i: hourly.indexOf(max) }) : '—'));
   // 形态占比（issue 513：优先实时全量——含并仓的录音轮次；快照回落）
   const kinds = Object.entries(live ?? s.kindCounts ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
-  if (kinds.length) rows.appendChild(insRow('消息形态', kindChips(kinds), ''));
+  if (kinds.length) rows.appendChild(insRow(t('消息形态'), kindChips(kinds), ''));
   return insightsCard(importMeta(latest, totalMsg), latest.file, monthlyChart(s.monthly), rows);
 }
 
@@ -3541,9 +3542,9 @@ async function handleMergeConfirm(): Promise<void> {
   try {
     await store.mergeInto(fromId, toId);
     // 合并走横幅（横贴册沿的一条纸）：状态类告知不打断手上动作（原型定稿口径）
-    showBanner(`已把「${from?.name ?? fromId}」并到「${to?.name ?? toId}」——原人物已删除，要更新脸谱可从数据源补画`, true);
+    showBanner(t('已把「{from}」并到「{to}」——原人物已删除，要更新脸谱可从数据源补画', { from: from?.name ?? fromId, to: to?.name ?? toId }), true);
   } catch (e) {
-    notifyActionError(e, '合并人物');
+    notifyActionError(e, t('合并人物'));
   }
   mergeFromId = null;
   mergeToId = null;
@@ -3636,12 +3637,12 @@ async function aiFillProfile(): Promise<void> {
   const p = listCache.find((x) => x.id === detailId);
   if (!p) return;
   const dg = p.digest;
-  if (!dg) { notice('还没有脸谱素材——先导入并画脸谱，AI 才有据可依', 'warning'); return; }
+  if (!dg) { notice(t('还没有脸谱素材——先导入并画脸谱，AI 才有据可依'), 'warning'); return; }
   const talker = detailId; // 起跑时把人记下（B 组审查 P2）：等待期间换人，结果不许填进别家的表单
   // 占位**必须早于本函数内第一个 await**：进编辑态那次重画在冷读下要几百毫秒，期间第二击
   // 会看到 profAiBusy 仍是 false 而放行 → 两次 AI 调用都发出去（白烧一次钱，表单填两遍）。
   profAiBusy = true;
-  notice('AI 正在读交往素材补充背景…', 'info');
+  notice(t('AI 正在读交往素材补充背景…'), 'info');
   try {
     if (profEditId !== detailId) { profEditId = detailId; await renderAlbum(); } // 表单在编辑卡里，先进入编辑态
     const prompt = buildProfileExtractPrompt(p.name, profileExtractMaterial(dg), knownProfileText(p.profile));
@@ -3662,7 +3663,7 @@ async function aiFillProfile(): Promise<void> {
       if (f === 'tags') {
         const tagList = overlay.querySelector('[data-people-prof-tag-list]');
         if (tagList && tagList.children.length === 0) {
-          for (const t of arr.slice(0, 3)) tagList.appendChild(tagChip(t));
+          for (const tag of arr.slice(0, 3)) tagList.appendChild(tagChip(tag));
           filled++;
         }
         continue;
@@ -3681,10 +3682,10 @@ async function aiFillProfile(): Promise<void> {
       for (const d of data.importantDates.slice(0, 6)) dateList.appendChild(dateRow(d.date, d.what));
       filled++;
     }
-    if (filled > 0) notice(`AI 已补 ${filled} 项，请检查后点「保存档案」`, 'success');
-    else notice('素材里没有能支撑的档案信息，未作补充', 'info');
+    if (filled > 0) notice(t('AI 已补 {n} 项，请检查后点「保存档案」', { n: filled }), 'success');
+    else notice(t('素材里没有能支撑的档案信息，未作补充'), 'info');
   } catch (e) {
-    notifyActionError(e, 'AI 补充背景');
+    notifyActionError(e, t('AI 补充背景'));
   } finally {
     profAiBusy = false;
   }
@@ -3761,10 +3762,10 @@ async function saveProfile(): Promise<void> {
   try {
     await store.updateProfile(detailId, empty ? undefined : profile);
     clearProfEditState();
-    notice(empty ? '档案已清空' : '档案已保存', 'success');
-    if (partial > 0) notice(`${partial} 行没填完整，已跳过`, 'warning');
+    notice(empty ? t('档案已清空') : t('档案已保存'), 'success');
+    if (partial > 0) notice(t('{n} 行没填完整，已跳过', { n: partial }), 'warning');
   } catch (e) {
-    notifyActionError(e, '保存档案');
+    notifyActionError(e, t('保存档案'));
   }
   void renderAlbum();
 }
@@ -3772,16 +3773,16 @@ async function saveProfile(): Promise<void> {
 async function saveManualNote(): Promise<void> {
   if (!store || !detailId || !overlay) return;
   const summary = overlay.querySelector<HTMLInputElement>('[data-people-note-text]')?.value?.trim() ?? '';
-  if (!summary) { notice('随手记还没写内容', 'warning'); return; }
+  if (!summary) { notice(t('随手记还没写内容'), 'warning'); return; }
   const ts = overlay.querySelector<HTMLInputElement>('[data-people-note-date]')?.value?.trim() || todayStr();
   try {
     await ensureEntry(detailId); // 452：占位卡先落一张空卡，再记（mutate 对不存在的 id 会抛）
     await store.addManualEvent(detailId, { id: genId(), ts, summary, createdAt: new Date().toISOString() });
     noteAddId = null;
     // 记完留在这一页（复评：下面就是已记列表，写一条看一眼；关掉再开反而绕）
-    notice('已记一笔', 'success');
+    notice(t('已记一笔'), 'success');
   } catch (e) {
-    notifyActionError(e, '记随手记');
+    notifyActionError(e, t('记随手记'));
   }
   void renderAlbum();
 }
@@ -3792,10 +3793,10 @@ async function removeManualNote(evId: string): Promise<void> {
     // notice 带内容摘要：手动录入不可再生，误删至少要有感（448 评审 P2 最小改动档）
     const found = (await store.list()).find((p) => p.id === detailId)?.manualEvents?.find((m) => m.id === evId);
     await store.removeManualEvent(detailId, evId);
-    const brief = found?.summary ? `：${[...found.summary].slice(0, 20).join('')}${[...found.summary].length > 20 ? '…' : ''}` : '';
-    notice(`已删除随手记${brief}`, 'delete');
+    const brief = found?.summary ? t('：{s}{ell}', { s: [...found.summary].slice(0, 20).join(''), ell: [...found.summary].length > 20 ? '…' : '' }) : '';
+    notice(t('已删除随手记{brief}', { brief }), 'delete');
   } catch (e) {
-    notifyActionError(e, '删除随手记');
+    notifyActionError(e, t('删除随手记'));
   }
   void renderAlbum();
 }
@@ -3990,8 +3991,8 @@ function recSidecarFresh(fs2: any, key: string, startedAt: number | undefined): 
 /** running 行 / 进度块共用的进度主文案（issue 511；不含耗时——elapsed 有独立显示位）：
  *  load 段给冷加载预期消除「像卡死」，处理段优先脚本的 progress.text（自带段内 done/total）。 */
 function recRunningPtext(side: RecordingSidecar | null, stage: ReturnType<typeof recordingStageOf>): string {
-  if (stage === 'load') return '启动模型…（首次冷加载约 1-2 分钟）';
-  return side?.progress?.text ?? `${suppRecStageLabel(stage)}…`;
+  if (stage === 'load') return t('启动模型…（首次冷加载约 1-2 分钟）');
+  return side?.progress?.text ?? t('{label}…', { label: suppRecStageLabel(stage) });
 }
 
 /** 删除确认态（issue 516 Q13）：已画过谱要说清「正文不会随之改写」 */
@@ -4122,11 +4123,11 @@ function suppRecState(talker: string, otherAvatar = ''): SuppRecViewState {
     if (side.phase === 'done' || recordingTurnsComplete(side)) {
       // done 无轮次仍出「待并仓」（并仓守卫会挡，行为同旧）；停在 transcribe 但成果已齐 = 兜底
       // 可并仓（账本收尾标记被插件读句柄拒掉，ADR-0219），行上注明来源。
-      const tail = side.phase === 'done' ? '' : '（账本收尾标记缺失，已按全部轮次）';
-      rows.push({ file: f, status: 'awaiting-merge', phaseText: side.turns?.length ? `转写完成 · ${side.turns.length} 轮${tail}` : '转写完成', pct: 100, ...(side.mode ? { mode: side.mode } : {}), ...(side.turns ? { turns: side.turns.length } : {}) });
+      const tail = side.phase === 'done' ? '' : t('（账本收尾标记缺失，已按全部轮次）');
+      rows.push({ file: f, status: 'awaiting-merge', phaseText: side.turns?.length ? t('转写完成 · {n} 轮{tail}', { n: side.turns.length, tail }) : t('转写完成'), pct: 100, ...(side.mode ? { mode: side.mode } : {}), ...(side.turns ? { turns: side.turns.length } : {}) });
       continue;
     }
-    rows.push({ file: f, status: 'interrupted', phaseText: side.progress?.text ?? '中断', pct: recordingPhasePct(side), ...(side.mode ? { mode: side.mode } : {}), ...(side.turns ? { turns: side.turns.length } : {}) });
+    rows.push({ file: f, status: 'interrupted', phaseText: side.progress?.text ?? t('中断'), pct: recordingPhasePct(side), ...(side.mode ? { mode: side.mode } : {}), ...(side.turns ? { turns: side.turns.length } : {}) });
   }
   // 孤儿行（issue 528）：行集合 = 磁盘文件 ∪ 仓内已并入文件名。原件被外部删掉（没走删除入口、
   // 或走的是「只删文件不清仓」的旧版本）后，仓里 `rec:<文件名>:*` 轮次就成了清不掉的孤儿——
@@ -4148,7 +4149,7 @@ function suppRecState(talker: string, otherAvatar = ''): SuppRecViewState {
   for (const r of rows) {
     if (r.orphan) continue; // 原件与 sidecar 都不在：起点 / 旁音无从谈起（issue 528）
     r.startMs = startOf(r.file);
-    const n = (readRecordingSidecar(root, talker, r.file)?.turns ?? []).filter((t) => t.speaker === SIDE_SPEECH_SPEAKER).length;
+    const n = (readRecordingSidecar(root, talker, r.file)?.turns ?? []).filter((turn) => turn.speaker === SIDE_SPEECH_SPEAKER).length;
     if (n) r.sideSpeaks = n;
   }
   const turnsView = recTurnsViewState(root, talker, otherAvatar);
@@ -4167,9 +4168,9 @@ function suppRecState(talker: string, otherAvatar = ''): SuppRecViewState {
 }
 
 async function suppPickImages(): Promise<void> {
-  const files = await pickSystemFiles('选择图片', [
-    { name: '图片', ext: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'] },
-    { name: '全部文件', ext: ['*'] },
+  const files = await pickSystemFiles(t('选择图片'), [
+    { name: t('图片'), ext: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'] },
+    { name: t('全部文件'), ext: ['*'] },
   ]);
   if (!files.length) return;
   const fs2 = suppFs();
@@ -4191,7 +4192,7 @@ async function suppImportImages(): Promise<void> {
   const root = suppDataRoot();
   if (!talker || !root || !peopleSafe || !suppImages.length || suppBusy) return;
   if (!suppFs()?.existsSync(root)) {
-    notice('脸谱数据根不存在——先到设置里确认数据源目录', 'warning');
+    notice(t('脸谱数据根不存在——先到设置里确认数据源目录'), 'warning');
     return;
   }
   // 页内可改的时间落选那一刻才读回（不逐键绑状态）
@@ -4204,7 +4205,7 @@ async function suppImportImages(): Promise<void> {
   try {
     const fs2 = suppFs();
     if (!fs2?.existsSync(root)) {
-      notice('脸谱数据根不存在——先到设置里确认数据源目录', 'warning');
+      notice(t('脸谱数据根不存在——先到设置里确认数据源目录'), 'warning');
       return;
     }
     const imported: Array<{ file: string; ts: number; isSender: boolean }> = [];
@@ -4250,10 +4251,10 @@ async function suppImportImages(): Promise<void> {
       }
     });
     suppImages = [];
-    notice(n > 0 ? `已导入 ${n} 张图片——要进时间线就点「生成描述」` : '所选图片都已在库里', 'success');
+    notice(n > 0 ? t('已导入 {n} 张图片——要进时间线就点「生成描述」', { n }) : t('所选图片都已在库里'), 'success');
     await refreshSuppStoreInfo(talker);
   } catch (e) {
-    notifyActionError(e, '导入图片');
+    notifyActionError(e, t('导入图片'));
   } finally {
     suppBusy = false;
     void renderAlbum();
@@ -4281,7 +4282,7 @@ function openImgViewer(img: string): void {
   const index = suppStoreInfo.imageItems.findIndex((x) => x.img === img);
   if (index < 0) return;
   const { close } = openLightbox({
-    title: '留影',
+    title: t('留影'),
     // srcOf 惰性（issue 519）：翻到哪张才读哪张的原图——千张组一次性把 data URL 拉齐是同一笔卡账
     items: suppStoreInfo.imageItems.map((it) => ({
       src: '',
@@ -4317,9 +4318,9 @@ async function suppDeleteImage(img: string): Promise<void> {
         rec.store.updatedAt = new Date().toISOString();
       }
     });
-    if (removed > 0) notice(`已删掉「${img.split('/').pop() ?? img}」——原件还在数据根 desc/ 里，没动`, 'delete');
+    if (removed > 0) notice(t('已删掉「{name}」——原件还在数据根 desc/ 里，没动', { name: img.split('/').pop() ?? img }), 'delete');
   } catch (e) {
-    notifyActionError(e, '删除留影');
+    notifyActionError(e, t('删除留影'));
   }
   await refreshSuppStoreInfo(talker);
   void renderAlbum();
@@ -4328,9 +4329,9 @@ async function suppDeleteImage(img: string): Promise<void> {
 async function suppDescribe(): Promise<void> {
   if (!detailId || jobsApi.isDescribeOnlyBusy()) return;
   const r = await jobsApi.runDescribeOnly(getApp(), detailId);
-  if (!r.ok && r.reason) notice(`图片描述没有跑：${r.reason}`, 'warning');
-  else if (r.ok && r.skipped) notice('没有需要描述的图片（零图片或已全部描述）', 'info');
-  else if (r.ok) notice('图片描述完成，已并进时间线', 'success');
+  if (!r.ok && r.reason) notice(t('图片描述没有跑：{reason}', { reason: r.reason }), 'warning');
+  else if (r.ok && r.skipped) notice(t('没有需要描述的图片（零图片或已全部描述）'), 'info');
+  else if (r.ok) notice(t('图片描述完成，已并进时间线'), 'success');
   await refreshSuppStoreInfo(detailId);
   void renderAlbum();
 }
@@ -4347,7 +4348,7 @@ async function suppUnmarkSensitive(img: string): Promise<void> {
   if (!peopleSafe) peopleSafe = await getPeopleSafeStore();
   const safe = peopleSafe;
   if (!safe?.unlocked) {
-    notice('保险库上锁——先解锁再解除敏感标注', 'warning');
+    notice(t('保险库上锁——先解锁再解除敏感标注'), 'warning');
     return;
   }
   let cleared = 0;
@@ -4362,19 +4363,19 @@ async function suppUnmarkSensitive(img: string): Promise<void> {
       if (cleared > 0) rec.store.updatedAt = new Date().toISOString();
     });
   } catch (e) {
-    notifyActionError(e, '解除敏感标注');
+    notifyActionError(e, t('解除敏感标注'));
     return;
   }
   await refreshSuppStoreInfo(talker);
   void renderAlbum();
   if (!cleared) {
-    notice('这张已经没有敏感标注了', 'info');
+    notice(t('这张已经没有敏感标注了'), 'info');
     return;
   }
   const r = await jobsApi.runDescribeOnly(getApp(), talker);
-  if (!r.ok && r.reason) notice(`重试描述没有跑：${r.reason}`, 'warning');
-  else if (r.ok && r.skipped) notice('没有需要描述的图片', 'info');
-  else if (r.ok) notice('已解除敏感标注，重新描述完成', 'success');
+  if (!r.ok && r.reason) notice(t('重试描述没有跑：{reason}', { reason: r.reason }), 'warning');
+  else if (r.ok && r.skipped) notice(t('没有需要描述的图片'), 'info');
+  else if (r.ok) notice(t('已解除敏感标注，重新描述完成'), 'success');
   await refreshSuppStoreInfo(talker);
   void renderAlbum();
 }
@@ -4395,7 +4396,7 @@ async function suppDeleteRecording(file: string): Promise<void> {
   // 文件没了就再没有删除入口，而它还在参与统计与画谱素材。宁可先请用户解锁。
   if (!peopleSafe) peopleSafe = await getPeopleSafeStore();
   if (!peopleSafe?.unlocked) {
-    notice('保险库上锁——删除要连仓里的转写轮次一起清，请先解锁保险库再删', 'warning');
+    notice(t('保险库上锁——删除要连仓里的转写轮次一起清，请先解锁保险库再删'), 'warning');
     return;
   }
   const alsoFile = recDelAlsoFile;
@@ -4430,7 +4431,7 @@ async function suppDeleteRecording(file: string): Promise<void> {
       try {
         if (fs2.existsSync(src)) fs2.unlinkSync(src);
       } catch {
-        notice(`录音原件删不掉（可能被播放器占用）：「${file}」——账本与仓内数据已清`, 'warning');
+        notice(t('录音原件删不掉（可能被播放器占用）：「{file}」——账本与仓内数据已清', { file }), 'warning');
       }
     }
     // 6 聊天仓（插件是唯一写入者；统计与形态计数同步重算）
@@ -4447,10 +4448,10 @@ async function suppDeleteRecording(file: string): Promise<void> {
         rec.store.updatedAt = new Date().toISOString();
       }
     });
-    if (gone > 0) removed.push(`${gone} 条仓内轮次`);
-    notice(`已删除「${file}」${removed.length ? `（清掉 ${removed.length} 项）` : ''}${alsoFile ? '' : '；原件保留，行已回落「待处理」'}`, 'success');
+    if (gone > 0) removed.push(t('{n} 条仓内轮次', { n: gone }));
+    notice(t('已删除「{file}」{removed}{keep}', { file, removed: removed.length ? t('（清掉 {n} 项）', { n: removed.length }) : '', keep: alsoFile ? '' : t('；原件保留，行已回落「待处理」') }), 'success');
   } catch (e) {
-    notifyActionError(e, '删除录音');
+    notifyActionError(e, t('删除录音'));
   } finally {
     suppBusy = false;
     void refreshSuppStoreInfo(talker);
@@ -4473,7 +4474,7 @@ async function noticeInterruptedRecordings(): Promise<void> {
       const side = readRecordingSidecar(root, talker, f);
       if (side && !recordingTurnsComplete(side) && side.phase !== 'error') names.push(f);
     }
-    if (names.length) notice(`有 ${names.length} 条录音中断可续跑：${names.slice(0, 3).join('、')}${names.length > 3 ? ' 等' : ''}——点「续跑」按账本只补缺口`, 'info');
+    if (names.length) notice(t('有 {n} 条录音中断可续跑：{names}{ell}——点「续跑」按账本只补缺口', { n: names.length, names: names.slice(0, 3).join('、'), ell: names.length > 3 ? ' 等' : '' }), 'info');
   } catch {
     /* 目录不在：没录音 */
   }
@@ -4488,14 +4489,14 @@ async function suppPickRecordings(): Promise<void> {
   const talker = detailId;
   const root = suppDataRoot();
   if (!talker || !root) return;
-  const files = await pickSystemFiles('选择录音', [
-    { name: '录音', ext: ['aac', 'm4a', 'mp3', 'wav', 'amr', 'flac', 'ogg', 'opus'] },
-    { name: '全部文件', ext: ['*'] },
+  const files = await pickSystemFiles(t('选择录音'), [
+    { name: t('录音'), ext: ['aac', 'm4a', 'mp3', 'wav', 'amr', 'flac', 'ogg', 'opus'] },
+    { name: t('全部文件'), ext: ['*'] },
   ]);
   if (!files.length) return;
   const fs2 = suppFs();
   if (!fs2) {
-    notice('非桌面端读不了本机文件——录音导入只在桌面端可用', 'warning');
+    notice(t('非桌面端读不了本机文件——录音导入只在桌面端可用'), 'warning');
     return;
   }
   const dir = recordingsDirOf(root, talker);
@@ -4554,12 +4555,12 @@ function suppCheckRecordingOwners(talker: string, root: string): void {
         }
       }
       void renderAlbum();
-      if (n) notice(`抽检：${n} 条录音里听不出你或「${talker}」的声音——可能选错了（默认不导入；确认没错就点「仍然导入」）`, 'warning');
+      if (n) notice(t('抽检：{n} 条录音里听不出你或「{talker}」的声音——可能选错了（默认不导入；确认没错就点「仍然导入」）', { n, talker }), 'warning');
     },
     onExit: (o) => {
       if (!done) {
         for (const q of suppRecQueue) q.checking = false;
-        if (!o.ok && !o.stopped) notice(`归属抽检没跑成（${o.error || '进程异常退出'}）——这批录音不做预检，直接落盘`, 'info');
+        if (!o.ok && !o.stopped) notice(t('归属抽检没跑成（{err}）——这批录音不做预检，直接落盘', { err: o.error || t('进程异常退出') }), 'info');
         void renderAlbum();
       }
     },
@@ -4591,14 +4592,14 @@ async function suppImportRecordings(): Promise<void> {
   harvestRecQueueInputs();
   const missing = suppRecQueue.filter((q) => q.startMs === null);
   if (missing.length) {
-    notice(`有 ${missing.length} 条还没确认起点：${missing.map((m) => m.name).join('、')}`, 'warning');
+    notice(t('有 {n} 条还没确认起点：{names}', { n: missing.length, names: missing.map((m) => m.name).join('、') }), 'warning');
     void renderAlbum();
     return;
   }
   suppBusy = true;
   try {
     if (!fs2.existsSync(root)) {
-      notice('脸谱数据根不存在——先到设置里确认数据源目录', 'warning');
+      notice(t('脸谱数据根不存在——先到设置里确认数据源目录'), 'warning');
       return;
     }
     const dir = recordingsDirOf(root, talker);
@@ -4624,7 +4625,7 @@ async function suppImportRecordings(): Promise<void> {
       const taken = (nm: string): boolean => usedNames.has(nm) || fs2.existsSync(`${dir}/${nm}`);
       const target = resolveRecordingTargetName(taken, it.name);
       if (!target) {
-        notice(`「${it.name}」同名副本太多，跳过`, 'warning');
+        notice(t('「{name}」同名副本太多，跳过', { name: it.name }), 'warning');
         continue;
       }
       if (target !== it.name) renamed++;
@@ -4640,14 +4641,14 @@ async function suppImportRecordings(): Promise<void> {
       n++;
     }
     suppRecQueue = [];
-    const bits = [`已添加 ${n} 条录音`];
-    if (dup > 0) bits.push(`重复 ${dup} 条未再入库`);
-    if (renamed > 0) bits.push(`同名不同内容 ${renamed} 条已另存`);
-    if (skippedSuspect > 0) bits.push(`${skippedSuspect} 条抽检存疑未导入`);
-    notice(`${bits.join('，')}${n > 0 ? '——点「处理」开始转写' : ''}`, n > 0 ? 'success' : 'info');
-    if (dupNames.length && n === 0) notice(`（重复：${dupNames.join('、')}）`, 'info');
+    const bits = [t('已添加 {n} 条录音', { n })];
+    if (dup > 0) bits.push(t('重复 {n} 条未再入库', { n: dup }));
+    if (renamed > 0) bits.push(t('同名不同内容 {n} 条已另存', { n: renamed }));
+    if (skippedSuspect > 0) bits.push(t('{n} 条抽检存疑未导入', { n: skippedSuspect }));
+    notice(t('{bits}{tail}', { bits: bits.join('，'), tail: n > 0 ? t('——点「处理」开始转写') : '' }), n > 0 ? 'success' : 'info');
+    if (dupNames.length && n === 0) notice(t('（重复：{names}）', { names: dupNames.join('、') }), 'info');
   } catch (e) {
-    notifyActionError(e, '添加录音');
+    notifyActionError(e, t('添加录音'));
   } finally {
     suppBusy = false;
     void renderAlbum();
@@ -4665,7 +4666,7 @@ async function suppRunRecording(file: string): Promise<void> {
   // 消失」——改为不起进程、直接交代现状；真要重转 = 删掉该录音的 .turns.json 再来（极低频，不给按钮）
   const pre = readRecordingSidecar(root, talker, file);
   if (recordingTurnsComplete(pre)) {
-    notice(`「${file}」已转写完成（${pre?.turns?.length ?? 0} 轮）——要重新转写先删除它的 .turns.json 账本`, 'info');
+    notice(t('「{file}」已转写完成（{n} 轮）——要重新转写先删除它的 .turns.json 账本', { file, n: pre?.turns?.length ?? 0 }), 'info');
     return;
   }
   enqueueRecordingTask({
@@ -4681,7 +4682,7 @@ async function suppRunRecording(file: string): Promise<void> {
         return;
       }
       if (!o.ok) {
-        notice(`录音处理失败：${o.error || '进程异常退出'}（可点「重试」，账本续跑只补缺口）`, 'warning');
+        notice(t('录音处理失败：{err}（可点「重试」，账本续跑只补缺口）', { err: o.error || t('进程异常退出') }), 'warning');
         void renderAlbum();
         return;
       }
@@ -4689,7 +4690,7 @@ async function suppRunRecording(file: string): Promise<void> {
     },
     meta: { talker, file, dataRoot: root },
   });
-  notice('已加入录音队列（全局一条串行跑，进度见左下面板）', 'info');
+  notice(t('已加入录音队列（全局一条串行跑，进度见左下面板）'), 'info');
   startRecPolling();
   void renderAlbum();
 }
@@ -4701,7 +4702,7 @@ async function suppRunRecording(file: string): Promise<void> {
  */
 async function prepareVoiceprintFor(talker: string, root: string): Promise<boolean> {
   if (voiceprintRefStatus(root, talker) === 'ready') return true;
-  notice('缺声纹质心——先建质心再转写（本地跑，按语音量几分钟）…', 'info');
+  notice(t('缺声纹质心——先建质心再转写（本地跑，按语音量几分钟）…'), 'info');
   const handle = startRecordingTask(
     buildVoiceprintSpec({ dataRoot: root, talker, python: suppPython() }),
     `ref:${talker}`,
@@ -4712,9 +4713,9 @@ async function prepareVoiceprintFor(talker: string, root: string): Promise<boole
   const outcome = await handle.done;
   if (!outcome.ok) {
     const detail = outcome.error?.message ?? '';
-    notice(`质心建不出来（${detail || '该联系人还没有微信语音素材'}）——本次按「非我即对方」降级跑；先做数据源导入再回来重建`, 'info');
+    notice(t('质心建不出来（{detail}）——本次按「非我即对方」降级跑；先做数据源导入再回来重建', { detail: detail || t('该联系人还没有微信语音素材') }), 'info');
   } else if (voiceprintRefStatus(root, talker) === 'missing') {
-    notice('该联系人还没有微信语音素材，质心建不出来——本次按「非我即对方」降级跑；先做数据源导入再回来重建', 'info');
+    notice(t('该联系人还没有微信语音素材，质心建不出来——本次按「非我即对方」降级跑；先做数据源导入再回来重建'), 'info');
   }
   return true;
 }
@@ -4734,18 +4735,18 @@ async function proofreadRecordingSidecarIfEnabled(
 ): Promise<RecordingSidecar> {
   if (why === 'restart') return side;
   if (tryGetSettings()?.asrLlmProofread !== true || side.proofread) return side;
-  const pieces = (side.turns ?? []).filter((t) => t.text.trim() !== '').map((t) => t.text);
+  const pieces = (side.turns ?? []).filter((turn) => turn.text.trim() !== '').map((turn) => turn.text);
   if (!pieces.length) return side;
-  notice(`「${file}」LLM 校对转写中（${pieces.length} 轮）…`, 'info');
+  notice(t('「{file}」LLM 校对转写中（{n} 轮）…', { file, n: pieces.length }), 'info');
   const res = await proofreadPieces(pieces, {
     contextNote: `双人录音聊天的逐轮转写（「我」与「${talker}」交替说话，口语）`,
   });
   if (res.failed) {
-    notice(`「${file}」LLM 校对失败——按原文并仓，重跑或再点并仓可补校`, 'warning');
+    notice(t('「{file}」LLM 校对失败——按原文并仓，重跑或再点并仓可补校', { file }), 'warning');
     return side;
   }
   if (!writeRecordingTurnsProofread(root, talker, file, res.texts)) {
-    notice(`「${file}」LLM 校对结果写回失败——按原文并仓`, 'warning');
+    notice(t('「{file}」LLM 校对结果写回失败——按原文并仓', { file }), 'warning');
     return side;
   }
   return readRecordingSidecar(root, talker, file) ?? side;
@@ -4761,7 +4762,7 @@ async function suppMergeRecording(talker: string, file: string, why: 'merge' | '
   const root = suppDataRoot();
   if (!root || !peopleSafe) peopleSafe = await getPeopleSafeStore();
   if (!peopleSafe?.unlocked) {
-    notice('保险库上锁——解锁后在这条录音上点「并仓」补上', 'warning');
+    notice(t('保险库上锁——解锁后在这条录音上点「并仓」补上'), 'warning');
     return;
   }
   // 删除竞态兜底：人已经不在了就别再写回去——peopleSafe.write 的 !existing 分支会把记录
@@ -4772,7 +4773,7 @@ async function suppMergeRecording(talker: string, file: string, why: 'merge' | '
   // os.replace 对撞——写回被整档覆盖 = 报了「已并仓」实际并的是原文，写半截 = 账本退回「待处理」
   const recKey = recordingSidecarPath(root, talker, file);
   if (isRecordingRunning(recKey) || isRecordingQueued(recKey)) {
-    notice('这条录音还在转写——等它跑完再点「并仓」', 'warning');
+    notice(t('这条录音还在转写——等它跑完再点「并仓」'), 'warning');
     return;
   }
   let side = readRecordingSidecar(root, talker, file);
@@ -4800,13 +4801,13 @@ async function suppMergeRecording(talker: string, file: string, why: 'merge' | '
       rec.store.stats = storeStatsOf(rec.store.msgs);
       rec.store.updatedAt = new Date().toISOString();
     });
-    if (why === 'restart') notice(`「${file}」起点已改——仓里 ${added} 条轮次的绝对时间已重排`, 'success');
-    else if (salvaged) notice(`「${file}」已并入 ${added} 条转写轮次（账本收尾标记缺失，已按全部轮次并入）`, 'success');
-    else notice(`「${file}」已并入 ${added} 条转写轮次`, 'success');
+    if (why === 'restart') notice(t('「{file}」起点已改——仓里 {n} 条轮次的绝对时间已重排', { file, n: added }), 'success');
+    else if (salvaged) notice(t('「{file}」已并入 {n} 条转写轮次（账本收尾标记缺失，已按全部轮次并入）', { file, n: added }), 'success');
+    else notice(t('「{file}」已并入 {n} 条转写轮次', { file, n: added }), 'success');
     // 逐轮时间轴：插件写、幂等覆盖（ADR-0217 Q21）——改起点也重写（绝对时间跟着变）
     writeRecordingTurnsMd(root, talker, file, buildRecordingTurnsMd(file, base, side));
   } catch (e) {
-    notifyActionError(e, why === 'restart' ? '重排录音轮次' : '并仓录音轮次');
+    notifyActionError(e, why === 'restart' ? t('重排录音轮次') : t('并仓录音轮次'));
   }
   await refreshSuppStoreInfo(talker);
   void renderAlbum();
@@ -4822,7 +4823,7 @@ async function suppSetRecordingStart(file: string, ms: number): Promise<void> {
   const root = suppDataRoot();
   if (!talker || !root || !file) return;
   if (!writeRecordingMeta(root, talker, file, { ...(readRecordingMeta(root, talker, file) ?? {}), startMs: ms, startSource: 'manual' })) {
-    notice('起点写盘失败——数据根可能不可写', 'warning');
+    notice(t('起点写盘失败——数据根可能不可写'), 'warning');
     return;
   }
   recStartEditFile = null;
@@ -4830,7 +4831,7 @@ async function suppSetRecordingStart(file: string, ms: number): Promise<void> {
     await suppMergeRecording(talker, file, 'restart');
     return;
   }
-  notice(`「${file}」起点已改（下次并仓按新起点排绝对时间）`, 'success');
+  notice(t('「{file}」起点已改（下次并仓按新起点排绝对时间）', { file }), 'success');
   void renderAlbum();
 }
 
@@ -4852,13 +4853,13 @@ async function suppBuildVoiceprintRef(): Promise<void> {
         void renderAlbum();
         return;
       }
-      if (o.ok) notice('声纹参考已建好——之后的录音按双人分离归属', 'success');
-      else notice(`质心构建失败：${o.error || '该联系人可能没有微信语音样本'}（没有质心也能处理录音，按降级阶梯归属）`, 'warning');
+      if (o.ok) notice(t('声纹参考已建好——之后的录音按双人分离归属'), 'success');
+      else notice(t('质心构建失败：{err}（没有质心也能处理录音，按降级阶梯归属）', { err: o.error || t('该联系人可能没有微信语音样本') }), 'warning');
       void renderAlbum();
     },
     meta: { talker, file: 'voiceprint_refs', dataRoot: root },
   });
-  notice('已加入队列（建质心，全局一条串行跑）', 'info');
+  notice(t('已加入队列（建质心，全局一条串行跑）'), 'info');
   void renderAlbum();
 }
 
@@ -4927,7 +4928,7 @@ function tickRecRows(): void {
     const ptext = rowEl.querySelector<HTMLElement>('[data-rec-ptext]');
     if (ptext) ptext.textContent = recRunningPtext(side, stage);
     const elapsedEl = rowEl.querySelector<HTMLElement>('[data-rec-elapsed]');
-    if (elapsedEl) elapsedEl.textContent = `已 ${formatRecElapsed(Date.now() - it.startedAt)}`;
+    if (elapsedEl) elapsedEl.textContent = t('已 {el}', { el: formatRecElapsed(Date.now() - it.startedAt) });
   });
 }
 
@@ -4946,7 +4947,7 @@ function recNoteRows(): SuppRecRowState[] {
       file: it.file,
       status: 'running',
       // 进度块单行显示：主文案 + 已耗时（块由轮询整画，耗时随帧刷新）
-      phaseText: `${recRunningPtext(side, stage)} · 已 ${formatRecElapsed(Date.now() - it.startedAt)}`,
+      phaseText: t('{ptext} · 已 {el}', { ptext: recRunningPtext(side, stage), el: formatRecElapsed(Date.now() - it.startedAt) }),
       pct: recordingPhasePct(side),
       stage,
       elapsed: formatRecElapsed(Date.now() - it.startedAt),
@@ -4955,7 +4956,7 @@ function recNoteRows(): SuppRecRowState[] {
   // 排队中的条（ADR-0218 决策 5：全局一条串行；进度块交代「N 条等待」，另给「清空队列」）
   for (const q of queuedRecordingItems()) {
     if (q.file === 'voiceprint_refs') continue; // 质心构建不占进度块（页签里有状态行）
-    rows.push({ file: q.file, status: 'queued', phaseText: `排队中 · 第 ${q.position} 位`, pct: null, queuePos: q.position });
+    rows.push({ file: q.file, status: 'queued', phaseText: t('排队中 · 第 {pos} 位', { pos: q.position }), pct: null, queuePos: q.position });
   }
   return rows;
 }

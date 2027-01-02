@@ -8,6 +8,7 @@
  * fmtCompact）自 panel.ts 收编，口径不变（statistics.test 同步改锚）。
  */
 import { stripMdExt } from '../core/ui/str'; // 零依赖区（render 纯层白名单）：内联 .md 剥壳收口
+import { t } from '../i18n/strings'; // 零 obsidian 依赖：node 安全模块取 strings 层
 
 // ==================== 类型（口径与旧 panel.ts 一致） ====================
 
@@ -209,19 +210,19 @@ export function panelShellHtml(): string {
   <div class="bz-sb-head">
     <div class="bz-sb-glyph">${ic('brain', 19)}</div>
     <div class="bz-sb-head-title">
-      <h3>第二大脑</h3>
+      <h3>${t('第二大脑')}</h3>
       <div class="bz-sb-cnt" id="bz-sb-cnt"></div>
     </div>
-    <div class="bz-sb-pill"><i class="bz-sb-pill-dot"></i><span id="bz-sb-pill-txt">索引健康</span></div>
+    <div class="bz-sb-pill"><i class="bz-sb-pill-dot"></i><span id="bz-sb-pill-txt">${t('索引健康')}</span></div>
     <div class="bz-sb-head-sp"></div>
     <div class="bz-sb-panel-btns">
-      <button class="bz-sb-panel-func bz-sb-fbtn bz-sb-fbtn--icon" id="bz-sb-weekly-open" aria-label="本周知识动态" title="本周知识动态">${ic('calendar-days', 14)}</button>
-      <button class="bz-sb-panel-func bz-sb-fbtn bz-sb-fbtn--icon" id="bz-sb-open-chat" aria-label="AI 对话" title="AI 对话">${ic('message-square', 14)}</button>
-      <button class="bz-sb-panel-func bz-sb-fbtn bz-sb-fbtn--icon" id="bz-sb-open-ref" aria-label="灵感参考" title="灵感参考">${ic('radar', 14)}</button>
-      <button class="bz-sb-panel-func bz-sb-fbtn bz-sb-fbtn--icon" id="bz-sb-panel-close" aria-label="关闭" title="关闭">${ic('x', 14)}</button>
+      <button class="bz-sb-panel-func bz-sb-fbtn bz-sb-fbtn--icon" id="bz-sb-weekly-open" aria-label="${t('本周知识动态')}" title="${t('本周知识动态')}">${ic('calendar-days', 14)}</button>
+      <button class="bz-sb-panel-func bz-sb-fbtn bz-sb-fbtn--icon" id="bz-sb-open-chat" aria-label="${t('AI 对话')}" title="${t('AI 对话')}">${ic('message-square', 14)}</button>
+      <button class="bz-sb-panel-func bz-sb-fbtn bz-sb-fbtn--icon" id="bz-sb-open-ref" aria-label="${t('灵感参考')}" title="${t('灵感参考')}">${ic('radar', 14)}</button>
+      <button class="bz-sb-panel-func bz-sb-fbtn bz-sb-fbtn--icon" id="bz-sb-panel-close" aria-label="${t('关闭')}" title="${t('关闭')}">${ic('x', 14)}</button>
       <!-- 引导/进度态的移动端关闭出口：不进「头行功能钮」那一组（该组会被整组收起），
            初始带 bz-sb-btn-hidden，由 panel.ts 的三态切换决定放不放出来；只在 ≤768px 显示。 -->
-      <button class="bz-sb-fbtn bz-sb-fbtn--icon bz-touch-target bz-touch-target--lg bz-sb-mb-close bz-sb-btn-hidden" id="bz-sb-mb-close" aria-label="关闭" title="关闭">${ic('x', 14)}</button>
+      <button class="bz-sb-fbtn bz-sb-fbtn--icon bz-touch-target bz-touch-target--lg bz-sb-mb-close bz-sb-btn-hidden" id="bz-sb-mb-close" aria-label="${t('关闭')}" title="${t('关闭')}">${ic('x', 14)}</button>
     </div>
   </div>
   <div class="bz-sb-panel-body">
@@ -230,44 +231,44 @@ export function panelShellHtml(): string {
       <div class="bz-sb-grid">
         <div class="bz-sb-col">
           <div class="bz-sb-section bz-sb-section-trend">
-            <div class="bz-sb-ct">${ic('activity', 13)}近 12 周向量化<span class="bz-sb-ct-n" id="bz-sb-trend-sum"></span></div>
+            <div class="bz-sb-ct">${ic('activity', 13)}${t('近 12 周向量化')}<span class="bz-sb-ct-n" id="bz-sb-trend-sum"></span></div>
             <div id="bz-sb-trend" class="bz-sb-trend"></div>
           </div>
           <div class="bz-sb-section bz-sb-section-recent">
-            <div class="bz-sb-ct">${ic('history', 13)}最近向量化<span class="bz-sb-ct-n" id="bz-sb-recent-n"></span></div>
+            <div class="bz-sb-ct">${ic('history', 13)}${t('最近向量化')}<span class="bz-sb-ct-n" id="bz-sb-recent-n"></span></div>
             <div id="bz-sb-recent" class="bz-sb-recent"></div>
           </div>
         </div>
         <div class="bz-sb-col">
           <div class="bz-sb-section bz-sb-section-dist">
-            <div class="bz-sb-ct">${ic('layers', 13)}来源分布<span class="bz-sb-ct-n" id="bz-sb-dist-n"></span></div>
+            <div class="bz-sb-ct">${ic('layers', 13)}${t('来源分布')}<span class="bz-sb-ct-n" id="bz-sb-dist-n"></span></div>
             <div id="bz-sb-dist" class="bz-sb-dist"></div>
           </div>
           <div class="bz-sb-section bz-sb-ai" id="bz-sb-ai-card">
-            <div class="bz-sb-ct bz-sb-ai-ct">${ic('sparkles', 13)}库摘要<span class="bz-sb-ct-n" id="bz-sb-ai-when"></span></div>
+            <div class="bz-sb-ct bz-sb-ai-ct">${ic('sparkles', 13)}${t('库摘要')}<span class="bz-sb-ct-n" id="bz-sb-ai-when"></span></div>
             <div class="bz-sb-ai-txt" id="bz-sb-ai-txt"></div>
           </div>
-          <div class="bz-sb-section bz-sb-weekly-card" id="bz-sb-weekly-card" style="display:none" role="button" tabindex="0" title="本周知识动态">
-            <div class="bz-sb-ct bz-sb-ai-ct">${ic('calendar-days', 13)}近期动态<span class="bz-sb-ct-n" id="bz-sb-weekly-range"></span></div>
+          <div class="bz-sb-section bz-sb-weekly-card" id="bz-sb-weekly-card" style="display:none" role="button" tabindex="0" title="${t('本周知识动态')}">
+            <div class="bz-sb-ct bz-sb-ai-ct">${ic('calendar-days', 13)}${t('近期动态')}<span class="bz-sb-ct-n" id="bz-sb-weekly-range"></span></div>
             <div class="bz-sb-weekly-card-txt" id="bz-sb-weekly-card-txt"></div>
           </div>
         </div>
       </div>
       <div class="bz-sb-foot">
-        <button class="bz-sb-fbtn bz-sb-fbtn--primary" id="bz-sb-incr" aria-label="增量更新">${ic('refresh-cw', 14)}<span class="bz-sb-fbtn-txt">增量更新</span></button>
-        <button class="bz-sb-fbtn" id="bz-sb-rebuild" aria-label="全量重建">${ic('database', 14)}<span class="bz-sb-fbtn-txt">全量重建</span></button>
+        <button class="bz-sb-fbtn bz-sb-fbtn--primary" id="bz-sb-incr" aria-label="${t('增量更新')}">${ic('refresh-cw', 14)}<span class="bz-sb-fbtn-txt">${t('增量更新')}</span></button>
+        <button class="bz-sb-fbtn" id="bz-sb-rebuild" aria-label="${t('全量重建')}">${ic('database', 14)}<span class="bz-sb-fbtn-txt">${t('全量重建')}</span></button>
         <div class="bz-sb-log" id="bz-sb-log"></div>
       </div>
     </div>
     <div class="bz-sb-onboard" id="bz-sb-onboard" style="display:none">
       <div class="bz-sb-onboard-icon">${ic('brain', 34)}</div>
-      <div class="bz-sb-onboard-title" id="bz-sb-progress-title">初始化向量数据库</div>
+      <div class="bz-sb-onboard-title" id="bz-sb-progress-title">${t('初始化向量数据库')}</div>
       <div class="bz-sb-onboard-desc" id="bz-sb-onboard-desc"></div>
-      <button class="bz-sb-init-btn" id="bz-sb-init-btn">开始向量化</button>
-      <button class="bz-sb-tut" id="bz-sb-tut" type="button">看视频教程 →</button>
+      <button class="bz-sb-init-btn" id="bz-sb-init-btn">${t('开始向量化')}</button>
+      <button class="bz-sb-tut" id="bz-sb-tut" type="button">${t('看视频教程 →')}</button>
       <div class="bz-sb-init-progress" id="bz-sb-init-progress">
         <div class="bz-sb-init-bar"><span class="bz-sb-init-fill" id="bz-sb-init-fill"></span></div>
-        <div class="bz-sb-init-status" id="bz-sb-init-status">准备中…</div>
+        <div class="bz-sb-init-status" id="bz-sb-init-status">${t('准备中…')}</div>
       </div>
     </div>
   </div>`;
@@ -290,9 +291,10 @@ export function panelTrendHtml(trend: number[]): string {
   const max = Math.max(...trend, 1);
   return trend
     .map((n, i) => {
-      const label = i === 11 ? '本周' : i === 5 || i === 0 ? `${11 - i}周` : '';
+      const label = i === 11 ? t('本周') : i === 5 || i === 0 ? `${11 - i}${t('周')}` : '';
       const weeksAgo = 11 - i;
-      return `<div class="bz-sb-trend-col${i === 11 ? ' bz-sb-trend-col--last' : ''}" title="${weeksAgo === 0 ? '本周' : `${weeksAgo} 周前`}：${n} 篇" aria-label="${n} 篇">` +
+      const title = weeksAgo === 0 ? t('本周') : t('{w} 周前', { w: weeksAgo });
+      return `<div class="bz-sb-trend-col${i === 11 ? ' bz-sb-trend-col--last' : ''}" title="${title}：${t('{n} 篇', { n })}" aria-label="${t('{n} 篇', { n })}">` +
         `<div class="bz-sb-trend-bar" style="height:${Math.max(2, Math.round((n / max) * 62))}px"></div>` +
         `<span>${label}</span></div>`;
     })
@@ -325,7 +327,7 @@ export function bookDistNodes(
   if (books.length) {
     const shown = books.slice(0, Math.max(1, Math.floor(limit) || 1));
     const children: SourceTreeNode[] = shown.map((b) => ({
-      name: `《${b.title || '未命名'}》`,
+      name: `《${b.title || t('未命名')}》`,
       path: `__book__:${b.bookId}`,
       notes: 1,
       chunks: b.blocks,
@@ -335,7 +337,7 @@ export function bookDistNodes(
     }));
     if (books.length > shown.length) {
       children.push({
-        name: `等 ${books.length - shown.length} 本`,
+        name: t('等 {n} 本', { n: books.length - shown.length }),
         path: '__book_more__',
         notes: 0,
         chunks: 0,
@@ -345,7 +347,7 @@ export function bookDistNodes(
     }
     return [
       {
-        name: '书籍',
+        name: t('书籍'),
         path: '__books__',
         notes: books.length,
         chunks: books.reduce((n, b) => n + b.blocks, 0),
@@ -358,7 +360,7 @@ export function bookDistNodes(
   if (!totals || totals.books <= 0) return [];
   return [
     {
-      name: '书籍',
+      name: t('书籍'),
       path: '__books__',
       notes: totals.books,
       chunks: totals.blocks,
@@ -380,10 +382,10 @@ export function panelDistHtml(nodes: SourceTreeNode[], expanded: Set<string>, co
       const tip = node.hint ? ` title="${escapeHtml(node.hint)}"` : '';
       const num =
         node.book === 'group'
-          ? `${node.notes} 本 / ${node.chunks} 块`
+          ? t('{n} 本 / {c} 块', { n: node.notes, c: node.chunks })
           : node.book === 'book'
-            ? `${node.chunks} 块`
-            : `${node.notes} 篇 / ${node.chunks} 段`;
+            ? t('{c} 块', { c: node.chunks })
+            : t('{n} 篇 / {c} 段', { n: node.notes, c: node.chunks });
       const row = `<div class="bz-sb-dist-row${hasChildren ? ' bz-sb-dist-row--dir' : ''}${
         node.book ? ' bz-sb-dist-row--book' : ''
       }"${attr}${tip} style="padding-left:${10 + depth * 16}px">` +
@@ -411,7 +413,7 @@ export interface RecentRowItem {
 
 /** 最近向量化列表（相对时间由行为层注入） */
 export function panelRecentHtml(rows: RecentRowItem[]): string {
-  if (!rows.length) return '<div class="bz-sb-empty">没有符合条件的文件</div>';
+  if (!rows.length) return `<div class="bz-sb-empty">${t('没有符合条件的文件')}</div>`;
   return rows
     .map((r) => {
       const attr = r.bookId ? ` data-book="${escapeHtml(r.bookId)}"` : ` data-path="${escapeHtml(r.path ?? '')}"`;
@@ -469,7 +471,7 @@ export function mergeRecent(
     })),
     ...books.map((b) => ({
       bookId: b.bookId,
-      name: `《${b.title || '未命名'}》`,
+      name: `《${b.title || t('未命名')}》`,
       chunks: b.blocks,
       unit: '块' as const,
       at: b.updatedAt,
@@ -478,7 +480,7 @@ export function mergeRecent(
   /* 老版阅读器没有清单：补一行汇总，别让「最近向量化」里一本书都看不见 */
   if (!books.length && summary && summary.books > 0) {
     rows.push({
-      name: `书籍 ${summary.books} 本`,
+      name: t('书籍 {n} 本', { n: summary.books }),
       chunks: summary.blocks,
       unit: '块',
       at: summary.lastAt ?? 0,
@@ -509,11 +511,11 @@ export function weeklyShellHtml(range: string): string {
   <div class="bz-sb-weekly-head">
     <div class="bz-sb-glyph">${ic('calendar-days', 17)}</div>
     <div class="bz-sb-head-title">
-      <h3>本周知识动态</h3>
+      <h3>${t('本周知识动态')}</h3>
       <div class="bz-sb-cnt" id="bz-sb-weekly-range-head">${escapeHtml(range)}</div>
     </div>
     <div class="bz-sb-head-sp"></div>
-    <button class="bz-sb-panel-func bz-sb-fbtn bz-sb-fbtn--icon" id="bz-sb-weekly-close" aria-label="关闭" title="关闭">${ic('x', 14)}</button>
+    <button class="bz-sb-panel-func bz-sb-fbtn bz-sb-fbtn--icon" id="bz-sb-weekly-close" aria-label="${t('关闭')}" title="${t('关闭')}">${ic('x', 14)}</button>
   </div>
   <div class="bz-sb-weekly-body bz-sb-scroll-y" id="bz-sb-weekly-body"></div>`;
 }
@@ -529,7 +531,7 @@ export function weeklySummaryHtml(withAI: boolean): string {
 export function weeklyStatsHtml(notes: number, links: number, collisions: number): string {
   const chip = (v: number, k: string, warn = false) =>
     `<span class="bz-sb-weekly-chip${warn && v > 0 ? ' bz-sb-weekly-chip--warn' : ''}"><b>${v}</b>${k}</span>`;
-  return chip(notes, ' 篇新增笔记') + chip(links, ' 条新增关联') + chip(collisions, ' 处主题撞车', true);
+  return chip(notes, t(' 篇新增笔记')) + chip(links, t(' 条新增关联')) + chip(collisions, t(' 处主题撞车'), true);
 }
 
 /** 列表分节壳（节题 + 行容器；rows 为行 markup，空列表时整节不渲染） */
@@ -567,12 +569,12 @@ export function weeklyCollisionRowHtml(path: string, name: string, targetPath: s
 
 /** 弹层空态（本轮无新内容：静默零打扰的手动触发兜底文案） */
 export function weeklyEmptyHtml(): string {
-  return `<div class="bz-sb-weekly-empty bz-sb-weekly-empty--page">最近一周没有新入脑的笔记与关联，一切安静。</div>`;
+  return `<div class="bz-sb-weekly-empty bz-sb-weekly-empty--page">${t('最近一周没有新入脑的笔记与关联，一切安静。')}</div>`;
 }
 
 /** 弹层聚合中态（命令直开且正在重算时先垫一句） */
 export function weeklyLoadingHtml(): string {
-  return `<div class="bz-sb-weekly-empty bz-sb-weekly-empty--page">正在聚合本周动态…</div>`;
+  return `<div class="bz-sb-weekly-empty bz-sb-weekly-empty--page">${t('正在聚合本周动态…')}</div>`;
 }
 
 // ==================== AI 对话 markup ====================
@@ -589,12 +591,12 @@ export const CHAT_CHIPS = ['为什么会遗忘', '享乐适应', '怎么高效�
 export function chatShellHtml(): string {
   return `
   <header class="bz-sb-ws-top">
-    <button class="bz-sb-ws-back" id="bz-sb-ws-back" aria-label="返回第二大脑" title="返回第二大脑">${ic('arrow-left', 15)}</button>
-    <div class="bz-sb-ws-title">问答</div>
+    <button class="bz-sb-ws-back" id="bz-sb-ws-back" aria-label="${t('返回第二大脑')}" title="${t('返回第二大脑')}">${ic('arrow-left', 15)}</button>
+    <div class="bz-sb-ws-title">${t('问答')}</div>
     <div class="bz-sb-ws-acts">
-      <span class="bz-sb-ws-model" id="bz-sb-ws-model"><i></i>AI 设置</span>
-      <button class="bz-sb-ws-ref" id="bz-sb-ws-ref">${ic('radar', 12)}灵感参考</button>
-      <button class="bz-sb-chat-clear" id="bz-sb-chat-clear">清空对话</button>
+      <span class="bz-sb-ws-model" id="bz-sb-ws-model"><i></i>${t('AI 设置')}</span>
+      <button class="bz-sb-ws-ref" id="bz-sb-ws-ref">${ic('radar', 12)}${t('灵感参考')}</button>
+      <button class="bz-sb-chat-clear" id="bz-sb-chat-clear">${t('清空对话')}</button>
     </div>
   </header>
   <div class="bz-sb-ws-cols">
@@ -604,8 +606,8 @@ export function chatShellHtml(): string {
       <div class="bz-sb-chat-input-area">
         <div class="bz-sb-chat-input-row">
           <span class="bz-sb-chat-lens">${ic('sparkles', 15)}</span>
-          <textarea class="bz-sb-chat-input" id="bz-sb-chat-input" rows="1" placeholder="继续追问，或指定只从某个盒子找…"></textarea>
-          <button class="bz-sb-chat-send" id="bz-sb-chat-send" aria-label="发送">${ic('send', 14)}</button>
+          <textarea class="bz-sb-chat-input" id="bz-sb-chat-input" rows="1" placeholder="${t('继续追问，或指定只从某个盒子找…')}"></textarea>
+          <button class="bz-sb-chat-send" id="bz-sb-chat-send" aria-label="${t('发送')}">${ic('send', 14)}</button>
         </div>
         <div class="bz-sb-chat-chips" id="bz-sb-chat-chips" hidden></div>
       </div>
@@ -616,17 +618,17 @@ export function chatShellHtml(): string {
 
 /** 用户气泡壳（内容由行为层 textContent 填充） */
 export function chatUserMsgHtml(): string {
-  return `<div class="bz-sb-chat-who">${ic('send', 10)}刚问</div><div class="bz-sb-chat-bubble"></div>`;
+  return `<div class="bz-sb-chat-who">${ic('send', 10)}${t('刚问')}</div><div class="bz-sb-chat-bubble"></div>`;
 }
 
 /** assistant 气泡壳（正文节点由行为层渲染 markdown） */
 export function chatAiMsgHtml(): string {
-  return `<div class="bz-sb-chat-who">${ic('brain', 10)}第二大脑</div><div class="bz-sb-chat-bubble"></div>`;
+  return `<div class="bz-sb-chat-who">${ic('brain', 10)}${t('第二大脑')}</div><div class="bz-sb-chat-bubble"></div>`;
 }
 
 /** 检索中态（呼吸点；topK 注入文案） */
 export function chatThinkingHtml(topK: number): string {
-  return `<div class="bz-sb-chat-thinking"><span class="bz-sb-chat-thinking-dots"><i></i><i></i><i></i></span>正在检索 ${topK} 条相关段落…</div>`;
+  return `<div class="bz-sb-chat-thinking"><span class="bz-sb-chat-thinking-dots"><i></i><i></i><i></i></span>${t('正在检索 {n} 条相关段落…', { n: topK })}</div>`;
 }
 
 /**
@@ -648,10 +650,10 @@ export function sbBookColor(seed: string): string {
  *  不在这里写死任何示例问题（写死等于替用户问一句他库里没有的话）。 */
 export function chatQuestionsHtml(items: Array<{ id: number; text: string; active?: boolean; meta?: string }>): string {
   if (!items.length) {
-    return `<div class="bz-sb-ws-q-empty">还没有提问。<br>在下面问第一句。</div>`;
+    return `<div class="bz-sb-ws-q-empty">${t('还没有提问。<br>在下面问第一句。')}</div>`;
   }
   return (
-    `<div class="bz-sb-ws-q-head">本次问题<span>${items.length}</span></div>` +
+    `<div class="bz-sb-ws-q-head">${t('本次问题')}<span>${items.length}</span></div>` +
     items
       .map(
         (q, i) =>
@@ -661,8 +663,8 @@ export function chatQuestionsHtml(items: Array<{ id: number; text: string; activ
           `</button>`
       )
       .join('') +
-    `<div class="bz-sb-ws-q-head bz-sb-ws-q-head--next">下一步</div>` +
-    `<button class="bz-sb-ws-q bz-sb-ws-q--soft" data-follow="再顺着这个思路追问下去">${ic('sparkles', 11)} 顺着追问</button>`
+    `<div class="bz-sb-ws-q-head bz-sb-ws-q-head--next">${t('下一步')}</div>` +
+    `<button class="bz-sb-ws-q bz-sb-ws-q--soft" data-follow="${t('再顺着这个思路追问下去')}">${ic('sparkles', 11)} ${t('顺着追问')}</button>`
   );
 }
 
@@ -679,10 +681,10 @@ export function chatCitesPanelHtml(
   }>,
 ): string {
   if (!rows.length) {
-    return `<div class="bz-sb-ws-cites-empty">回答后，检索到的笔记会列到这里</div>`;
+    return `<div class="bz-sb-ws-cites-empty">${t('回答后，检索到的笔记会列到这里')}</div>`;
   }
   return (
-    `<div class="bz-sb-ws-cites-head">本次依据<span>${rows.length}</span></div>` +
+    `<div class="bz-sb-ws-cites-head">${t('本次依据')}<span>${rows.length}</span></div>` +
     `<div class="bz-sb-chat-cites bz-sb-ws-cites-list">` +
     rows
       .map((h, i) => {
@@ -692,7 +694,7 @@ export function chatCitesPanelHtml(
             h.bookId ? ` data-book="${escapeHtml(h.bookId)}"` : ''
           }>` +
           `<div class="bz-sb-ws-src-top"><span class="bz-sb-ws-src-n">${i + 1}</span>` +
-          `<span class="bz-sb-ws-src-tag"><i style="background:${h.color}"></i>${escapeHtml(h.source || '笔记')}</span>` +
+          `<span class="bz-sb-ws-src-tag"><i style="background:${h.color}"></i>${escapeHtml(h.source || t('笔记'))}</span>` +
           `<span class="bz-sb-chat-cite-score">${h.pct}%</span></div>` +
           `<b class="bz-sb-ws-src-title">${escapeHtml(name)}</b>` +
           `<p class="bz-sb-ws-src-snippet">${escapeHtml(h.snippet || '')}</p>` +
@@ -701,7 +703,7 @@ export function chatCitesPanelHtml(
       })
       .join('') +
     `</div>` +
-    `<div class="bz-sb-ws-cites-note">点条目打开原文；依据按最近一轮回答更新。</div>`
+    `<div class="bz-sb-ws-cites-note">${t('点条目打开原文；依据按最近一轮回答更新。')}</div>`
   );
 }
 
@@ -729,19 +731,19 @@ export function refContextHtml(info: {
 }): string {
   const has = !!info.sentence;
   return `<div class="bz-sb-ref-ctx-live"><i class="${info.locked ? 'is-locked' : ''}"></i>${
-    info.locked ? '已锁定当前上下文' : '正在跟随光标'
+    info.locked ? t('已锁定当前上下文') : t('正在跟随光标')
   }${info.updated ? `<span>${escapeHtml(info.updated)}</span>` : ''}</div>
   <div class="bz-sb-ref-ctx${info.locked ? ' is-locked' : ''}">
-    <div class="bz-sb-ref-ctx-top"><span>当前笔记</span>
-      <button class="bz-sb-ref-ctx-btn" data-ref-act="lock">${ic('pin', 10)}${info.locked ? '已锁定' : '锁定'}</button>
+    <div class="bz-sb-ref-ctx-top"><span>${t('当前笔记')}</span>
+      <button class="bz-sb-ref-ctx-btn" data-ref-act="lock">${ic('pin', 10)}${info.locked ? t('已锁定') : t('锁定')}</button>
     </div>
-    <div class="bz-sb-ref-ctx-title">${escapeHtml(info.noteName || '未打开笔记')}</div>
+    <div class="bz-sb-ref-ctx-title">${escapeHtml(info.noteName || t('未打开笔记'))}</div>
     <div class="bz-sb-ref-ctx-sentence">${
-      has ? `“${escapeHtml(info.sentence)}”` : '把光标放到正文里，这里会显示正在读的那句话。'
+      has ? `“${escapeHtml(info.sentence)}”` : t('把光标放到正文里，这里会显示正在读的那句话。')
     }</div>
     <div class="bz-sb-ref-ctx-foot">
       <span>${escapeHtml(info.path || '—')}</span>
-      <button class="bz-sb-ref-ctx-btn" data-ref-act="refresh">${ic('refresh', 10)}换一批</button>
+      <button class="bz-sb-ref-ctx-btn" data-ref-act="refresh">${ic('refresh', 10)}${t('换一批')}</button>
     </div>
   </div>`;
 }
@@ -764,7 +766,7 @@ export function refCardHtml(
     book?: boolean;
   } = {},
 ): string {
-  const source = opts.source || '笔记';
+  const source = opts.source || t('笔记');
   return (
     `<div class="bz-sb-ref-card-top">` +
     `<span class="bz-sb-ref-source"><i style="background:${color}"></i>${escapeHtml(source)}</span>` +
@@ -776,12 +778,12 @@ export function refCardHtml(
     `<div class="bz-sb-ref-card-bar"><span class="bz-sb-ref-card-bar-fill" style="width:${pct}%;background:${color}"></span></div>` +
     `<div class="bz-sb-ref-card-body"></div>` +
     `<div class="bz-sb-ref-card-acts">` +
-    `<button class="bz-sb-ref-act" data-ref-act="open">${ic('arrow-up-right', 10)}打开</button>` +
+    `<button class="bz-sb-ref-act" data-ref-act="open">${ic('arrow-up-right', 10)}${t('打开')}</button>` +
     (opts.book
-      ? `<button class="bz-sb-ref-act" data-ref-act="open-book">${ic('book-open', 10)}打开书</button>`
-      : `<button class="bz-sb-ref-act" data-ref-act="insert">${ic('quote', 10)}插入引用</button>`) +
+      ? `<button class="bz-sb-ref-act" data-ref-act="open-book">${ic('book-open', 10)}${t('打开书')}</button>`
+      : `<button class="bz-sb-ref-act" data-ref-act="insert">${ic('quote', 10)}${t('插入引用')}</button>`) +
     `<button class="bz-sb-ref-act${opts.pinned ? ' is-on' : ''}" data-ref-act="pin">${ic('pin', 10)}${
-      opts.pinned ? '已钉住' : '钉住'
+      opts.pinned ? t('已钉住') : t('钉住')
     }</button>` +
     `</div>`
   );
@@ -811,8 +813,8 @@ export function refRowHtml(
 /** 底部状态（条数 / 来源数 / 降级说明） */
 export function refFootHtml(count: number, sources: number, hint = ''): string {
   return (
-    `<span class="bz-sb-ref-foot-live"><i></i>跟随光标与文件变更</span>` +
-    `<span>${count} 条 · ${sources} 个来源</span>` +
+    `<span class="bz-sb-ref-foot-live"><i></i>${t('跟随光标与文件变更')}</span>` +
+    `<span>${t('{c} 条 · {s} 个来源', { c: count, s: sources })}</span>` +
     (hint ? `<span class="bz-sb-ref-foot-hint">${escapeHtml(hint)}</span>` : '')
   );
 }

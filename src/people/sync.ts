@@ -21,6 +21,7 @@
  * 由工具预检以 [bz-result]{ok:false,error} 给出，原样透传；工具未装（ENOENT）给安装
  * 指引；Python 依赖缺失（stderr ModuleNotFoundError）给 bz-face doctor 引导。
  */
+import { t } from '../i18n/strings';
 import { runExternalTool, type ExternalToolCallbacks, type ExternalToolHandle, type ExternalToolSpec, type ExternalToolOutcome } from '../core/external-tool';
 import { safeToolBase } from '../core/tool-runtime';
 import { notice } from '../core/notice';
@@ -94,7 +95,7 @@ const PHASE_LABELS: Record<string, string> = {
 
 /** 阶段词 → 中文标签（未知词回落空串——主行用「正在同步」兜底） */
 export function syncPhaseLabel(phase: string | null): string {
-  return (phase && PHASE_LABELS[phase]) || '';
+  return phase && PHASE_LABELS[phase] ? t(PHASE_LABELS[phase]) : '';
 }
 
 export function emptySyncStats(): SyncStats {
@@ -125,7 +126,7 @@ export function formatSyncElapsed(ms: number): string {
   const sec = Math.max(0, Math.floor(ms / 1000));
   const m = Math.floor(sec / 60);
   const s = sec % 60;
-  return m > 0 ? `${m} 分 ${s} 秒` : `${s} 秒`;
+  return m > 0 ? t('{m} 分 {s} 秒', { m, s }) : t('{s} 秒', { s });
 }
 
 /**
@@ -136,9 +137,9 @@ export function contactLineOf(data: Record<string, unknown>): string {
   if (data.phase !== 'contact' || typeof data.name !== 'string' || !data.name) return '';
   const who = plainNameOf(data.name); // 501：目录唯一键后缀不上屏
   if (data.status === 'ok') {
-    return Number.isFinite(data.msgs) ? `${who} · ${Number(data.msgs).toLocaleString('en-US')} 条` : who;
+    return Number.isFinite(data.msgs) ? t('{who} · {n} 条', { who, n: Number(data.msgs).toLocaleString('en-US') }) : who;
   }
-  if (data.status === 'failed') return `${who} · 失败`;
+  if (data.status === 'failed') return t('{who} · 失败', { who });
   return '';
 }
 
@@ -172,7 +173,7 @@ export interface BuildSyncSpecOpts {
 export function quotePathArg(v: string): string {
   if (process.platform === 'win32') {
     if (v.includes('%')) {
-      throw new Error(`路径含 % 字符，Windows 命令行会误解析：${v}——请把这个目录挪到不含 % 的路径再试`);
+      throw new Error(t('路径含 % 字符，Windows 命令行会误解析：{v}——请把这个目录挪到不含 % 的路径再试', { v }));
     }
     return `"${v}"`;
   }
@@ -240,7 +241,7 @@ export function collectContactInfo(stats: SyncStats, data: Record<string, unknow
   }
   if (data.status === 'failed') {
     stats.failed++;
-    stats.failures.push({ name: data.name, error: typeof data.error === 'string' ? data.error : '导出失败' });
+    stats.failures.push({ name: data.name, error: typeof data.error === 'string' ? data.error : t('导出失败') });
     return true;
   }
   return false;
@@ -254,7 +255,7 @@ export function statsFromResult(result: Record<string, unknown>, live: SyncStats
         .map((f): { name: string; error: string } | null => {
           const o = f as Record<string, unknown> | null;
           if (!o || typeof o.name !== 'string') return null;
-          return { name: o.name, error: typeof o.error === 'string' ? o.error : '导出失败' };
+          return { name: o.name, error: typeof o.error === 'string' ? o.error : t('导出失败') };
         })
         .filter((f): f is { name: string; error: string } => f !== null)
     : live.failures;
@@ -274,9 +275,9 @@ export function statsFromResult(result: Record<string, unknown>, live: SyncStats
 
 /** 完成摘要一行（「更新数」= written） */
 export function describeSyncStats(st: SyncStats): string {
-  const parts = [`更新 ${st.written} 位`, `未变 ${st.unchanged} 位`, `跳过 ${st.skipped} 位`];
-  if (st.failed > 0) parts.push(`${st.failed} 位失败`);
-  return `同步完成：${parts.join(' · ')}，消息 ${st.msgTotal} 条`;
+  const parts = [t('更新 {n} 位', { n: st.written }), t('未变 {n} 位', { n: st.unchanged }), t('跳过 {n} 位', { n: st.skipped })];
+  if (st.failed > 0) parts.push(t('{n} 位失败', { n: st.failed }));
+  return t('同步完成：{parts}，消息 {n} 条', { parts: parts.join(' · '), n: st.msgTotal });
 }
 
 /** 错误消息取首行并限长（stderr 尾可能带多行细节，弹窗一行放不下也不抛栈；export 驱动同用） */
@@ -288,16 +289,16 @@ export function firstLine(text: string, max = 200): string {
 /** 非 0 退出 / 无结果行时的错误面归类（人话 + 下一步动作，不抛栈） */
 export function classifySyncFailure(outcome: ExternalToolOutcome): { message: string; hint: string } {
   const msg = outcome.error?.message ?? '';
-  if (/ENOENT/.test(msg)) return { message: '未找到 bz-face 命令', hint: BZ_FACE_INSTALL_HINT };
-  if (/EACCES|权限/.test(msg)) return { message: 'bz-face 命令没有执行权限', hint: '检查命令权限，或重新 link 后重试' };
+  if (/ENOENT/.test(msg)) return { message: t('未找到 bz-face 命令'), hint: t(BZ_FACE_INSTALL_HINT) };
+  if (/EACCES|权限/.test(msg)) return { message: t('bz-face 命令没有执行权限'), hint: t('检查命令权限，或重新 link 后重试') };
   const stderr = outcome.stderr || '';
   if (/ModuleNotFoundError|ImportError/.test(stderr) || /ModuleNotFoundError|ImportError/.test(msg)) {
-    return { message: 'Python 缺少同步依赖', hint: `${DOCTOR_HINT}，按提示安装缺的依赖后重试` };
+    return { message: t('Python 缺少同步依赖'), hint: t('到终端运行 bz-face doctor 可自检环境，按提示安装缺的依赖后重试') };
   }
   if (/微信/.test(msg)) return { message: firstLine(msg), hint: '' }; // 工具给的中文引导已含下一步动作
   return {
-    message: firstLine(msg || '同步进程异常退出，没有给出原因'),
-    hint: /bz-face|doctor|pip|npm/.test(msg) ? '' : DOCTOR_HINT,
+    message: firstLine(msg || t('同步进程异常退出，没有给出原因')),
+    hint: /bz-face|doctor|pip|npm/.test(msg) ? '' : t(DOCTOR_HINT),
   };
 }
 
@@ -352,14 +353,17 @@ function emitNotice(s: PeopleSyncState): void {
   if (s.outcome === 'ok') {
     if (s.stats.failed > 0) {
       const names = s.stats.failures.slice(0, 3).map((f) => plainNameOf(f.name)).join('、');
-      notice(`同步完成，${s.stats.failed} 位联系人失败${names ? `（${names}${s.stats.failures.length > 3 ? '等' : ''}）` : ''}——重跑同步只补失败项`, 'warning');
+      const suffix = names
+        ? t('（{names}{more}）', { names, more: s.stats.failures.length > 3 ? t('等') : '' })
+        : '';
+      notice(t('同步完成，{n} 位联系人失败{names}——重跑同步只补失败项', { n: s.stats.failed, names: suffix }), 'warning');
     } else {
-      notice(`同步完成：更新 ${s.stats.written} 位、未变 ${s.stats.unchanged} 位联系人`, 'success');
+      notice(t('同步完成：更新 {w} 位、未变 {u} 位联系人', { w: s.stats.written, u: s.stats.unchanged }), 'success');
     }
     return;
   }
-  if (s.outcome === 'error') notice(`同步失败：${firstLine(s.message)}`, 'error');
-  if (s.outcome === 'stopped') notice('同步已停止——已导出的部分保留，重跑可续传', 'info');
+  if (s.outcome === 'error') notice(t('同步失败：{msg}', { msg: firstLine(s.message) }), 'error');
+  if (s.outcome === 'stopped') notice(t('同步已停止——已导出的部分保留，重跑可续传'), 'info');
 }
 
 /**
@@ -374,8 +378,8 @@ export function startSync(): void {
     setState({
       ...freshState(),
       outcome: 'error',
-      message: '先在下方配置数据根目录——同步会把微信数据解密导出到那里',
-      hint: '到「设置 → 脸谱 → 数据源」粘贴数据根目录路径，再点同步',
+      message: t('先在下方配置数据根目录——同步会把微信数据解密导出到那里'),
+      hint: t('到「设置 → 脸谱 → 数据源」粘贴数据根目录路径，再点同步'),
     });
     return;
   }
@@ -393,7 +397,7 @@ export function startSync(): void {
       ...freshState(),
       outcome: 'error',
       message: e instanceof Error ? e.message : String(e),
-      hint: '改好路径后重新点「同步」',
+      hint: t('改好路径后重新点「同步」'),
     });
     return;
   }
@@ -440,8 +444,8 @@ function finishSync(outcome: ExternalToolOutcome, result: Record<string, unknown
       outcome: 'stopped',
       pct: null,
       step: '',
-      message: '已停止',
-      hint: '点「同步」重跑续传——已导出的部分不会重复搬',
+      message: t('已停止'),
+      hint: t('点「同步」重跑续传——已导出的部分不会重复搬'),
     });
     emitNotice(state);
     return;
@@ -449,8 +453,8 @@ function finishSync(outcome: ExternalToolOutcome, result: Record<string, unknown
   if (result && (result as Record<string, unknown>).ok === false) {
     const msg = typeof (result as Record<string, unknown>).error === 'string' && String((result as Record<string, unknown>).error).trim()
       ? String((result as Record<string, unknown>).error).trim()
-      : '同步失败：工具报错，没有给出原因';
-    setState({ outcome: 'error', phase: null, pct: null, step: '', message: firstLine(msg), hint: /微信|数据根/.test(msg) ? '' : DOCTOR_HINT });
+      : t('同步失败：工具报错，没有给出原因');
+    setState({ outcome: 'error', phase: null, pct: null, step: '', message: firstLine(msg), hint: /微信|数据根/.test(msg) ? '' : t(DOCTOR_HINT) });
     emitNotice(state);
     return;
   }

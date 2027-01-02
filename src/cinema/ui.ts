@@ -62,6 +62,7 @@ import {
 import { mergeSeasonCards, isSeriesKey, cardFace, type SeriesCard } from './seasons';
 import { MOTION, EASE, STAGGER } from './motion';
 import { folderState, needsFolderSetup, openFolderSettings } from '../core/folder-setup';
+import { t, isChineseUI } from '../i18n/strings';
 
 // ---------- 海报 ----------
 
@@ -112,12 +113,12 @@ function stDateOf(item: CinemaItem, key: StDateKey): string | null {
 
 /** 状态日期校验（编辑表单 / 快速标记共用）：空、未来日期、今天未来时刻都给人话。 */
 function stDateError(stText: string, day: string, time: string): string {
-  if (!day) return `请选择${stText}日期`;
-  if (!time) return `请选择${stText}时间`;
+  if (!day) return t('请选择{status}日期', { status: t(stText) });
+  if (!time) return t('请选择{status}时间', { status: t(stText) });
   const now = localNow();
   const today = now.slice(0, 10);
-  if (day > today) return `${stText}日期不能晚于今天`;
-  if (day === today && time > now.slice(11, 16)) return '今天的时间不能晚于现在';
+  if (day > today) return t('{status}日期不能晚于今天', { status: t(stText) });
+  if (day === today && time > now.slice(11, 16)) return t('今天的时间不能晚于现在');
   return '';
 }
 
@@ -143,7 +144,7 @@ function stDateMeta(d: StDateDraft): string {
   if (!d.touched || !d.orig) return '';
   const orig = d.orig.replace('T', ' ').slice(0, 16);
   const cur = `${d.date} ${d.time}`;
-  return orig === cur ? '' : `原记录 ${orig} → 改为 ${cur}`;
+  return orig === cur ? '' : t('原记录 {orig} → 改为 {cur}', { orig, cur });
 }
 
 /** 快速「标记在看」的日期弹层：返回完整时刻；取消 / ESC / 点遮罩 → null。 */
@@ -157,7 +158,7 @@ function promptStDate(sec: HTMLElement, stText: string, initial: string | null, 
     const { el, close } = ovl(sec, `<div class="cn-modal">
       <div class="cn-modal-title">${esc(title)}</div>
       ${statusDateFieldHtml(stText, initial)}
-      <div class="dm-actions"><button type="button" class="dm-btn j-date-cancel">取消</button><button type="button" class="dm-btn gold j-date-ok">保存</button></div>
+      <div class="dm-actions"><button type="button" class="dm-btn j-date-cancel">${t('取消')}</button><button type="button" class="dm-btn gold j-date-ok">${t('保存')}</button></div>
     </div>`);
     const dateInput = el.querySelector<HTMLInputElement>('.j-st-date-date');
     const timeInput = el.querySelector<HTMLInputElement>('.j-st-date-time');
@@ -193,7 +194,7 @@ function promptStDate(sec: HTMLElement, stText: string, initial: string | null, 
 
 /** 快速「标记在看」：先让用户确认日期/时刻（默认沿用旧值或当下），取消即不落盘 */
 async function markWatching(sec: HTMLElement, item: CinemaItem, app: App): Promise<void> {
-  const when = await promptStDate(sec, '在看', item.watchingDate ?? localNow(), '标记在看');
+  const when = await promptStDate(sec, '在看', item.watchingDate ?? localNow(), t('标记在看'));
   if (!when) return;
   await markStatus(item, '在看', app, when);
 }
@@ -216,7 +217,7 @@ async function markStatus(item: CinemaItem, target: '在看' | '已看', app: Ap
   item.watchDate = localNow();
   try {
     await persistItem(item, app);
-    notice(`已把「${item.name}」标记为${target}`, 'success');
+    notice(t('已把「{name}」标记为{status}', { name: item.name, status: t(target) }), 'success');
     const toSt = target === '已看' ? 'watched' : 'watching';
     if (toSt !== fromSt) emitDomainEvent('movie', { kind: 'status', name: item.name, from: fromSt, to: toSt });
     if (item.rating !== null && item.rating > 0 && item.rating !== prevRating) {
@@ -302,7 +303,11 @@ async function markRewatch(it: CinemaItem, app: App, sec: HTMLElement): Promise<
       }
     });
     const toAvg = avgRating(it);
-    notice(`「${it.name}」记下第 ${rewatchCount(it)} 刷（${now.slice(0, 16)}，本次 ${rating.toFixed(1)}${toAvg !== null ? `，均分 ${toAvg.toFixed(1)}` : ''}）${wasOnShelf ? `，已移出「${REWATCH_SHELF}」` : ''}`, 'success');
+    const avgPart = toAvg !== null ? t('，均分 {avg}', { avg: toAvg.toFixed(1) }) : '';
+    const shelfPart = wasOnShelf ? t('，已移出「{shelf}」', { shelf: t(REWATCH_SHELF) }) : '';
+    notice(t('「{name}」记下第 {n} 刷（{date}，本次 {rating}{avg}）{shelf}', {
+      name: it.name, n: rewatchCount(it), date: now.slice(0, 16), rating: rating.toFixed(1), avg: avgPart, shelf: shelfPart,
+    }), 'success');
     // 域事件与「改分」分开：这是「又刷了一遍」，不是「把分改了」（ADR-0240 决策 6）
     emitDomainEvent('movie', {
       kind: 'rerated', name: it.name, brushNo: rewatchCount(it),
@@ -335,7 +340,7 @@ async function markRewatch(it: CinemaItem, app: App, sec: HTMLElement): Promise<
 async function setListMembership(items: CinemaItem[], list: string, on: boolean, app: App, label = ''): Promise<void> {
   const targets = items.filter((it) => it.file);
   if (!targets.length) return;
-  const who = label || (targets.length === 1 ? `「${targets[0].name}」` : `${targets.length} 部`);
+  const who = label || (targets.length === 1 ? t('「{name}」', { name: targets[0].name }) : t('{n} 部', { n: targets.length }));
   const changing = targets.filter((it) => it.lists.includes(list) !== on);
   const prev = changing.map((it) => it.lists);
   changing.forEach((it) => {
@@ -361,7 +366,7 @@ async function setListMembership(items: CinemaItem[], list: string, on: boolean,
   }
   // 通知在守卫之前：全员已在目标态时（弹层里点的那个片单，全组成员本来就都在）动作**已经**是目标态，
   // 报一句终态不算谎报；只是没写盘、不必整刷，故守卫只挡 flash 与 renderAll
-  notice(on ? `已把${who}归入「${list}」` : `已把${who}移出「${list}」`, 'success');
+  notice(on ? t('已把{who}归入「{list}」', { who, list: t(list) }) : t('已把{who}移出「{list}」', { who, list: t(list) }), 'success');
   if (!changing.length) return;
   changing.forEach((it) => markCardFlash(itemKey(it)));
   renderAll(app);
@@ -391,7 +396,7 @@ async function setMergeInto(it: CinemaItem, target: string | null, app: App): Pr
     renderAll(app);
     return;
   }
-  notice(target ? `已把「${it.name}」归入合集「${target}」` : `已把「${it.name}」移出合集`, 'success');
+  notice(target ? t('已把「{name}」归入合集「{target}」', { name: it.name, target: t(target) }) : t('已把「{name}」移出合集', { name: it.name }), 'success');
   markCardFlash(itemKey(it));
   renderAll(app);
 }
@@ -406,8 +411,8 @@ function openSeriesPick(sec: HTMLElement, it: CinemaItem, app: App): void {
   const url = posterUrl(it, app);
   const { el, close } = ovl(sec, `<div class="cn-modal cn-modal--listpick">
     <div class="lp-head"><div class="lp-poster">${url ? `<img src="${esc(url)}" onerror="this.remove()">` : ''}</div>
-      <div class="lp-head-txt"><span class="lp-kicker">归入合集</span><span class="lp-name">${esc(it.name)}</span></div></div>
-    <div class="lp-body" data-sp-body>${cards.map(rowHtml).join('') || '<div class="lp-empty">库里还没有合集——同一部作品至少两季才会成卡</div>'}</div>
+      <div class="lp-head-txt"><span class="lp-kicker">${t('归入合集')}</span><span class="lp-name">${esc(it.name)}</span></div></div>
+    <div class="lp-body" data-sp-body>${cards.map(rowHtml).join('') || `<div class="lp-empty">${t('库里还没有合集——同一部作品至少两季才会成卡')}</div>`}</div>
   </div>`);
   mountIcons(el);
   // 单选：点一行即落盘并关层（renderAll 在外层重建面板；弹层挂 ovHost，不随整刷换血）
@@ -436,7 +441,8 @@ async function renameList(oldName: string, newName: string, app: App): Promise<v
       });
       x.lists = x.lists.map((l) => (l === oldName ? newName : l));
     }
-    notice(`片单已改名：「${oldName}」→「${newName}」${targets.length ? `（${targets.length} 部成员同步更新）` : ''}`, 'success');
+    const memberPart = targets.length ? t('（{n} 部成员同步更新）', { n: targets.length }) : '';
+    notice(t('片单已改名：「{old}」→「{new}」{member}', { old: oldName, new: newName, member: memberPart }), 'success');
     renderAll(app);
   } catch (e) {
     notifySaveError(e);
@@ -461,16 +467,16 @@ function shelfMembers(name: string): CinemaItem[] {
 async function admitShelfToCinema(name: string, app: App): Promise<void> {
   const targets = shelfMembers(name).filter((x) => x.shelvedOnly);
   if (!targets.length) {
-    notice(`片单「${name}」里的影片都已在影院中`, 'warning');
+    notice(t('片单「{name}」里的影片都已在影院中', { name }), 'warning');
     return;
   }
   const sec = cinemaRoot();
   if (!sec) return;
   const ok = await confirmCinema(sec, {
-    kicker: '收录进影院',
-    subject: `「${name}」`,
-    lines: [`这 ${targets.length} 部收录后照常出现在影视视图里，片单保留`],
-    okLabel: '收录',
+    kicker: t('收录进影院'),
+    subject: t('「{name}」', { name }),
+    lines: [t('这 {n} 部收录后照常出现在影视视图里，片单保留', { n: targets.length })],
+    okLabel: t('收录'),
   });
   if (!ok) return;
   // 逐部容错（与「移除片单」同口径）：整单包一层 try 会让第 5 部失败后其余全不处理，
@@ -489,9 +495,9 @@ async function admitShelfToCinema(name: string, app: App): Promise<void> {
   }
   renderAll(app);
   if (done === targets.length) {
-    notice(`片单「${name}」的 ${done} 部已收录进影院（照常出现在影视视图里，片单保留）`, 'success');
+    notice(t('片单「{name}」的 {n} 部已收录进影院（照常出现在影视视图里，片单保留）', { name, n: done }), 'success');
   } else {
-    notice(`片单「${name}」收录了 ${done}/${targets.length} 部，其余写盘失败`, 'error');
+    notice(t('片单「{name}」收录了 {done}/{n} 部，其余写盘失败', { name, done, n: targets.length }), 'error');
   }
 }
 
@@ -527,7 +533,7 @@ async function removeShelf(name: string, app: App): Promise<void> {
 async function removeShelfRun(name: string, app: App): Promise<void> {
   const members = shelfMembers(name);
   if (!members.length) {
-    notice(`片单「${name}」里没有影片`, 'warning');
+    notice(t('片单「{name}」里没有影片', { name }), 'warning');
     return;
   }
   const sec = cinemaRoot();
@@ -542,22 +548,22 @@ async function removeShelfRun(name: string, app: App): Promise<void> {
     else detach.push(x);
   }
   const ok = await confirmCinema(sec, {
-    kicker: '移除片单',
-    subject: `「${name}」`,
+    kicker: t('移除片单'),
+    subject: t('「{name}」', { name }),
     // 文案不写术语（不提「片单收纳」/路径），只报「删几部、留几部」；
     // 第二行用「其余」而不是「影院主列表里的」——多片单的导入条目也归这一侧保留
     lines: trash.length && detach.length
-      ? [`只在片单里的 ${trash.length} 部移入回收站，可在回收站恢复`, `其余 ${detach.length} 部保留，只退出这个片单`]
+      ? [t('只在片单里的 {n} 部移入回收站，可在回收站恢复', { n: trash.length }), t('其余 {n} 部保留，只退出这个片单', { n: detach.length })]
       : trash.length
-        ? [`这 ${trash.length} 部都只在片单里，移除后移入回收站，可在回收站恢复`]
-        : [`这 ${detach.length} 部都保留，移除后只退出这个片单`],
-    okLabel: '移除',
+        ? [t('这 {n} 部都只在片单里，移除后移入回收站，可在回收站恢复', { n: trash.length })]
+        : [t('这 {n} 部都保留，移除后只退出这个片单', { n: detach.length })],
+    okLabel: t('移除'),
     danger: true,
   });
   if (!ok) return;
   // 大单先报一声：整单是逐部串行落盘（写 frontmatter / 移回收站），129 部要好几秒，
   // 没有这一句用户会以为点了没反应
-  if (n > 10) notice(`正在移除「${name}」，共 ${n} 部…`, 'info', 4000);
+  if (n > 10) notice(t('正在移除「{name}」，共 {n} 部…', { name, n }), 'info', 4000);
   let removed = 0;
   for (const x of trash) {
     try {
@@ -583,11 +589,11 @@ async function removeShelfRun(name: string, app: App): Promise<void> {
   refreshDataAndView(app);
   renderAll(app);
   const parts: string[] = [];
-  if (detached) parts.push(`${detached} 部留在影院`);
-  if (removed) parts.push(`${removed} 部移入回收站`);
+  if (detached) parts.push(t('{n} 部留在影院', { n: detached }));
+  if (removed) parts.push(t('{n} 部移入回收站', { n: removed }));
   const done = removed + detached;
   notice(
-    done === n ? `片单「${name}」已移除：${parts.join('，')}` : `片单「${name}」处理了 ${done}/${n} 部，其余未能完成`,
+    done === n ? t('片单「{name}」已移除：{parts}', { name, parts: parts.join(isChineseUI() ? '，' : ', ') }) : t('片单「{name}」处理了 {done}/{n} 部，其余未能完成', { name, done, n }),
     done === n ? 'success' : 'error'
   );
 }
@@ -595,8 +601,8 @@ async function removeShelfRun(name: string, app: App): Promise<void> {
 /** 片单改名弹层（右键/抽屉「改名」；复用归入弹层的 .lp-* 形态，零新样式） */
 function openShelfRename(sec: HTMLElement, name: string, app: App): void {
   const { el, close } = ovl(sec, `<div class="cn-modal cn-modal--listpick">
-    <div class="lp-head"><div class="lp-head-txt"><span class="lp-kicker">片单改名</span><span class="lp-name">${esc(name)}</span></div></div>
-    <div class="lp-new"><input class="j-lp-new" value="${esc(name)}" placeholder="新片单名，回车保存"><button type="button" class="lp-add j-lp-save">保存</button></div>
+    <div class="lp-head"><div class="lp-head-txt"><span class="lp-kicker">${t('片单改名')}</span><span class="lp-name">${esc(name)}</span></div></div>
+    <div class="lp-new"><input class="j-lp-new" value="${esc(name)}" placeholder="${t('新片单名，回车保存')}"><button type="button" class="lp-add j-lp-save">${t('保存')}</button></div>
   </div>`);
   mountIcons(el);
   const input = el.querySelector<HTMLInputElement>('.j-lp-new');
@@ -604,9 +610,9 @@ function openShelfRename(sec: HTMLElement, name: string, app: App): void {
   input?.select();
   const submit = (): void => {
     const v = (input?.value ?? '').trim();
-    if (!v) { notice('片单名不能为空', 'warning'); return; }
-    if (hasIllegalNameChar(v)) { notice(`${ILLEGAL_NAME_HINT}，请修改`, 'error'); return; }
-    if (v !== name && allLists(M.items).includes(v)) { notice(`片单「${v}」已存在`, 'warning'); return; }
+    if (!v) { notice(t('片单名不能为空'), 'warning'); return; }
+    if (hasIllegalNameChar(v)) { notice(t('{hint}，请修改', { hint: t(ILLEGAL_NAME_HINT) }), 'error'); return; }
+    if (v !== name && allLists(M.items).includes(v)) { notice(t('片单「{name}」已存在', { name: v }), 'warning'); return; }
     close();
     if (v !== name) void renameList(name, v, app);
   };
@@ -619,16 +625,16 @@ function openShelfRename(sec: HTMLElement, name: string, app: App): void {
 /** 片单整单动作（侧栏片单行右键 / 移动端片单 chip 长按）：收录进影院 · 改名 · 移除 */
 function shelfActs(name: string, sec: HTMLElement, app: App): MenuAct[] {
   return [
-    { icon: ICON.grid, label: '收录进影院', run: () => void admitShelfToCinema(name, app) },
-    { icon: ICON.edit, label: '改名', run: () => openShelfRename(sec, name, app) },
-    { icon: ICON.del, label: '移除', danger: true, run: () => void removeShelf(name, app) },
+    { icon: ICON.grid, label: t('收录进影院'), run: () => void admitShelfToCinema(name, app) },
+    { icon: ICON.edit, label: t('改名'), run: () => openShelfRename(sec, name, app) },
+    { icon: ICON.del, label: t('移除'), danger: true, run: () => void removeShelf(name, app) },
   ];
 }
 
 /** 片单抽屉头（移动端长按）：片单名 + 成员数（与条目抽屉头同款 .cn-sheet-* 形态） */
 function shelfSheetHead(name: string): HTMLElement {
   const n = shelfMembers(name).length;
-  return headElOf(`<div class="cn-sheet-head"><div><div class="cn-sheet-name">${esc(name)}</div><div class="cn-sheet-sub">片单 · ${n} 部</div></div></div>`);
+  return headElOf(`<div class="cn-sheet-head"><div><div class="cn-sheet-name">${esc(name)}</div><div class="cn-sheet-sub">${t('片单 · {n} 部', { n })}</div></div></div>`);
 }
 
 /** 归入片单弹层（cn-modal--listpick）：现有片单逐行点选（就地切换勾选不关层）+ 底部新建行
@@ -642,17 +648,17 @@ function shelfSheetHead(name: string): HTMLElement {
  *
  *  @param head.who 通知主语（合并卡传「剧名」+ 总数）；缺省由 setListMembership 按条目数兜底 */
 function openListPick(sec: HTMLElement, targets: CinemaItem[], app: App, head: { name: string; face: CinemaItem; who?: string }): void {
-  const inList = (name: string): boolean => targets.some((t) => t.lists.includes(name));
+  const inList = (name: string): boolean => targets.some((it) => it.lists.includes(name));
   const countOf = (name: string): number => M.items.reduce((n, x) => n + (x.lists.includes(name) ? 1 : 0), 0);
   const rowHtml = (name: string): string =>
-    `<button type="button" class="lp-item${inList(name) ? ' is-on' : ''}" data-lp="${esc(name)}"><span class="lp-check">${iconSpan('check')}</span><span class="lp-label">${esc(name)}</span><span class="lp-n">${countOf(name)}</span><span class="lp-rename" data-lp-rename="${esc(name)}" title="改名片单">${iconSpan(ICON.edit)}</span></button>`;
-  const bodyHtml = (): string => allLists(M.items).map(rowHtml).join('') || '<div class="lp-empty">还没有片单——下面建第一个</div>';
+    `<button type="button" class="lp-item${inList(name) ? ' is-on' : ''}" data-lp="${esc(name)}"><span class="lp-check">${iconSpan('check')}</span><span class="lp-label">${esc(name)}</span><span class="lp-n">${countOf(name)}</span><span class="lp-rename" data-lp-rename="${esc(name)}" title="${t('改名片单')}">${iconSpan(ICON.edit)}</span></button>`;
+  const bodyHtml = (): string => allLists(M.items).map(rowHtml).join('') || `<div class="lp-empty">${t('还没有片单——下面建第一个')}</div>`;
   const url = posterUrl(head.face, app);
   const { el, close } = ovl(sec, `<div class="cn-modal cn-modal--listpick">
     <div class="lp-head"><div class="lp-poster">${url ? `<img src="${esc(url)}" onerror="this.remove()">` : ''}</div>
-      <div class="lp-head-txt"><span class="lp-kicker">归入片单</span><span class="lp-name">${esc(head.name)}</span></div></div>
+      <div class="lp-head-txt"><span class="lp-kicker">${t('归入片单')}</span><span class="lp-name">${esc(head.name)}</span></div></div>
     <div class="lp-body" data-lp-body>${bodyHtml()}</div>
-    <div class="lp-new"><input class="j-lp-new" placeholder="新片单名，回车新建并归入"><button type="button" class="lp-add j-lp-add">${iconSpan(ICON.listPlus)}新建</button></div>
+    <div class="lp-new"><input class="j-lp-new" placeholder="${t('新片单名，回车新建并归入')}"><button type="button" class="lp-add j-lp-add">${iconSpan(ICON.listPlus)}${t('新建')}</button></div>
   </div>`);
   mountIcons(el);
   const bodyEl = el.querySelector<HTMLElement>('[data-lp-body]');
@@ -681,8 +687,8 @@ function openListPick(sec: HTMLElement, targets: CinemaItem[], app: App, head: {
       const commit = (): void => {
         const newName = (input?.value ?? '').trim();
         if (!newName || newName === oldName) { finish(); return; }
-        if (hasIllegalNameChar(newName)) { notice(`${ILLEGAL_NAME_HINT}，请修改`, 'error'); return; }
-        if (allLists(M.items).includes(newName)) { notice(`片单「${newName}」已存在`, 'warning'); return; }
+        if (hasIllegalNameChar(newName)) { notice(t('{hint}，请修改', { hint: t(ILLEGAL_NAME_HINT) }), 'error'); return; }
+        if (allLists(M.items).includes(newName)) { notice(t('片单「{name}」已存在', { name: newName }), 'warning'); return; }
         finish();
         void renameList(oldName, newName, app);
       };
@@ -707,7 +713,7 @@ function openListPick(sec: HTMLElement, targets: CinemaItem[], app: App, head: {
     const input = el.querySelector<HTMLInputElement>('.j-lp-new');
     const name = (input?.value ?? '').trim();
     if (!name) return;
-    if (hasIllegalNameChar(name)) { notice(`${ILLEGAL_NAME_HINT}，请修改`, 'error'); return; }
+    if (hasIllegalNameChar(name)) { notice(t('{hint}，请修改', { hint: t(ILLEGAL_NAME_HINT) }), 'error'); return; }
     void setListMembership(targets, name, true, app, head.who);
     close();
   };
@@ -736,11 +742,11 @@ function openDoubanMineImport(sec: HTMLElement, app: App): void {
       void import('../settings-panel').then((m) => m.openSettingsPanel(app, 'ai', 'cinemaDoubanCookie'));
     };
     notify(cookie
-      ? '这份豆瓣 Cookie 里没有登录信息（缺 dbcl2），重新从浏览器复制一份完整的再来'
-      : '先填豆瓣 Cookie 才能从豆瓣导入你的想看 / 在看 / 看过（浏览器登录后从 devtools 复制）', {
+      ? t('这份豆瓣 Cookie 里没有登录信息（缺 dbcl2），重新从浏览器复制一份完整的再来')
+      : t('先填豆瓣 Cookie 才能从豆瓣导入你的想看 / 在看 / 看过（浏览器登录后从 devtools 复制）'), {
       type: 'warning',
       duration: 12000,
-      action: { label: '去设置', onClick: goSettings },
+      action: { label: t('去设置'), onClick: goSettings },
     });
     return;
   }
@@ -773,51 +779,52 @@ const MINE_GROUPS: { k: MineGroup; label: string; page: string }[] = [
 ];
 
 /** 弹层骨架（1:1 复刻 2026-10-31 定稿原型；样式见 styles.css 的 cn-modal--mine 段） */
-const MINE_HTML = `<div class="cn-modal cn-modal--mine">
+function mineHtml(): string {
+  return `<div class="cn-modal cn-modal--mine">
   <div class="mine-stage" data-stage="list">
     <div class="mine-h">
       <div class="mine-ht">
-        <div class="mine-tt">从豆瓣导入</div>
-        <div class="mine-sub j-mine-sub">正在读取你的豆瓣标记…</div>
+        <div class="mine-tt">${t('从豆瓣导入')}</div>
+        <div class="mine-sub j-mine-sub">${t('正在读取你的豆瓣标记…')}</div>
       </div>
-      <button type="button" class="mine-x j-mine-x" title="关闭">${iconSpan('x')}</button>
+      <button type="button" class="mine-x j-mine-x" title="${t('关闭')}">${iconSpan('x')}</button>
     </div>
     <div class="mine-scan j-mine-scan"></div>
     <div class="mine-bar j-mine-bar"></div>
     <div class="mine-b j-mine-list"></div>
     <div class="mine-f">
-      <div class="mine-sum j-mine-sum">读取中…</div>
+      <div class="mine-sum j-mine-sum">${t('读取中…')}</div>
       <div class="mine-acts">
-        <button type="button" class="mine-btn ghost j-mine-none">全不选</button>
-        <button type="button" class="mine-btn ghost j-mine-reimport" hidden>重新导入</button>
-        <button type="button" class="mine-btn gold j-mine-next" disabled>开始同步</button>
+        <button type="button" class="mine-btn ghost j-mine-none">${t('全不选')}</button>
+        <button type="button" class="mine-btn ghost j-mine-reimport" hidden>${t('重新导入')}</button>
+        <button type="button" class="mine-btn gold j-mine-next" disabled>${t('开始同步')}</button>
       </div>
     </div>
   </div>
   <div class="mine-stage" data-stage="confirm" hidden>
     <div class="mine-h">
-      <div class="mine-ht"><div class="mine-tt">确认同步 <span class="j-mine-n">0</span> 部</div></div>
+      <div class="mine-ht"><div class="mine-tt">${t('确认同步')} <span class="j-mine-n">0</span> ${t('部')}</div></div>
     </div>
     <div class="mine-cf">
-      <div class="mine-warn">${iconSpan('shield-alert', ' mine-wic')}<div class="mine-wtx"><b>豆瓣会限流。</b>海报和详情按 <span class="mine-hl">每 ${IMPORT_GAP_MS / 1000} 秒 1 部</span> 补抓，避免被判定成爬虫。中途被拦会自动退避再试，条目不会丢。</div></div>
+      <div class="mine-warn">${iconSpan('shield-alert', ' mine-wic')}<div class="mine-wtx"><b>${t('豆瓣会限流。')}</b>${t('海报和详情按 <span class="mine-hl">每 {gap} 秒 1 部</span> 补抓，避免被判定成爬虫。中途被拦会自动退避再试，条目不会丢。', { gap: IMPORT_GAP_MS / 1000 })}</div></div>
     </div>
     <div class="mine-f">
       <div class="mine-acts">
-        <button type="button" class="mine-btn ghost j-mine-back">返回</button>
-        <button type="button" class="mine-btn gold j-mine-go">确认同步 0 部</button>
+        <button type="button" class="mine-btn ghost j-mine-back">${t('返回')}</button>
+        <button type="button" class="mine-btn gold j-mine-go">${t('确认同步 {n} 部', { n: 0 })}</button>
       </div>
     </div>
   </div>
   <div class="mine-stage" data-stage="run" hidden>
     <div class="mine-h">
       <div class="mine-ht">
-        <div class="mine-tt j-mine-rtt">正在同步</div>
+        <div class="mine-tt j-mine-rtt">${t('正在同步')}</div>
         <div class="mine-sub j-mine-rsub">—</div>
       </div>
     </div>
     <div class="mine-pg">
-      <div class="mine-step"><i class="mine-dot j-mine-d1"></i><span>建档</span><span class="mine-v j-mine-b1">0 / 0</span></div>
-      <div class="mine-step"><i class="mine-dot j-mine-d2"></i><span>海报与详情</span><span class="mine-v j-mine-b2">0 / 0</span></div>
+      <div class="mine-step"><i class="mine-dot j-mine-d1"></i><span>${t('建档')}</span><span class="mine-v j-mine-b1">0 / 0</span></div>
+      <div class="mine-step"><i class="mine-dot j-mine-d2"></i><span>${t('海报与详情')}</span><span class="mine-v j-mine-b2">0 / 0</span></div>
       <div class="mine-track j-mine-track"><span class="j-mine-prog"></span></div>
       <div class="mine-eta j-mine-eta">—</div>
     </div>
@@ -825,13 +832,13 @@ const MINE_HTML = `<div class="cn-modal cn-modal--mine">
     <div class="mine-f">
       <div class="mine-sum mute j-mine-note"></div>
       <div class="mine-acts">
-        <button type="button" class="mine-btn link j-mine-pause">暂停补抓</button>
-        <button type="button" class="mine-btn gold j-mine-bg">后台继续</button>
+        <button type="button" class="mine-btn link j-mine-pause">${t('暂停补抓')}</button>
+        <button type="button" class="mine-btn gold j-mine-bg">${t('后台继续')}</button>
       </div>
     </div>
   </div>
 </div>`;
-
+}
 /**
  * 豆瓣三状态导入（想看 / 在看 / 已看）——定稿原型的落地（`.scratch/douban-mine-sync/prototype.html`）。
  *
@@ -860,7 +867,7 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
     if (pollTimer) { window.clearInterval(pollTimer); pollTimer = 0; }
     resumeDoubanQueue();
   };
-  const { el, close } = ovl(sec, MINE_HTML, {
+  const { el, close } = ovl(sec, mineHtml(), {
     onWillClose: (finish) => { cleanup(); finish(); return false; },
   });
   mountIcons(el);
@@ -886,12 +893,12 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
       const on = sel > 0 && sel === pool;
       const cls = on ? 'on' : sel > 0 ? 'indet' : '';
       const meta = fetching
-        ? '<i class="mine-ring"></i>读取中'
-        : `已选 <b>${sel}</b>${lib ? ` · 本地已有 ${lib} 部` : ''}`;
+        ? `<i class="mine-ring"></i>${t('读取中')}`
+        : t('已选 <b>{sel}</b>{lib}', { sel, lib: lib ? t(' · 本地已有 {lib} 部', { lib }) : '' });
       return `<div class="mine-bar-c${on ? ' on' : ''}" data-mg="${g.k}">
         <span class="mine-ck ${cls}">${iconSpan('check')}</span>
         <div class="mine-bar-b">
-          <div class="mine-bar-t"><span class="mine-bar-nm">${g.label}</span><span class="mine-bar-n">${items.length} 部</span></div>
+          <div class="mine-bar-t"><span class="mine-bar-nm">${t(g.label)}</span><span class="mine-bar-n">${t('{n} 部', { n: items.length })}</span></div>
           <div class="mine-bar-m">${meta}</div>
         </div>
       </div>`;
@@ -916,7 +923,7 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
       const items = rows.filter((r) => r.group === g.k);
       const body = items.map((r) => rowHtml(r, rows.indexOf(r))).join('');
       return `<div class="mine-g" data-mine-g="${g.k}">
-        <div class="mine-glab">${g.label}<span class="mine-gn" data-gn="${g.k}">${items.length} 部</span><span class="mine-gs" data-gs="${g.k}">已选 ${items.filter((r) => r.sel).length}</span></div>
+        <div class="mine-glab">${t(g.label)}<span class="mine-gn" data-gn="${g.k}">${t('{n} 部', { n: items.length })}</span><span class="mine-gs" data-gs="${g.k}">${t('已选 {n}', { n: items.filter((r) => r.sel).length })}</span></div>
         <div class="mine-rows" data-rows="${g.k}">${body}</div>
       </div>`;
     }).join('');
@@ -926,7 +933,7 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
   /** 抓取中的骨架：三组标题先立起来（不然流进来的行没有容器，界面一片空白） */
   const renderSkeleton = (): void => {
     q<HTMLElement>('.j-mine-list')!.innerHTML = MINE_GROUPS.map((g) => `<div class="mine-g" data-mine-g="${g.k}">
-        <div class="mine-glab">${g.label}<span class="mine-gn" data-gn="${g.k}">0 部</span><span class="mine-gs" data-gs="${g.k}"></span></div>
+        <div class="mine-glab">${t(g.label)}<span class="mine-gn" data-gn="${g.k}">${t('0 部')}</span><span class="mine-gs" data-gs="${g.k}"></span></div>
         <div class="mine-rows" data-rows="${g.k}"></div>
       </div>`).join('');
   };
@@ -935,17 +942,17 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
   const bumpGroup = (k: MineGroup): void => {
     const n = rows.filter((r) => r.group === k).length;
     const gn = el.querySelector<HTMLElement>(`[data-gn="${k}"]`);
-    if (gn) gn.textContent = `${n} 部`;
+    if (gn) gn.textContent = t('{n} 部', { n });
   };
 
   const updateSum = (): void => {
     const n = selCount();
     const lib = libCount();
     sumEl.innerHTML = fetching
-      ? '读取中…'
+      ? t('读取中…')
       : n
-        ? `已选 <b>${n}</b> 部 · 新建 ${n} 张卡${lib ? ` <span class="mine-mu">· ${lib} 部已在影院</span>` : ''}`
-        : '还没有选片';
+        ? t('已选 <b>{n}</b> 部 · 新建 {n} 张卡{lib}', { n, lib: lib ? `<span class="mine-mu">${t('· {lib} 部已在影院', { lib })}</span>` : '' })
+        : t('还没有选片');
     nextBtn.disabled = fetching || !n;
   };
 
@@ -964,7 +971,7 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
         });
       }
       const lab = el.querySelector<HTMLElement>(`[data-gs="${g.k}"]`);
-      if (lab) lab.textContent = `已选 ${items.filter((r) => r.sel).length}`;
+      if (lab) lab.textContent = t('已选 {n}', { n: items.filter((r) => r.sel).length });
     });
     renderBar();
     updateSum();
@@ -988,7 +995,7 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
       if (box) mountIcons(box);
       bumpGroup(g.k);
       const sub = q<HTMLElement>('.j-mine-sub');
-      if (sub) sub.innerHTML = `正在读取你的豆瓣标记… 已 <b>${rows.length}</b> 部`;
+      if (sub) sub.innerHTML = t('正在读取你的豆瓣标记… 已 <b>{n}</b> 部', { n: rows.length });
     };
     for (const g of MINE_GROUPS) {
       if (closed) return; // 关层：这份名单不要了，也不再写缓存（半截名单不许当底稿）
@@ -1022,12 +1029,13 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
     const sub = q<HTMLElement>('.j-mine-sub');
     if (sub) {
       const when = fromCache ? fmtCacheAt(cachedAt) : '';
+      const whenPart = when ? t('缓存自 {when} · ', { when }) : '';
       sub.innerHTML = rows.length
-        ? `${when ? `缓存自 ${when} · ` : ''}共 <b>${rows.length}</b> 部，其中 <b>${libCount()}</b> 部已在影院，不会重复导入`
-        : '一条都没抓到：Cookie 可能过期或被豆瓣风控拦截，去设置里换一份再试';
+        ? t('{when}共 <b>{n}</b> 部，其中 <b>{lib}</b> 部已在影院，不会重复导入', { when: whenPart, n: rows.length, lib: libCount() })
+        : t('一条都没抓到：Cookie 可能过期或被豆瓣风控拦截，去设置里换一份再试');
     }
     if (!rows.length) {
-      notice('豆瓣一条都没抓到：Cookie 可能过期或被风控拦截', 'warning');
+      notice(t('豆瓣一条都没抓到：Cookie 可能过期或被风控拦截'), 'warning');
       return;
     }
     if (!fromCache && !closed) {
@@ -1065,7 +1073,7 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
     if (reimportBtn) reimportBtn.hidden = true;
     q<HTMLElement>('.j-mine-scan')?.classList.remove('done');
     const sub = q<HTMLElement>('.j-mine-sub');
-    if (sub) sub.innerHTML = '正在读取你的豆瓣标记…';
+    if (sub) sub.innerHTML = t('正在读取你的豆瓣标记…');
     renderSkeleton();
     renderBar();
     updateSum();
@@ -1108,7 +1116,7 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
     if (fetching || !selCount()) return;
     const n = selCount();
     q<HTMLElement>('.j-mine-n')!.textContent = String(n);
-    q<HTMLButtonElement>('.j-mine-go')!.textContent = `确认同步 ${n} 部`;
+    q<HTMLButtonElement>('.j-mine-go')!.textContent = t('确认同步 {n} 部', { n });
     setStage('confirm');
   });
   q('.j-mine-back')!.addEventListener('click', () => setStage('list'));
@@ -1125,7 +1133,7 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
     // 界面照着「零星补抓」的 15 秒口径报时，105 部显示「约 27 分钟」，
     // 实际 7 分钟就跑完了——用户会以为还挂在旧节奏上
     const min = Math.ceil((n * IMPORT_GAP_MS) / 60000);
-    return min < 60 ? `${min} 分钟` : `${Math.floor(min / 60)} 小时 ${min % 60} 分`;
+    return min < 60 ? t('{n} 分钟', { n: min }) : t('{h} 小时 {m} 分', { h: Math.floor(min / 60), m: min % 60 });
   };
 
   const renderStream = (done: number, total: number, miss = 0): void => {
@@ -1137,11 +1145,11 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
       const ended = it.st === 'ok' || it.st === 'miss';
       const ic = it.st === 'ok' ? `<span class="mine-ck on">${iconSpan('check')}</span>`
         : it.st === 'run' ? '<span class="mine-spin"></span>' : '<span class="mine-hollow"></span>';
-      const label = it.st === 'ok' ? '完成' : it.st === 'miss' ? '未取到详情' : it.st === 'run' ? '补全中' : '等待';
+      const label = it.st === 'ok' ? t('完成') : it.st === 'miss' ? t('未取到详情') : it.st === 'run' ? t('补全中') : t('等待');
       const cls = it.st === 'ok' ? ' ok' : it.st === 'miss' ? ' miss' : it.st === 'run' ? ' run' : '';
       return `<div class="mine-row${ended ? ' lib' : ''}">
         <span class="mine-si">${ic}</span><span class="mine-nm">${esc(it.name)}</span>
-        <span class="mine-rt"><span class="mine-grp">${MINE_GROUPS.find((g) => g.k === it.group)?.label ?? ''}</span><span class="mine-pst${cls}">${label}</span></span>
+        <span class="mine-rt"><span class="mine-grp">${t(MINE_GROUPS.find((g) => g.k === it.group)?.label ?? '')}</span><span class="mine-pst${cls}">${label}</span></span>
       </div>`;
     }).join('');
     mountIcons(box);
@@ -1156,14 +1164,14 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
     streamKey = start;
     const finished = done >= total;
     const ttl = q<HTMLElement>('.j-mine-rtt');
-    if (ttl) ttl.textContent = finished ? '同步完成' : '正在同步';
+    if (ttl) ttl.textContent = finished ? t('同步完成') : t('正在同步');
     const sub = q<HTMLElement>('.j-mine-rsub');
     if (sub) {
       sub.innerHTML = finished
         ? (miss
-          ? `已把 <b>${total}</b> 部写进影院，其中 <b>${miss}</b> 部豆瓣没给到详情`
-          : `已把 <b>${total}</b> 部写进影院，海报与详情全部就位`)
-        : `已把 <b>${total}</b> 部写进影院，海报与详情在后台补`;
+          ? t('已把 <b>{total}</b> 部写进影院，其中 <b>{miss}</b> 部豆瓣没给到详情', { total, miss })
+          : t('已把 <b>{total}</b> 部写进影院，海报与详情全部就位', { total }))
+        : t('已把 <b>{total}</b> 部写进影院，海报与详情在后台补', { total });
     }
     const b2 = q<HTMLElement>('.j-mine-b2');
     if (b2) b2.textContent = `${done} / ${total}`;
@@ -1174,12 +1182,12 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
     q<HTMLElement>('.j-mine-track')?.classList.toggle('idle', finished);
     const eta = q<HTMLElement>('.j-mine-eta');
     if (eta) {
-      eta.textContent = finished ? '全部完成'
-        : done === 0 ? `约 ${etaText(total)} 补完`
-          : `剩 ${total - done} 部 · 约 ${etaText(total - done)}`;
+      eta.textContent = finished ? t('全部完成')
+        : done === 0 ? t('约 {eta} 补完', { eta: etaText(total) })
+          : t('剩 {n} 部 · 约 {eta}', { n: total - done, eta: etaText(total - done) });
     }
     const bg = q<HTMLButtonElement>('.j-mine-bg');
-    if (bg) bg.textContent = finished ? '完成' : '后台继续';
+    if (bg) bg.textContent = finished ? t('完成') : t('后台继续');
   };
 
   const startRun = (): void => {
@@ -1249,16 +1257,19 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
   };
 
   q('.j-mine-go')!.addEventListener('click', startRun);
+  let paused = false;
   q('.j-mine-pause')!.addEventListener('click', () => {
     const btn = q<HTMLButtonElement>('.j-mine-pause')!;
     const note = q<HTMLElement>('.j-mine-note')!;
-    if (btn.textContent === '暂停补抓') {
+    if (!paused) {
       pauseDoubanQueue();
-      btn.textContent = '继续补抓';
-      note.textContent = '已暂停，队列还留着';
+      paused = true;
+      btn.textContent = t('继续补抓');
+      note.textContent = t('已暂停，队列还留着');
     } else {
       resumeDoubanQueue();
-      btn.textContent = '暂停补抓';
+      paused = false;
+      btn.textContent = t('暂停补抓');
       note.textContent = '';
     }
   });
@@ -1270,8 +1281,8 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
     cleanup();
     close();
     notice(finished
-      ? `已同步 ${total} 部到影院，海报与详情已补齐`
-      : `已同步 ${total} 部到影院，海报与详情在后台补抓（约 ${etaText(total - done)}）`, 'success');
+      ? t('已同步 {n} 部到影院，海报与详情已补齐', { n: total })
+      : t('已同步 {n} 部到影院，海报与详情在后台补抓（约 {eta}）', { n: total, eta: etaText(total - done) }), 'success');
   });
 
   renderSkeleton();
@@ -1293,14 +1304,14 @@ function openDoubanMineSync(sec: HTMLElement, app: App, uid: string): void {
 function openDoubanImport(sec: HTMLElement, app: App): void {
   const { el, close } = ovl(sec, `<div class="cn-modal cn-modal--dimp">
     <div class="dimp-stage" data-dimp-input>
-      <input class="j-dimp-url" placeholder="粘贴 wish 收藏页 / 豆列链接">
-      <button type="button" class="lp-add j-dimp-fetch">抓取片单</button>
+      <input class="j-dimp-url" placeholder="${t('粘贴 wish 收藏页 / 豆列链接')}">
+      <button type="button" class="lp-add j-dimp-fetch">${t('抓取片单')}</button>
     </div>
     <div class="dimp-stage" data-dimp-result hidden>
       <div class="dimp-stat j-dimp-stat"></div>
       <div class="dimp-list j-dimp-list"></div>
-      <div class="dimp-newlist"><label>归入片单</label><input class="j-dimp-listname" placeholder="片单名（留空不归入）"></div>
-      <button type="button" class="lp-add j-dimp-run">导入</button>
+      <div class="dimp-newlist"><label>${t('归入片单')}</label><input class="j-dimp-listname" placeholder="${t('片单名（留空不归入）')}"></div>
+      <button type="button" class="lp-add j-dimp-run">${t('导入')}</button>
     </div>
   </div>`);
   mountIcons(el);
@@ -1315,11 +1326,11 @@ function openDoubanImport(sec: HTMLElement, app: App): void {
   const inLibrary = (name: string): boolean => M.items.some((it) => it.name === name);
   /** 清单行 */
   const rowHtml = (e: DoubanListEntry): string =>
-    `<div class="dimp-row${inLibrary(e.name) ? ' is-inlib' : ''}"><span class="lp-label">${esc(e.name)}</span><span class="dimp-tag">${inLibrary(e.name) ? '已在库' : '新片'}</span></div>`;
+    `<div class="dimp-row${inLibrary(e.name) ? ' is-inlib' : ''}"><span class="lp-label">${esc(e.name)}</span><span class="dimp-tag">${inLibrary(e.name) ? t('已在库') : t('新片')}</span></div>`;
   const refreshStat = (done: boolean): void => {
     if (!statEl) return;
-    const tail = inLibCount ? `（其中 ${inLibCount} 部已在库）` : '';
-    statEl.textContent = done ? `抓到 ${pending.length} 部${tail}` : `抓取中… 已 ${pending.length} 部`;
+    const tail = inLibCount ? t('（其中 {n} 部已在库）', { n: inLibCount }) : '';
+    statEl.textContent = done ? t('抓到 {n} 部{tail}', { n: pending.length, tail }) : t('抓取中… 已 {n} 部', { n: pending.length });
   };
   /** 抓取（流式渲染 + 完成态全量兜底） */
   const runFetch = (url: string): void => {
@@ -1334,7 +1345,7 @@ function openDoubanImport(sec: HTMLElement, app: App): void {
     inputStage.hidden = true;
     resultStage.hidden = false;
     runBtn.disabled = true;
-    runBtn.textContent = '抓取中…';
+    runBtn.textContent = t('抓取中…');
     void fetchDoubanListForImport(app, url, (batch) => {
       pending = pending.concat(batch);
       inLibCount = pending.filter((e) => inLibrary(e.name)).length;
@@ -1347,10 +1358,10 @@ function openDoubanImport(sec: HTMLElement, app: App): void {
         inputStage.hidden = false;
         resultStage.hidden = true;
         notice(/doulist/.test(url)
-          ? '豆列一条都没抓到：可能被豆瓣风控拦截或链接已失效，稍后再试'
+          ? t('豆列一条都没抓到：可能被豆瓣风控拦截或链接已失效，稍后再试')
           : firstPageEmpty
-            ? '一条都没抓到：个人收藏页需要登录态（设置里填豆瓣 Cookie）'
-            : '这个链接没解析出条目，确认是豆瓣 wish 页或豆列链接', 'warning');
+            ? t('一条都没抓到：个人收藏页需要登录态（设置里填豆瓣 Cookie）')
+            : t('这个链接没解析出条目，确认是豆瓣 wish 页或豆列链接'), 'warning');
         return;
       }
       // 完成态以返回值为准做全量兜底渲染（onPage 只是过程增量，注入/异常路径都可能缺页）
@@ -1358,7 +1369,7 @@ function openDoubanImport(sec: HTMLElement, app: App): void {
       inLibCount = entries.filter((e) => inLibrary(e.name)).length;
       if (listEl) listEl.innerHTML = entries.map(rowHtml).join('');
       refreshStat(true);
-      runBtn.textContent = `导入 ${pending.length} 部`;
+      runBtn.textContent = t('导入 {n} 部', { n: pending.length });
       runBtn.disabled = false;
     });
   };
@@ -1366,7 +1377,7 @@ function openDoubanImport(sec: HTMLElement, app: App): void {
   fetchBtn?.addEventListener('click', () => {
     const url = (el.querySelector<HTMLInputElement>('.j-dimp-url')?.value ?? '').trim();
     if (!/^https?:\/\/(www\.)?(movie\.)?douban\.com\//.test(url)) {
-      notice('先贴一个豆瓣片单链接（movie.douban.com 下）', 'warning');
+      notice(t('先贴一个豆瓣片单链接（movie.douban.com 下）'), 'warning');
       return;
     }
     runFetch(url);
@@ -1374,7 +1385,7 @@ function openDoubanImport(sec: HTMLElement, app: App): void {
   el.querySelector('.j-dimp-run')?.addEventListener('click', () => {
     if (fetching || !runBtn) return;
     runBtn.disabled = true;
-    runBtn.textContent = '导入中…';
+    runBtn.textContent = t('导入中…');
     const listName = (resultStage?.querySelector<HTMLInputElement>('.j-dimp-listname')?.value ?? '').trim();
     void (async () => {
       const createdNames: string[] = [];
@@ -1409,12 +1420,12 @@ function openDoubanImport(sec: HTMLElement, app: App): void {
       renderAll(app);
       close();
       const listTail = validList && createdNames.length
-        ? `，归入片单「${validList}」（仅在片单中显示）`
-        : createdNames.length ? '（仅在片单中显示，可右键「归入片单…」补归）' : '';
-      const skipped = pending.length > createdNames.length ? `（${pending.length - createdNames.length} 部已在库保持不动）` : '';
+        ? t('，归入片单「{list}」（仅在片单中显示）', { list: validList })
+        : createdNames.length ? t('（仅在片单中显示，可右键「归入片单…」补归）') : '';
+      const skipped = pending.length > createdNames.length ? t('（{n} 部已在库保持不动）', { n: pending.length - createdNames.length }) : '';
       notice(createdNames.length
-        ? `已从豆瓣片单导入 ${createdNames.length} 部到想看${skipped}${listTail}，海报与信息后台补齐`
-        : '片单里的片都已在库，没有新增', createdNames.length ? 'success' : 'warning');
+        ? t('已从豆瓣片单导入 {n} 部到想看{skipped}{tail}，海报与信息后台补齐', { n: createdNames.length, skipped, tail: listTail })
+        : t('片单里的片都已在库，没有新增'), createdNames.length ? 'success' : 'warning');
     })();
   });
 }
@@ -1438,7 +1449,7 @@ function listExitActs(items: CinemaItem[], app: App, who = ''): MenuAct[] {
     .filter((l) => l !== REWATCH_SHELF && items.some((it) => it.lists.includes(l)))
     .map((l) => ({
       icon: ICON.shelf,
-      label: `移出${l}`,
+      label: t('移出{list}', { list: t(l) }),
       run: () => void setListMembership(items, l, false, app, who),
     }));
 }
@@ -1450,7 +1461,7 @@ function listExitActs(items: CinemaItem[], app: App, who = ''): MenuAct[] {
 function openNoteFile(it: CinemaItem, app: App): void {
   const path = it.file?.path;
   if (!path) return;
-  if (!app.vault.getAbstractFileByPath(path)) { notice(`找不到笔记：${it.name}`, 'warning'); return; }
+  if (!app.vault.getAbstractFileByPath(path)) { notice(t('找不到笔记：{name}', { name: it.name }), 'warning'); return; }
   // 跳转成功后再收面板：先关再开会让新叶子在面板移除过程中被重排（移动端全屏壳尤其明显）
   void app.workspace.openLinkText(stripMdExt(path), '', false, { active: true }).then(() => closeOverlay());
 }
@@ -1463,24 +1474,24 @@ function openNoteFile(it: CinemaItem, app: App): void {
  *   因为条目被并入后网格里已没有它自己的卡，这一行就是它唯一的落点。
  */
 function itemActions(it: CinemaItem, sec: HTMLElement, app: App, opts: { inSeries?: boolean } = {}): MenuAct[] {
-  const out: MenuAct[] = [{ icon: ICON.eye, label: '打开详情', run: () => openDetail(sec, it, app) }];
+  const out: MenuAct[] = [{ icon: ICON.eye, label: t('打开详情'), run: () => openDetail(sec, it, app) }];
   if (it.status !== STATUS_WATCHING && it.status !== STATUS_WATCHED) {
-    out.push({ icon: ICON.play, label: '标记在看', run: () => void markWatching(sec, it, app) });
+    out.push({ icon: ICON.play, label: t('标记在看'), run: () => void markWatching(sec, it, app) });
   }
   if (it.status !== STATUS_WATCHED) {
     // 标记已看不直改状态/评分：改走编辑窗预选「已看」，评分影评由用户确认后保存（memo item-1789105594322）
-    out.push({ icon: 'check', label: '标记已看', run: () => openForm(sec, it, app, '已看') });
+    out.push({ icon: 'check', label: t('标记已看'), run: () => openForm(sec, it, app, '已看') });
   } else {
     // 重温只对已看成立（想看/在看没有「再来一遍」语义）；当前时刻入列 frontmatter「重看」
-    out.push({ icon: ICON.repeat, label: '重温 +1', run: () => void markRewatch(it, app, sec) });
+    out.push({ icon: ICON.repeat, label: t('重温 +1'), run: () => void markRewatch(it, app, sec) });
     // 重温候补架（内置片单，不动三状态机）：看过想再看的归堆，侧栏「重映厅」直达
     out.push({
       icon: ICON.shelf,
-      label: it.lists.includes(REWATCH_SHELF) ? '移出重映厅' : '放入重映厅',
+      label: it.lists.includes(REWATCH_SHELF) ? t('移出重映厅') : t('放入重映厅'),
       run: () => void toggleListMembership(it, REWATCH_SHELF, app),
     });
   }
-  out.push({ icon: ICON.listPlus, label: '归入片单…', run: () => openListPick(sec, [it], app, { name: it.name, face: it }) });
+  out.push({ icon: ICON.listPlus, label: t('归入片单…'), run: () => openListPick(sec, [it], app, { name: it.name, face: it }) });
   // 已在的片单各出一条「移出<片单名>」（issue 535）；无归属时零条，不占位
   out.push(...listExitActs([it], app));
   // 手动归入合集（ADR-0241）：前缀匹配不上的特别篇/外传手动挂到同名合并卡下。
@@ -1488,16 +1499,16 @@ function itemActions(it: CinemaItem, sec: HTMLElement, app: App, opts: { inSerie
   // 已并入 → 「移出合集「X」」（改挂别的先移出再归入）；未并入且不在合并卡内 → 「归入合集…」
   // （opts.inSeries 见函数头：合并卡内的行不再给「归入」）
   if (it.mergeInto) {
-    out.push({ icon: ICON.merge, label: `移出合集「${it.mergeInto}」`, run: () => void setMergeInto(it, null, app) });
+    out.push({ icon: ICON.merge, label: t('移出合集「{name}」', { name: t(it.mergeInto) }), run: () => void setMergeInto(it, null, app) });
   } else if (!opts.inSeries) {
-    out.push({ icon: ICON.merge, label: '归入合集…', run: () => openSeriesPick(sec, it, app) });
+    out.push({ icon: ICON.merge, label: t('归入合集…'), run: () => openSeriesPick(sec, it, app) });
   }
   out.push(
-    { icon: ICON.ai, label: '找同类', run: () => void runSimilarRecommend(it, app) },
-    { icon: ICON.note, label: '打开笔记', run: () => openNoteFile(it, app) },
-    { icon: ICON.globe, label: '在豆瓣打开', run: () => openDouban(it) },
-    { icon: ICON.edit, label: '编辑', run: () => openForm(sec, it, app) },
-    { icon: ICON.del, label: '删除', danger: true, run: () => openConfirm(it, app) },
+    { icon: ICON.ai, label: t('找同类'), run: () => void runSimilarRecommend(it, app) },
+    { icon: ICON.note, label: t('打开笔记'), run: () => openNoteFile(it, app) },
+    { icon: ICON.globe, label: t('在豆瓣打开'), run: () => openDouban(it) },
+    { icon: ICON.edit, label: t('编辑'), run: () => openForm(sec, it, app) },
+    { icon: ICON.del, label: t('删除'), danger: true, run: () => openConfirm(it, app) },
   );
   return out;
 }
@@ -1636,13 +1647,13 @@ export function openAddModalDirect(app: App): void {
 /** 列表标题 = 筛选名（片单 + 组 + 状态叠加；全空回落「全部」）。
  *  搜索态改显 `搜索·<词>`——搜索走全库、筛选已被清，若还报「全部」就是骗人 */
 function listTitle(): string {
-  if (M.searchKeyword) return `搜索·${M.searchKeyword}`;
+  if (M.searchKeyword) return t('搜索·{kw}', { kw: M.searchKeyword });
   const parts = [
-    M.listFilter ? `片单·${M.listFilter}` : '',
+    M.listFilter ? t('片单·{filter}', { filter: M.listFilter }) : '',
     M.typeFilter || '',
     M.statusFilter || '',
   ].filter(Boolean);
-  return parts.join(' · ') || '全部';
+  return parts.join(' · ') || t('全部');
 }
 /** 网格每行列数：2026-09-26 用户拍板固定 5 列，面板不再暴露该设置（cinemaGridColumns 键退役）。
  *  窄屏另有自适应（移动端 3 列，见本文件网格渲染处），与这里无关。 */
@@ -1682,17 +1693,17 @@ function seriesMembers(card: SeriesCard): CinemaItem[] {
  */
 function seriesActs(card: SeriesCard, sec: HTMLElement, app: App): MenuAct[] {
   const members = seriesMembers(card);
-  const who = `「${card.name}」全部 ${members.length} 部`;
-  const out: MenuAct[] = [{ icon: 'layers', label: '查看全部', run: () => openSeriesDetail(sec, card.key, app) }];
+  const who = t('「{name}」全部 {n} 部', { name: card.name, n: members.length });
+  const out: MenuAct[] = [{ icon: 'layers', label: t('查看全部'), run: () => openSeriesDetail(sec, card.key, app) }];
   const onShelf = members.some((m) => m.lists.includes(REWATCH_SHELF));
   if (onShelf || seriesStatus(card.seasons, card.specials) === STATUS_WATCHED) {
     out.push({
       icon: ICON.shelf,
-      label: onShelf ? `移出${REWATCH_SHELF}` : `放入${REWATCH_SHELF}`,
+      label: onShelf ? t('移出{shelf}', { shelf: t(REWATCH_SHELF) }) : t('放入{shelf}', { shelf: t(REWATCH_SHELF) }),
       run: () => void setListMembership(members, REWATCH_SHELF, !onShelf, app, who),
     });
   }
-  out.push({ icon: ICON.listPlus, label: '归入片单…', run: () => openListPick(sec, members, app, { name: card.name, face: card.face }) });
+  out.push({ icon: ICON.listPlus, label: t('归入片单…'), run: () => openListPick(sec, members, app, { name: card.name, face: card.face }) });
   out.push(...listExitActs(members, app, who));
   return out;
 }
@@ -2112,7 +2123,7 @@ function openDetail(sec: HTMLElement, it: CinemaItem, app: App, opts: { from?: H
   const foldBtn = el.querySelector<HTMLElement>('[data-dm-fold]');
   const quote = el.querySelector<HTMLElement>('[data-dm-quote]');
   if (foldBtn && quote) {
-    const foldText = foldBtn.textContent ?? '展开全文';
+    const foldText = foldBtn.textContent ?? t('展开全文');
     foldBtn.addEventListener('click', () => toggleQuoteFold(quote, foldBtn, foldText));
   }
   // 看大图（issue 403）：复用 core 灯箱（单例 / ESC / 点背景 / 滚动锁 / z 发号都在 core）。
@@ -2134,7 +2145,7 @@ function toggleQuoteFold(quote: HTMLElement, btn: HTMLElement, expandText: strin
   const folded = quote.classList.contains('is-fold');
   const lh = parseFloat(getComputedStyle(quote).lineHeight);
   const collapsed = Number.isFinite(lh) && lh > 0 ? lh * 3 : 0;
-  const setText = (): void => { btn.textContent = folded ? '收起' : expandText; };
+  const setText = (): void => { btn.textContent = folded ? t('收起') : expandText; };
   if (!collapsed || typeof quote.animate !== 'function') {
     quote.classList.toggle('is-fold');
     setText();
@@ -2579,7 +2590,7 @@ export function openRandomMovie(app: App): void {
   const want = M.items.filter((it) => it.status === STATUS_WANT);
   const pool = want.length ? want : M.items;
   if (!pool.length) {
-    notice('影院里还没有片子可抽');
+    notice(t('影院里还没有片子可抽'));
     return;
   }
   const it = pool[Math.floor(Math.random() * pool.length)];
@@ -2590,7 +2601,7 @@ export function openRandomMovie(app: App): void {
   const root = cinemaRoot();
   if (!root) return;
   openDetail(root, it, app);
-  notice(want.length ? `抽到「${it.name}」` : `想看清单空着，从全部影视里抽到「${it.name}」`, 'success');
+  notice(want.length ? t('抽到「{name}」', { name: it.name }) : t('想看清单空着，从全部影视里抽到「{name}」', { name: it.name }), 'success');
 }
 
 // ---------- 观影分析：覆盖影院面板的一层（ADR-0175；25 幕长片见 yearbook/） ----------
@@ -2630,11 +2641,11 @@ export function openYearbookOverlay(app: App): void {
   // 固定层（导航点/底栏/遮片）放 .bz-yb-scroll 的兄弟位：box 不滚，翻到哪幕都常驻
   ovl.innerHTML = `
     <div class="bz-yb-box">
-      ${isMobileEnv() ? `<button class="bz-yb-close" data-yb-close title="关闭观影分析" aria-label="关闭观影分析">${iconSpan(ICON.close)}</button>` : ''}
+      ${isMobileEnv() ? `<button class="bz-yb-close" data-yb-close title="${t('关闭观影分析')}" aria-label="${t('关闭观影分析')}">${iconSpan(ICON.close)}</button>` : ''}
       ${data.total ? yearbookOpenHtml() : ''}
       <div class="bz-yb-scroll">${data.total
         ? yearbookHtml(data, (it) => posterUrl(it, app))
-        : `<div class="bz-yb-blank"><p>影院还是空的——先添一部，这一页才有得放。</p><button class="bz-btn" data-cinema-analysis-add type="button">添加影视</button></div>`}</div>
+        : `<div class="bz-yb-blank"><p>${t('影院还是空的——先添一部，这一页才有得放。')}</p><button class="bz-btn" data-cinema-analysis-add type="button">${t('添加影视')}</button></div>`}</div>
       ${data.total ? yearbookFixedHtml() : ''}
     </div>`;
   document.body.appendChild(ovl);
@@ -2679,7 +2690,7 @@ export function closeYearbookOverlay(): void {
 
 /** 重名文案单源（issue 394）：按钮态用短句，拦截 notice 用完整句 */
 const DUP_NAME_HINT = '已存在同名影视';
-const DUP_NAME_HINT_FULL = `${DUP_NAME_HINT}，请换个名称`;
+const DUP_NAME_HINT_FULL_KEY = '{hint}，请换个名称';
 
 /** 重名判据单源（issue 394）：新增时比对全库、编辑时排除自身原名。
  *  保存拦截、输入框红边框、保存按钮禁用三处共用同一判据——各写一份必然漂移。 */
@@ -2755,13 +2766,13 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
       parseBtn.classList.toggle('is-parsing', busy);
       // 文案写在子节点上：直接赋 textContent 会把转圈那个 span 一起抹掉
       const txt = parseBtn.querySelector('.j-parse-text');
-      if (txt) txt.textContent = dup ? DUP_NAME_HINT : busy ? '解析中' : '解析';
+      if (txt) txt.textContent = dup ? t(DUP_NAME_HINT) : busy ? t('解析中') : t('解析');
     }
     // 背面「保存」与编辑态「保存」是同一个按钮：重名同样锁死（issue 394 的行为不能因双面改造丢掉）。
     // 解析中与分类判定中都锁住（2026-09-21）：分类未落定就保存，可能把那时的占位/默认值当结果用。
     if (saveBtn) {
       saveBtn.disabled = dup || phase === 'parsing' || classifying || !!dateInvalid;
-      saveBtn.textContent = dup ? DUP_NAME_HINT : '保存';
+      saveBtn.textContent = dup ? t(DUP_NAME_HINT) : t('保存');
     }
     // 解析中：全部分类 chip 的边框走流光（2026-09-21 用户点名）
     el.querySelectorAll('[data-f-tag]').forEach((x) => x.classList.toggle('is-scanning', phase === 'parsing'));
@@ -2927,8 +2938,8 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
    *  字段已经到手，分类留空、由用户手点。 */
   async function runParse(): Promise<void> {
     const name = nameInput?.value.trim() ?? '';
-    if (!name) { notice('请输入名称', 'warning'); return; }
-    if (hasIllegalNameChar(name)) { notice(`${ILLEGAL_NAME_HINT}，请修改`, 'error'); return; }
+    if (!name) { notice(t('请输入名称'), 'warning'); return; }
+    if (hasIllegalNameChar(name)) { notice(t('{hint}，请修改', { hint: t(ILLEGAL_NAME_HINT) }), 'error'); return; }
     // 新增态一旦翻到背面就回不来：日期不合法先拦在正面，别让用户带着未来日期翻过去
     syncDateField();
     const dErr = firstDateError();
@@ -2944,16 +2955,16 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
     } catch {
       phase = 'idle';
       refreshFormState();
-      notice('网络不畅，未能获取豆瓣信息', 'warning');
+      notice(t('网络不畅，未能获取豆瓣信息'), 'warning');
       return;
     }
     if (!q.ok) {
       phase = 'idle';
       refreshFormState();
       notice(
-        q.reason === 'blocked' ? '豆瓣搜索被风控，稍后再试'
-          : q.reason === 'notfound' ? '豆瓣没有找到这部影视'
-            : '网络不畅，未能获取豆瓣信息',
+        q.reason === 'blocked' ? t('豆瓣搜索被风控，稍后再试')
+          : q.reason === 'notfound' ? t('豆瓣没有找到这部影视')
+            : t('网络不畅，未能获取豆瓣信息'),
         'warning',
       );
       return;
@@ -3063,7 +3074,7 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
         hintOf: (n) => {
           const r = nameDropRows.get(n);
           if (!r) return '';
-          const score = r.s && r.s !== '0' ? `评分 ${r.s}` : '';
+          const score = r.s && r.s !== '0' ? t('评分 {score}', { score: r.s }) : '';
           return [r.y, score, r.k].filter(Boolean).join(' · ');
         },
         onPick: (n) => {
@@ -3147,8 +3158,8 @@ function openForm(sec: HTMLElement, item: CinemaItem | null, app: App, presetSt?
   el.querySelector('.j-save')?.addEventListener('click', () => {
     if (phase === 'parsing' || classifying) return; // 防御：解析/判定中不落盘（disabled 已挡一层）
     const name = (el.querySelector('.j-name') as HTMLInputElement).value.trim();
-    if (!name) { notice('请输入名称', 'warning'); return; }
-    if (isDuplicateName(name, item?.name)) { notice(DUP_NAME_HINT_FULL, 'warning'); return; }
+    if (!name) { notice(t('请输入名称'), 'warning'); return; }
+    if (isDuplicateName(name, item?.name)) { notice(t(DUP_NAME_HINT_FULL_KEY, { hint: t(DUP_NAME_HINT) }), 'warning'); return; }
     // 日期是保存的前置条件：未来日期 / 空值一律不落盘（按钮已置灰，这里再挡键盘 Enter）
     syncDateField();
     const stKey = stDateKey(cur.st);
@@ -3208,7 +3219,7 @@ async function saveNew(p: FormPayload, app: App, form: FormHandle): Promise<void
   // 非法字符校验（深审批A P3-7）：原只有编辑改名把关，新增建档裸放行——名称进文件名
   // 《X》.md，含 / : 等直接建档失败或被 Obsidian 改名出「未识别文件」
   if (hasIllegalNameChar(p.name)) {
-    notice(`${ILLEGAL_NAME_HINT}，请修改`, 'error');
+    notice(t('{hint}，请修改', { hint: t(ILLEGAL_NAME_HINT) }), 'error');
     return;
   }
   const group = getGroupForTag(p.tag) ?? '其他';
@@ -3219,7 +3230,7 @@ async function saveNew(p: FormPayload, app: App, form: FormHandle): Promise<void
   const it: CinemaItem = { file: null, name: p.name, typeTag: p.tag, group, status: st, rating: p.rating, watchDate: p.date, wantDate: st === STATUS_WANT ? statusDate : null, watchingDate: st === STATUS_WATCHING ? statusDate : null, watchedDate: st === STATUS_WATCHED ? statusDate : null, rewatches: [], lists: [], shelvedOnly: false, review: p.review, poster: null, genre: null, director: null, actors: null, region: null, year: null, releaseDate: null, doubanRating: null, doubanUrl: null, synopsis: null, duration: null, seasonText: null, hotComment: null, mergeInto: null };
   try {
     if (app.vault.getAbstractFileByPath(`${M.folderPath}/《${p.name}》.md`)) {
-      notice(DUP_NAME_HINT_FULL, 'warning');
+      notice(t(DUP_NAME_HINT_FULL_KEY, { hint: t(DUP_NAME_HINT) }), 'warning');
       return;
     }
     M.items.unshift(it);
@@ -3232,7 +3243,7 @@ async function saveNew(p: FormPayload, app: App, form: FormHandle): Promise<void
     if (posterRel) it.poster = posterRel; // 内存同步：本次渲染即可见海报（盘上已写，重解析同值）
     emitDomainEvent('movie', { kind: 'created', name: p.name, status: stToken(st), rating: p.rating, review: p.review || null });
     if (it.file && !posterRel) enqueueDoubanFetch(it.file, it.name);
-    notice(`已添加「${p.name}」`, 'success');
+    notice(t('已添加「{name}」', { name: p.name }), 'success');
     markCardFlash(itemKey(it), p.rating !== null && p.rating > 0); // 新卡落位闪（issue 403）
     renderAll(app);
     foldOverlayToCard(form, itemKey(it)); // 折回新卡；键不在当前视图（被筛选滤掉）则即时关
@@ -3256,11 +3267,11 @@ async function saveEdit(item: CinemaItem, p: FormPayload, app: App, form: FormHa
   const prev = { name: item.name, typeTag: item.typeTag, group: item.group, status: item.status, rating: item.rating, watchDate: item.watchDate, wantDate: item.wantDate, watchingDate: item.watchingDate, watchedDate: item.watchedDate, review: item.review, file: item.file, filePath: item.file?.path ?? null };
   if (p.name !== item.name) {
     if (hasIllegalNameChar(p.name)) {
-      notice(`${ILLEGAL_NAME_HINT}，请修改`, 'error');
+      notice(t('{hint}，请修改', { hint: t(ILLEGAL_NAME_HINT) }), 'error');
       return;
     }
     if (app.vault.getAbstractFileByPath(`${M.folderPath}/《${p.name}》.md`)) {
-      notice(DUP_NAME_HINT_FULL, 'warning');
+      notice(t(DUP_NAME_HINT_FULL_KEY, { hint: t(DUP_NAME_HINT) }), 'warning');
       return;
     }
   }
@@ -3298,7 +3309,7 @@ async function saveEdit(item: CinemaItem, p: FormPayload, app: App, form: FormHa
     if (prevReview !== toReview) {
       emitDomainEvent('movie', { kind: 'review', name: item.name, fromReview: prevReview, toReview });
     }
-    notice(`已保存「${p.name}」`, 'success');
+    notice(t('已保存「{name}」', { name: p.name }), 'success');
     // 评分变了才点亮星级（只改状态/影评时不给星级加戏）
     markCardFlash(itemKey(item), item.rating !== null && item.rating > 0 && item.rating !== prev.rating);
     renderAll(app);                       // 先刷：卡片就地换成新数据（issue 398「保存即齐」的数据侧）
@@ -3354,7 +3365,7 @@ function chooseCinema(sec: HTMLElement, o: {
   const { el, close } = ovl(sec, `<div class="cn-modal cn-modal--confirm" role="dialog" aria-modal="true">
     <div class="cf-head"><span class="cf-kicker">${esc(o.kicker)}</span>${o.subject ? `<span class="cf-name">${esc(o.subject)}</span>` : ''}</div>
     <div class="cf-body">${o.lines.filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join('')}</div>
-    <div class="cf-foot"><button type="button" class="cf-btn j-cf-cancel">取消</button>${btns}</div>
+    <div class="cf-foot"><button type="button" class="cf-btn j-cf-cancel">${t('取消')}</button>${btns}</div>
   </div>`, {
     // 取消语义收口：ESC 与点遮罩都从这里走；返回 false 放行 ovl 自己的收尾（摘层/注销 ESC）
     onWillClose: () => {
@@ -3427,10 +3438,10 @@ function openConfirm(item: CinemaItem, app: App): void {
   const sec = cinemaRoot();
   if (!sec) return;
   void confirmCinema(sec, {
-    kicker: '删除影视',
-    subject: `「${item.name}」`,
-    lines: ['将移入 Obsidian 回收站（.trash），可在回收站恢复'],
-    okLabel: '删除',
+    kicker: t('删除影视'),
+    subject: t('「{name}」', { name: item.name }),
+    lines: [t('将移入 Obsidian 回收站（.trash），可在回收站恢复')],
+    okLabel: t('删除'),
     danger: true,
   }).then(async (ok) => {
     if (!ok) return;
@@ -3439,7 +3450,7 @@ function openConfirm(item: CinemaItem, app: App): void {
         await trashNote(app, item.file);
       } catch (e) {
         console.error('删除影视笔记失败:', e);
-        notice('删除失败：文件可能被占用，请重试', 'error');
+        notice(t('删除失败：文件可能被占用，请重试'), 'error');
         return;
       }
       // G8：删除成功即出队豆瓣抓取——未开始的移出队列、在抓的不再记失败
@@ -3449,7 +3460,7 @@ function openConfirm(item: CinemaItem, app: App): void {
     const idx = M.items.indexOf(item);
     if (idx > -1) M.items.splice(idx, 1);
     emitDomainEvent('movie', { kind: 'deleted', name: item.name });
-    notice(`已删除「${item.name}」`, 'success');
+    notice(t('已删除「{name}」', { name: item.name }), 'success');
     renderAll(app);
   });
 }
@@ -3460,7 +3471,7 @@ function openConfirm(item: CinemaItem, app: App): void {
 function aiPrefLine(): string {
   const p = buildTasteProfile();
   const parts = [p.groups[0] || '', p.genres[0] || '', p.directors[0] || '', p.actors[0] || ''].filter(Boolean);
-  return parts.length ? parts.join(' · ') : '暂无';
+  return parts.length ? parts.join(' · ') : t('暂无');
 }
 
 function aiInput(): AiPageInput {
@@ -3563,7 +3574,7 @@ function refreshDeskList(app: App, sec: HTMLElement): void {
   }
   const cards = mergeSeasonCards(list, mergeSeasonsOn());
   const cnt = head.querySelector('.j-cnt');
-  if (cnt) cnt.textContent = `· ${cards.length} 部`;
+  if (cnt) cnt.textContent = t('· {n} 部', { n: cards.length });
   const grid = body.querySelector('.grid');
   if (grid) grid.innerHTML = cards.map((e) => cardEntryHtml(e, app)).join('');
   mountIcons(sec);
@@ -4285,14 +4296,14 @@ function mountFolderGateCinema(): boolean {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'dm-btn gold';
-  btn.textContent = '打开设置';
+  btn.textContent = t('打开设置');
   btn.addEventListener('click', () => openFolderSettings('cinema', undefined, closeOverlay));
   // 教程入口（剪藏本未配置引导同款）：还没上手的人先看一遍演示，再回来配目录。
   // 点击走 sec 级委托（data-cinema-tut）——与空库空态那枚共用同一出口。
   const tut = document.createElement('button');
   tut.type = 'button';
   tut.className = 'cn-tut';
-  tut.textContent = '看视频教程 →';
+  tut.textContent = t('看视频教程 →');
   tut.setAttribute('data-cinema-tut', '');
   page.append(big, note, btn, tut);
   const bare = root.querySelector<HTMLElement>('.cn-empty-page');

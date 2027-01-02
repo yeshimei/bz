@@ -13,6 +13,7 @@ import { sleep } from '../core/utils';
 import { tryGetSettings } from '../core/settings-provider';
 import { resolveAssetDir, domainAssetsDir } from '../core/attachment-dir';
 import { M } from './state';
+import { t } from '../i18n/strings';
 import { rebuildItems } from './data';
 import { fetchNoteDouban, queryDoubanByName, queryDoubanBySid, downloadPosterToVault, fetchDoubanList, type DoubanListEntry, type DoubanListPageCb, type DoubanFetchDeps, type DoubanFetchOutcome, type DoubanQueryOutcome } from './douban-fetcher';
 
@@ -344,18 +345,18 @@ async function pump(): Promise<void> {
   //  C5 文案保留不冲突：不重试它仍会在重启重载后自动补抓。
   if (blockedNames.length > 0) {
     const entries = blockedEntries; // 先捕获本轮数组：模块变量随通知清零，onClick 以捕获值为准
-    notify(`豆瓣风控拦截，以下影片本轮未抓到：${blockedNames.join('、')}（重启 Obsidian（重载插件）后会自动重试）`, {
+    notify(t('豆瓣风控拦截，以下影片本轮未抓到：{names}（重启 Obsidian（重载插件）后会自动重试）', { names: blockedNames.join('、') }), {
       type: 'error',
-      action: { label: '重试', onClick: () => requeueFailed(entries) },
+      action: { label: t('重试'), onClick: () => requeueFailed(entries) },
     });
     blockedNames = [];
     blockedEntries = [];
   }
   if (failedNames.length > 0) {
     const entries = failedEntries;
-    notify(`以下影片豆瓣信息获取失败：${failedNames.join('、')}（重启 Obsidian（重载插件）后会自动重试）`, {
+    notify(t('以下影片豆瓣信息获取失败：{names}（重启 Obsidian（重载插件）后会自动重试）', { names: failedNames.join('、') }), {
       type: 'error',
-      action: { label: '重试', onClick: () => requeueFailed(entries) },
+      action: { label: t('重试'), onClick: () => requeueFailed(entries) },
     });
     failedNames.length = 0;
     failedEntries = [];
@@ -383,8 +384,8 @@ function requeueFailed(entries: QueueEntry[]): void {
     }
     if (enqueueDoubanFetch(file, e.name)) added++;
   }
-  if (added > 0) notice(`已重新入队 ${added} 部影片的豆瓣抓取`);
-  else if (gone > 0) notice('没有可重试的影片', 'warning');
+  if (added > 0) notice(t('已重新入队 {n} 部影片的豆瓣抓取', { n: added }));
+  else if (gone > 0) notice(t('没有可重试的影片'), 'warning');
 }
 
 /** 抓取落盘后刷新：立即一次（loading 退场）+ 延迟一次（等 metadataCache 消化磁盘变化，

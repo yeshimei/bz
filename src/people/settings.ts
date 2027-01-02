@@ -10,6 +10,7 @@
  * 529：「我的头像」从文本路径行改成上传行（预览 + 上传图片 / 恢复默认），默认值 = 微信数据里
  * 扒出来的本人头像（工具 sync 轮导出到 <数据根>/.bz-face/me/avatar.<ext>，判定单源 me-avatar.ts）。
  */
+import { t } from '../i18n';
 import { openFlowDialog } from '../core/flow-dialog';
 import { notifyActionError, notice } from '../core/notice';
 import { pickSystemFiles } from '../core/path-picker';
@@ -24,56 +25,56 @@ export function peopleSettingsSchema(opts?: { onClearStore?: () => void | Promis
     groups: [
       {
         icon: 'folder-open',
-        name: '数据源',
+        name: t('数据源'),
         rows: [
           {
             type: 'text',
-            name: '数据根目录',
-            desc: '预处理导出的联系人数据目录，粘贴完整路径；空 = 数据源页提示先配置',
+            name: t('数据根目录'),
+            desc: t('预处理导出的联系人数据目录，粘贴完整路径；空 = 数据源页提示先配置'),
             binding: { key: 'peopleDataDir' },
-            placeholder: '例如 D:\\微信备份\\export_full',
+            placeholder: t('例如 D:\\微信备份\\export_full'),
           },
           // 微信账号目录（issue 462）：多账号数据目录下指定用哪个账号；空 = 自动探测
           // （探测与覆盖逻辑由后续票接入，本票只加键位与文案）
           {
             type: 'text',
-            name: '微信账号目录',
-            desc: '数据目录下的微信账号文件夹，留空自动探测',
+            name: t('微信账号目录'),
+            desc: t('数据目录下的微信账号文件夹，留空自动探测'),
             binding: { key: 'peopleWxAccountDir' },
-            placeholder: '空 = 自动探测',
+            placeholder: t('空 = 自动探测'),
           },
           {
             type: 'toggle',
-            name: '群聊纳入列表',
-            desc: '多位发送者的会话也进勾选列表',
+            name: t('群聊纳入列表'),
+            desc: t('多位发送者的会话也进勾选列表'),
             binding: { key: 'peopleIncludeGroups' },
           },
         ],
       },
       {
         icon: 'eye',
-        name: '聊天仓',
+        name: t('聊天仓'),
         rows: [
           {
             type: 'toggle',
-            name: '语音转写',
-            desc: '语音消息以转写文本进时间线；转写引擎在设置面板「AI → 语音转写」里选择',
+            name: t('语音转写'),
+            desc: t('语音消息以转写文本进时间线；转写引擎在设置面板「AI → 语音转写」里选择'),
             binding: { key: 'peoplePreviewVoice' },
           },
           {
             type: 'select',
-            name: '图片描述',
-            desc: '有描述的图片以描述文本进时间线（chat.json 已回填，读文件为兼容兜底）；无描述只计数',
+            name: t('图片描述'),
+            desc: t('有描述的图片以描述文本进时间线（chat.json 已回填，读文件为兼容兜底）；无描述只计数'),
             binding: { key: 'peopleImageDescMode' },
             options: [
-              { value: 'file', label: '文件描述' },
-              { value: 'off', label: '仅标签' },
+              { value: 'file', label: t('文件描述') },
+              { value: 'off', label: t('仅标签') },
             ],
           },
           {
             type: 'number',
-            name: '每批图片数',
-            desc: '画脸谱时图片描述每批的张数，一次 AI 调用一批（默认 20）',
+            name: t('每批图片数'),
+            desc: t('画脸谱时图片描述每批的张数，一次 AI 调用一批（默认 20）'),
             binding: { key: 'peopleDescBatchSize' },
             min: 1,
             max: 100,
@@ -81,14 +82,14 @@ export function peopleSettingsSchema(opts?: { onClearStore?: () => void | Promis
           },
           {
             type: 'toggle',
-            name: '视频标签',
-            desc: '视频消息以时长标签进时间线',
+            name: t('视频标签'),
+            desc: t('视频消息以时长标签进时间线'),
             binding: { key: 'peoplePreviewVideo' },
           },
           {
             type: 'toggle',
-            name: '系统消息',
-            desc: '撤回与打招呼等锚点消息保留',
+            name: t('系统消息'),
+            desc: t('撤回与打招呼等锚点消息保留'),
             binding: { key: 'peopleKeepSystem' },
           },
           {
@@ -96,40 +97,40 @@ export function peopleSettingsSchema(opts?: { onClearStore?: () => void | Promis
             // 预览 + 上传图片 / 恢复默认。默认值 = 微信数据里扒出来的本人头像
             //（工具 sync 轮导出到 <数据根>/.bz-face/me/avatar.<ext>）
             type: 'custom',
-            name: '我的头像',
-            desc: '聊天里「我」那一侧的头像；默认用微信数据里导出的本人头像',
+            name: t('我的头像'),
+            desc: t('聊天里「我」那一侧的头像；默认用微信数据里导出的本人头像'),
             render: (body) => renderMyAvatarRow(body),
           },
         ],
       },
       {
         icon: 'shield',
-        name: '隐私',
+        name: t('隐私'),
         rows: [
           {
             type: 'info',
-            name: '数据在保险库里',
-            desc: '人物卡、聊天数据、任务与头像按联系人各存一条保险库加密记录，与保险库共用主密码；上锁即不可读',
+            name: t('数据在保险库里'),
+            desc: t('人物卡、聊天数据、任务与头像按联系人各存一条保险库加密记录，与保险库共用主密码；上锁即不可读'),
           },
           {
             type: 'info',
-            name: '媒体本体不入库',
-            desc: '图片语音视频文件留在外部数据目录，加密记录只存消息与路径；头像以密文附件随记录走',
+            name: t('媒体本体不入库'),
+            desc: t('图片语音视频文件留在外部数据目录，加密记录只存消息与路径；头像以密文附件随记录走'),
           },
           {
             type: 'button',
-            name: '清空聊天数据',
-            buttonText: '清空',
+            name: t('清空聊天数据'),
+            buttonText: t('清空'),
             cta: true,
-            desc: '清掉各加密记录里的消息数据（需先解锁），不动已生成的脸谱',
+            desc: t('清掉各加密记录里的消息数据（需先解锁），不动已生成的脸谱'),
             // issue 486：清空是不可恢复的批量数据删除，先弹确认——过去一键直通，误点即全清
             onClick: () => {
               void openFlowDialog({
-                title: '清空聊天数据',
-                message: '将清空所有联系人的聊天消息，不可恢复；人物卡与已生成的脸谱保留。',
+                title: t('清空聊天数据'),
+                message: t('将清空所有联系人的聊天消息，不可恢复；人物卡与已生成的脸谱保留。'),
                 actions: [
-                  { label: '取消', value: 'cancel' },
-                  { label: '清空', value: 'ok', cta: true, danger: true },
+                  { label: t('取消'), value: 'cancel' },
+                  { label: t('清空'), value: 'ok', cta: true, danger: true },
                 ],
               }).then((v) => {
                 if (v === 'ok') void opts?.onClearStore?.();
@@ -166,32 +167,32 @@ function renderMyAvatarRow(body: HTMLElement): void {
   };
   draw();
   body.addEventListener('click', (ev) => {
-    const t = ev.target as HTMLElement;
-    if (t.closest('[data-people-setava-pick]')) { void pickMyAvatar(draw); return; }
-    if (t.closest('[data-people-setava-reset]')) { void resetMyAvatar(draw); return; }
+    const el = ev.target as HTMLElement;
+    if (el.closest('[data-people-setava-pick]')) { void pickMyAvatar(draw); return; }
+    if (el.closest('[data-people-setava-reset]')) { void resetMyAvatar(draw); return; }
   });
 }
 
 /** 上传：系统文件选择器选一张 → 复制进 vault 的 CONFIG/FACES/我，键值存库内相对路径 */
 async function pickMyAvatar(draw: () => void): Promise<void> {
-  const files = await pickSystemFiles('选择头像图片', [
-    { name: '图片', ext: ['jpg', 'jpeg', 'png', 'webp', 'gif'] },
-    { name: '全部文件', ext: ['*'] },
+  const files = await pickSystemFiles(t('选择头像图片'), [
+    { name: t('图片'), ext: ['jpg', 'jpeg', 'png', 'webp', 'gif'] },
+    { name: t('全部文件'), ext: ['*'] },
   ]);
   if (!files.length) return;
   try {
     const rel = await importMyAvatarFromFile(files[0]);
     if (!rel) {
-      notice('这张图读不动或没写进 vault——换一张图片再试', 'warning');
+      notice(t('这张图读不动或没写进 vault——换一张图片再试'), 'warning');
       return;
     }
     (tryGetSettings() as { peopleMyAvatar?: string }).peopleMyAvatar = rel;
     await saveSettings();
     clearMyAvatarCache();
     draw();
-    notice('头像已换成这张图', 'success');
+    notice(t('头像已换成这张图'), 'success');
   } catch (e) {
-    notifyActionError(e, '设置头像');
+    notifyActionError(e, t('设置头像'));
   }
 }
 
@@ -202,8 +203,8 @@ async function resetMyAvatar(draw: () => void): Promise<void> {
     await saveSettings();
     clearMyAvatarCache();
     draw();
-    notice('头像已恢复默认', 'restore');
+    notice(t('头像已恢复默认'), 'restore');
   } catch (e) {
-    notifyActionError(e, '恢复默认头像');
+    notifyActionError(e, t('恢复默认头像'));
   }
 }

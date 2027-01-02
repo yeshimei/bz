@@ -9,6 +9,7 @@
  */
 import type { CinemaItem } from '../state';
 import { STATUS_WANT, STATUS_WATCHING, STATUS_WATCHED, avgRating } from '../constants';
+import { t } from '../../i18n/strings';
 
 /* ─────────── 类型 ─────────── */
 
@@ -374,7 +375,7 @@ export function deriveYb(items: CinemaItem[]): YbData {
 /** 分钟 → 「X 天 Y 小时」（总时长用；不足一天给「Y 小时 Z 分」） */
 export function humanMinutes(min: number): string {
   const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = Math.round(min % 60);
-  if (d > 0) return `${d} 天 ${h} 小时`;
-  if (h > 0) return `${h} 小时 ${m} 分`;
-  return `${m} 分钟`;
+  if (d > 0) return t('{d} 天 {h} 小时', { d, h });
+  if (h > 0) return t('{h} 小时 {m} 分', { h, m });
+  return t('{m} 分钟', { m });
 }

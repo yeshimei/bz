@@ -15,6 +15,7 @@
  * （清空会留一具空壳继续骗 Obsidian 同步与用户视线；三份明文的全部信息已各就各位）。
  * CONFIG/FACES 明文头像目录**只退役不删除**——已有文件不主动清（不可逆操作，票面明令）。
  */
+import { t } from '../i18n/strings';
 import { bytesToBase64 } from '../encrypt/data';
 import { storageFile } from '../core/storage';
 import { tryGetSettings } from '../core/settings-provider';
@@ -139,7 +140,7 @@ async function resolveLegacyAvatar(app: App, contact: StoreContact): Promise<Ava
  * 执行迁移（幂等；须已解锁）。见文件头。
  */
 export async function migrateLegacyPeopleData(app: App, safe: PeopleSafeStore): Promise<MigrateOutcome> {
-  if (!safe.unlocked) throw new Error('保险库未解锁，迁移不能执行');
+  if (!safe.unlocked) throw new Error(t('保险库未解锁，迁移不能执行'));
   const adapter = (app.vault as any).adapter;
   const paths = legacyPaths();
 

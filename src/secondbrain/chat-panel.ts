@@ -15,6 +15,7 @@
  */
 import type { App, TFile } from 'obsidian';
 import { escManager } from '../core/esc-manager';
+import { t } from '../i18n';
 import { openFlowDialog } from '../core/flow-dialog';
 import { bindMaskDismiss } from '../core/mask-dismiss';
 import { openReaderJump } from '../core/reader-link';
@@ -50,7 +51,7 @@ import { bookHitToSearchHit, searchSharedBooks } from './reader-books';
 
 /** 欢迎语（首次进入 / 清空后共用一份文案） */
 function welcomeText(topK: number): string {
-  return `你好！每次提问会独立检索 ${topK} 条笔记辅助回答。`;
+  return t('你好！每次提问会独立检索 {n} 条笔记辅助回答。', { n: topK });
 }
 
 /** 回答末尾的建议追问分隔标记（同一次 AI 调用返回，避免二次请求） */
@@ -198,7 +199,7 @@ export class ChatPanel {
       }
       const f = path ? this.app.vault.getAbstractFileByPath(path) : null;
       if (f) void this.app.workspace.getLeaf(false).openFile(f as TFile);
-      else if (path) this.appendAiNote('文件不存在或已被移动');
+      else if (path) this.appendAiNote(t('文件不存在或已被移动'));
     });
 
     document.body.appendChild(this.mask);
@@ -230,8 +231,8 @@ export class ChatPanel {
     } catch {
       if (!this.alive) return;
       el.classList.add('is-off');
-      el.innerHTML = `<i></i>未配置 AI`;
-      el.title = '主设置 → AI 配置：填好密钥与模型后，问答才能用';
+      el.innerHTML = `<i></i>${t('未配置 AI')}`;
+      el.title = t('主设置 → AI 配置：填好密钥与模型后，问答才能用');
     }
   }
 
@@ -373,7 +374,7 @@ export class ChatPanel {
         id: Number(n.dataset.msg),
         text: (n.querySelector('.bz-sb-chat-bubble')?.textContent || '').trim(),
         active: n === nodes[nodes.length - 1],
-        meta: count != null ? `${count} 条依据` : undefined,
+        meta: count != null ? t('{n} 条依据', { n: count }) : undefined,
       };
     });
     this.questionsDiv.innerHTML = chatQuestionsHtml(items);
@@ -421,7 +422,7 @@ export class ChatPanel {
       color: h.bookId ? sbBookColor(h.bookId) : sbSourceColor(h.path.split('/')[0] || '（根目录）', order),
       bookId: h.bookId,
       label: h.label,
-      source: h.bookId ? '书籍' : h.path.split('/')[0] || '（根目录）',
+      source: h.bookId ? t('书籍') : h.path.split('/')[0] || '（根目录）',
       snippet: h.chunk.replace(/\s+/g, ' ').trim().slice(0, 90),
     }));
   }
@@ -467,7 +468,7 @@ export class ChatPanel {
     this.inFlight = controller;
     this.sendBtn.disabled = false;
     this.sendBtn.setAttribute('data-state', 'stop');
-    this.sendBtn.title = '停止';
+    this.sendBtn.title = t('停止');
 
     // 检索中态：呼吸点占位 → 检索完成转流式输出
     const live = document.createElement('div');
@@ -516,15 +517,15 @@ export class ChatPanel {
       live.remove();
       if (seq !== this.seq) return;
       const note = controller.signal.aborted
-        ? this.addChatMessage('assistant', '已停止生成。')
-        : this.addChatMessage('assistant', '出错了：' + (e?.message || e));
+        ? this.addChatMessage('assistant', t('已停止生成。'))
+        : this.addChatMessage('assistant', t('出错了：') + (e?.message || e));
       motionMsgIn(note);
     } finally {
       if (seq === this.seq) {
         this.inFlight = null;
         this.sendBtn.disabled = false;
         this.sendBtn.removeAttribute('data-state');
-        this.sendBtn.title = '发送';
+        this.sendBtn.title = t('发送');
       } else if (this.inFlight === controller) {
         this.inFlight = null;
       }
@@ -534,12 +535,12 @@ export class ChatPanel {
   /** 「清空对话」：flow 确认 → 中止在途请求 → 清内存与 UI → 写盘空段 */
   private async confirmClear(): Promise<void> {
     const v = await openFlowDialog({
-      title: '清空对话',
-      message: '将清空全部对话历史并写盘，确定继续吗？',
+      title: t('清空对话'),
+      message: t('将清空全部对话历史并写盘，确定继续吗？'),
       className: 'bz-sb-flow-dialog',
       actions: [
-        { label: '取消', value: 'cancel' },
-        { label: '清空', value: 'ok', cta: true, danger: true },
+        { label: t('取消'), value: 'cancel' },
+        { label: t('清空'), value: 'ok', cta: true, danger: true },
       ],
     });
     if (v !== 'ok') return;
@@ -548,7 +549,7 @@ export class ChatPanel {
     this.inFlight = null;
     this.sendBtn.disabled = false;
     this.sendBtn.removeAttribute('data-state');
-    this.sendBtn.title = '发送';
+    this.sendBtn.title = t('发送');
     this.history = [];
     this.questionCites.clear();
     this.suggestions = [];

@@ -17,6 +17,7 @@
  * 弧线归位 / 扇面摊开 / 磁带延展 / 打字机 / 弹幕漂流 / 热力矩阵扫行 / 落款错峰
  */
 import { YB_TITLE, type YbData } from './data';
+import { t } from '../../i18n/strings';
 import { boxLogicalRect } from '../../core/landscape';
 import {
   at, clamp01, easeOut, easeInOut, easeBack, easeElastic, spring, stagger,
@@ -164,7 +165,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
         return Array.from({ length: N }, (_, i) => raw[Math.floor((i / N) * raw.length)]);
       };
       const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
-      const ta = resample(YB_TITLE, fontPx).map((p) => ({ x: p.x + cx, y: p.y + cy }));
+      const ta = resample(t(YB_TITLE), fontPx).map((p) => ({ x: p.x + cx, y: p.y + cy }));
       if (!ta.length) { ps = []; return; }
       ps = Array.from({ length: N }, () => {
         const roll = Math.random();
@@ -428,10 +429,10 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
       move(p) {
         const l = localAt(cv?.el, p);
         hotY = l ? Math.max(0, Math.min(n - 1, Math.round(l.x * (n - 1)))) : -1;
-        if (hotY >= 0) tip(host, `<b>${data.years[hotY].y}</b> 年 · ${counts[hotY]} 部`, p.cx, p.cy);
+        if (hotY >= 0) tip(host, `<b>${data.years[hotY].y}</b> ${t('年')} · ${counts[hotY]} ${t('部')}`, p.cx, p.cy);
         else tip(host, '');
       },
-      update({ t, pal }) {
+      update({ t: tv, pal }) {
         if (cv) {
           cv.fit();
           cv.clear();
@@ -439,7 +440,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
           const padT = h * .14, padB = h * .2, padL = w * .04, padR = w * .04;
           const X = (i: number): number => padL + (i / Math.max(1, n - 1)) * (w - padL - padR);
           const Y = (v: number): number => h - padB - (v / max) * (h - padT - padB);
-          const g = easeInOut(at(t, 1.7));
+          const g = easeInOut(at(tv, 1.7));
           const span = Math.max(0, g * (n - 1));
           const hx = X(span), hy = Y(lerp(counts[Math.floor(span)], counts[Math.min(n - 1, Math.ceil(span))], span % 1));
           ctx.beginPath();
@@ -464,8 +465,8 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
           // 指针指到哪一年，它就停在那一年的折点上——这一页的字都在画布里，读数是唯一的出口
           if (cursor) {
             const ci = hotY >= 0 ? hotY : (g < 1 ? Math.min(n - 1, Math.round(span)) : peakI);
-            const show = hotY >= 0 ? 1 : at(t, .5, .5);
-            const label = `${data.years[ci].y} 年 · ${counts[ci]} 部`;
+            const show = hotY >= 0 ? 1 : at(tv, .5, .5);
+            const label = `${data.years[ci].y} ${t('年')} · ${counts[ci]} ${t('部')}`;
             if (cursor.dataset.label !== label) cursor.dataset.label = label;
             const pct = (X(ci) / w) * 100;
             S(cursor, `left:${pct.toFixed(2)}%;opacity:${(show * (g < 1 ? .85 : 1)).toFixed(3)}`);
@@ -479,7 +480,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
             ctx.fillStyle = pal.red;
             ctx.beginPath(); ctx.arc(hx, hy, 3.4, 0, Math.PI * 2); ctx.fill();
           } else {
-            const post = at(t, .8, 1.7);
+            const post = at(tv, .8, 1.7);
             for (let i = 0; i < n; i++) {
               const k = clamp01(post * 1.8 - i * .06);
               if (k <= 0) continue;
@@ -495,14 +496,14 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
           }
         }
         ticks.forEach((el, i) => {
-          const p = at(t, .5, .45 + axisStagger[i]);
+          const p = at(tv, .5, .45 + axisStagger[i]);
           S(el, `opacity:${p.toFixed(3)};transform:translateY(${((1 - easeOut(p)) * 8).toFixed(1)}px)`);
         });
-        S(axis, `opacity:${at(t, .6, .4).toFixed(3)}`);
-        const pp = at(t, .5, 1.5);
+        S(axis, `opacity:${at(tv, .6, .4).toFixed(3)}`);
+        const pp = at(tv, .5, 1.5);
         S(peakEl, `opacity:${pp.toFixed(3)}`);
-        T(peakEl, `${data.years[peakI].y} 年 · ${max} 部`);
-        T(perEl, `${(data.watchedCount / Math.max(1, n)).toFixed(1)} 部`);
+        T(peakEl, `${data.years[peakI].y} ${t('年')} · ${max} ${t('部')}`);
+        T(perEl, `${(data.watchedCount / Math.max(1, n)).toFixed(1)} ${t('部')}`);
       },
     });
   }
@@ -572,22 +573,22 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
         const k = Math.round((((aim + 90) % 360 + 360) % 360) / (360 / 7)) % 7;
         hotSpoke = k;
       },
-      update({ t }) {
+      update({ t: tv }) {
         spokes.forEach((sp, i) => {
-          const p = stagger(t, i, .09, .8);
-          const on = t > 1.8 && i === hotSpoke;
+          const p = stagger(tv, i, .09, .8);
+          const on = tv > 1.8 && i === hotSpoke;
           S(sp.querySelector<HTMLElement>('.yb-spoke-bar'), `transform:scaleX(${(easeElastic(p) * (on ? 1.06 : 1)).toFixed(4)})`);
-          S(sp, `opacity:${(at(t, .4, i * .09) * (hotSpoke >= 0 && !on && t > 1.8 ? .42 : 1)).toFixed(3)}`);
-          S(labels[i], `opacity:${at(t, .5, .5 + i * .09).toFixed(3)}`);
+          S(sp, `opacity:${(at(tv, .4, i * .09) * (hotSpoke >= 0 && !on && tv > 1.8 ? .42 : 1)).toFixed(3)}`);
+          S(labels[i], `opacity:${at(tv, .5, .5 + i * .09).toFixed(3)}`);
         });
         if (needle) {
-          const p = at(t, 1.5, .7);
+          const p = at(tv, 1.5, .7);
           if (p < 1) {
             shownDeg = -90 + (target + 90) * easeBack(p);
-            S(needle, `transform:rotate(${shownDeg.toFixed(2)}deg);opacity:${at(t, .4, .7).toFixed(3)}`);
+            S(needle, `transform:rotate(${shownDeg.toFixed(2)}deg);opacity:${at(tv, .4, .7).toFixed(3)}`);
           } else {
             // 没指针时轻轻摆（原来的常驻微摆），指针上盘就跟着走
-            const idle = target + Math.sin((t - 2.2) * 1.1) * 1.4;
+            const idle = target + Math.sin((tv - 2.2) * 1.1) * 1.4;
             shownDeg = toward(shownDeg, Number.isFinite(aim) ? aim : idle, .2);
             S(needle, `transform:rotate(${shownDeg.toFixed(2)}deg);opacity:1`);
           }
@@ -597,10 +598,10 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
         if (hubB && hubS) {
           if (hotSpoke >= 0) {
             T(hubB, String(data.weekN[hotSpoke]));
-            T(hubS, (labels[hotSpoke]?.textContent ?? '').split(/\s+/)[0] || '部');
-          } else { T(hubB, String(data.watchedCount)); T(hubS, '部'); }
+            T(hubS, (labels[hotSpoke]?.textContent ?? '').split(/\s+/)[0] || t('部'));
+          } else { T(hubB, String(data.watchedCount)); T(hubS, t('部')); }
         }
-        const hp = at(t, .6, .4);
+        const hp = at(tv, .6, .4);
         S(hub, `opacity:${hp.toFixed(3)};transform:translate(-50%,-50%) scale(${(.7 + .3 * easeBack(hp)).toFixed(3)})`);
       },
     });
@@ -777,7 +778,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
         readMin = Math.round(lo + ((rx - .06) / .88) * Math.max(1, hi - lo));
         readN = durs2.filter((m) => Math.abs(m - readMin) <= 12).length;
         hotEnd = xs.findIndex((x) => Math.abs(x - rx * 100) < 3);
-        tip(host, `<b>${readMin}</b> 分钟 · 上下 12 分钟里有 ${readN} 部`, p.cx, p.cy);
+        tip(host, t('<b>{m}</b> 分钟 · 上下 12 分钟里有 {n} 部', { m: readMin, n: readN }), p.cx, p.cy);
       },
       update({ t }) {
         const grow = easeInOut(at(t, 1.1, .2));
@@ -998,7 +999,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
     const maxN = Math.max(1, ...ry.map((r) => r.n));
     const maxW = Math.max(1, ...wy.map((r) => r.n));
     const denseY = ry.reduce((b, r) => (r.n > b.n ? r : b), ry[0] ?? { y: 0, n: 0 });
-    T(dense, `${denseY.y} 年 · ${denseY.n} 部`);
+    T(dense, `${denseY.y} ${t('年')} · ${denseY.n} ${t('部')}`);
     // 两条河都跟指针：贴近的那一段顺指针上下让开（下河小一半，别抢上河）
     let atEra: { x: number; y: number } | null = null;
     out.set('eras', {
@@ -1156,7 +1157,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
         hotScore = rowEl ? Number(rowEl.dataset.i ?? -1) : -1;
         const dotTip = dot?.dataset.tip;
         if (dotTip) tip(host, dotTip, p.cx, p.cy);
-        else if (rowEl) tip(host, `<b>${hotScore}</b> 分 · ${data.myHist[hotScore] ?? 0} 部`, p.cx, p.cy);
+        else if (rowEl) tip(host, t('<b>{s}</b> 分 · {n} 部', { s: hotScore, n: data.myHist[hotScore] ?? 0 }), p.cx, p.cy);
         else tip(host, '');
       },
       update({ t, py }) {
@@ -1206,7 +1207,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
       move(p) {
         const col = under<HTMLElement>(p, '.yb-mcol');
         hotScore = col ? Number(col.dataset.i ?? -1) : -1;
-        if (hotScore >= 0) tip(host, `<b>${hotScore}</b> 分 · 我的 ${myN[hotScore] ?? 0} 部 · 豆瓣 ${dbN[hotScore] ?? 0} 部`, p.cx, p.cy);
+        if (hotScore >= 0) tip(host, t('<b>{s}</b> 分 · 我的 {m} 部 · 豆瓣 {d} 部', { s: hotScore, m: myN[hotScore] ?? 0, d: dbN[hotScore] ?? 0 }), p.cx, p.cy);
         else tip(host, '');
       },
       update({ t }) {
@@ -1475,7 +1476,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
         const el = under<HTMLElement>(p, '.yb-eprow');
         hotEp = el ? Number(el.dataset.i ?? -1) : -1;
         const e = hotEp >= 0 ? data.episodes[hotEp] : null;
-        if (e) tip(host, `${esc0(e.base)} · ${e.ep} 集`, p.cx, p.cy); else tip(host, '');
+        if (e) tip(host, t('{base} · {n} 集', { base: esc0(e.base), n: e.ep }), p.cx, p.cy); else tip(host, '');
       },
       update({ t }) {
         const hot = t > 1.8 ? hotEp : -1;
@@ -1588,7 +1589,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
         const c = Math.min(m.cols.length - 1, Math.max(0, Math.floor(l.x * m.cols.length)));
         const r = Math.min(m.rows.length - 1, Math.max(0, Math.floor(l.y * m.rows.length)));
         hotCell = { r, c };
-        tip(host, `${esc0(m.rows[r])} × ${esc0(m.cols[c])} · ${m.n[r][c]} 部`, p.cx, p.cy);
+        tip(host, t('{r} × {c} · {n} 部', { r: esc0(m.rows[r]), c: esc0(m.cols[c]), n: m.n[r][c] }), p.cx, p.cy);
       },
       update({ t, pal }) {
         if (cv) {
