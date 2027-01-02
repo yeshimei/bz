@@ -67,6 +67,14 @@ export const Notice = MockNotice;
 export const MarkdownView = MockMarkdownView;
 export const MarkdownRenderer = mockMarkdownRenderer;
 export const Component = MockComponent;
+
+/** i18n 宿主探测桩：测试环境默认中文 Host（与现网默认一致）；测试可 vi.spyOn 覆盖 */
+export function getLanguage(): string {
+  return 'zh';
+}
+export function requireApiVersion(_version: string): boolean {
+  return true;
+}
 export class MockPlugin {
   app: any = null;
   commands: any[] = [];

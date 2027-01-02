@@ -16,6 +16,7 @@ import { closeLightbox } from './core/ui/lightbox';
 import { closeAllModals } from './core/ui/modal';
 import { toggleGlobalFullscreen, unloadGlobalFullscreen } from './core/ui/global-fullscreen';
 import { closeAllOverlays } from './core/dom';
+import { initLocale, isLangPref, t } from './i18n';
 import { setApp, getApp } from './core/app';
 import { needsFolderKey } from './core/folder-setup';
 import { getReaderAi, type ReaderAiApi } from './core/reader-ai';
@@ -234,7 +235,7 @@ const COMMANDS: { id: string; name: string; icon: string; callback: () => void }
   { id: 'bz-knowledge-mount-tree', name: '看挂载树', icon: 'network', callback: () => {
     const file: any = getApp()?.workspace?.getActiveFile?.();
     if (!file || file.extension !== 'md') {
-      notice('看挂载树：先打开一张笔记，它会作为主卡', 'info');
+      notice(t('看挂载树：先打开一张笔记，它会作为主卡'), 'info');
       return;
     }
     void openMountTree(String(file.path));
@@ -346,11 +347,11 @@ export default class BzPlugin extends Plugin {
     searchNotes: (query: string, topK?: number) => getReaderAi()?.searchNotes(query, topK) ?? Promise.resolve([]),
     embedDocuments: (texts: string[], signal?: AbortSignal) => {
       const api = getReaderAi();
-      return api ? api.embedDocuments(texts, signal) : Promise.reject(new Error('第二大脑还没就绪，稍后再试'));
+      return api ? api.embedDocuments(texts, signal) : Promise.reject(new Error(t('第二大脑还没就绪，稍后再试')));
     },
     embedQuery: (text: string, signal?: AbortSignal) => {
       const api = getReaderAi();
-      return api ? api.embedQuery(text, signal) : Promise.reject(new Error('第二大脑还没就绪，稍后再试'));
+      return api ? api.embedQuery(text, signal) : Promise.reject(new Error(t('第二大脑还没就绪，稍后再试')));
     },
   };
   /**
@@ -417,12 +418,12 @@ export default class BzPlugin extends Plugin {
       let target: unknown = this.bzApi;
       for (const part of path) {
         if (!target || typeof target !== 'object' || !(part in (target as Record<string, unknown>))) {
-          return { ok: false, message: `不支持的动作：${raw}` };
+          return { ok: false, message: t('不支持的动作：{raw}', { raw }) };
         }
         target = (target as Record<string, unknown>)[part];
       }
       if (typeof target !== 'function' || path[0] === 'invoke') {
-        return { ok: false, message: `不支持的动作：${raw}` };
+        return { ok: false, message: t('不支持的动作：{raw}', { raw }) };
       }
       let args: unknown[];
       switch (raw) {
@@ -438,16 +439,16 @@ export default class BzPlugin extends Plugin {
           const parts = method.split('.').filter(Boolean);
           let obj: unknown = this.bzApi;
           for (const part of parts) {
-            if (!obj || typeof obj !== 'object') return { ok: false, message: `不支持的动作：${raw}` };
+            if (!obj || typeof obj !== 'object') return { ok: false, message: t('不支持的动作：{raw}', { raw }) };
             obj = (obj as Record<string, unknown>)[part];
           }
-          if (typeof obj !== 'function' || method === 'invoke') return { ok: false, message: `不支持的动作：${raw}` };
+          if (typeof obj !== 'function' || method === 'invoke') return { ok: false, message: t('不支持的动作：{raw}', { raw }) };
           args = Array.isArray(p.args) ? p.args : [];
           try {
             const value = await Promise.resolve((obj as (...a: unknown[]) => unknown)(...args));
             return value === undefined ? { ok: true } : { ok: true, data: value };
           } catch (e: unknown) {
-            return { ok: false, message: e instanceof Error && e.message ? e.message : '操作失败' };
+            return { ok: false, message: e instanceof Error && e.message ? e.message : t('操作失败') };
           }
         }
         default:
@@ -464,7 +465,7 @@ export default class BzPlugin extends Plugin {
         if (typeof value === 'boolean') return { ok: value, data: value };
         return value === undefined ? { ok: true } : { ok: true, data: value };
       } catch (e: unknown) {
-        return { ok: false, message: e instanceof Error && e.message ? e.message : '操作失败' };
+        return { ok: false, message: e instanceof Error && e.message ? e.message : t('操作失败') };
       }
     },
     manifest: (): string[] => [
@@ -512,6 +513,8 @@ export default class BzPlugin extends Plugin {
     // 真新装不写，走新缺省。必须排在 Object.assign 之前（就地改 loadData 原始对象）。
     const diaryFormatMigrated = migrateDiaryEntryFormatDefault(loaded);
     this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded);
+    // 界面语言：默认 auto 跟随 Obsidian；手动 zh / en 优先。必须在命令注册与任何界面构建之前初始化。
+    initLocale(isLangPref(this.settings.language) ? this.settings.language : 'auto');
     // 自动更新固定为开（2026-11-09 用户拍板）：设置面板已整行隐藏这个开关（core/about-group），
     // 这里兜住老库 data.json 里残留的显式 false 与手改的 false —— 启动链默认读到的永远是开。
     // 上面的 migrateAutoUpdateDefault 照旧保留（一次性翻牌 + 哨兵），本行只是最后一道强制。
@@ -624,7 +627,7 @@ export default class BzPlugin extends Plugin {
       if (!this.smartcatDomainOn && isSmartcatCommand(c.id)) continue;
       (this.app as any).commands.addCommand({
         id: c.id,
-        name: cmdName(c.name),
+        name: cmdName(t(c.name)),
         icon: c.icon,
         callback: this.withNoteHook(c.callback, c.id),
       });
@@ -641,7 +644,7 @@ export default class BzPlugin extends Plugin {
       const cmdId = `bz-dock-run-${entry.id}`;
       (this.app as any).commands.addCommand({
         id: cmdId,
-        name: cmdName(`运行工具：${dockToolLabel(entry)}`),
+        name: cmdName(t('运行工具：{label}', { label: dockToolLabel(entry) })),
         icon: DOMAIN_ICONS.dock,
         callback: this.withNoteHook(() => void runToolDirect(getApp(), entry.id), cmdId),
       });
@@ -654,10 +657,10 @@ export default class BzPlugin extends Plugin {
     // ribbon 主入口：备忘录 + 日记本 + 内容首页（diary = ADR-0115 回忆墙升格，命令直挂不启动即 init）
     // 不走命令表，所以「用过 bz」的信号在这几处单独打（工具坞那颗在下面的状态栏回调里）
     // 2026-12-10：用户点名在功能区补一颗内容首页——排在原有两颗之后，不动既有主入口顺序
-    this.addRibbonIcon('check-square', '备忘录', this.withNoteHook(() => openMemoPanel(this.app), 'bz-memo-open'));
-    this.addRibbonIcon('notebook-pen', '日记本', this.withNoteHook(() => openDiary(getApp()), 'bz-diary-open'));
+    this.addRibbonIcon('check-square', t('备忘录'), this.withNoteHook(() => openMemoPanel(this.app), 'bz-memo-open'));
+    this.addRibbonIcon('notebook-pen', t('日记本'), this.withNoteHook(() => openDiary(getApp()), 'bz-diary-open'));
     // 内容首页图标：全权打开 bz home（没装/禁用时入口会自己装好、启用再打开）
-    this.addRibbonIcon(DOMAIN_ICONS.home, '内容首页', this.withNoteHook(() => void openHomeEntry(getApp()), 'bz-home-open'));
+    this.addRibbonIcon(DOMAIN_ICONS.home, t('内容首页'), this.withNoteHook(() => void openHomeEntry(getApp()), 'bz-home-open'));
 
     // 番茄钟状态栏（ticket 29：常驻倒计时，点击打开弹窗）
     mountPomodoroStatusBar(this.addStatusBarItem(), this.app);
@@ -929,7 +932,7 @@ export default class BzPlugin extends Plugin {
       if (on) {
         commands.addCommand({
           id: c.id,
-          name: cmdName(c.name),
+          name: cmdName(t(c.name)),
           icon: c.icon,
           callback: this.withNoteHook(c.callback, c.id),
         });
@@ -1071,10 +1074,10 @@ export class BzSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
     new Setting(containerEl)
-      .setName('打开设置面板')
-      .setDesc('点下面的按钮，在 bz 设置面板里打开——全部设置（AI、数据存储路径、通知、各域）都集中在那里')
+      .setName(t('打开设置面板'))
+      .setDesc(t('点下面的按钮，在 bz 设置面板里打开——全部设置（AI、数据存储路径、通知、各域）都集中在那里'))
       .addButton((btn) =>
-        btn.setButtonText('打开设置面板').setCta().onClick(() =>
+        btn.setButtonText(t('打开设置面板')).setCta().onClick(() =>
           // 宿主设置 Modal 不收起会攥着焦点：移动端输入全跑进它自己的搜索框（iPad 可见，
           // iPhone / 安卓干脆输不进）。先收宿主，等它真离场再开面板。
           afterHostSettingsClosed(this.plugin.app, containerEl, () => openSettingsPanel(this.plugin.app))

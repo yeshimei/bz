@@ -117,6 +117,9 @@ export default interface BzSettings {
   changelogSeenVersion: string;
   /** 看过的公告 id：同 id 只弹一次（线上公告换了 id 才会再弹） */
   announcementSeenId: string;
+  /** 界面语言：auto = 跟随 Obsidian 语言设置（缺省）/ zh = 中文 / en = English。
+   *  读取链见 src/i18n/index.ts 的 initLocale；脏值按 auto 处理。 */
+  language: string;
   /** 首次引导是否走完（含「以后再说」）：false = 下次启动还会弹（core/setup-wizard）。
    *  跳过的也算走完——不能每次启动都拿同一张清单拦人。 */
   setupDone: boolean;
@@ -1019,6 +1022,8 @@ export const DEFAULT_SETTINGS: BzSettings = {
   // 启动版本确认记录（空 = 没记录过）：新版本启动即弹更新日志，见 interface 说明
   changelogSeenVersion: '',
   announcementSeenId: '',
+  // 界面语言（缺省跟随 Obsidian 语言设置）
+  language: 'auto',
   // 首次引导没走过（首次启动会弹；走完或被跳过后置 true）
   setupDone: false,
   // 自定义镜像源（空 = 只用官方通道）

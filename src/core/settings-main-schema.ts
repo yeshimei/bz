@@ -67,6 +67,7 @@ import { openModelPicker } from './settings-model-picker';
 import { getApp } from './app';
 
 import type { NumberRow, RowAction, SettingsSchema, SettingsRow, SettingsRowContext } from './settings-schema';
+import { t } from '../i18n/strings';
 
 /** 存储路径改动防错提示（f1；正文不带 emoji，铁律 7）——文案逐字冻结，勿改 */
 export const STORAGE_PATH_COMMIT_NOTICE = '存储路径已修改：仅改路径，文件不会自动迁移，旧数据需自行迁移；重载插件后生效。';
@@ -90,12 +91,12 @@ function importCliBilibiliCookie(): void {
     const file = path.join(os.homedir(), '.bilibili-cookies.json');
     const json = JSON.parse(String(fs.readFileSync(file, 'utf8')));
     const cookie = String((json && json.cookie) || '').trim();
-    if (!cookie) { notice('CLI cookie 文件里没有 cookie', 'warning'); return; }
+    if (!cookie) { notice(t('CLI cookie 文件里没有 cookie'), 'warning'); return; }
     getSettings().bilibiliCookie = cookie;
     void saveSettings();
-    notice('已导入 B站 Cookie', 'success');
+    notice(t('已导入 B站 Cookie'), 'success');
   } catch {
-    notice('导入失败：找不到 CLI 的 ~/.bilibili-cookies.json', 'error');
+    notice(t('导入失败：找不到 CLI 的 ~/.bilibili-cookies.json'), 'error');
   }
 }
 
@@ -175,12 +176,12 @@ function setProviderValue(mapKey: OverrideMapKey, raw: string): void {
 function providerModelCustomRow(): SettingsRow {
   return {
     type: 'text',
-    name: '模型名称',
-    desc: 'AI 生成使用的模型',
+    name: t('模型名称'),
+    desc: t('AI 生成使用的模型'),
     help:
-      '生成通道用哪个模型，按服务商分别存储，切服务商互不覆盖；留空就用该服务商的注册表默认模型（自定义没有默认，必须自己填）。「获取模型名」从当前服务商的模型列表接口拉取（Ollama 读本机 /api/tags，自定义与其他家走 /models），选中即回填；拉取期间切了服务商，这批结果作废、需要重取。' +
-      '这一行是自由文本，不校验模型是否存在：名字写错面板不会拦，请求会被服务端直接拒绝。',
-    placeholder: '默认模型',
+      t('生成通道用哪个模型，按服务商分别存储，切服务商互不覆盖；留空就用该服务商的注册表默认模型（自定义没有默认，必须自己填）。「获取模型名」从当前服务商的模型列表接口拉取（Ollama 读本机 /api/tags，自定义与其他家走 /models），选中即回填；拉取期间切了服务商，这批结果作废、需要重取。') +
+      t('这一行是自由文本，不校验模型是否存在：名字写错面板不会拦，请求会被服务端直接拒绝。'),
+    placeholder: t('默认模型'),
     binding: {
       get: () => providerValue('model'),
       set: (v) => setProviderValue('aiModelOverrides', v),
@@ -188,7 +189,7 @@ function providerModelCustomRow(): SettingsRow {
     },
     refreshKey: () => providerValue('model'),
     actions: [{
-      text: '获取模型名',
+      text: t('获取模型名'),
       onClick: async (_value, ctx) => {
         try {
           await saveSettings(); // 先落盘防抖中的手输值，再读当前状态拉取
@@ -198,7 +199,7 @@ function providerModelCustomRow(): SettingsRow {
           // 拉取期间模型行仍可能被 provider 切换刷新——以当前 provider 为准
           const curProvider = String((tryGetSettings() as any).aiProvider || DEFAULT_AI_PROVIDER);
           if (curProvider !== providerId) {
-            notice('服务商已切换，请重新获取', 'warning');
+            notice(t('服务商已切换，请重新获取'), 'warning');
             return;
           }
           // 等选择器真正关闭再返回：渲染器在动作 Promise 完成后才重读绑定回填输入框，
@@ -213,7 +214,7 @@ function providerModelCustomRow(): SettingsRow {
                 // 与输入框 onChange 同口径（issue 411：custom 通道退役后无特判，统一落 aiModelOverrides）
                 setProviderValue('aiModelOverrides', m.id);
                 ctx.refreshVisibility();
-                notice(`模型已设为 ${m.id}`, 'success');
+                notice(t('模型已设为 {id}', { id: m.id }), 'success');
               },
               // 选中/取消（遮罩、Esc）统一在此收口——动作 Promise 必有归宿，不回填悬空
               onClose: () => resolve(),
@@ -241,11 +242,11 @@ function providerModelCustomRow(): SettingsRow {
 function providerMaxTokensRow(): NumberRow {
   return {
     type: 'number',
-    name: '最大输出 token',
-    desc: '单次回复的长度上限',
+    name: t('最大输出 token'),
+    desc: t('单次回复的长度上限'),
     help:
-      '请求里的 max_tokens，是封顶值，不是每次都消耗这么多。解析顺序：本行按服务商存的覆盖值 > 按当前模型名查内置档位表（各模型的官方最大档，8K 到 384K 不等）> 该服务商注册表默认值；留空或填 0 都按未填处理。' +
-      '输入框只做 0 到 200000 的格式钳制，与模型真实上限无关：填得比模型官方档位还大时插件不拦，由服务端以 400 拒绝整个请求。',
+      t('请求里的 max_tokens，是封顶值，不是每次都消耗这么多。解析顺序：本行按服务商存的覆盖值 > 按当前模型名查内置档位表（各模型的官方最大档，8K 到 384K 不等）> 该服务商注册表默认值；留空或填 0 都按未填处理。') +
+      t('输入框只做 0 到 200000 的格式钳制，与模型真实上限无关：填得比模型官方档位还大时插件不拦，由服务端以 400 拒绝整个请求。'),
     // N4：负数原直通 max_tokens → 服务商 400（负数 truthy 过 overrideMaxTokens 短路）——钳下界 0
     //（'0'/0 已有 setProviderValue 删键回落默认语义，口径自洽）
     // 2026-09-23 补的上界是全局硬编码 20 万（本意只拦「手滑多打几个 0」）——那是个假上界：
@@ -267,7 +268,7 @@ function providerMaxTokensRow(): NumberRow {
       save: () => saveSettings(),
     },
     refreshKey: () => providerValue('maxTokens'),
-    placeholder: '默认上限',
+    placeholder: t('默认上限'),
   };
 }
 
@@ -288,21 +289,21 @@ function providerGroupRows(): SettingsRow[] {
   const rows: SettingsRow[] = [
     {
       type: 'select',
-      name: 'AI 服务商',
-      desc: '当前使用的 AI 服务商',
+      name: t('AI 服务商'),
+      desc: t('当前使用的 AI 服务商'),
       help:
-        '切换服务商不影响已填内容：密钥、模型名、最大输出 token、思考档位都是按服务商分别存储（per-provider 覆盖），切回哪家就是哪家上次的值。' +
-        '在册的每家都填好密钥即可用，「获取模型名」能直接拉该家的模型列表；插件没列出的服务商选「自定义」，自己填接口地址、协议与模型名。',
+        t('切换服务商不影响已填内容：密钥、模型名、最大输出 token、思考档位都是按服务商分别存储（per-provider 覆盖），切回哪家就是哪家上次的值。') +
+        t('在册的每家都填好密钥即可用，「获取模型名」能直接拉该家的模型列表；插件没列出的服务商选「自定义」，自己填接口地址、协议与模型名。'),
       binding: { key: 'aiProvider' },
       options: AI_PROVIDER_REGISTRY.map((p) => ({ value: p.id, label: p.label })),
     },
     {
       type: 'text',
-      name: '自定义 API 地址',
-      desc: 'OpenAI 兼容服务的完整接口地址',
+      name: t('自定义 API 地址'),
+      desc: t('OpenAI 兼容服务的完整接口地址'),
       help:
-        '仅「自定义」服务商使用：填到 /v1 这一层为止，例如 https://api.example.com/v1。地址不对时「测试」会红✕，请求也会被服务端拒绝。' +
-        '选 Anthropic 协议时填到 /v1 为止，插件会在后面接 /messages。',
+        t('仅「自定义」服务商使用：填到 /v1 这一层为止，例如 https://api.example.com/v1。地址不对时「测试」会红✕，请求也会被服务端拒绝。') +
+        t('选 Anthropic 协议时填到 /v1 为止，插件会在后面接 /messages。'),
       binding: { key: 'aiCustomEndpoint' },
       placeholder: 'https://api.example.com/v1',
       inputMode: 'url',
@@ -310,16 +311,16 @@ function providerGroupRows(): SettingsRow[] {
     },
     {
       type: 'select',
-      name: '自定义协议',
-      desc: '自定义服务用哪种报文',
+      name: t('自定义协议'),
+      desc: t('自定义服务用哪种报文'),
       help:
-        '只对「自定义」生效。OpenAI 兼容是绝大多数服务商的通用格式（请求打到 /chat/completions），选它基本不会错；' +
-        'Anthropic 是 Claude 官方的 Messages 报文（打到 /messages，system 单独成字段）。' +
-        '选错协议的典型表现是「测试」红✕：服务端要么 404 找不到端点，要么 400 说不认识某个字段。',
+        t('只对「自定义」生效。OpenAI 兼容是绝大多数服务商的通用格式（请求打到 /chat/completions），选它基本不会错；') +
+        t('Anthropic 是 Claude 官方的 Messages 报文（打到 /messages，system 单独成字段）。') +
+        t('选错协议的典型表现是「测试」红✕：服务端要么 404 找不到端点，要么 400 说不认识某个字段。'),
       binding: { key: 'aiCustomProtocol' },
       options: [
-        { value: 'openai', label: 'OpenAI 兼容' },
-        { value: 'anthropic', label: 'Anthropic（Claude）' },
+        { value: 'openai', label: t('OpenAI 兼容') },
+        { value: 'anthropic', label: t('Anthropic（Claude）') },
       ],
       visibleWhen: (snapshot) => snapshot.aiProvider === 'custom',
     },
@@ -346,10 +347,10 @@ function providerGroupRows(): SettingsRow[] {
             },
             save: () => {},
           },
-      placeholder: '粘贴密钥',
+      placeholder: t('粘贴密钥'),
       visibleWhen: (snapshot) => snapshot.aiProvider === p.id,
       actions: [{
-        text: '测试',
+        text: t('测试'),
         // issue 434 拍板：状态长在按钮上——点击转圈、成功绿✓、失败红✕，不弹通知不显详情
         stateful: true,
         onClick: async () => {
@@ -370,11 +371,11 @@ function providerGroupRows(): SettingsRow[] {
 function providerThinkingRow(): SettingsRow {
   return {
     type: 'select',
-    name: '思考 reasoning',
-    desc: '思考档位，随服务商不同',
+    name: t('思考 reasoning'),
+    desc: t('思考档位，随服务商不同'),
     help:
-      '思考档位（reasoning effort），按服务商分别存储，切换服务商时选项表随之更换：DeepSeek 为关、低、高、最高；智谱 Plan 无关闭档（强制思考），只有低、高、最高；Ollama 为关、低、中、高。' +
-      '选「跟随」＝不注入任何思考参数，交由模型默认。自定义服务商没有固定的参数口径，这一行不显示（一律不注入）。',
+      t('思考档位（reasoning effort），按服务商分别存储，切换服务商时选项表随之更换：DeepSeek 为关、低、高、最高；智谱 Plan 无关闭档（强制思考），只有低、高、最高；Ollama 为关、低、中、高。') +
+      t('选「跟随」＝不注入任何思考参数，交由模型默认。自定义服务商没有固定的参数口径，这一行不显示（一律不注入）。'),
     binding: {
       get: () => providerThinkingValue(),
       set: (v) => setProviderThinkingValue(v),
@@ -383,7 +384,7 @@ function providerThinkingRow(): SettingsRow {
     options: (snap) =>
       thinkingLevelsOf(String((snap as { aiProvider?: string }).aiProvider || DEFAULT_AI_PROVIDER)).map((l) => ({
         value: l.value,
-        label: l.label,
+        label: t(l.label),
       })),
     /* 自定义没有档位表：摆一个空下拉只会让人以为「这里坏了」，干脆不显示（不注入即默认行为） */
     visibleWhen: (snap) =>
@@ -422,15 +423,15 @@ function llmGroupRows(): SettingsRow[] {
 function embeddingModelRow(): SettingsRow {
   return {
     type: 'text',
-    name: 'Embedding 模型',
-    desc: '向量化使用的嵌入模型',
+    name: t('Embedding 模型'),
+    desc: t('向量化使用的嵌入模型'),
     help:
-      '第二大脑向量化用的模型，留空回落 bge-m3。换模型会改变向量维度，已建索引全部失效：第二大脑下次打开时自动全量重建，重建期间周期性落盘，中途关掉下次自动续建。' +
-      '「获取模型」按 embedding 能力过滤，但只在 Ollama 返回 capabilities 字段时有效，旧版会把聊天模型一并列出。',
-    placeholder: 'bge-m3',
+      t('第二大脑向量化用的模型，留空回落 bge-m3。换模型会改变向量维度，已建索引全部失效：第二大脑下次打开时自动全量重建，重建期间周期性落盘，中途关掉下次自动续建。') +
+      t('「获取模型」按 embedding 能力过滤，但只在 Ollama 返回 capabilities 字段时有效，旧版会把聊天模型一并列出。'),
+    placeholder: t('bge-m3'),
     binding: { key: 'secondBrainEmbeddingModel' },
     actions: [{
-      text: '获取模型',
+      text: t('获取模型'),
       onClick: async (_value, ctx) => {
         try {
           await saveSettings(); // 先落盘防抖中的手输值，再读当前状态拉取
@@ -439,7 +440,7 @@ function embeddingModelRow(): SettingsRow {
           // 绑定回填输入框，openModelPicker 是「打开即返回」的弹窗——2026-09-24 用户报「选中两次才变」）
           await new Promise<void>((resolve) => {
             openModelPicker({
-              providerLabel: 'Ollama 向量化',
+              providerLabel: t('Ollama 向量化'),
               current: String((tryGetSettings() as any).secondBrainEmbeddingModel || ''),
               models,
               onPick: (m) => {
@@ -447,7 +448,7 @@ function embeddingModelRow(): SettingsRow {
                 void saveSettings();
                 // 与手输 onChange 同口径（手输走 binding 防抖落盘）；回填显示值由渲染器动作链负责
                 ctx.refreshVisibility();
-                notice(`Embedding 模型已设为 ${m.id}，第二大脑下次打开将重建向量索引`, 'success');
+                notice(t('Embedding 模型已设为 {id}，第二大脑下次打开将重建向量索引', { id: m.id }), 'success');
               },
               // 选中/取消（遮罩、Esc）统一在此收口——动作 Promise 必有归宿，不回填悬空
               onClose: () => resolve(),
@@ -470,11 +471,11 @@ function embeddingModelRow(): SettingsRow {
 function ollamaLocalUrlRow(): SettingsRow {
   return {
     type: 'text',
-    name: 'Ollama 本地 URL',
-    desc: '本地 Ollama 服务地址',
+    name: t('Ollama 本地 URL'),
+    desc: t('本地 Ollama 服务地址'),
     help:
-      '桌面端第二大脑连接的 Ollama 地址，留空回落 http://localhost:11434。' +
-      '移动端不读这一键：它读 secondBrainRemoteOllamaUrl，由桌面端启动时按本机 IP 自动维护。下面 Embedding 模型、重排模型两处「获取模型」就是去这个服务拉列表。',
+      t('桌面端第二大脑连接的 Ollama 地址，留空回落 http://localhost:11434。') +
+      t('移动端不读这一键：它读 secondBrainRemoteOllamaUrl，由桌面端启动时按本机 IP 自动维护。下面 Embedding 模型、重排模型两处「获取模型」就是去这个服务拉列表。'),
     binding: { key: 'secondBrainOllamaUrl' },
     inputMode: 'url',
     // text 行 trim 落盘（沿用原 onChange 口径：v.trim() 写内存，防抖落盘读内存值）
@@ -503,24 +504,24 @@ function jevGroupRows(): SettingsRow[] {
   return [
     {
       type: 'select',
-      name: 'Jev 服务商',
-      desc: '判定通道的服务商',
+      name: t('Jev 服务商'),
+      desc: t('判定通道的服务商'),
       help:
-        'Jev 是与生成通道并存的判定通道：输入状态与类型化问题，输出类型化答案与校准概率，不生成文本，知识盒的关联判定走它。' +
-        '可选 Typesafe 与博查两家，与上面生成内容用的 AI 服务商互不影响；切换后密钥与模型各自换成那一家。',
+        t('Jev 是与生成通道并存的判定通道：输入状态与类型化问题，输出类型化答案与校准概率，不生成文本，知识盒的关联判定走它。') +
+        t('可选 Typesafe 与博查两家，与上面生成内容用的 AI 服务商互不影响；切换后密钥与模型各自换成那一家。'),
       binding: { key: 'jevProvider' },
       options: JEV_PROVIDER_REGISTRY.map((p) => ({ value: p.id, label: p.label })),
     },
     {
       type: 'secret',
-      name: 'Jev 密钥',
-      desc: '判定通道的接口密钥',
+      name: t('Jev 密钥'),
+      desc: t('判定通道的接口密钥'),
       binding: {
         get: () => jevScopedValue('keys'),
         set: (v) => setJevScopedValue('keys', v),
         save: () => {},
       },
-      placeholder: '粘贴 Jev 密钥',
+      placeholder: t('粘贴 Jev 密钥'),
       refreshKey: () => jevScopedValue('keys'),
       actions: [jevTestAction()],
     },
@@ -557,7 +558,7 @@ function setJevScopedValue(kind: 'keys' | 'model', raw: string): void {
  *  先落盘防抖中的手输值——所配即所测；失败经 reject 交给渲染器翻红叉，文案不外弹。 */
 function jevTestAction(): RowAction {
   return {
-    text: '测试',
+    text: t('测试'),
     stateful: true,
     onClick: async () => {
       await saveSettings();
@@ -575,12 +576,12 @@ function jevTestAction(): RowAction {
 function jevModelRow(): SettingsRow {
   return {
     type: 'text',
-    name: 'Jev 模型',
-    desc: '判定通道使用的模型',
+    name: t('Jev 模型'),
+    desc: t('判定通道使用的模型'),
     help:
-      '判定通道用哪个模型，按 Jev 服务商分别存储；留空就用该家的缺省模型（Typesafe 是 jev-latest，博查是 bocha-jev-v1）。「获取模型」调当前服务商的模型列表，拉取期间切了服务商则弃用结果、需要重取。' +
-      '与「模型名称」一样是自由文本，不做格式校验，名字写错由服务端报错。',
-    placeholder: 'jev-latest',
+      t('判定通道用哪个模型，按 Jev 服务商分别存储；留空就用该家的缺省模型（Typesafe 是 jev-latest，博查是 bocha-jev-v1）。「获取模型」调当前服务商的模型列表，拉取期间切了服务商则弃用结果、需要重取。') +
+      t('与「模型名称」一样是自由文本，不做格式校验，名字写错由服务端报错。'),
+    placeholder: t('jev-latest'),
     binding: {
       get: () => jevScopedValue('model'),
       set: (v) => setJevScopedValue('model', v),
@@ -588,7 +589,7 @@ function jevModelRow(): SettingsRow {
     },
     refreshKey: () => jevScopedValue('model'),
     actions: [{
-      text: '获取模型',
+      text: t('获取模型'),
       onClick: async (_value, ctx) => {
         try {
           await saveSettings(); // 先落盘防抖中的手输值，再读当前状态拉取
@@ -596,7 +597,7 @@ function jevModelRow(): SettingsRow {
           const models = await fetchJevModels();
           // 拉取期间服务商仍可能被切——以当前为准，不一致即弃用（照 LLM 模型行口径）
           if (currentJevProviderId() !== providerId) {
-            notice('服务商已切换，请重新获取', 'warning');
+            notice(t('服务商已切换，请重新获取'), 'warning');
             return;
           }
           await new Promise<void>((resolve) => {
@@ -608,7 +609,7 @@ function jevModelRow(): SettingsRow {
                 setJevScopedValue('model', m.id);
                 // 与手输 onChange 同口径（手输走 binding 防抖落盘）；回填显示值由渲染器动作链负责
                 ctx.refreshVisibility();
-                notice(`Jev 模型已设为 ${m.id}`, 'success');
+                notice(t('Jev 模型已设为 {id}', { id: m.id }), 'success');
               },
               // 选中/取消（遮罩、Esc）统一在此收口——动作 Promise 必有归宿，不回填悬空
               onClose: () => resolve(),
@@ -646,11 +647,11 @@ function embeddingGroupRows(): SettingsRow[] {
 function rerankToggleRow(): SettingsRow {
   return {
     type: 'toggle',
-    name: '启用重排',
-    desc: '召回结果再精排，相关笔记排序更准',
+    name: t('启用重排'),
+    desc: t('召回结果再精排，相关笔记排序更准'),
     help:
-      '检索分两段：先用向量召回一批候选，再用 rerank 模型对这批候选重新排序。' +
-      '只改顺序、不动向量索引，关掉照样搜得到，只是排序精度下降。它是下面「重排走 Jev」「重排模型」两行的总开关。',
+      t('检索分两段：先用向量召回一批候选，再用 rerank 模型对这批候选重新排序。') +
+      t('只改顺序、不动向量索引，关掉照样搜得到，只是排序精度下降。它是下面「重排走 Jev」「重排模型」两行的总开关。'),
     binding: { key: 'secondBrainRerank' },
   };
 }
@@ -665,11 +666,11 @@ function rerankToggleRow(): SettingsRow {
 function jevRerankToggleRow(): SettingsRow {
   return {
     type: 'toggle',
-    name: '重排走 Jev',
-    desc: '改用 Jev 模型云端重排',
+    name: t('重排走 Jev'),
+    desc: t('改用 Jev 模型云端重排'),
     help:
-      '重排有两个通道：本地 rerank 模型，或 Jev 判定通道（云端）。' +
-      '开启即改用 Jev，下面本地「重排模型」一行随之隐藏。Jev 未配密钥时运行期自动回落余弦相似度排序，不报错。',
+      t('重排有两个通道：本地 rerank 模型，或 Jev 判定通道（云端）。') +
+      t('开启即改用 Jev，下面本地「重排模型」一行随之隐藏。Jev 未配密钥时运行期自动回落余弦相似度排序，不报错。'),
     binding: { key: 'secondBrainRerankJev' },
     visibleWhen: (snapshot) => snapshot.secondBrainRerank !== false,
   };
@@ -685,19 +686,19 @@ function jevRerankToggleRow(): SettingsRow {
 function rerankModelRow(): SettingsRow {
   return {
     type: 'text',
-    name: '重排模型',
-    desc: '重排通道使用的模型',
+    name: t('重排模型'),
+    desc: t('重排通道使用的模型'),
     help:
-      '本地 rerank 模型，留空回落内置的 Qwen3-Reranker-4B。' +
-      '本地重排只在嵌入模型是 Qwen3-Embedding-8B 时可用：换成别的嵌入模型后，即便总闸开着，重排通道判定为 off，这一行也不会出现。',
-    placeholder: 'dengcao/Qwen3-Reranker-4B:Q4_K_M',
+      t('本地 rerank 模型，留空回落内置的 Qwen3-Reranker-4B。') +
+      t('本地重排只在嵌入模型是 Qwen3-Embedding-8B 时可用：换成别的嵌入模型后，即便总闸开着，重排通道判定为 off，这一行也不会出现。'),
+    placeholder: t('dengcao/Qwen3-Reranker-4B:Q4_K_M'),
     binding: { key: 'secondBrainRerankModel' },
     visibleWhen: (snapshot) =>
       isQwen3Embedding8b(snapshot.secondBrainEmbeddingModel) &&
       snapshot.secondBrainRerank !== false &&
       snapshot.secondBrainRerankJev !== true,
     actions: [{
-      text: '获取模型',
+      text: t('获取模型'),
       onClick: async (_value, ctx) => {
         try {
           await saveSettings(); // 先落盘防抖中的手输值，再读当前状态拉取
@@ -708,7 +709,7 @@ function rerankModelRow(): SettingsRow {
             openModelPicker({
               // 一个 rerank 都没匹配到 = 列的是全部模型（不是筛选失败）：标题里说明，用户才知道为何列表这么长
               // （标题模板自带一层全角括号，这里用间隔号续句，避免嵌套括号）
-              providerLabel: hasRerankNamed(models) ? 'Ollama 重排' : 'Ollama 重排 · 未找到 rerank 字样模型，已列出全部',
+              providerLabel: hasRerankNamed(models) ? t('Ollama 重排') : t('Ollama 重排 · 未找到 rerank 字样模型，已列出全部'),
               current: String((tryGetSettings() as any).secondBrainRerankModel || ''),
               models,
               onPick: (m) => {
@@ -716,7 +717,7 @@ function rerankModelRow(): SettingsRow {
                 void saveSettings();
                 // 与手输 onChange 同口径（手输走 binding 防抖落盘）；回填显示值由渲染器动作链负责
                 ctx.refreshVisibility();
-                notice(`重排模型已设为 ${m.id}，下次检索即生效`, 'success');
+                notice(t('重排模型已设为 {id}，下次检索即生效', { id: m.id }), 'success');
               },
               // 选中/取消（遮罩、Esc）统一在此收口——动作 Promise 必有归宿，不回填悬空
               onClose: () => resolve(),
@@ -743,36 +744,36 @@ function credentialGroupRows(): SettingsRow[] {
   return [
     {
       type: 'secret',
-      name: 'B站 Cookie',
-      desc: '视频录入解析清晰度用的凭据',
+      name: t('B站 Cookie'),
+      desc: t('视频录入解析清晰度用的凭据'),
       help:
-        '录入 B 站视频时解析可用清晰度的登录凭据；没有它只回落固定清晰度列表。值可从浏览器登录后的请求头复制。' +
-        '桌面端有「从 CLI 导入」，读本机 ~/.bilibili-cookies.json 填进来；移动端没有这个按钮（读不到本机文件），但可用行内「粘贴」从系统剪贴板填入。',
+        t('录入 B 站视频时解析可用清晰度的登录凭据；没有它只回落固定清晰度列表。值可从浏览器登录后的请求头复制。') +
+        t('桌面端有「从 CLI 导入」，读本机 ~/.bilibili-cookies.json 填进来；移动端没有这个按钮（读不到本机文件），但可用行内「粘贴」从系统剪贴板填入。'),
       binding: { key: 'bilibiliCookie' },
-      placeholder: '粘贴从浏览器复制的 Cookie',
+      placeholder: t('粘贴从浏览器复制的 Cookie'),
       paste: true,
-      actions: isDesktopShell() ? [{ text: '从 CLI 导入', onClick: () => importCliBilibiliCookie() }] : [],
+      actions: isDesktopShell() ? [{ text: t('从 CLI 导入'), onClick: () => importCliBilibiliCookie() }] : [],
     },
     {
       type: 'secret',
-      name: '豆瓣 Cookie',
-      desc: '抓取豆瓣字段与导入片单的登录凭据',
+      name: t('豆瓣 Cookie'),
+      desc: t('抓取豆瓣字段与导入片单的登录凭据'),
       help:
-        '影院抓取的主要凭据：搜索、条目详情、演职员、从豆瓣导入我的标记（想看 / 在看 / 看过）都会带上它。带上登录态后过风控的成功率明显更高，批量导入几百部时差别尤其大。' +
-        '从浏览器登录豆瓣后复制请求头里的 Cookie 粘进来即可；不填也能跑，只是被拦的概率更高。拦截会由队列聚合通知与表单提示报出来，不会静默失败。手机端点行内「粘贴」可直接从剪贴板填入。',
+        t('影院抓取的主要凭据：搜索、条目详情、演职员、从豆瓣导入我的标记（想看 / 在看 / 看过）都会带上它。带上登录态后过风控的成功率明显更高，批量导入几百部时差别尤其大。') +
+        t('从浏览器登录豆瓣后复制请求头里的 Cookie 粘进来即可；不填也能跑，只是被拦的概率更高。拦截会由队列聚合通知与表单提示报出来，不会静默失败。手机端点行内「粘贴」可直接从剪贴板填入。'),
       binding: { key: 'cinemaDoubanCookie' },
-      placeholder: '粘贴从浏览器复制的 Cookie',
+      placeholder: t('粘贴从浏览器复制的 Cookie'),
       paste: true,
     },
     {
       type: 'secret',
-      name: 'ApiZero Key',
-      desc: '可选，补热门短评的第三方密钥',
+      name: t('ApiZero Key'),
+      desc: t('可选，补热门短评的第三方密钥'),
       help:
-        '影院条目的评分、导演、主演、类型、地区、片长、上映年份、海报，默认全部从豆瓣自己的移动端详情接口取，不需要这个密钥；这里留空完全不影响抓取与导入。' +
-        '只有想额外拿「热门短评」这一项时才需要填（它是 ApiZero 独有的字段）。该服务免费额度按天算，配了也只在这一项上受益，不会拿它当主通道。',
+        t('影院条目的评分、导演、主演、类型、地区、片长、上映年份、海报，默认全部从豆瓣自己的移动端详情接口取，不需要这个密钥；这里留空完全不影响抓取与导入。') +
+        t('只有想额外拿「热门短评」这一项时才需要填（它是 ApiZero 独有的字段）。该服务免费额度按天算，配了也只在这一项上受益，不会拿它当主通道。'),
       binding: { key: 'cinemaApizeroKey' },
-      placeholder: '粘贴密钥',
+      placeholder: t('粘贴密钥'),
       paste: true,
     },
   ];
@@ -790,11 +791,11 @@ function asrGroupRows(): SettingsRow[] {
   return [
     {
       type: 'select',
-      name: '转写引擎',
-      desc: '视频转文字的识别引擎',
+      name: t('转写引擎'),
+      desc: t('视频转文字的识别引擎'),
       help:
-        '知识盒把视频转成文字时用哪个引擎。SenseVoice-Small 是缺省档，走 funasr，中文识别更好；faster-whisper 是备选，选它之后才会多出「Whisper 档位」这一行。' +
-        '两者都通过外部 Python 执行，环境里缺对应的包时整批转写会失败，错误提示里会点名缺的是哪个。',
+        t('知识盒把视频转成文字时用哪个引擎。SenseVoice-Small 是缺省档，走 funasr，中文识别更好；faster-whisper 是备选，选它之后才会多出「Whisper 档位」这一行。') +
+        t('两者都通过外部 Python 执行，环境里缺对应的包时整批转写会失败，错误提示里会点名缺的是哪个。'),
       binding: { key: 'asrEngine' },
       options: [
         { value: 'sensevoice', label: 'SenseVoice-Small' },
@@ -803,38 +804,38 @@ function asrGroupRows(): SettingsRow[] {
     },
     {
       type: 'select',
-      name: 'Whisper 档位',
-      desc: 'faster-whisper 的模型档位',
+      name: t('Whisper 档位'),
+      desc: t('faster-whisper 的模型档位'),
       binding: { key: 'asrWhisperModel' },
       options: [
-        { value: 'tiny', label: 'tiny（最快）' },
+        { value: 'tiny', label: t('tiny（最快）') },
         { value: 'base', label: 'base' },
-        { value: 'small', label: 'small（缺省）' },
+        { value: 'small', label: t('small（缺省）') },
         { value: 'medium', label: 'medium' },
         { value: 'large-v2', label: 'large-v2' },
-        { value: 'large-v3', label: 'large-v3（最准）' },
+        { value: 'large-v3', label: t('large-v3（最准）') },
       ],
       visibleWhen: (snapshot) => snapshot.asrEngine === 'faster-whisper',
     },
     {
       type: 'text',
-      name: '模型目录',
-      desc: '转写模型的缓存根目录，两种引擎共用',
+      name: t('模型目录'),
+      desc: t('转写模型的缓存根目录，两种引擎共用'),
       help:
-        '转写时模型从哪里读。下面按引擎各占一个子目录：modelscope/models/<模型名>（SenseVoice、VAD、标点）、huggingface/hub/<模型名>（whisper 各档位）。' +
-        '填了就给这一次转写进程把模型缓存指到这里；留空跟随该 Python 自己的默认缓存（用户目录下的 .cache），不注入任何环境变量。' +
-        '想「把工具和模型放在一起、换机离线也能跑」就填你放模型的那个目录，第一次转写前把 .cache 里的两份内容拷进去即可。',
+        t('转写时模型从哪里读。下面按引擎各占一个子目录：modelscope/models/<模型名>（SenseVoice、VAD、标点）、huggingface/hub/<模型名>（whisper 各档位）。') +
+        t('填了就给这一次转写进程把模型缓存指到这里；留空跟随该 Python 自己的默认缓存（用户目录下的 .cache），不注入任何环境变量。') +
+        t('想「把工具和模型放在一起、换机离线也能跑」就填你放模型的那个目录，第一次转写前把 .cache 里的两份内容拷进去即可。'),
       binding: { key: 'modelsDir' },
-      placeholder: '如 E:/Obsidian/BZDeps/models',
+      placeholder: t('如 E:/Obsidian/BZDeps/models'),
     },
     {
       type: 'toggle',
-      name: 'LLM 校对',
-      desc: '转写文本发送到所配大模型只修错校对，开启即同意文本出域',
+      name: t('LLM 校对'),
+      desc: t('转写文本发送到所配大模型只修错校对，开启即同意文本出域'),
       help:
-        '开启后，脸谱语音条、脸谱录音、知识盒影像的转写在入库前发送到本页 LLM 组所配服务商校对：只修同音错别字、串音与识别噪声，不改写内容、不猜存疑数字，口语原样保留。' +
-        '失败保留原文，重跑任务或再点并仓只补校对、不重转文字；知识盒影像的正文文本处理由本开关接管（替换原「AI 润色」，关闭时转写原文直出正文）。' +
-        '注意：开启即表示转写文本将上传至所选 AI 服务商（突破「文本不出本地」默认）；历史已并仓的转写不补校。',
+        t('开启后，脸谱语音条、脸谱录音、知识盒影像的转写在入库前发送到本页 LLM 组所配服务商校对：只修同音错别字、串音与识别噪声，不改写内容、不猜存疑数字，口语原样保留。') +
+        t('失败保留原文，重跑任务或再点并仓只补校对、不重转文字；知识盒影像的正文文本处理由本开关接管（替换原「AI 润色」，关闭时转写原文直出正文）。') +
+        t('注意：开启即表示转写文本将上传至所选 AI 服务商（突破「文本不出本地」默认）；历史已并仓的转写不补校。'),
       binding: { key: 'asrLlmProofread' },
     },
   ];
@@ -860,13 +861,13 @@ export function aiSettingsSchema(): SettingsSchema {
       { icon: 'cpu', name: 'LLM', rows: llmGroupRows() },
       { icon: 'binary', name: 'Embedding', rows: embeddingGroupRows() },
       { icon: 'route', name: 'JEV', rows: jevGroupRows() },
-      { icon: 'mic', name: '语音转写', rows: asrGroupRows() },
+      { icon: 'mic', name: t('语音转写'), rows: asrGroupRows() },
       // 外部工具组（issue 462/ADR-0195 的键位 + 2026-10-26 用户拍板）：Python / ffmpeg / ffprobe
       // 是全域共用的运行时前提（知识盒转写、脸谱录音与导出、视频处理都读这三个键）。原挂知识盒页
       // 显得像「记笔记的人要装工具」，短暂落过通用页；现按「引擎 → 模型 → 运行时」一条链收在
       // 语音转写之后——转写缺的就是这三样里的 Python，同页看得到。
-      { icon: 'terminal', name: '外部工具', rows: externalToolGroupRows() },
-      { icon: 'key-round', name: '数据源凭据', rows: credentialGroupRows() },
+      { icon: 'terminal', name: t('外部工具'), rows: externalToolGroupRows() },
+      { icon: 'key-round', name: t('数据源凭据'), rows: credentialGroupRows() },
     ],
   };
 }
@@ -879,18 +880,18 @@ export function aiSettingsSchema(): SettingsSchema {
 function externalToolGroupRows(): SettingsRow[] {
   return [
     {
-      type: 'text', name: 'Python 路径', desc: '视频转文字与脸谱工具共用的 Python 路径',
-      help: '转写（funasr / faster-whisper）和脸谱的录音、质心、导出都调它。填解释器的完整路径最稳（如 E:/Obsidian/BZDeps/python/python.exe）；留空则按 PATH 上的 python 找。',
+      type: 'text', name: t('Python 路径'), desc: t('视频转文字与脸谱工具共用的 Python 路径'),
+      help: t('转写（funasr / faster-whisper）和脸谱的录音、质心、导出都调它。填解释器的完整路径最稳（如 E:/Obsidian/BZDeps/python/python.exe）；留空则按 PATH 上的 python 找。'),
       binding: { key: 'pythonPath' }, placeholder: 'python',
     },
     {
-      type: 'text', name: 'ffmpeg 路径', desc: '视频处理与脸谱媒体导出共用的 ffmpeg 路径',
-      help: '知识盒压缩视频、脸谱录音转 16k wav 都用它。留空则按 PATH 上的 ffmpeg 找。',
+      type: 'text', name: t('ffmpeg 路径'), desc: t('视频处理与脸谱媒体导出共用的 ffmpeg 路径'),
+      help: t('知识盒压缩视频、脸谱录音转 16k wav 都用它。留空则按 PATH 上的 ffmpeg 找。'),
       binding: { key: 'ffmpegPath' }, placeholder: 'ffmpeg',
     },
     {
-      type: 'text', name: 'ffprobe 路径', desc: '视频处理与脸谱媒体导出共用的 ffprobe 路径',
-      help: '读视频时长、码率、音轨信息用。留空则按 PATH 上的 ffprobe 找。',
+      type: 'text', name: t('ffprobe 路径'), desc: t('视频处理与脸谱媒体导出共用的 ffprobe 路径'),
+      help: t('读视频时长、码率、音轨信息用。留空则按 PATH 上的 ffprobe 找。'),
       binding: { key: 'ffprobePath' }, placeholder: 'ffprobe',
     },
   ];
@@ -913,80 +914,104 @@ function externalToolGroupRows(): SettingsRow[] {
 export function generalSettingsSchema(): SettingsSchema {
   return {
     groups: [
-      // 外部工具组（Python / ffmpeg / ffprobe）2026-10-26 已收进 AI 页，见 aiSettingsSchema。
+      // 界面组（2027-01-02）：界面语言三档（auto 跟随 Obsidian / 中文 / English）
       {
-        icon: 'bell',
-        name: '通知',
+        icon: 'languages',
+        name: t('界面'),
         rows: [
           {
             type: 'select',
-            name: '通知级别',
-            desc: '展示哪些级别的通知',
+            name: t('界面语言'),
+            desc: t('默认跟随 Obsidian 的语言，改完重开面板或重启后生效'),
+            binding: { key: 'language' },
+            options: [
+              { value: 'auto', label: t('跟随 Obsidian') },
+              { value: 'zh', label: t('中文') },
+              { value: 'en', label: 'English' },
+            ],
+            onChange: (value) => {
+              void import('../i18n').then((m) => {
+                m.initLocale(m.isLangPref(value) ? value : 'auto');
+                m.setLocale(m.locale());
+              });
+            },
+          },
+        ],
+      },
+      // 外部工具组（Python / ffmpeg / ffprobe）2026-10-26 已收进 AI 页，见 aiSettingsSchema。
+      {
+        icon: 'bell',
+        name: t('通知'),
+        rows: [
+          {
+            type: 'select',
+            name: t('通知级别'),
+            desc: t('展示哪些级别的通知'),
             binding: { key: 'noticeLevel' },
             options: [
-              { value: 'all', label: '全部' },
-              { value: 'important', label: '仅警告与错误' },
-              { value: 'error', label: '仅错误' },
+              { value: 'all', label: t('全部') },
+              { value: 'important', label: t('仅警告与错误') },
+              { value: 'error', label: t('仅错误') },
             ],
           },
           {
             type: 'select',
-            name: '停留时长',
-            desc: '每条通知停留的时长',
+            name: t('停留时长'),
+            desc: t('每条通知停留的时长'),
             binding: { key: 'noticeDuration' },
             options: [
-              { value: 'quick', label: '干脆（2 秒）' },
-              { value: 'standard', label: '标准（3 秒）' },
-              { value: 'relaxed', label: '从容（5 秒）' },
-              { value: 'persistent', label: '常驻（点击才关）' },
+              { value: 'quick', label: t('干脆（2 秒）') },
+              { value: 'standard', label: t('标准（3 秒）') },
+              { value: 'relaxed', label: t('从容（5 秒）') },
+              { value: 'persistent', label: t('常驻（点击才关）') },
             ],
           },
           {
             type: 'select',
-            name: '弹出位置',
-            desc: '通知弹出的屏幕位置',
+            name: t('弹出位置'),
+            desc: t('通知弹出的屏幕位置'),
             binding: { key: 'noticePosition' },
             options: [
-              { value: 'top-right', label: '右上（默认）' },
-              { value: 'bottom-right', label: '右下' },
-              { value: 'bottom-left', label: '左下' },
-              { value: 'top-left', label: '左上' },
+              { value: 'top-right', label: t('右上（默认）') },
+              { value: 'bottom-right', label: t('右下') },
+              { value: 'bottom-left', label: t('左下') },
+              { value: 'top-left', label: t('左上') },
             ],
           },
           {
             type: 'select',
-            name: '同屏上限',
-            desc: '同屏最多的通知条数',
+            name: t('同屏上限'),
+            desc: t('同屏最多的通知条数'),
             binding: { key: 'noticeMaxVisible' },
             options: [
-              { value: '3', label: '3 条' },
-              { value: '5', label: '5 条' },
-              { value: '8', label: '8 条' },
+              { value: '3', label: t('3 条') },
+              { value: '5', label: t('5 条') },
+              { value: '8', label: t('8 条') },
             ],
           },
         ],
       },
       {
         icon: 'folder-open',
-        name: '数据存储路径',
+        name: t('数据存储路径'),
         rows: [
           {
             type: 'path',
             mode: 'single',
-            name: '数据存储路径',
-            desc: '全部 JSON 数据文件统一存放的目录',
+            name: t('数据存储路径'),
+            desc: t('全部 JSON 数据文件统一存放的目录'),
             help:
-              '各域的明文数据都在这里，一个域一份 JSON。加密密文放在本目录下的 .ENCRYPT 子目录里，剪藏的网页图片等媒体仍走 vault 附件目录。带 .vec 的是向量文件，二进制，打不开看。' +
-              '\n- belongings.json 归物本\n- clipbook.json 剪藏本侧写\n- news.json 剪藏未读流\n- favorites.json 收藏本' +
-              '\n- memo.json 备忘录\n- pomodoro.json 番茄钟' +
-              '\n- knowledge.json 知识盒\n- mount-suggest.json 挂载建议缓存\n- secondbrain.json 第二大脑\n- secondbrain.vec 第二大脑向量' +
-              '\n- smartcat.json 小橘\n- smartcat-memory.json 小橘记忆流\n- smartcat-memory-vectors.vec 小橘记忆向量' +
-              '\n- smartcat-behavior.json 小橘行为流' +
-              '\n- lock-stats.json 锁屏统计\n- bz-reader.json 书库阅读数据（bz 阅读，路径由它自己的设置决定，这里只读）',
-            note: '改动仅改路径不迁移旧数据；重载插件后生效',
+              t('各域的明文数据都在这里，一个域一份 JSON。加密密文放在本目录下的 .ENCRYPT 子目录里，剪藏的网页图片等媒体仍走 vault 附件目录。带 .vec 的是向量文件，二进制，打不开看。') +
+              '\n' + t('- belongings.json 归物本') + '\n' + t('- clipbook.json 剪藏本侧写') + '\n' + t('- news.json 剪藏未读流') + '\n' + t('- favorites.json 收藏本') +
+              '\n' + t('- memo.json 备忘录') + '\n' + t('- pomodoro.json 番茄钟') +
+              '\n' + t('- knowledge.json 知识盒') + '\n' + t('- mount-suggest.json 挂载建议缓存') + '\n' + t('- secondbrain.json 第二大脑') + '\n' + t('- secondbrain.vec 第二大脑向量') +
+              '\n' + t('- smartcat.json 小橘') + '\n' + t('- smartcat-memory.json 小橘记忆流') + '\n' + t('- smartcat-memory-vectors.vec 小橘记忆向量') +
+              '\n' + t('- smartcat-behavior.json 小橘行为流') +
+              '\n' + t('- lock-stats.json 锁屏统计') + '\n' + t('- bz-reader.json 书库阅读数据（bz 阅读，路径由它自己的设置决定，这里只读）'),
+            note: t('改动仅改路径不迁移旧数据；重载插件后生效'),
             binding: { key: 'storagePath' },
             onCommit: () => {
-              notice(STORAGE_PATH_COMMIT_NOTICE, 'warning');
+              notice(t(STORAGE_PATH_COMMIT_NOTICE), 'warning');
             },
           },
         ],
