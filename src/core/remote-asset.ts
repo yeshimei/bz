@@ -216,10 +216,13 @@ async function requestText(url: string, timeoutMs: number = CHANNEL_TIMEOUT_MS):
   }
 }
 
-/** 内容校验失败文案的后缀（中文「页」，英文 " page"） */
-function localizedUnit(unit: string): string {
-  if (unit === '页') return isChineseUI() ? '页' : ' page';
-  return unit;
+/** 内容校验失败文案的单位：'page' = 按页读的文本（手册等，加「页 / page」），'none' = 不加（清单等） */
+export type AssetUnit = 'page' | 'none';
+
+/** 内容校验失败文案的单位后缀（中文「页」，英文 " page"；none 为空串） */
+function localizedUnit(unit: AssetUnit): string {
+  if (unit !== 'page') return '';
+  return isChineseUI() ? '页' : ' page';
 }
 
 /** 一条通道的失败说明（主机 + 原因；原因里已经带了 HTTP 码的不重复糊 URL） */
@@ -238,7 +241,7 @@ function fetchConcurrently(
   urls: string[],
   validate: (text: string) => boolean,
   label: string,
-  unit: string,
+  unit: AssetUnit,
 ): Promise<string> {
   const errors: string[] = [];
   let settled = false;
@@ -332,14 +335,14 @@ export interface FetchAssetOpts {
 }
 
 /** 双源取文本（不落盘）；全失败抛人话错误
- *  @param unit 内容校验失败文案的后缀（手册/日志是「页」，皮肤包不是）
+ *  @param unit 内容校验失败文案的单位（'page' = 手册/日志这类按页读的文本；'none' = 不加单位，如清单）
  *  @param app  给了就先看离线包（`<vault>/bz-offline/downloads/<file>`）；不给只走网络
  *  @param opts 见 FetchAssetOpts */
 export async function fetchAssetText(
   fileName: string,
   validate: (text: string) => boolean,
   label: string,
-  unit = '页',
+  unit: AssetUnit = 'page',
   app?: unknown,
   opts?: FetchAssetOpts,
 ): Promise<string> {
@@ -457,7 +460,7 @@ export async function downloadAsset(
   validate: (text: string) => boolean,
   label: string,
 ): Promise<void> {
-  const text = await fetchAssetText(fileName, validate, label, '页', app);
+  const text = await fetchAssetText(fileName, validate, label, 'page', app);
   await writeAssetText(app, fileName, text);
 }
 
@@ -525,7 +528,7 @@ export async function refreshAsset(
       const local = await readAsset(app, fileName);
       if (local !== null && textSha256(local) === want) return null;
     }
-    const text = await fetchAssetText(fileName, validate, label, '页', app);
+    const text = await fetchAssetText(fileName, validate, label, 'page', app);
     const local = await readAsset(app, fileName);
     if (local !== null && textSha256(text) === textSha256(local)) return null;
     await writeAssetText(app, fileName, text);

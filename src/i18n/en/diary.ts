@@ -1,15 +1,10 @@
 /** 英文包 · diary（日记本 + 自动摘要） */
 export const EN_DIARY: Record<string, string> = {
   // ===== tutorial.ts =====
-  '教程视频还没发': 'Tutorial video isn\'t published yet',
   '去 B 站看日记本视频教程': 'Open the diary video tutorial on Bilibili',
   '日记本视频教程还没发布': 'The diary video tutorial hasn\'t been published yet',
-  'B 站 · 视频教程': 'Bilibili · Video tutorial',
-  'B 站 · 即将上线': 'Bilibili · Coming soon',
   '三分钟上手': 'Get started in 3 minutes',
   '先翻翻': 'Browse first',
-  '看视频教程': 'Watch video tutorial',
-  '视频教程': 'Video tutorial',
 
   // ===== settings.ts =====
   '外观': 'Appearance',
@@ -18,7 +13,6 @@ export const EN_DIARY: Record<string, string> = {
   '面板主题': 'Panel theme',
   '画廊白': 'Gallery white',
   '目录': 'Folders',
-  '日记文件夹': 'Diary folder',
   '留空则跟随 Obsidian 日记的新笔记存放位置': 'Leave blank to follow the Obsidian daily notes folder',
   '显示': 'Display',
   '默认日期取自文件': 'Default date from file',
@@ -30,7 +24,7 @@ export const EN_DIARY: Record<string, string> = {
   '每卷装多少则': 'Entries per volume',
   '一册只摊开一卷，凑够这么多则就另装一卷': 'Each volume holds one section; a new volume starts once this many entries collect',
   '存储': 'Storage',
-  '分类': 'Categories',
+  '分类': 'Category',
 
   // ===== settings-format.ts =====
   '一篇一个文件': 'One entry per file',
@@ -59,7 +53,6 @@ export const EN_DIARY: Record<string, string> = {
   '有 {n} 个文件没法转换，格式没有切换：{reason}': '{n} file(s) could not be converted; the format was not switched: {reason}',
   '转换中断：已转 {done} 个，还有 {n} 个没转，格式没有切换：{reason}': 'Conversion interrupted: {done} converted, {n} left; the format was not switched: {reason}',
   '转换失败：{msg}': 'Conversion failed: {msg}',
-  '未知错误': 'Unknown error',
   '{n} 天的原文件没进回收站，可手动清理': 'Original files from {n} day(s) were not sent to the trash; clean up manually',
 
   // ===== settings-types.ts =====
@@ -74,7 +67,6 @@ export const EN_DIARY: Record<string, string> = {
   '换图标': 'Change icon',
   '自定义 emoji': 'Custom emoji',
   '或粘贴一个 emoji': 'Or paste an emoji',
-  '用这个': 'Use this',
   '上移': 'Move up',
   '下移': 'Move down',
   '至少留一个分类': 'Keep at least one category',
@@ -82,7 +74,7 @@ export const EN_DIARY: Record<string, string> = {
   '还没有日记用': 'No diary entries use it',
   '还有 {n} 篇日记在用「{tag}」这个分类。删除后，这些日记里的 type 不会变，但筛选栏、写日记弹窗里不再出现它。已有日记一个字都不会改。': '{n} entr(ies) use the "{tag}" category. After deletion, the type in those diaries stays unchanged, but it will no longer appear in the filter bar or the new-entry dialog. Existing diaries are not edited at all.',
   '还没有日记在用「{tag}」，删掉不影响任何笔记。': 'No diaries use "{tag}"; deleting it won\'t affect any note.',
-  '统计中…': 'Counting…',
+  '统计中…': 'Computing…',
   '调整顺序（拖动或上/下方向键）': 'Reorder (drag or use Up/Down arrow keys)',
   '{n} 篇在用': '{n} in use',
 
@@ -96,7 +88,7 @@ export const EN_DIARY: Record<string, string> = {
   '分': 'Minute',
   '此刻': 'Now',
   '手输': 'Type manually',
-  '21:30 或「1 分钟前」': '21:30 or "1 minute ago"',
+  '21:30 或「1 分钟前」': "21:30 or '1 minute ago'",
   'YYYY-MM-DD HH:mm 或 1 分钟前': 'YYYY-MM-DD HH:mm or 1 minute ago',
   '日期时间：回车或空格打开滚轮选择，滚轮内可切手输': 'Date/time: press Enter or Space to open the wheel picker; switch to manual typing inside it',
   '日期时间格式无效，已恢复': 'Invalid date/time format; restored',
@@ -106,7 +98,6 @@ export const EN_DIARY: Record<string, string> = {
   '保存中…': 'Saving…',
   '添加': 'Add',
   '类型': 'Type',
-  '写日记': 'Write diary',
   '日记': 'Diary',
   '日期时间格式不正确': 'Invalid date and time format',
   '请至少选择一个类型': 'Please select at least one type',
@@ -178,7 +169,6 @@ export const EN_DIARY: Record<string, string> = {
   '落笔': 'Save entry',
   '誊录位置': 'Copy location',
   '誊录正文': 'Copy text',
-  '主密码': 'Master password',
   '这一下要动保险箱，先报主密码': 'This touches the vault; enter your master password first',
   '解锁保险库': 'Unlock vault',
   '盖上去': 'Apply',
@@ -312,9 +302,7 @@ export const EN_DIARY: Record<string, string> = {
   '誊好了，在剪贴板里': 'Copied to clipboard',
   '订成册': 'Bind into book',
   '记下了，盖个章': 'Saved, stamped',
-  '设置主密码': 'Set master password',
-  '设置失败：无法写入清单，请检查磁盘空间后重试': 'Setup failed: cannot write the manifest; check disk space and try again',
-  '设置并解锁': 'Set and unlock',
+  '设置失败：无法写入清单，请检查磁盘空间后重试': 'Setup failed: cannot write the manifest. Check disk space and retry',
   '设置日记文件夹': 'Set diary folder',
   '超过 {mb}MB，没放进册子：{names}': 'Over {mb}MB, not added to the book: {names}',
   '这些写盘没成：{names}': 'These failed to write: {names}',
@@ -334,15 +322,13 @@ export const EN_DIARY: Record<string, string> = {
   '＋ 贴一件': '＋ Add media',
   '相片未冲出': 'Photo failed to develop',
   '看视频教程 →': 'Watch video tutorial →',
-  '知道了': 'Got it',
 
   // ===== processor.ts =====
   '标题': 'Title',
   '摘要': 'Summary',
   '标签': 'Tags',
-  '重试': 'Retry',
   '查看': 'View',
-  '已完成': 'Done',
+  '已完成': 'Completed',
   'AI 服务未配置或不可用，请到设置页配置': 'AI service is not configured or unavailable; configure it in the settings',
   'AI 未生成{miss}': 'AI did not generate {miss}',
   '{msg}，可重试': '{msg}; you can retry',
@@ -367,7 +353,6 @@ export const EN_DIARY: Record<string, string> = {
 
   // ===== additional keys =====
   '一条日记一个文件': 'One entry per file',
-  '取消': 'Cancel',
   '日记分类': 'Diary categories',
   '目录还在读更旧的日子 · 读齐即全': 'Older entries are still being read; the book completes once loaded',
   '读毕 {date}': 'Finished {date}',

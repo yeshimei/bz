@@ -2705,8 +2705,7 @@ export function clipbookSettingsSchema(dataSource: DataSourceState): SettingsSch
           {
             type: 'toggle', name: t('自动摘要'), desc: t('新剪藏的文章自动生成 AI 摘要'),
             help:
-              t('新入库的剪藏文章自动跑一遍 AI 摘要，每篇消耗一次 LLM 调用。关掉之后，摘要长度、生成标签、标签数量、摘要时机这几行会一起收起来（它们只在这个开关打开时才有意义）。') +
-              t('已有摘要不受影响，之后再想要摘要得在文章里手动触发；它只管新进来的文章。'),
+              t('新入库的剪藏文章自动跑一遍 AI 摘要，每篇消耗一次 LLM 调用。关掉之后，摘要长度、生成标签、标签数量、摘要时机这几行会一起收起来（它们只在这个开关打开时才有意义）。已有摘要不受影响，之后再想要摘要得在文章里手动触发；它只管新进来的文章。'),
             binding: { key: AUTO_SUMMARY_KEYS.enabled },
             onChange: (v: boolean) => {
               if (v) ensureAutoSummary(getApp());
@@ -2725,15 +2724,13 @@ export function clipbookSettingsSchema(dataSource: DataSourceState): SettingsSch
             // 就会按 AI 拟的标题改名——用户报「剪藏的文章标题被换掉」，这一行给回选择权
             type: 'toggle', name: t('AI 标题改名'), desc: t('摘要生成后把笔记文件名换成 AI 给的标题'),
             help:
-              t('关掉后保留剪藏时的原文件名：AI 只补摘要和标签，不生成标题、也不改名。') +
-              t('已经改过名的笔记不受影响，要还原得手动改回去。'),
+              t('关掉后保留剪藏时的原文件名：AI 只补摘要和标签，不生成标题、也不改名。已经改过名的笔记不受影响，要还原得手动改回去。'),
             binding: { key: AUTO_SUMMARY_KEYS.titleRename },
             visibleWhen: (s: any) => s[AUTO_SUMMARY_KEYS.enabled] === true, isChild: true,
           },
           { type: 'select', name: t('摘要时机'), desc: t('生成剪藏摘要的时机'),
             help:
-              t('immediate＝保存后立刻跑摘要；lazy＝懒触发，打开文章时才跑。') +
-              t('前者进库即消耗一次 LLM 调用（批量导入就是 N 次），后者推迟到真正打开时。'),
+              t('immediate＝保存后立刻跑摘要；lazy＝懒触发，打开文章时才跑。前者进库即消耗一次 LLM 调用（批量导入就是 N 次），后者推迟到真正打开时。'),
             binding: { key: AUTO_SUMMARY_KEYS.timing }, options: [
             { value: 'immediate', label: t('保存后立刻') },
             { value: 'lazy', label: t('懒触发（打开时）') },
@@ -2748,9 +2745,7 @@ export function clipbookSettingsSchema(dataSource: DataSourceState): SettingsSch
             // 也会写卡，总开关关掉时这一项仍要能改
             type: 'toggle', name: t('笔记内摘要卡'), desc: t('AI 摘要写回后在笔记正文顶部生成摘要卡'),
             help:
-              t('摘要卡是 Obsidian 原生的提示块（不是插件渲染），打开笔记一眼能看到摘要和标签，不依赖任何插件。') +
-              t('关掉之后摘要只留在笔记属性里，正文保持纯正文。') +
-              t('只有 AI 摘要真正生成出来才写——AI 没配好或生成失败，正文不会留一张空卡。'),
+              t('摘要卡是 Obsidian 原生的提示块（不是插件渲染），打开笔记一眼能看到摘要和标签，不依赖任何插件。关掉之后摘要只留在笔记属性里，正文保持纯正文。只有 AI 摘要真正生成出来才写——AI 没配好或生成失败，正文不会留一张空卡。'),
             binding: { key: SUMMARY_CARD_KEY },
           },
         ],

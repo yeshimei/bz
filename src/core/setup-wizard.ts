@@ -627,7 +627,7 @@ function confirmLeaveWizard(onLeave: () => void): void {
     // 像另一个插件弹出的框。挂上 bz-setup-flow 让它在 components.css 里对齐引导页那套形制。
     className: 'bz-setup-flow',
     title: t('引导还没走完，先关掉？'),
-    message: t('下载和环境设置都还没完成。关掉后这次启动不会再自动弹出——') + '\n' + t('要接着弄，去「设置 → 关于 → 环境自检」重新打开。'),
+    message: t('下载和环境设置都还没完成。关掉后这次启动不会再自动弹出——\n要接着弄，去「设置 → 关于 → 环境自检」重新打开。'),
     actions: [
       { label: t('继续准备'), value: 'stay' },
       { label: t('关掉'), value: 'leave', danger: true },

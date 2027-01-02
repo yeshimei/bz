@@ -9,7 +9,6 @@ import {
   t,
   tn,
   isChineseUI,
-  onLocaleChange,
   __resetLocaleForTests,
 } from '../src/i18n';
 
@@ -79,19 +78,10 @@ describe('bz i18n core', () => {
     expect(tn(2, '{n} 项', '{n} item', '{n} items')).toBe('2 项');
   });
 
-  it('notifies listeners only when locale actually changes', () => {
-    let calls = 0;
-    const off = onLocaleChange(() => {
-      calls += 1;
-    });
-    setLocale('zh');
-    expect(calls).toBe(0);
+  it('setLocale switches the dictionary used by t()', () => {
     setLocale('en');
-    expect(calls).toBe(1);
-    setLocale('en');
-    expect(calls).toBe(1);
-    off();
+    expect(t('取消')).toBe('Cancel');
     setLocale('zh');
-    expect(calls).toBe(1);
+    expect(t('取消')).toBe('取消');
   });
 });

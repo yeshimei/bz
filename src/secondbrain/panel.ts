@@ -691,7 +691,7 @@ export class SecondBrainPanel {
     if (cards) {
       cards.innerHTML = panelCardsHtml([
         { v: fmtCompact(stats.noteCount), k: t('笔记'), tip: t('共 {n} 篇笔记', { n: stats.noteCount.toLocaleString() }), acc: true },
-        { v: fmtCompact(stats.chunkCount), k: t('段落'), tip: t('共 {n} 个向量块', { n: stats.chunkCount.toLocaleString() }), acc: true },
+        { v: fmtCompact(stats.chunkCount), k: t('向量块'), tip: t('共 {n} 个向量块', { n: stats.chunkCount.toLocaleString() }), acc: true },
         { v: fmtCompact(stats.totalChars), k: t('字符'), tip: t('共 {n} 字', { n: stats.totalChars.toLocaleString() }) },
         { v: stats.dim > 0 ? t('{n} 维', { n: stats.dim }) : '—', k: t('向量维度'), tip: t('嵌入模型 {m} · 维度变更需重建索引', { m: CONFIG.EMBEDDING_MODEL }) },
         { v: t('{n} 字', { n: stats.avgChunkLen }), k: t('平均段长'), tip: t('平均每篇 {n} 段', { n: stats.avgChunksPerNote }) },
@@ -704,7 +704,7 @@ export class SecondBrainPanel {
     if (trend) {
       trend.innerHTML = panelTrendHtml(stats.trend12w);
       const sum = popup.querySelector('#bz-sb-trend-sum');
-      if (sum) sum.textContent = t('{n} 篇', { n: stats.trend12w.reduce((a, b) => a + b, 0) });
+      if (sum) sum.textContent = t('{n} 篇笔记', { n: stats.trend12w.reduce((a, b) => a + b, 0) });
     }
 
     // 来源分布树（展开集会话内记忆）——书的数据到了会再重渲一次，带上书籍节点
@@ -874,8 +874,7 @@ export function secondBrainSettingsSchema(): SettingsSchema {
             name: t('额外检索目录'),
             desc: t('额外纳入检索的笔记文件夹'),
             help:
-              t('三个盒子（文献、卡片、主题）之外的额外检索范围，可填多个，用英文逗号分隔，按 vault 内相对路径解析。留空就是只额外检索三个盒子（bz-reader 的划线想法镜像目录始终在检索范围里，不用填）。') +
-              t('加进来的目录在下一轮增量索引时进库，不需要重建整个索引；把目录摘掉也不会立刻清掉它已经建好的向量。'),
+              t('三个盒子（文献、卡片、主题）之外的额外检索范围，可填多个，用英文逗号分隔，按 vault 内相对路径解析。留空就是只额外检索三个盒子（bz-reader 的划线想法镜像目录始终在检索范围里，不用填）。加进来的目录在下一轮增量索引时进库，不需要重建整个索引；把目录摘掉也不会立刻清掉它已经建好的向量。'),
             binding: pathsOf('secondBrainAllowPaths'),
             pickerTitle: t('选择额外检索目录'),
             pickerDesc: t('目录前缀语义：勾选祖先目录即覆盖其下全部子目录'),
@@ -897,15 +896,13 @@ export function secondBrainSettingsSchema(): SettingsSchema {
           {
             type: 'number', name: t('参考结果数 TopK'), desc: t('参考侧返回的近邻条数'),
             help:
-              t('参考检索每次从向量库召回的近邻条数，1 到 50。它是重排之前的召回量：先按这个数把候选捞出来，再交给 rerank 重新排序，所以调大之后重排有更多可选，代价是每次检索的计算量更高。') +
-              t('它只作用于参考面板，跟对话侧那一行各算各的，也不钳制对话的条数。'),
+              t('参考检索每次从向量库召回的近邻条数，1 到 50。它是重排之前的召回量：先按这个数把候选捞出来，再交给 rerank 重新排序，所以调大之后重排有更多可选，代价是每次检索的计算量更高。它只作用于参考面板，跟对话侧那一行各算各的，也不钳制对话的条数。'),
             binding: numStrBinding('secondBrainTopK', 20), min: 1, max: 50, step: 1,
           },
           {
             type: 'number', name: t('对话参考结果数'), desc: t('对话时注入上下文的参考条数'),
             help:
-              t('和小橘对话时，往上下文里注入多少条检索结果，1 到 50。它与上面的参考结果数各自独立召回、互不钳制，也不共用候选池。') +
-              t('调大模型能看到更多材料，每次提问消耗的 token 也更高；对话保留多少轮历史是另一个键，不受这里影响。'),
+              t('和小橘对话时，往上下文里注入多少条检索结果，1 到 50。它与上面的参考结果数各自独立召回、互不钳制，也不共用候选池。调大模型能看到更多材料，每次提问消耗的 token 也更高；对话保留多少轮历史是另一个键，不受这里影响。'),
             binding: numStrBinding('secondBrainChatTopK', 20), min: 1, max: 50, step: 1,
           },
         ],

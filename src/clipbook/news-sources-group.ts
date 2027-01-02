@@ -81,8 +81,7 @@ export function dataSourceGroupRows(init: DataSourceState): SettingsRow[] {
   return [
     { type: 'button', name: t('立即抓取'), desc: intervalDesc(), buttonText: t('抓取'), cta: true,
       help:
-        t('立刻跑一轮抓取，不必等抓取间隔到点。范围是所有启用的源：知乎日报、果壳，以及名单非空的 B 站与 RSS——名单为空的源直接跳过。四个源并行抓，已经在抓的时候再点会提示稍候。') +
-        t('这一步只发 HTTP 请求、不调 AI，不产生费用；被风控或抓取失败会弹通知，不静默。'),
+        t('立刻跑一轮抓取，不必等抓取间隔到点。范围是所有启用的源：知乎日报、果壳，以及名单非空的 B 站与 RSS——名单为空的源直接跳过。四个源并行抓，已经在抓的时候再点会提示稍候。这一步只发 HTTP 请求、不调 AI，不产生费用；被风控或抓取失败会弹通知，不静默。'),
       onClick: async (ctx) => {
         const r = await fetchNowNews();
         notifyManualFetchResult(r);
@@ -104,8 +103,7 @@ export function dataSourceGroupRows(init: DataSourceState): SettingsRow[] {
     { type: 'toggle', name: t('果壳科学人'), desc: t('抓取果壳科学人最新文章'), binding: sourceBinding('guokr') },
     { type: 'button', name: t('UP 主名单'), desc: upListDesc(), buttonText: t('管理'), cta: true,
       help:
-        t('要跟进的 B 站 UP 主名单，点「管理」增删，行描述里显示当前条数。名单为空时 B 站这一路直接跳过，不算报错，只是不抓。') +
-        t('抓取时按名单逐个 UP 主翻最近投稿，每位抓多少条由下面的「B站抓取条数」决定。'),
+        t('要跟进的 B 站 UP 主名单，点「管理」增删，行描述里显示当前条数。名单为空时 B 站这一路直接跳过，不算报错，只是不抓。抓取时按名单逐个 UP 主翻最近投稿，每位抓多少条由下面的「B站抓取条数」决定。'),
       onClick: (ctx) => openUpManagerModal({
         ups: [...box.bilibiliUps],
         upInfo: { ...box.bilibiliUpInfo },
@@ -120,8 +118,7 @@ export function dataSourceGroupRows(init: DataSourceState): SettingsRow[] {
       }) },
     { type: 'button', name: t('RSS 订阅源'), desc: rssListDesc(), buttonText: t('管理'), cta: true,
       help:
-        t('RSS 订阅列表，点「管理」增删，行描述里显示当前条数。名单为空时 RSS 这一路整个跳过，不报错。') +
-        t('抓回来的文章走与其它源统一的入库流程：默认进未读流，要不要立刻生成摘要由上方的「自动摘要」设置决定。'),
+        t('RSS 订阅列表，点「管理」增删，行描述里显示当前条数。名单为空时 RSS 这一路整个跳过，不报错。抓回来的文章走与其它源统一的入库流程：默认进未读流，要不要立刻生成摘要由上方的「自动摘要」设置决定。'),
       onClick: (ctx) => openRssManagerModal({
         feeds: box.rssFeeds.map((f) => ({ ...f })),
         onChanged: async () => {

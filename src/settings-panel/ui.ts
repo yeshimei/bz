@@ -27,7 +27,7 @@ import { uiIconBtn, uiBtn, uiEmpty, mountIcons, uiResizable } from '../core/ui';
 import { firstFocusable, trapFocus } from '../core/ui/focus-trap';
 import { debounce } from '../core/utils';
 import { DOC_VISIBILITY } from '../core/doc-visibility';
-import { t } from '../i18n/strings';
+import { locale, t } from '../i18n/strings';
 // markup 单源（ADR-0104/0105）：面板壳/导航/页头结构串全出自渲染纯层；
 // 行为单源（ADR-0106，issue 245 范式）：本文件即唯一真理，原型壳为双 iframe 旧评审壳（已退役）
 import * as R from './render';
@@ -369,6 +369,9 @@ export class SettingsPanelUI {
   private preloadInFlight: Promise<void> | null = null;
   /** 主面板拖拽缩放句柄（ADR-0084 桌面限定；open/build 挂、hide/cleanup 摘，幂等防叠挂） */
   private panelResizeDetach: { flush: () => void; detach: () => void } | null = null;
+  /** 本次 DOM 与 schemaCache 是按哪种界面语言烘出来的（'zh' / 'en'）——语言切换后软重开
+   *  只抬显示不改字，open 凭它发现不一致就整板重建（2027-01-02 真机验证补口） */
+  private builtLocale: string | null = null;
 
   /**
    * 挂桌面拖拽缩放（open 软重开与 build 首建两路都走）。幂等：句柄非空（面板显示中）
@@ -400,7 +403,7 @@ export class SettingsPanelUI {
     this.pendingAnchor = anchorKey ? String(anchorKey) : null;
     const deep = domainId ? DOMAINS.find((x) => x.id === domainId) : undefined;
     if (deep) this.activeDomainId = deep.id;
-    if (this.mask && this.popup) {
+    if (this.mask && this.popup && this.builtLocale === locale()) {
       topifyZ(this.mask, this.popup);
       this.mask.style.display = 'block';
       this.popup.style.display = 'flex';
@@ -429,10 +432,14 @@ export class SettingsPanelUI {
       void this.preloadAllBadges();
       return;
     }
+    // 软关常驻面板撞上界面语言已切换：旧 DOM 文案与 schemaCache 都是旧语言烘死的（重开只抬显示
+    // 不会变字），先整板销毁重建，重开面板即可看到新语言（设置里「界面语言」行的承诺）。
+    if (this.mask || this.popup) this.cleanup();
     this.build(deep);
   }
 
   private build(deep?: DomainDef): void {
+    this.builtLocale = locale();
     const { mask, popup } = createOverlay({
       maskId: 'bz-settings-panel-mask',
       popupId: 'bz-settings-panel-popup',

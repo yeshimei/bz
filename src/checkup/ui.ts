@@ -458,8 +458,8 @@ function issueRow(issue: CheckIssue): HTMLElement {
   if (issue.fixGroup && issue.fixKey) {
     row.appendChild(
       uiBtn({
-        label: t(issue.fixLabel || '修复'),
-        onClick: () => void confirmFix([issue], issue.fixLabel || '修复'),
+        label: t(issue.fixLabel || '修复此项'),
+        onClick: () => void confirmFix([issue], issue.fixLabel || '修复此项'),
       })
     );
   }

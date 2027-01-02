@@ -327,8 +327,8 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
         <span class="yb-era-tag down">${t('你看的年份 · 2015 → 2026')}</span>
       </div>
       <div class="yb-era-side">
-        <div class="yb-kv"><span class="yb-k">${t('最早看的片')}</span><b>${esc(data.oldest?.name ?? '—')}</b><em>${esc(data.oldest?.year ?? '')} ${t('年')}</em></div>
-        <div class="yb-kv"><span class="yb-k">${t('跨过的年头')}</span><b>${data.releaseYears.length ? Number(data.releaseYears[data.releaseYears.length - 1].y) - Number(data.releaseYears[0].y) : 0} ${t('年')}</b></div>
+        <div class="yb-kv"><span class="yb-k">${t('最早看的片')}</span><b>${esc(data.oldest?.name ?? '—')}</b><em>${data.oldest?.year ? t('{n} 年', { n: esc(data.oldest.year) }) : ''}</em></div>
+        <div class="yb-kv"><span class="yb-k">${t('跨过的年头')}</span><b>${t('{n} 年', { n: data.releaseYears.length ? Number(data.releaseYears[data.releaseYears.length - 1].y) - Number(data.releaseYears[0].y) : 0 })}</b></div>
         <div class="yb-kv"><span class="yb-k">${t('出片最密的一年')}</span><b data-r="denseY">—</b></div>
       </div>
     </div>`, `上映日期 · ${data.releaseYears[0]?.y ?? '—'} → ${data.releaseYears[data.releaseYears.length - 1]?.y ?? '—'}，${data.releaseYears.length} 个年份有片`));
@@ -367,7 +367,7 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
         ${ageDots}
       </div>
       <div class="yb-ageax-side">
-        <div class="yb-kv big"><span class="yb-k">${t('平均片龄')}</span><b>${digits(String(data.avgAge))}<span class="yb-u">${t('年')}</span></b></div>
+        <div class="yb-kv big"><span class="yb-k">${t('平均片龄')}</span><b>${t('{n} 年', { n: digits(String(data.avgAge)) })}</b></div>
         <div class="yb-kv"><span class="yb-k">${t('最老的一部')}</span><b>${data.ageDots[0] ? `${t('{n} 年', { n: data.ageDots[0].age })}` : '—'}</b><em>${esc(data.ageDots[0]?.it.name ?? '')}</em></div>
         <div class="yb-kv"><span class="yb-k">${t('当年上映')}</span><b>${t('{n} 部', { n: data.ageBuckets[0].films.length })}</b></div>
         <div class="yb-kv"><span class="yb-k">${t('十年以上')}</span><b>${t('{n} 部', { n: data.ageBuckets[3].films.length })}</b></div>
@@ -429,7 +429,7 @@ export function yearbookHtml(data: YbData, posterOf: (it: CinemaItem) => string 
         ${Array.from({ length: 11 }, (_, i) => `<i>${i}</i>`).join('')}</div>
       <div class="yb-mir-plot down">${mirrorBars(data.myHist, 'down')}</div>
       <div class="yb-mir-head down"><span>${t('我的评分')}</span><b class="yb-flap-row yb-flap-mini" data-r="flapMine">${flapHtml(zeroOf(data.avgMine.toFixed(2)))}</b></div>
-      <div class="yb-mir-gap">${t('比豆瓣 {dir} <b>{diff}</b> 分', { dir: data.avgDiff >= 0 ? t('高') : t('低'), diff: Math.abs(data.avgDiff).toFixed(2) })}</div>
+      <div class="yb-mir-gap">${t('比豆瓣 {dir} <b>{diff}</b> 分', { dir: data.avgDiff >= 0 ? t('更高') : t('更低'), diff: Math.abs(data.avgDiff).toFixed(2) })}</div>
     </div>`, `同一批片的两套分 · ${data.diffs.length} 部两边都有分`));
 
   /* 15 打分天平 */

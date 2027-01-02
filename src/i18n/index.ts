@@ -7,7 +7,7 @@
  * - 仍读不到退回中文。
  */
 import { getLanguage, requireApiVersion } from 'obsidian';
-import { isLangPref, normalizeLocale, setLocale, type LangPref, type Locale } from './strings';
+import { isLangPref, resolveLocale, setLocale, type LangPref, type Locale } from './strings';
 
 export * from './strings';
 
@@ -38,8 +38,7 @@ export function hostLanguageCode(): string {
 /** 偏好 + 宿主语言 → 实际界面语言（插件 onload 调一次；手动选择优先） */
 export function initLocale(pref: LangPref, hostCode?: string | null): Locale {
   const p: LangPref = isLangPref(pref) ? pref : 'auto';
-  const code = String(hostCode ?? hostLanguageCode());
-  const next: Locale = p === 'zh' || p === 'en' ? p : normalizeLocale(code);
+  const next: Locale = resolveLocale(p, String(hostCode ?? hostLanguageCode()));
   setLocale(next);
   return next;
 }

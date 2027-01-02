@@ -116,7 +116,7 @@ export async function aboutGroup(): Promise<GroupDecl> {
   // 2026-11-02：描述一并去掉（与 GitHub / QQ 交流群同口径）。
   const videoRow: SettingsRow = {
     type: 'button',
-    name: '视频教程',
+    name: t('视频教程'),
     buttonText: t('观看'),
     onClick: () => openExternalUrl(getApp(), VIDEO_URL),
   };

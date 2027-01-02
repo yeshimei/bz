@@ -1,6 +1,6 @@
 {
   "name": "bz",
-  "version": "1.44.14",
+  "version": "1.45.0",
   "description": "日记、备忘，收藏，归物、读书观影、游戏、剪藏、番茄钟，复习、安全加密（密码本+保险库），ai知识库（知识盒+第二大脑），工具坞，还有一只桌宠猫",
   "main": "src/main.ts",
   "author": "叫我包仔",
@@ -35,6 +35,7 @@
     "release-steps": "node scripts/release-steps.mjs",
     "pack-release": "node scripts/pack-release.mjs",
     "pre-review": "node scripts/pre-release-review.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "gitee": "node scripts/push-gitee.mjs",
     "check:paid": "node scripts/check-paid-plugin-revoked.mjs",
     "check:paid:online": "node scripts/check-paid-plugin-revoked.mjs --online",

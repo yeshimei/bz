@@ -106,7 +106,7 @@ export function overviewHTML(stats: OverviewStats): string {
   <div class="bz-vault-cards">
     <div class="card" role="button" tabindex="0" data-nav="note">
       <div class="ct"><span class="k" style="background:${ASSET_COLOR.note}">${vIc('file-lock', 13)}</span>${t('笔记条目')}</div>
-      <div class="num">${counts.note}<small>${t('篇')}</small></div>
+      <div class="num">${counts.note}<small>${t('条')}</small></div>
       <div class="cd">${counts.note ? t('正文与附件全量密文') : t('还没有笔记')}</div>
     </div>
     <div class="card" role="button" tabindex="0" data-nav="note">

@@ -87,8 +87,7 @@ export function cinemaSettingsSchema(): SettingsSchema {
             name: t('按季合并'),
             desc: t('同一部剧或纪录片的各季合并成一张卡片'),
             help:
-              t('同一部剧集、动漫或纪录片的多个季，在海报墙上合并成一张卡片，点进去才展开各季；「剧名：副标题」这类特别篇也归进卡里单独一段。') +
-              t('它只改变海报墙怎么分组，不碰笔记、不改文件名、不动目录；关掉立刻恢复成每季一张卡，数据层面没有任何变化。'),
+              t('同一部剧集、动漫或纪录片的多个季，在海报墙上合并成一张卡片，点进去才展开各季；「剧名：副标题」这类特别篇也归进卡里单独一段。它只改变海报墙怎么分组，不碰笔记、不改文件名、不动目录；关掉立刻恢复成每季一张卡，数据层面没有任何变化。'),
             binding: { key: 'cinemaMergeSeasons' },
           },
           // 影评写入笔记正文（2026-11-21 QQ 群 Panda 反馈，作者拍板）：开关只是索引，
@@ -98,8 +97,7 @@ export function cinemaSettingsSchema(): SettingsSchema {
             name: t('影评写入笔记正文'),
             desc: t('影评写进笔记正文标记区，可用 markdown 编辑'),
             help:
-              t('打开后，影评会写进影片笔记正文的 <BZ-MOVIE> 标记区，位置在笔记顶部、海报上面，可以直接用 markdown 语法编辑；界面和正文两边改动会互相同步。') +
-              t('属性里的影评仍留着做备份。打开和关闭都会先弹确认框：打开时统计可搬的篇数，关闭时统计正文已有影评的篇数，并问是否批量清除、只在属性保留。'),
+              t('打开后，影评会写进影片笔记正文的 <BZ-MOVIE> 标记区，位置在笔记顶部、海报上面，可以直接用 markdown 语法编辑；界面和正文两边改动会互相同步。属性里的影评仍留着做备份。打开和关闭都会先弹确认框：打开时统计可搬的篇数，关闭时统计正文已有影评的篇数，并问是否批量清除、只在属性保留。'),
             binding: { key: 'cinemaReviewInNote' },
             confirm: async (v) => {
               const [{ confirmCinemaFromSettings }, review, { getApp }, { notice }] = await Promise.all([

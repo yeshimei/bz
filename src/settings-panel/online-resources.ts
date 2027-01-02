@@ -80,7 +80,7 @@ const DESC_EXTRAS: Record<string, (app: unknown, entry: ManifestDocEntry) => Pro
   'cinema-douban-index': async (app) => {
     const idx = await loadDoubanNameIndex(app);
     if (!idx) return null;
-    const parts = indexKindCounts(idx).map(({ k, count }) => `${k} ${thousand(count)}`);
+    const parts = indexKindCounts(idx).map(({ k, count }) => `${t(k)} ${thousand(count)}`);
     return t('{total} 条 · {parts}', { total: thousand(idx.stats.total), parts: parts.join(' / ') });
   },
 };
@@ -244,7 +244,7 @@ async function computeRowStates(app: unknown): Promise<{ rows: RowState[]; manif
     return {
       rows: LOCAL_TOOL_ROWS.map((tool) => ({
         id: tool.id,
-        name: tool.name,
+        name: t(tool.name),
         doc: null,
         skin: null,
         local: toolReadyState(app, tool.toolId).ready ? 'ready' : 'missing',
@@ -282,7 +282,7 @@ async function computeRowStates(app: unknown): Promise<{ rows: RowState[]; manif
     const doc = entry.kind === 'bundle' ? await bundleStatus(app, entry) : await docStatus(app, entry);
     // 规模补充只在就绪态读（未下载时读本地产物无意义，白读盘）
     const extra = doc === 'ready' ? await readyExtra(app, id, entry) : null;
-    rows.push({ id, name: entry.name, doc, skin: null, local: null, extra, size: entry.size ?? null });
+    rows.push({ id, name: t(entry.name), doc, skin: null, local: null, extra, size: entry.size ?? null });
   }
   return { rows, manifest };
 }
@@ -304,12 +304,13 @@ function rowDesc(st: RowState): string {
       ? t('{updated} 套主题有更新，另有 {missing} 套未下载', { updated, missing })
       : t('{updated} 套主题有更新，已就绪 {ready} 套', { updated, ready });
     if (missing > 0) return t('{missing} 套主题可下载，已就绪 {ready} 套', { missing, ready });
-    return t('全部主题已是最新（已下载 {ready} 套{extra}）', { ready, extra: size ? `，共 ${size}` : '' });
+    return t('全部主题已是最新（已下载 {ready} 套{extra}）', { ready, extra: size ? t('，共 {size}', { size }) : '' });
   }
   if (st.doc === 'missing') return t('尚未下载，下载后即可查看');
   if (st.doc === 'updated') return t('有新版本，可更新到最新');
   if (st.doc === 'ready') {
-    const inner = [st.extra, size].filter((x) => !!x).join('，');
+    const chunks = [st.extra, size].filter((x): x is string => !!x);
+    const inner = chunks.length === 2 ? t('{a}，{b}', { a: chunks[0], b: chunks[1] }) : (chunks[0] ?? '');
     return inner ? t('已是最新版本（{inner}）', { inner }) : t('已是最新版本');
   }
   return t('等待检查更新');
@@ -424,7 +425,7 @@ export async function onlineResourcesGroups(): Promise<[GroupDecl, GroupDecl]> {
       id: st.id,
       row: {
         type: 'button',
-        name: st.name,
+        name: t(st.name),
         desc: rowDesc(st),
         buttonText: btn.text,
         disabled: btn.disabled,
@@ -443,8 +444,8 @@ export async function onlineResourcesGroups(): Promise<[GroupDecl, GroupDecl]> {
   //  过滤——名字是给人看的、id 才是主键，永远匹配不上，于是外部工具组是空的、
   //  三个工具全混进在线资源里。）
   const toolsRows = [toolAllRow, ...toolRows];
-  const tools: GroupDecl = { name: '外部工具', icon: 'wrench', rows: toolsRows };
-  const resources: GroupDecl = { name: '在线资源', icon: 'cloud-download', rows: resRows };
+  const tools: GroupDecl = { name: t('外部工具'), icon: 'wrench', rows: toolsRows };
+  const resources: GroupDecl = { name: t('在线资源'), icon: 'cloud-download', rows: resRows };
   currentGroups = [
     { name: tools.name, scope: 'tools', rows: toolsRows, allRow: toolAllRow },
     { name: resources.name, scope: 'resources', rows: resRows, allRow: resAllRow },

@@ -451,8 +451,7 @@ export function knowledgeSettingsSchema(opts?: { onClearHistory?: () => void | P
         rows: [
           { type: 'toggle', name: t('自动关联'), desc: t('笔记改动后自动建关联'),
             help:
-              t('关联监听的注册发生在插件启动时，改这个开关需重载插件才生效（面板会提示）。') +
-              t('参与范围固定为文献、卡片、主题三个文件夹，不可在此缩小；要排除只能把笔记移出这三个目录。'),
+              t('关联监听的注册发生在插件启动时，改这个开关需重载插件才生效（面板会提示）。参与范围固定为文献、卡片、主题三个文件夹，不可在此缩小；要排除只能把笔记移出这三个目录。'),
             binding: boolDefaultOn('linkAgentEnabled'), onChange: warnReload },
           // 2026-09-23：三行原为 text + 「三函数绑定 + onChange 钳制复写」——那是「number 键
           // （linkAgentTopK/MaxLinks/MinScore）在 text 行里被收窄到 string」逼出来的绕行。
@@ -1002,7 +1001,7 @@ export class UIManager {
       const on = i === this.tackSel;
       const done = this.tackDone.has(p.path);
       const kindCls = p.kind === 'card' ? ' card' : p.kind === 'topic' ? ' topic' : '';
-      const kindLabel = p.kind === 'card' ? t('卡片') : p.kind === 'topic' ? t('主题') : p.kind;
+      const kindLabel = p.kind === 'card' ? t('卡片') : p.kind === 'topic' ? t('话题') : p.kind;
       return `<div class="bz-kb-tackrow${on ? ' is-on' : ''}" data-kb-act="tack-row" data-i="${i}">
         <div class="bz-kb-tackrow-main">
           <span class="bz-kb-tackrow-t">${this.tackHit(p.title)}</span>
@@ -1074,7 +1073,7 @@ export class UIManager {
   /** 「1 个视频 / 3 张图片」——副标与底部共用同一份口径，没有就返回空串 */
   private tackMediaLabel(): string {
     if (!this.tackMedia) return '';
-    return this.tackMedia + t(' 个') + (this.tackSource?.type === 'video' ? t('视频') : t('图片'));
+    return this.tackSource?.type === 'video' ? t('{n} 个视频', { n: this.tackMedia }) : t('{n} 张图片', { n: this.tackMedia });
   }
 
   /** 底部「会写到哪儿」+ 主按钮文案（选中变化只走这里，不重绘列表） */

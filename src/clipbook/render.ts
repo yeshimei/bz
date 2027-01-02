@@ -89,7 +89,7 @@ export function panelHtml(): string {
             <div class="bz-clip-rail-foot" data-clip-rail-foot></div>
           </div>
           <div class="bz-clip-mid">
-            <div class="bz-clip-toc-head">${t('目录')}</div>
+            <div class="bz-clip-toc-head">${t('文章目录')}</div>
             <div class="bz-clip-list" data-clip-list></div>
           </div>
           <div class="bz-clip-read" data-clip-read-pane tabindex="0">

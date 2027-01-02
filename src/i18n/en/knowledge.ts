@@ -31,7 +31,6 @@ export const EN_KNOWLEDGE: Record<string, string> = {
   '视频': 'Video',
   '文献': 'Literature',
   '卡片': 'Card',
-  '主题': 'Topic',
   '主题笔记': 'Topic note',
   '文献笔记': 'Literature note',
   '整篇': 'Whole note',
@@ -48,10 +47,11 @@ export const EN_KNOWLEDGE: Record<string, string> = {
   '个视频': 'videos',
   '张图片': 'images',
   ' 个': ' ',
+  '{n} 个视频': '{n} videos',
+  '{n} 张图片': '{n} images',
 
   // ── 设置项：目录与分类 ──
   '目录与分类': 'Folders & categories',
-  '文献文件夹': 'Literature folder',
   '文献笔记所在文件夹，部壹扫描这里': 'Folder holding literature notes; Part 1 scans here',
   '图版图片文件夹': 'Plate image folder',
   '图版图片保存位置，留空跟随 Obsidian 附件位置，再退回卡片文件夹下的 assets': 'Where plate images are saved; blank follows the Obsidian attachment folder, falling back to assets under the card folder',
@@ -65,8 +65,6 @@ export const EN_KNOWLEDGE: Record<string, string> = {
   '逗号分隔的领域词表': 'Comma-separated list of domains',
   '物理,医学,计算机,经济…': 'Physics, Medicine, CS, Economics…',
   '领域名；留空 = 未分类': 'Domain name; blank = Uncategorized',
-  '未分类': 'Uncategorized',
-  '参与范围固定为文献、卡片、主题三个文件夹，不可在此缩小；要排除只能把笔记移出这三个目录。': 'Scope is fixed to the literature, card, and topic folders and cannot be narrowed here; to exclude a note, move it out of these folders.',
 
   // ── 设置项：自动关联 ──
   '自动关联': 'Auto-relations',
@@ -106,7 +104,6 @@ export const EN_KNOWLEDGE: Record<string, string> = {
   '清空建议的候选与缓存': 'Clear suggestion candidates and cache',
 
   // ── 录入面板：名词 / 段落 / 图版 ──
-  '生成': 'Generate',
   '重新生成': 'Regenerate',
   '确认写入': 'Confirm write',
   '术语': 'Term',
@@ -154,15 +151,9 @@ export const EN_KNOWLEDGE: Record<string, string> = {
   // ── 录入面板：影像任务 ──
   '新增影像': 'Add video',
   '编辑任务': 'Edit task',
-  '链接': 'Link',
-  '解析': 'Resolve',
-  '导入': 'Import',
-  '本机': 'This device',
   '换文件': 'Replace file',
-  '标题': 'Title',
   'UP 主': 'UP uploader',
   'UP主': 'UP uploader',
-  '保存': 'Save',
   '选择视频或音声': 'Select a video or audio file',
   '从本机选视频或音声文件（只支持桌面端）': 'Pick a video or audio file from this device (desktop only)',
   '本机导入只支持桌面端': 'Local import is desktop-only',
@@ -219,14 +210,12 @@ export const EN_KNOWLEDGE: Record<string, string> = {
   '历史': 'History',
   '返回处理队列': 'Back to processing queue',
   '返回文献列表': 'Back to literature list',
-  '返回': 'Back',
   '暂无历史记录。成功的任务完成时会自动归档到这里。': 'No history yet. Completed tasks are archived here automatically.',
   '暂无转文献任务。点右上角加号添加视频链接与起止时间，回到桌面端即可批量处理。': 'No conversion tasks yet. Tap the plus in the top right to add a video link and time range; return to the desktop to process in batch.',
   '上次处理失败：{err}': 'Last run failed: {err}',
   '打开文献笔记': 'Open literature note',
   '复制视频路径': 'Copy video path',
   '复制音声路径': 'Copy audio path',
-  '删除': 'Delete',
   '移出历史': 'Remove from history',
   '（未取到标题）': '(no title fetched)',
   '（未取到）': '(not fetched)',
@@ -243,7 +232,6 @@ export const EN_KNOWLEDGE: Record<string, string> = {
   '既无入链也无挂载': 'No incoming links or mounts',
   '被引 {n}': 'Cited {n}',
   '被 {n} 处引用（正文双链 + 关联属性）': 'Referenced in {n} places (body wikilinks + relation property)',
-  '看挂载树': 'Open mount tree',
   '以这张卡为主卡打开挂载树': 'Open the mount tree with this card as the main card',
   '没有孤儿卡——每张卡都有人挂或挂着谁。': 'No orphan cards — every card links to or is linked by another.',
   '卡片目录还没有卡片——在「卡片文件夹」里新建一篇笔记即可。': 'The card folder has no cards yet — create a note in the Card folder.',
@@ -365,7 +353,6 @@ export const EN_KNOWLEDGE: Record<string, string> = {
   '当前无待补链笔记：三个盒子内未连接的笔记已处理完': 'No notes awaiting backlinks: all unlinked notes in the three boxes are processed',
   '未提供笔记路径，无法打开文献预览': 'No note path provided; literature preview cannot open',
   '不在知识盒文献目录，改用 Obsidian 打开：{path}': 'Not in the Knowledge Box literature folder; opened in Obsidian instead: {path}',
-  '关联监听的注册发生在插件启动时，改这个开关需重载插件才生效（面板会提示）。': 'The link listener is registered at startup; changing this toggle takes effect after reloading the plugin (the panel will remind you).',
   '自动关联设置已保存，重载插件后生效': 'Auto-relations setting saved; it takes effect after reloading the plugin',
 
   // ── 来源行 / 来源回退 ──
@@ -435,4 +422,6 @@ export const EN_KNOWLEDGE: Record<string, string> = {
   '视频处理': 'Video processing',
   '删除{kind}': 'Delete {kind}',
   '（{done}/{total}）': ' ({done}/{total})',
+  '话题': 'Topic',
+  '关联监听的注册发生在插件启动时，改这个开关需重载插件才生效（面板会提示）。参与范围固定为文献、卡片、主题三个文件夹，不可在此缩小；要排除只能把笔记移出这三个目录。': 'The link listener is registered at startup; changing this toggle takes effect after reloading the plugin (the panel will remind you). Scope is fixed to the literature, card, and topic folders and cannot be narrowed here; to exclude a note, move it out of these folders.',
 };

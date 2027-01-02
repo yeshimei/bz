@@ -67,13 +67,11 @@ export const EN_CORE_LIB: Record<string, string> = {
   '未配置 {label} API Key：插件设置 → AI 配置 → {keyLabel}':
     'The API Key for {label} is not configured: Plugin settings → AI settings → {keyLabel}',
   'AI 请求超时（{seconds} 秒无响应）': 'AI request timed out (no response for {seconds}s)',
-  '未知错误': 'Unknown error',
   'API {status}: 响应缺少 content': 'API {status}: response missing content',
   '图片内容为空': 'The image is empty',
   '图片过大（{size} MiB），上限 {max} MiB': 'Image too large ({size} MiB); limit is {max} MiB',
   'AI 请求失败: {streamError}（fallback: {err}）': 'AI request failed: {streamError} (fallback: {err})',
   '{label} 连通异常：请求成功但回复为空': '{label} connectivity error: request succeeded but the reply was empty',
-  '默认模型': 'Default model',
 
   // ---- AI 模型列表（core/ai-models.ts） ----
   '{label} 无响应（超过 {seconds}s 未应答）': '{label} did not respond (no answer after {seconds}s)',
@@ -154,12 +152,9 @@ export const EN_CORE_LIB: Record<string, string> = {
     '{label} is downloaded, but no usable Node runtime is available on this device: go to "Settings → General → About → Environment check" to install it, then retry.',
   '插件目录': 'Plugin directory',
   '(取不到 vault 路径)': '(vault path unavailable)',
-  'Node 运行时': 'Node runtime',
   '未找到': 'Not found',
   '插件内': 'Bundled',
   '系统': 'System',
-  '已下载': 'Downloaded',
-  '未安装': 'Not installed',
 
   // ---- zip 解压（core/zip.ts） ----
   '不是有效的 zip（文件太小）': 'Not a valid zip (file too small)',
@@ -168,7 +163,6 @@ export const EN_CORE_LIB: Record<string, string> = {
   'zip 目录越界（文件可能未下载完整）': 'Zip directory out of bounds (the file may be incomplete)',
   'zip 目录结构损坏': 'The zip central directory structure is corrupted',
   '当前环境不支持解压（zip 需要桌面端）': 'Extraction is not supported in this environment (zip requires the desktop app)',
-  '当前环境不支持解压（缺少 Buffer）': 'Extraction is not supported (Buffer missing)',
   'zip 条目头损坏：{name}': 'Zip entry header corrupted: {name}',
   'zip 条目越界：{name}': 'Zip entry out of bounds: {name}',
   '不支持的压缩方式 {method}（{name}）': 'Unsupported compression method {method} ({name})',
@@ -177,7 +171,6 @@ export const EN_CORE_LIB: Record<string, string> = {
 
   // ---- 工具函数（core/utils.ts） ----
   '无效日期': 'Invalid date',
-  '刚刚': 'Just now',
   '昨天 {time}': 'Yesterday {time}',
   '昨天': 'Yesterday',
   '前天 {time}': 'Day before yesterday {time}',
@@ -192,12 +185,8 @@ export const EN_CORE_LIB: Record<string, string> = {
   '无法打开链接，请复制到浏览器打开': 'Cannot open the link; please copy it and open it in a browser',
 
   // ---- 相对时间（core/ui/str.ts） ----
-  '{n} 分钟前': '{n} min ago',
-  '{n} 小时前': '{n} hr ago',
-  '{n} 天前': '{n} days ago',
 
   // ---- UI 组件 ----
-  '取消': 'Cancel',
   '移除': 'Remove',
   '上一张': 'Previous image',
   '下一张': 'Next image',
@@ -206,13 +195,12 @@ export const EN_CORE_LIB: Record<string, string> = {
   '拖动调整两侧宽度': 'Drag to adjust the width of both panes',
 
   // ---- 教程弹窗（core/ui/tutorial-modal.ts） ----
-  '教程视频还没发': 'The tutorial video has not been published yet',
+  '教程视频还没发': 'Tutorial video isn\'t published yet',
   '去 B 站看{title}': 'Watch on Bilibili: {title}',
   '教程视频还没发布': 'Tutorial video not published yet',
   'B 站 · 视频教程': 'Bilibili · Video tutorial',
   'B 站 · 即将上线': 'Bilibili · Coming soon',
   '先自己转转': 'Explore on my own',
-  '看视频教程': 'Watch the video tutorial',
 
   // ---- 通用全屏（core/ui/global-fullscreen.ts） ----
   '手机端本来就是满屏': 'The mobile app is already full screen',
@@ -242,7 +230,7 @@ export const EN_CORE_LIB: Record<string, string> = {
   '不一致': 'Mismatch',
   '请输入主密码': 'Please enter the master password',
   '两次输入不一致': 'The two entries do not match',
-  '请先勾选确认': 'Please check the confirmation box first',
+  '请先勾选确认': 'Please tick the confirmation first',
   '设置失败': 'Failed to set up',
 
   // ---- 阅读 companion（core/companions/reader-source.ts） ----

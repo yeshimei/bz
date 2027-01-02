@@ -429,7 +429,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
       move(p) {
         const l = localAt(cv?.el, p);
         hotY = l ? Math.max(0, Math.min(n - 1, Math.round(l.x * (n - 1)))) : -1;
-        if (hotY >= 0) tip(host, `<b>${data.years[hotY].y}</b> ${t('年')} · ${counts[hotY]} ${t('部')}`, p.cx, p.cy);
+        if (hotY >= 0) tip(host, `<b>${t('{n} 年', { n: data.years[hotY].y })}</b> · ${counts[hotY]} ${t('部')}`, p.cx, p.cy);
         else tip(host, '');
       },
       update({ t: tv, pal }) {
@@ -466,7 +466,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
           if (cursor) {
             const ci = hotY >= 0 ? hotY : (g < 1 ? Math.min(n - 1, Math.round(span)) : peakI);
             const show = hotY >= 0 ? 1 : at(tv, .5, .5);
-            const label = `${data.years[ci].y} ${t('年')} · ${counts[ci]} ${t('部')}`;
+            const label = `${t('{n} 年', { n: data.years[ci].y })} · ${counts[ci]} ${t('部')}`;
             if (cursor.dataset.label !== label) cursor.dataset.label = label;
             const pct = (X(ci) / w) * 100;
             S(cursor, `left:${pct.toFixed(2)}%;opacity:${(show * (g < 1 ? .85 : 1)).toFixed(3)}`);
@@ -502,7 +502,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
         S(axis, `opacity:${at(tv, .6, .4).toFixed(3)}`);
         const pp = at(tv, .5, 1.5);
         S(peakEl, `opacity:${pp.toFixed(3)}`);
-        T(peakEl, `${data.years[peakI].y} ${t('年')} · ${max} ${t('部')}`);
+        T(peakEl, `${t('{n} 年', { n: data.years[peakI].y })} · ${max} ${t('部')}`);
         T(perEl, `${(data.watchedCount / Math.max(1, n)).toFixed(1)} ${t('部')}`);
       },
     });
@@ -999,7 +999,7 @@ export function buildPerfs(root: HTMLElement, data: YbData, host: HTMLElement = 
     const maxN = Math.max(1, ...ry.map((r) => r.n));
     const maxW = Math.max(1, ...wy.map((r) => r.n));
     const denseY = ry.reduce((b, r) => (r.n > b.n ? r : b), ry[0] ?? { y: 0, n: 0 });
-    T(dense, `${denseY.y} ${t('年')} · ${denseY.n} ${t('部')}`);
+    T(dense, `${t('{n} 年', { n: denseY.y })} · ${denseY.n} ${t('部')}`);
     // 两条河都跟指针：贴近的那一段顺指针上下让开（下河小一半，别抢上河）
     let atEra: { x: number; y: number } | null = null;
     out.set('eras', {

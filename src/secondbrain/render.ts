@@ -294,7 +294,7 @@ export function panelTrendHtml(trend: number[]): string {
       const label = i === 11 ? t('本周') : i === 5 || i === 0 ? `${11 - i}${t('周')}` : '';
       const weeksAgo = 11 - i;
       const title = weeksAgo === 0 ? t('本周') : t('{w} 周前', { w: weeksAgo });
-      return `<div class="bz-sb-trend-col${i === 11 ? ' bz-sb-trend-col--last' : ''}" title="${title}：${t('{n} 篇', { n })}" aria-label="${t('{n} 篇', { n })}">` +
+      return `<div class="bz-sb-trend-col${i === 11 ? ' bz-sb-trend-col--last' : ''}" title="${title}：${t('{n} 篇笔记', { n })}" aria-label="${t('{n} 篇笔记', { n })}">` +
         `<div class="bz-sb-trend-bar" style="height:${Math.max(2, Math.round((n / max) * 62))}px"></div>` +
         `<span>${label}</span></div>`;
     })

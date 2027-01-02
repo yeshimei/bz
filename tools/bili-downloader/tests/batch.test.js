@@ -457,16 +457,21 @@ test('runBatch：转写时把设置里的 ffmpeg 传给 runPythonImpl（issue #6
   cleanTranscript(r)
 })
 
-test('runBatch：FFmpeg 的明确报错不追加重装 funasr 的提示', async () => {
+test('runBatch：FFmpeg 解码失败原样抛出、不追加重装 funasr 的提示（按消息体判定，不依赖异常类名）', async () => {
   const env = makeEnv()
   env.seedCache('FAKE')
-  const message = '转写失败：RuntimeError: FFmpeg is required to decode this audio.'
-  await assert.rejects(
-    core.runBatch({ url: 'BV1GJ411x7h7', options: { compress: false, engine: 'sensevoice' } }, {
-      ...env.deps, conf: env.conf,
-      runPythonImpl: async () => { throw new Error(message) },
-    }),
-    { message },
-  )
+  for (const message of [
+    '转写失败：RuntimeError: FFmpeg 解码失败，请检查源文件及格式（Invalid data found when processing input）',
+    // 异常类名不是 RuntimeError（Python/库版本不同）也照样识别，不能落到 funasr 安装引导
+    '转写失败：ValueError: FFmpeg 解码失败，请检查源文件及格式',
+  ]) {
+    await assert.rejects(
+      core.runBatch({ url: 'BV1GJ411x7h7', options: { compress: false, engine: 'sensevoice' } }, {
+        ...env.deps, conf: env.conf,
+        runPythonImpl: async () => { throw new Error(message) },
+      }),
+      { message },
+    )
+  }
 })
 

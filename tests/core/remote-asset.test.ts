@@ -49,7 +49,7 @@ describe('fetchAssetText：通道选择', () => {
     // raw 兜底那条慢死，两条 Release 立刻给内容——「不等最慢的那条」
     route((url) => (url.includes('/raw/') ? delay(80) : ok('LIST')));
     const t0 = Date.now();
-    const text = await fetchAssetText('manual.html', (t) => t === 'LIST', '使用手册', '页', undefined, {
+    const text = await fetchAssetText('manual.html', (t) => t === 'LIST', '使用手册', 'page', undefined, {
       concurrent: true,
     });
     expect(text).toBe('LIST');
@@ -59,13 +59,13 @@ describe('fetchAssetText：通道选择', () => {
 
   it('串行模式（下载正文）：某条失败后换下一条，不整份放弃', async () => {
     route((url) => (url.includes('/raw/') ? { status: 500, text: '' } : ok('DOC')));
-    const text = await fetchAssetText('manual.html', (t) => t === 'DOC', '使用手册', '页');
+    const text = await fetchAssetText('manual.html', (t) => t === 'DOC', '使用手册', 'page');
     expect(text).toBe('DOC');
   });
 
   it('内容校验不过 → 换下一条（不把 CDN 的错误页当正文）', async () => {
     route((url) => (url.includes('/raw/') ? ok('<html>404</html>') : ok('DOC')));
-    const text = await fetchAssetText('manual.html', (t) => t === 'DOC', '使用手册', '页');
+    const text = await fetchAssetText('manual.html', (t) => t === 'DOC', '使用手册', 'page');
     expect(text).toBe('DOC');
   });
 
@@ -76,7 +76,7 @@ describe('fetchAssetText：通道选择', () => {
         : { status: 502, text: '' },
     );
     await expect(
-      fetchAssetText('manual.html', () => true, '使用手册', '页', undefined, { concurrent: true }),
+      fetchAssetText('manual.html', () => true, '使用手册', 'page', undefined, { concurrent: true }),
     ).rejects.toThrow(/HTTP 403 · rate limited/);
   });
 
@@ -85,7 +85,7 @@ describe('fetchAssetText：通道选择', () => {
     setSettingsProvider(() => ({ resourceMirror: 'https://mirror.example.com' }) as any);
     try {
       route((url) => (url.includes('mirror.example.com') ? { status: 500, text: '' } : ok('DOC')));
-      await fetchAssetText('manifest.json', (t) => t === 'DOC', '下载清单', '', undefined, { concurrent: true });
+      await fetchAssetText('manifest.json', (t) => t === 'DOC', '下载清单', 'none', undefined, { concurrent: true });
       expect(remotesFor('manifest.json')[0]).toContain('gitee.com');
       expect(remotesFor('manifest.json')[0]).not.toContain('mirror.example.com');
     } finally {
@@ -96,7 +96,7 @@ describe('fetchAssetText：通道选择', () => {
   it('全失败 → 错误里带每一条的原因（主机名 + 原因，不糊整串 URL）', async () => {
     route(() => ({ status: 403, text: 'blocked' }));
     await expect(
-      fetchAssetText('manifest.json', () => true, '下载清单', '', undefined, { concurrent: true }),
+      fetchAssetText('manifest.json', () => true, '下载清单', 'none', undefined, { concurrent: true }),
     ).rejects.toThrow(/下载清单下载失败：.*gitee\.com/);
   });
 });

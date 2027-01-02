@@ -691,6 +691,14 @@ function resolveEngine(raw) {
   return String(raw || '').trim() === 'faster-whisper' ? 'faster-whisper' : 'sensevoice'
 }
 
+// 转写失败是否来自 FFmpeg 解码环节（issue #6/#7）：内嵌脚本写的是 `转写失败：<异常类名>: <原因>`，
+// 解码失败时原因里带「FFmpeg 解码失败」标识——按消息体判，不依赖异常类名（类名随 Python/库版本变）。
+// 命中则原样抛出（原因已在消息里），不再追加 funasr 环境安装引导。
+function isFfmpegDecodeFailure(err) {
+  const m = String((err && err.message) || err)
+  return m.includes('转写失败：') && m.includes('FFmpeg 解码失败')
+}
+
 // 解析逐文件转录输出（行格式 \x1e<file>\x1f<text>\x1f）；同文件多行聚合为一条；
 // 文件结束空行哨兵（\x1e<file>\x1f\x1f）只标记完成、不贡献文本。按输出序返回 [{file, text}]
 function parseTranscriptUnits(raw) {
@@ -970,7 +978,7 @@ async function runLocal(task, deps = {}) {
     })
   } catch (err) {
     const m = (err && err.message) || err
-    if (engine !== 'faster-whisper' && String(m).startsWith('转写失败：RuntimeError: FFmpeg ')) throw err
+    if (engine !== 'faster-whisper' && isFfmpegDecodeFailure(err)) throw err
     if (/无法启动 Python|ENOENT/i.test(String(m))) {
       throw new Error(`转文字失败：找不到 Python（${lastLine(String(m))}）——设置面板「外部工具」填 python 路径，或把 python 放进 PATH`)
     }
@@ -1214,7 +1222,7 @@ async function runBatch(task, deps = {}) {
       })
     } catch (err) {
       const m = (err && err.message) || err
-      if (engine !== 'faster-whisper' && String(m).startsWith('转写失败：RuntimeError: FFmpeg ')) throw err
+      if (engine !== 'faster-whisper' && isFfmpegDecodeFailure(err)) throw err
       // 找不到 Python（可执行名不在 PATH / 绝对路径不存在）→ 引导填写方式，不误导成转写环境未装
       if (/无法启动 Python|ENOENT/i.test(String(m))) {
         throw new Error(`转文字失败：找不到 Python（${lastLine(String(m))}）——文献盒设置「Python 路径」填 python 即可（走系统 PATH），或填绝对路径（Windows 命令提示符运行 where python 可查）`)

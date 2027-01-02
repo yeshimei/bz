@@ -63,6 +63,19 @@ export function releaseEntryCount(release: ChangelogRelease): number {
  */
 export const CHANGELOG_RELEASES: readonly ChangelogRelease[] = [
   {
+    version: '1.45.0',
+    date: '2027-01-02',
+    // 条目与 docs/note-v1.45.0.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）
+    added: [
+      { domain: '英文界面', text: '整套界面支持英文，设置面板、首次向导与日记、备忘录、番茄钟、收藏、归物、游戏架、密码本、剪藏本、知识盒、影院、人物等页面都有英文文案。' },
+      { domain: '界面语言', text: '设置里新增「界面语言」，可选跟随 Obsidian、简体中文或 English，切换后重开面板即整板换成新语言。' },
+    ],
+    fixed: [
+      { domain: '知识盒', text: '影像转写子进程自动带上设置里的 ffmpeg 目录，失败时直接显示真实报错，不再只提示未产出文本。', issue: 6 },
+      { domain: '知识盒', text: 'SenseVoice 解码失败时直接显示具体原因，不再只报笼统的转写失败。' },
+    ],
+  },
+  {
     version: '1.44.14',
     date: '2027-01-01',
     // 条目与 docs/note-v1.44.14.md 同稿（scripts/_gen-changelog.mjs 自动生成，勿手改）

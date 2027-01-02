@@ -2,8 +2,16 @@ import esbuild from "esbuild";
 import process from "process";
 import fs from "fs";
 import path from "path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { buildStyles, watchStyles } from "./scripts/build-css.mjs";
 import { buildDockWatch } from "./scripts/build-dock-watch.mjs";
+
+// i18n 门禁（2027-01-02）：构建前校验漏译 / 占位符 / 跨域词典同键不同译，红则直接不出包。
+// 单独跑：npm run check:i18n
+execFileSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), "scripts", "check-i18n.mjs")], {
+  stdio: "inherit",
+});
 
 // production = 发布构建（压缩、无 sourcemap、产出 dock-watch 判据核心）
 // once = 一次性开发构建（不压缩、inline sourcemap，构建完即退出，供 dev-restart 用）

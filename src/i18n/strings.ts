@@ -30,6 +30,11 @@ export function isLangPref(v: unknown): v is LangPref {
   return v === 'auto' || v === 'zh' || v === 'en';
 }
 
+/** 语言选项显示名：auto 跟界面语言翻译，zh/en 用各自语言标注自己（同一行不混两种取法） */
+export function langName(p: LangPref): string {
+  return p === 'auto' ? t(LANG_NAMES.auto) : LANG_NAMES[p];
+}
+
 /** 宿主语言代码 → 我们支持的语言。zh-* 都算中文，其余非空都算英文；空值退回中文 */
 export function normalizeLocale(code: string | null | undefined): Locale {
   const raw = String(code ?? '').trim().toLowerCase().replace(/_/g, '-');
@@ -44,7 +49,6 @@ export function resolveLocale(pref: LangPref, hostCode?: string | null): Locale 
 }
 
 let current: Locale = 'zh';
-const listeners = new Set<() => void>();
 
 /** 当前界面语言 */
 export function locale(): Locale {
@@ -56,36 +60,14 @@ export function isChineseUI(): boolean {
   return current === 'zh';
 }
 
-/** 切换界面语言。设成同值不通知。 */
+/** 切换界面语言（下一次 t() 起按新语言取词；已渲染的面板重开或重启后生效） */
 export function setLocale(next: Locale): void {
-  const code = normalizeLocale(next);
-  if (code === current) return;
-  current = code;
-  for (const fn of [...listeners]) {
-    try {
-      fn();
-    } catch {
-      /* 一个订阅者抛错不挡其它重绘 */
-    }
-  }
-}
-
-/** 订阅语言变化，返回退订函数 */
-export function onLocaleChange(fn: () => void): () => void {
-  listeners.add(fn);
-  return () => {
-    listeners.delete(fn);
-  };
+  current = normalizeLocale(next);
 }
 
 /** 仅供测试复位当前语言 */
 export function __resetLocaleForTests(): void {
   current = 'zh';
-}
-
-/** 当前语言的 BCP-47 标签（日期、数字格式化用） */
-export function localeTag(): string {
-  return current === 'zh' ? 'zh-CN' : 'en';
 }
 
 /**
@@ -106,9 +88,4 @@ export function t(zh: string, vars?: MsgParams): string {
  */
 export function tn(n: number, zh: string, enOne: string, enMany: string): string {
   return t(current === 'en' ? (n === 1 ? enOne : enMany) : zh, { n });
-}
-
-/** 更新日志用哪种语言（更新日志只做中英两版） */
-export function changelogLang(): 'zh' | 'en' {
-  return current === 'zh' ? 'zh' : 'en';
 }
