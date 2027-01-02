@@ -2109,6 +2109,22 @@
   ],
   "billChangelog": [
     {
+      "version": "1.3.3",
+      "date": "2027-01-02",
+      "added": [
+        {
+          "domain": {
+            "zh": "公告定向",
+            "en": "Targeted announcements"
+          },
+          "text": {
+            "zh": "公告可按时间、插件、付费身份与界面语言筛选，只给对应的人看。",
+            "en": "Announcements can be filtered by date, plugin, paid tier and interface language, so only the relevant ones are shown."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.3.2",
       "date": "2026-12-30",
       "added": [
