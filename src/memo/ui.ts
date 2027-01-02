@@ -64,6 +64,7 @@ import {
 import { SCENE_ICONS, SCENE_PALETTE, isHexColor, serializeSceneStyles, type SceneStyle } from './scene-style';
 import type { MemoItem } from './types';
 import { M } from './state';
+import { t } from '../i18n/strings';
 
 /** 备忘录主面板缩放钳制（ADR-0084：最小/硬上限，实际另受视口 92% 约束；默认 720×580 走域内 CSS） */
 const PANEL = { MIN_W: 720, MIN_H: 520, MAX_W: 1280, MAX_H: 880 };
@@ -174,7 +175,7 @@ async function readClipUrl(): Promise<{ url: string; title: string } | null> {
 
 /** 预填成功轻提示（正文无 emoji；同键去重防连续聚焦刷屏） */
 function notifyClipPrefill(): void {
-  notify('已从剪贴板预填链接', { type: 'info', dedupeKey: 'memo-clip-prefill' });
+  notify(t('已从剪贴板预填链接'), { type: 'info', dedupeKey: 'memo-clip-prefill' });
 }
 
 // ---------- 数据操作 ----------
@@ -193,7 +194,7 @@ async function loadData(): Promise<void> {
     loadFailed = false;
   } catch (e) {
     loadFailed = true;
-    notifyActionError(e, '读取备忘录', { onRetry: () => void refresh() });
+    notifyActionError(e, t('读取备忘录'), { onRetry: () => void refresh() });
     console.error(e);
   }
 }
@@ -488,7 +489,7 @@ export function openMemoPanel(app: App, opts?: { notePath?: string }): void {
   const sortEl = overlay.querySelector('[data-memo-sort]') as HTMLElement;
   if (isMobileEnv()) {
     const sortSelect = uiSelect<string>({
-      options: SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+      options: SORT_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) })),
       value: M.sortMode,
       className: 'bz-memo-sortsel',
       onChange: applySortMode,
@@ -497,9 +498,9 @@ export function openMemoPanel(app: App, opts?: { notePath?: string }): void {
     sortSelectDetach = sortSelect.detach;
   } else {
     const sortSeg = uiSegmented<string>({
-      options: SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+      options: SORT_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) })),
       value: M.sortMode,
-      label: '排序方式',
+      label: t('排序方式'),
       className: 'bz-memo-sortseg',
       onChange: applySortMode,
     });
@@ -580,9 +581,9 @@ export function openMemoPanel(app: App, opts?: { notePath?: string }): void {
   // 勾选圈 Enter/Space 切换；已完成折叠条 Enter/Space 展开收起（markup 侧补 role/tabindex）
   content.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    const t = e.target as HTMLElement;
-    if (!t || t.closest('a')) return; // 标题链接保留原生语义
-    const check = t.closest?.('[data-memo-check]');
+    const tg = e.target as HTMLElement;
+    if (!tg || tg.closest('a')) return; // 标题链接保留原生语义
+    const check = tg.closest?.('[data-memo-check]');
     if (check) {
       e.preventDefault();
       const card = (check as HTMLElement).closest('.bz-memo-card') as HTMLElement | null;
@@ -590,7 +591,7 @@ export function openMemoPanel(app: App, opts?: { notePath?: string }): void {
       if (it) toggleCheck(it);
       return;
     }
-    if (t.closest?.('[data-memo-donebar]')) {
+    if (tg.closest?.('[data-memo-donebar]')) {
       e.preventDefault();
       M.showDone = !M.showDone;
       doneJustOpened = M.showDone; // 点开的这一次：先渲染成收起态，下一帧再放开
@@ -598,9 +599,9 @@ export function openMemoPanel(app: App, opts?: { notePath?: string }): void {
       renderAll();
       return;
     }
-    if (t.classList?.contains('bz-memo-card')) {
+    if (tg.classList?.contains('bz-memo-card')) {
       e.preventDefault();
-      const card = t as HTMLElement;
+      const card = tg as HTMLElement;
       const it = M.items.find((i) => i.id === card.dataset.memoId);
       if (!it) return;
       const r = card.getBoundingClientRect();
@@ -615,7 +616,7 @@ export function openMemoPanel(app: App, opts?: { notePath?: string }): void {
   // 软键盘回车此前却直落盘绕开弹窗，两入口行为分叉。桌面保持 Enter 快速落盘）
   const composerInput = overlay.querySelector('[data-memo-composer-input]') as HTMLInputElement;
   // memo2-func #6 / memo2-ui M2-2：占位符分形态（移动端回车不开弹窗，别许诺 Enter 保存）
-  composerInput.placeholder = isMobileEnv() ? '输入内容，点「添加」补全细节…' : '输入内容，Enter 保存…';
+  composerInput.placeholder = isMobileEnv() ? t('输入内容，点「添加」补全细节…') : t('输入内容，Enter 保存…');
   composerInput.addEventListener('keydown', (e) => {
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key !== 'Enter') return;
@@ -918,7 +919,7 @@ function sceneOptions(): { scene: string; dot: string; icon?: string; custom?: b
 /** 场景项管理菜单（重命名/删除/设置直达；伪场景不挂）——桌面右键浮层 / 移动长按抽屉复用组件库 */
 function attachSceneActions(el: HTMLElement, scene: string): void {
   if (scene === '全部' || scene === '今日' || scene === '重要') return;
-  attachItemActions(el, buildSceneActions(scene), { sheetTitle: scene, sheetSub: '场景', menuClass: skinClass() || undefined });
+  attachItemActions(el, buildSceneActions(scene), { sheetTitle: scene, sheetSub: t('场景'), menuClass: skinClass() || undefined });
 }
 
 function renderNav(): void {
@@ -991,28 +992,28 @@ function renderContent(items: MemoItem[]): void {
       // 面板壳在而数据未达时不再伪装成「还没有备忘录」
       content.appendChild(uiEmpty({
         icon: ICON.overdue,
-        title: '备忘录读取失败',
-        desc: '数据文件暂时无法读取，可点击重试',
-        actions: uiBtnRow([uiBtn({ label: '重试', icon: ICON.clock, tone: 'primary', onClick: () => void refresh() })], { center: true }),
+        title: t('备忘录读取失败'),
+        desc: t('数据文件暂时无法读取，可点击重试'),
+        actions: uiBtnRow([uiBtn({ label: t('重试'), icon: ICON.clock, tone: 'primary', onClick: () => void refresh() })], { center: true }),
       }));
       return;
     }
     // 空态文案（呈报#16 16A）：搜索态保持既有口径；「今日」「重要」伪场景各说各话
     // ——别处可能有几百条，只是今天没到期/没标重要，通用「还没有备忘录」是误导
     const emptyCopy = M.search
-      ? { title: '没有匹配的备忘录', desc: '试试其他关键词，或清除搜索' }
+      ? { title: t('没有匹配的备忘录'), desc: t('试试其他关键词，或清除搜索') }
       : M.activeScene === '今日'
-        ? { title: '今日没有备忘录', desc: '今天到期或已完成的备忘录会显示在这里' }
+        ? { title: t('今日没有备忘录'), desc: t('今天到期或已完成的备忘录会显示在这里') }
         : M.activeScene === '重要'
-          ? { title: '还没有标为重要的备忘录', desc: '在条目菜单选「转为重要」，它就会出现在这里' }
-          : { title: '这里还没有备忘录', desc: '随手记一条，别让它溜走' };
+          ? { title: t('还没有标为重要的备忘录'), desc: t('在条目菜单选「转为重要」，它就会出现在这里') }
+          : { title: t('这里还没有备忘录'), desc: t('随手记一条，别让它溜走') };
     // 呈报#5 5A：搜索空态补「清除搜索」按钮——兑现 desc 里「或清除搜索」的承诺
     const emptyActions = M.search
       ? [
-          uiBtn({ label: '清除搜索', icon: ICON.close, onClick: () => clearMemoSearch() }),
-          uiBtn({ label: '新建备忘录', icon: ICON.add, tone: 'primary', onClick: () => openEditor(null) }),
+          uiBtn({ label: t('清除搜索'), icon: ICON.close, onClick: () => clearMemoSearch() }),
+          uiBtn({ label: t('新建备忘录'), icon: ICON.add, tone: 'primary', onClick: () => openEditor(null) }),
         ]
-      : [uiBtn({ label: '新建备忘录', icon: ICON.add, tone: 'primary', onClick: () => openEditor(null) })];
+      : [uiBtn({ label: t('新建备忘录'), icon: ICON.add, tone: 'primary', onClick: () => openEditor(null) })];
     content.appendChild(uiEmpty({
       icon: ICON.empty,
       title: emptyCopy.title,
@@ -1033,11 +1034,11 @@ function renderContent(items: MemoItem[]): void {
 
   const sections: string[] = [];
   if (urgent.length) {
-    sections.push(sectionLabelHtml('到期优先', urgent.length));
+    sections.push(sectionLabelHtml(t('到期优先'), urgent.length));
     sections.push(...urgent.map((it) => cardHtml(it)));
   }
   if (normal.length) {
-    sections.push(sectionLabelHtml('其他', normal.length));
+    sections.push(sectionLabelHtml(t('其他'), normal.length));
     sections.push(...normal.map((it) => cardHtml(it)));
   }
   if (done.length) {
@@ -1148,7 +1149,7 @@ function openItem(it: MemoItem): void {
     if (!file) {
       // 呈报#15（15A 拍板，memo2-ui MR2-5）：先确认目标存在再关面板——此前首步即关面板，
       // 失败只剩一条通知，用户丢掉整个列表视图。失败时面板留着并提示原因。
-      notice('关联笔记不存在');
+      notice(t('关联笔记不存在'));
       return;
     }
     closeMemoPanel();
@@ -1167,7 +1168,7 @@ function jumpToNote(it: MemoItem): void {
   const file = app.vault.getAbstractFileByPath(it.notePath);
   if (!file) {
     // 呈报#15（15A 拍板）：失败不关面板——先确认文件存在再收面板（openItem 同口径）
-    notice('关联笔记不存在');
+    notice(t('关联笔记不存在'));
     return;
   }
   closeMemoPanel();
@@ -1501,7 +1502,7 @@ async function completeItem(it: MemoItem): Promise<void> {
     await MemoData.completeItem(it.id);
     emitDomainEvent('memo', { kind: 'completed', title: it.title });
   } catch (e) {
-    notifySaveError(e, '标记完成');
+    notifySaveError(e, t('标记完成'));
     console.error(e);
   }
   await rollWait(t0, true); // 纸卷落进计数才重建列表（重建 = 卡片挪进已完成折叠区）
@@ -1518,7 +1519,7 @@ async function restoreItem(it: MemoItem): Promise<void> {
     await MemoData.updateItem(it.id, { completed: null });
     emitDomainEvent('memo', { kind: 'restored', title: it.title });
   } catch (e) {
-    notifySaveError(e, '恢复未完成');
+    notifySaveError(e, t('恢复未完成'));
     console.error(e);
   }
   await rollWait(t0, false);
@@ -1540,9 +1541,9 @@ async function postponeItem(id: string, days: number): Promise<void> {
   try {
     await MemoData.updateItem(id, { due: next });
     emitDomainEvent('memo', { kind: 'postponed', title: it.title, due: next });
-    notice(`已延后 ${days} 天`, 'success');
+    notice(t('已延后 {days} 天', { days }), 'success');
   } catch (e) {
-    notifySaveError(e, '延后备忘录');
+    notifySaveError(e, t('延后备忘录'));
     console.error(e);
   }
   await refresh();
@@ -1555,9 +1556,9 @@ async function togglePrio(id: string): Promise<void> {
   try {
     await MemoData.updateItem(id, { priority: to });
     emitDomainEvent('memo', { kind: 'priority', title: it.title, to });
-    notice(to === 'important' ? '已转为重要' : '已转为次要', 'success');
+    notice(to === 'important' ? t('已转为重要') : t('已转为次要'), 'success');
   } catch (e) {
-    notifySaveError(e, '切换优先级');
+    notifySaveError(e, t('切换优先级'));
     console.error(e);
   }
   await refresh();
@@ -1588,12 +1589,12 @@ async function deleteItemWithUndo(it: MemoItem): Promise<void> {
     // 此前照发 deleted 事件 + notifyUndo「已删除」，点撤销把陈旧快照插回头部复活外部刚删
     // 的数据。idx=-1 跳过事件与撤销，提示并刷新。
     if (idx === -1) {
-      notice('该备忘录已不存在，列表已刷新');
+      notice(t('该备忘录已不存在，列表已刷新'));
       await refresh();
       return;
     }
     emitDomainEvent('memo', { kind: 'deleted', title: it.title });
-    notifyUndo(`已删除备忘录「${it.title}」`, () => {
+    notifyUndo(t('已删除备忘录「{title}」', { title: it.title }), () => {
       void (async () => {
         try {
           await MemoData.restoreItem(it, idx); // 插回删除前的原位置
@@ -1602,13 +1603,13 @@ async function deleteItemWithUndo(it: MemoItem): Promise<void> {
           nextEnterFrom = 'bottom';
           await refresh();
         } catch (e) {
-          notifySaveError(e, '撤销删除');
+          notifySaveError(e, t('撤销删除'));
           console.error(e);
         }
       })();
     });
   } catch (e) {
-    notifySaveError(e, '删除备忘录');
+    notifySaveError(e, t('删除备忘录'));
     console.error(e);
   }
   await refresh();
@@ -1630,56 +1631,56 @@ function buildCardActions(it: MemoItem): ItemAction[] {
     else if (it.url) {
       try { sub = new URL(it.url).hostname; } catch (e) { /* 忽略 */ }
     }
-    actions.push({ icon: 'external-link', label: '打开', title: '打开关联内容', sub, onClick: () => openItem(it) });
+    actions.push({ icon: 'external-link', label: t('打开'), title: t('打开关联内容'), sub, onClick: () => openItem(it) });
   }
   if (it.notePath) {
     actions.push({
-      icon: 'book-open', label: '跳转关联笔记', title: '跳转关联笔记',
+      icon: 'book-open', label: t('跳转关联笔记'), title: t('跳转关联笔记'),
       sub: stripMdExt(it.notePath.split('/').pop() || ''),
       onClick: () => jumpToNote(it),
     });
   }
   if (!it.completed) {
     // 备忘录×番茄联动：开始一个归属到该备忘录的专注番茄（未完成条目才有专注意义）
-    actions.push({ icon: 'timer', label: '专注这个', title: '开始一个归属到该备忘录的专注番茄', onClick: () => focusMemoItem(it) });
+    actions.push({ icon: 'timer', label: t('专注这个'), title: t('开始一个归属到该备忘录的专注番茄'), onClick: () => focusMemoItem(it) });
     actions.push({
-      icon: 'check-circle', label: '标记完成', title: '标记完成',
+      icon: 'check-circle', label: t('标记完成'), title: t('标记完成'),
       sub: it.due ? formatDueText(it.due) : undefined,
       onClick: async () => { await completeItem(it); },
     });
   } else {
-    actions.push({ icon: 'rotate-ccw', label: '恢复未完成', title: '恢复未完成', onClick: async () => { await restoreItem(it); } });
+    actions.push({ icon: 'rotate-ccw', label: t('恢复未完成'), title: t('恢复未完成'), onClick: async () => { await restoreItem(it); } });
   }
   if (it.due && !it.completed) {
     // memo2-func #4（memo2-ui M2-3）：延后菜单副标签同改 moment 单源（原手写 new Date
     // 在 iOS 产出 NaN 展示）；日期算术与 postponeItem 同口径
     const postponeSub = (days: number) =>
       moment(it.due!.replace('T', ' ').slice(0, 10), 'YYYY-MM-DD').add(days, 'days').format('MM-DD');
-    actions.push({ icon: 'clock', label: '延后 1 天', title: '延后 1 天', sub: `→ ${postponeSub(1)}`, onClick: async () => { await postponeItem(it.id, 1); } });
-    actions.push({ icon: 'clock', label: '延后 3 天', title: '延后 3 天', sub: `→ ${postponeSub(3)}`, onClick: async () => { await postponeItem(it.id, 3); } });
+    actions.push({ icon: 'clock', label: t('延后 1 天'), title: t('延后 1 天'), sub: `→ ${postponeSub(1)}`, onClick: async () => { await postponeItem(it.id, 1); } });
+    actions.push({ icon: 'clock', label: t('延后 3 天'), title: t('延后 3 天'), sub: `→ ${postponeSub(3)}`, onClick: async () => { await postponeItem(it.id, 3); } });
   }
   const isImportant = it.priority === 'important';
   actions.push({
-    icon: 'star', label: isImportant ? '转为次要' : '转为重要', title: '切换优先级',
+    icon: 'star', label: isImportant ? t('转为次要') : t('转为重要'), title: t('切换优先级'),
     onClick: async () => { await togglePrio(it.id); },
   });
   actions.push({
-    icon: 'copy', label: '复制内容', title: '复制内容',
-    sub: `${it.title.length} 字`,
+    icon: 'copy', label: t('复制内容'), title: t('复制内容'),
+    sub: t('{n} 字', { n: it.title.length }),
     // memo2-consistency 新-6：剪贴板权限拒绝/环境不支持此前静默 unhandled——
     // 走 notifyActionError 口径（与全域非写盘动作失败人话提示对齐）
     onClick: async () => {
       try {
         await navigator.clipboard.writeText(it.title);
-        notice('内容已复制', 'success');
+        notice(t('内容已复制'), 'success');
       } catch (e) {
-        notifyActionError(e, '复制内容');
+        notifyActionError(e, t('复制内容'));
       }
     },
   });
   // 编辑紧贴删除之上；删除永远垫底（danger）
-  actions.push({ icon: 'pencil', label: '编辑', title: '编辑', onClick: () => openEditor(it) });
-  actions.push({ icon: 'trash-2', label: '删除', title: '删除', kind: 'danger', onClick: () => void deleteItemWithUndo(it) });
+  actions.push({ icon: 'pencil', label: t('编辑'), title: t('编辑'), onClick: () => openEditor(it) });
+  actions.push({ icon: 'trash-2', label: t('删除'), title: t('删除'), kind: 'danger', onClick: () => void deleteItemWithUndo(it) });
   return actions;
 }
 
@@ -1722,7 +1723,7 @@ function addFromComposer(): void {
   const overlay = M.overlay!;
   const input = overlay.querySelector('[data-memo-composer-input]') as HTMLInputElement;
   const txt = (input.value || '').trim();
-  if (!txt) { notice('请输入内容'); return; }
+  if (!txt) { notice(t('请输入内容')); return; }
   composerBusy = true;
   // 场景缺省兜底：具体场景直用，伪场景回退 memoDefaultScene/第一个（composerScene 同口径）
   const scene = composerScene();
@@ -1756,13 +1757,13 @@ function addFromComposer(): void {
       emitDomainEvent('memo', { kind: 'added', title: it.title, scene: it.scene, priority: it.priority, due: it.due });
       M.pinnedNewId = it.id; // 录入当场可见：伪场景过滤放行这条新目
       // 补全半径：toast 挂「补全」按钮直开该条编辑器
-      notify(`已添加到「${scene}」`, {
+      notify(t('已添加到「{scene}」', { scene }), {
         type: 'success',
-        action: { label: '补全', onClick: () => openEditor(it) },
+        action: { label: t('补全'), onClick: () => openEditor(it) },
       });
       input.value = ''; // E20：成功才清空——保存失败草稿留在输入框（移动端弹窗路径同口径）
     } catch (e) {
-      notifySaveError(e, '保存备忘录');
+      notifySaveError(e, t('保存备忘录'));
       console.error(e);
     }
     composerBusy = false;
@@ -1864,7 +1865,7 @@ export function openEditor(
   form.className = 'bz-memo-form';
   const title = document.createElement('div');
   title.className = 'bz-memo-form-title';
-  title.textContent = isEdit ? '编辑备忘录' : '创建备忘录';
+  title.textContent = isEdit ? t('编辑备忘录') : t('创建备忘录');
   form.appendChild(title);
 
   // 内容
@@ -1872,10 +1873,10 @@ export function openEditor(
   contentField.className = 'bz-field';
   const contentLabel = document.createElement('span');
   contentLabel.className = 'bz-field-label';
-  contentLabel.textContent = '内容';
+  contentLabel.textContent = t('内容');
   const contentInput = document.createElement('textarea');
   contentInput.className = 'bz-input';
-  contentInput.placeholder = '输入备忘录内容...';
+  contentInput.placeholder = t('输入备忘录内容...');
   contentInput.value = editing ? editing.title : (opts?.presetContent || '');
   contentField.append(contentLabel, contentInput);
   form.appendChild(contentField);
@@ -1885,7 +1886,7 @@ export function openEditor(
   titleBox.className = 'bz-memo-extra' + (isClip ? ' bz-memo-extra-on' : '');
   const titleInput = document.createElement('input');
   titleInput.className = 'bz-input';
-  titleInput.placeholder = '标题（可选）';
+  titleInput.placeholder = t('标题（可选）');
   titleInput.value = editing ? '' : (opts?.presetTitle || '');
   titleBox.appendChild(titleInput);
   form.appendChild(titleBox);
@@ -1894,7 +1895,7 @@ export function openEditor(
   scriptBox.className = 'bz-memo-extra' + (isCode ? ' bz-memo-extra-on' : '');
   const scriptInput = document.createElement('input');
   scriptInput.className = 'bz-input';
-  scriptInput.placeholder = '脚本名';
+  scriptInput.placeholder = t('脚本名');
   scriptInput.value = editing?.scriptName || '';
   scriptBox.appendChild(scriptInput);
   form.appendChild(scriptBox);
@@ -1903,7 +1904,7 @@ export function openEditor(
   courseBox.className = 'bz-memo-extra' + (isCourse ? ' bz-memo-extra-on' : '');
   const courseInput = document.createElement('input');
   courseInput.className = 'bz-input';
-  courseInput.placeholder = '课程名';
+  courseInput.placeholder = t('课程名');
   courseInput.value = editing?.courseName || '';
   courseBox.appendChild(courseInput);
   form.appendChild(courseBox);
@@ -1928,13 +1929,13 @@ export function openEditor(
   sceneField.className = 'bz-field';
   const sceneLabel = document.createElement('span');
   sceneLabel.className = 'bz-field-label';
-  sceneLabel.textContent = '场景';
+  sceneLabel.textContent = t('场景');
   sceneField.appendChild(sceneLabel);
   const choice = uiChoice<string>({
-    options: scenes.map((s) => ({ value: s, label: s })),
+    options: scenes.map((s) => ({ value: s, label: t(s) })),
     value: defaultScene,
     float: true, // 浮岛 segmented（issue 199 拍板：滑动白卡）
-    label: '场景',
+    label: t('场景'),
     onChange: (v) => {
       // 场景联动：剪藏 → 标题框；代码 → 脚本框；公开课 → 课程框（class 驱动显隐）
       titleBox.classList.toggle('bz-memo-extra-on', v === '剪藏');
@@ -1952,16 +1953,16 @@ export function openEditor(
   prioField.className = 'bz-field';
   const prioLabel = document.createElement('span');
   prioLabel.className = 'bz-field-label';
-  prioLabel.textContent = '优先级';
+  prioLabel.textContent = t('优先级');
   prioField.appendChild(prioLabel);
   const prioChoice = uiChoice<string>({
     options: [
-      { value: 'minor', label: '次要' },
-      { value: 'important', label: '重要' },
+      { value: 'minor', label: t('次要') },
+      { value: 'important', label: t('重要') },
     ],
     value: editing ? editing.priority : tryGetSettings().memoDefaultPriority || 'minor',
     float: true, // 浮岛 segmented（issue 199 拍板）
-    label: '优先级',
+    label: t('优先级'),
     onChange: () => { /* 值由保存时读取 */ },
   });
   prioField.appendChild(prioChoice.el);
@@ -1999,7 +2000,7 @@ export function openEditor(
   dueField.className = 'bz-field';
   const dueLabel = document.createElement('span');
   dueLabel.className = 'bz-field-label';
-  dueLabel.textContent = '截止时间（可选）';
+  dueLabel.textContent = t('截止时间（可选）');
   const dueRow = document.createElement('div');
   dueRow.className = 'bz-memo-due-row';
   const dueInput = document.createElement('input');
@@ -2024,7 +2025,7 @@ export function openEditor(
     notePosition: editing?.notePosition || opts?.presetNote?.position || null,
   };
   // 定位钮 = 组件库 chip 档（issue 200 F 款入库：.bz-btn--chip 图标圆底 + 文字素排）
-  const posBtn = uiBtn({ icon: 'pin', label: '定位到笔记', chip: true });
+  const posBtn = uiBtn({ icon: 'pin', label: t('定位到笔记'), chip: true });
   const posLabel = posBtn.lastElementChild as HTMLElement;
   const setPosBtn = (name: string, active: boolean) => {
     posLabel.textContent = name;
@@ -2034,7 +2035,7 @@ export function openEditor(
     if (posState.notePath) {
       posState.notePath = null;
       posState.notePosition = null;
-      setPosBtn('定位到笔记', false);
+      setPosBtn(t('定位到笔记'), false);
       return;
     }
     const info = getCurrentNoteInfo();
@@ -2044,18 +2045,18 @@ export function openEditor(
       posState.notePosition = { line: pos.line, ch: pos.ch };
       setPosBtn(info.name, true);
     } else {
-      notice('无法获取当前位置');
+      notice(t('无法获取当前位置'));
     }
   });
   if (posState.notePath) {
     const name = stripMdExt(posState.notePath.split('/').pop() || '');
     setPosBtn(name, true);
   } else {
-    setPosBtn('定位到笔记', false);
+    setPosBtn(t('定位到笔记'), false);
   }
   const posHint = document.createElement('span');
   posHint.className = 'bz-memo-pos-hint';
-  posHint.textContent = '绑定当前打开的笔记位置';
+  posHint.textContent = t('绑定当前打开的笔记位置');
   posRow.append(posBtn, posHint);
   form.appendChild(posRow);
 
@@ -2066,8 +2067,8 @@ export function openEditor(
   let closeModal: () => void = () => {};
   const modalBox = document.createElement('div');
   modalBox.className = 'bz-memo-editor';
-  const cancelBtn = uiBtn({ label: '取消', onClick: () => closeModal() });
-  const saveBtn = uiBtn({ label: isEdit ? '保存' : '添加', tone: 'primary' });
+  const cancelBtn = uiBtn({ label: t('取消'), onClick: () => closeModal() });
+  const saveBtn = uiBtn({ label: isEdit ? t('保存') : t('添加'), tone: 'primary' });
   const actionsRow = document.createElement('div');
   actionsRow.className = 'bz-memo-form-actions';
   actionsRow.appendChild(uiBtnRow([cancelBtn, saveBtn]));
@@ -2093,9 +2094,9 @@ export function openEditor(
     if (!content) {
       // 剪藏预填兜底（memo 同款）：内容空但占位符已预填 URL → 采用占位符
       const ph = contentInput.placeholder;
-      if (ph && ph !== '输入备忘录内容...') content = ph;
+      if (ph && ph !== t('输入备忘录内容...')) content = ph;
     }
-    if (!content) { notice('请输入内容'); return; }
+    if (!content) { notice(t('请输入内容')); return; }
     const scene = readScene();
     const priority = readPrio();
     const dueVal = dueInput.value;
@@ -2104,7 +2105,7 @@ export function openEditor(
     if (!titleVal && scene === '剪藏') {
       // 剪藏标题占位符兜底（memo 同款）：未手填时采用预填的展示文本/抓取标题
       const ph = titleInput.placeholder;
-      if (ph && ph !== '标题（可选）') titleVal = ph;
+      if (ph && ph !== t('标题（可选）')) titleVal = ph;
     }
     const scriptName = scene === '代码' ? (scriptInput.value.trim() || null) : null;
     let courseName: string | null = null;
@@ -2173,7 +2174,7 @@ export function openEditor(
         await refresh();
       } catch (e) {
         editorBusy = false;
-        notifySaveError(e, isEdit ? '保存备忘录' : '新建备忘录');
+        notifySaveError(e, isEdit ? t('保存备忘录') : t('新建备忘录'));
         console.error(e);
       }
     })();
@@ -2213,7 +2214,7 @@ function uiIconBtnClear(): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'bz-icon-btn bz-icon-btn--lg';
-  b.title = '清除截止时间';
+  b.title = t('清除截止时间');
   b.appendChild(uiIcon('x'));
   return b;
 }
@@ -2236,10 +2237,10 @@ function buildSceneStylePicker(initial?: SceneStyle): { el: HTMLElement; value: 
   colorRow.className = 'bz-memo-style-row';
   const colorLabel = document.createElement('span');
   colorLabel.className = 'bz-memo-style-label';
-  colorLabel.textContent = '颜色';
+  colorLabel.textContent = t('颜色');
   const colorNote = document.createElement('span');
   colorNote.className = 'bz-memo-style-note';
-  colorNote.textContent = '不选则按名字自动配';
+  colorNote.textContent = t('不选则按名字自动配');
   colorLabel.appendChild(colorNote);
   const swatches = document.createElement('div');
   swatches.className = 'bz-memo-style-colors';
@@ -2247,8 +2248,8 @@ function buildSceneStylePicker(initial?: SceneStyle): { el: HTMLElement; value: 
   const autoBtn = document.createElement('button');
   autoBtn.type = 'button';
   autoBtn.className = 'bz-memo-style-sw bz-memo-style-auto';
-  autoBtn.title = '按名字自动配';
-  autoBtn.setAttribute('aria-label', '按名字自动配');
+  autoBtn.title = t('按名字自动配');
+  autoBtn.setAttribute('aria-label', t('按名字自动配'));
   const syncColors = (): void => {
     swBtns.forEach((b) => {
       const on = b.dataset.color === color;
@@ -2265,7 +2266,7 @@ function buildSceneStylePicker(initial?: SceneStyle): { el: HTMLElement; value: 
     b.style.setProperty('--bz-memo-sw', hex); // 数据语义色经变量注入，视觉规则在域 styles.css
     b.dataset.color = hex;
     b.title = hex;
-    b.setAttribute('aria-label', `颜色 ${hex}`);
+    b.setAttribute('aria-label', t('颜色 {hex}', { hex }));
     b.addEventListener('click', () => {
       color = color === hex ? '' : hex;
       syncColors();
@@ -2285,10 +2286,10 @@ function buildSceneStylePicker(initial?: SceneStyle): { el: HTMLElement; value: 
   iconRow.className = 'bz-memo-style-row';
   const iconLabel = document.createElement('span');
   iconLabel.className = 'bz-memo-style-label';
-  iconLabel.textContent = '图标';
+  iconLabel.textContent = t('图标');
   const iconNote = document.createElement('span');
   iconNote.className = 'bz-memo-style-note';
-  iconNote.textContent = '可不选';
+  iconNote.textContent = t('可不选');
   iconLabel.appendChild(iconNote);
   const grid = document.createElement('div');
   grid.className = 'bz-memo-style-icons';
@@ -2306,7 +2307,7 @@ function buildSceneStylePicker(initial?: SceneStyle): { el: HTMLElement; value: 
     b.className = 'bz-memo-style-ic';
     b.dataset.icon = name;
     b.title = name;
-    b.setAttribute('aria-label', `图标 ${name}`);
+    b.setAttribute('aria-label', t('图标 {name}', { name }));
     b.appendChild(uiIconSpan(name));
     b.addEventListener('click', () => {
       icon = icon === name ? '' : name;
@@ -2344,19 +2345,19 @@ function openSceneStyleDialog(scene: string): void {
   wrap.className = 'bz-memo-sceneform';
   const title = document.createElement('div');
   title.className = 'bz-memo-form-title';
-  title.textContent = `设置外观 · ${sceneLabel(scene)}`;
+  title.textContent = t('设置外观 · {scene}', { scene: sceneLabel(scene) });
   const picker = buildSceneStylePicker(MemoData.getSceneStyles()[scene]);
-  const saveBtn = uiBtn({ label: '保存', tone: 'primary' });
-  const cancelBtn = uiBtn({ label: '取消' });
+  const saveBtn = uiBtn({ label: t('保存'), tone: 'primary' });
+  const cancelBtn = uiBtn({ label: t('取消') });
   const row = uiBtnRow([cancelBtn, saveBtn]);
   wrap.append(title, picker.el, row);
   const { close } = uiModal({ content: wrap, maxWidth: 360, className: skinClass() });
   saveBtn.addEventListener('click', () => {
     void (async () => {
       try {
-        await saveSceneStyle(scene, picker.value(), `已更新「${sceneLabel(scene)}」的外观`, () => close());
+        await saveSceneStyle(scene, picker.value(), t('已更新「{scene}」的外观', { scene: sceneLabel(scene) }), () => close());
       } catch (e) {
-        notifySaveError(e, '设置场景外观');
+        notifySaveError(e, t('设置场景外观'));
         console.error(e);
       }
     })();
@@ -2371,16 +2372,16 @@ function openAddSceneDialog(): void {
   wrap.className = 'bz-memo-addscene bz-memo-sceneform';
   const title = document.createElement('div');
   title.className = 'bz-memo-form-title';
-  title.textContent = '添加场景';
+  title.textContent = t('添加场景');
   const input = document.createElement('input');
   input.className = 'bz-input';
-  input.placeholder = '场景名称（如：健身）';
+  input.placeholder = t('场景名称（如：健身）');
   const hint = document.createElement('div');
   hint.className = 'bz-memo-addscene-hint';
-  hint.textContent = '场景与外观写入备忘录设置（与设置面板同键）';
+  hint.textContent = t('场景与外观写入备忘录设置（与设置面板同键）');
   const picker = buildSceneStylePicker();
-  const saveBtn = uiBtn({ label: '添加', tone: 'primary' });
-  const cancelBtn = uiBtn({ label: '取消' });
+  const saveBtn = uiBtn({ label: t('添加'), tone: 'primary' });
+  const cancelBtn = uiBtn({ label: t('取消') });
   const row = uiBtnRow([cancelBtn, saveBtn]);
   wrap.append(title, input, hint, picker.el, row);
   const { close, popup } = uiModal({ content: wrap, maxWidth: 360, className: skinClass() });
@@ -2389,19 +2390,19 @@ function openAddSceneDialog(): void {
   // rejection、场景未生效、弹窗不关像「点了没反应」；失败不关弹窗草稿保留（E20 同哲学）
   const doSave = () => {
     const name = input.value.trim();
-    if (!name) { notice('请输入场景名称'); return; }
-    if (/[,，]/.test(name)) { notice('场景名不能包含逗号'); return; }
+    if (!name) { notice(t('请输入场景名称')); return; }
+    if (/[,，]/.test(name)) { notice(t('场景名不能包含逗号')); return; }
     const scenes = MemoData.getScenarios();
-    if (scenes.includes(name)) { notice('场景已存在'); return; }
+    if (scenes.includes(name)) { notice(t('场景已存在')); return; }
     void (async () => {
       try {
         getSettings().memoScenarios = [...scenes, name].join(',');
         await persistSceneStyles((styles) => {
           const style = picker.value();
           if (style.color || style.icon) styles[name] = style;
-        }, `已添加场景「${name}」`, () => close());
+        }, t('已添加场景「{name}」', { name }), () => close());
       } catch (e) {
-        notifySaveError(e, '添加场景');
+        notifySaveError(e, t('添加场景'));
         console.error(e);
       }
     })();
@@ -2421,13 +2422,13 @@ function openAddSceneDialog(): void {
  *  但外观可改：票 575 起「设置外观」对内置六场景同样开放） */
 function buildSceneActions(scene: string): ItemAction[] {
   const actions: ItemAction[] = [
-    { icon: ICON.palette, label: '设置外观', title: '设置场景颜色与图标', onClick: () => openSceneStyleDialog(scene) },
-    { icon: ICON.settings, label: '在设置中编辑', title: '打开设置面板编辑场景列表', onClick: () => openMemoInSettings() },
+    { icon: ICON.palette, label: t('设置外观'), title: t('设置场景颜色与图标'), onClick: () => openSceneStyleDialog(scene) },
+    { icon: ICON.settings, label: t('在设置中编辑'), title: t('打开设置面板编辑场景列表'), onClick: () => openMemoInSettings() },
   ];
   if (DEFAULT_SCENARIOS.includes(scene)) return actions;
   actions.push(
-    { icon: ICON.edit, label: '重命名', title: '重命名场景', onClick: () => openRenameSceneDialog(scene) },
-    { icon: ICON.del, label: '删除场景', title: '删除场景', kind: 'danger', onClick: () => void deleteSceneConfirm(scene) },
+    { icon: ICON.edit, label: t('重命名'), title: t('重命名场景'), onClick: () => openRenameSceneDialog(scene) },
+    { icon: ICON.del, label: t('删除场景'), title: t('删除场景'), kind: 'danger', onClick: () => void deleteSceneConfirm(scene) },
   );
   return actions;
 }
@@ -2474,37 +2475,37 @@ function commitScenarios(
 
 /** 场景重命名浮层：批量改条目 scene 字段 + 更新设置串（默认场景拒改，issue 200 拍板） */
 function openRenameSceneDialog(scene: string): void {
-  if (DEFAULT_SCENARIOS.includes(scene)) { notice('默认场景不支持重命名'); return; }
+  if (DEFAULT_SCENARIOS.includes(scene)) { notice(t('默认场景不支持重命名')); return; }
   const wrap = document.createElement('div');
   wrap.className = 'bz-memo-addscene';
   const title = document.createElement('div');
   title.className = 'bz-memo-form-title';
-  title.textContent = '重命名场景';
+  title.textContent = t('重命名场景');
   const input = document.createElement('input');
   input.className = 'bz-input';
   input.value = scene;
   const count = M.items.filter((i) => i.scene === scene).length;
   const hint = document.createElement('div');
   hint.className = 'bz-memo-addscene-hint';
-  hint.textContent = count > 0 ? `保存后 ${count} 条备忘录将同步改为新场景名` : '场景将写入备忘录设置（与设置面板同键）';
-  const saveBtn = uiBtn({ label: '保存', tone: 'primary' });
-  const cancelBtn = uiBtn({ label: '取消' });
+  hint.textContent = count > 0 ? t('保存后 {count} 条备忘录将同步改为新场景名', { count }) : t('场景将写入备忘录设置（与设置面板同键）');
+  const saveBtn = uiBtn({ label: t('保存'), tone: 'primary' });
+  const cancelBtn = uiBtn({ label: t('取消') });
   const row = uiBtnRow([cancelBtn, saveBtn]);
   wrap.append(title, input, hint, row);
   const { close, popup } = uiModal({ content: wrap, maxWidth: 340, className: skinClass() });
   const doSave = () => {
     const name = input.value.trim();
-    if (!name) { notice('请输入场景名称'); return; }
-    if (/[,，]/.test(name)) { notice('场景名不能包含逗号'); return; }
+    if (!name) { notice(t('请输入场景名称')); return; }
+    if (/[,，]/.test(name)) { notice(t('场景名不能包含逗号')); return; }
     if (name === scene) { close(); return; }
     const scenes = MemoData.getScenarios();
-    if (scenes.includes(name)) { notice('场景已存在'); return; }
+    if (scenes.includes(name)) { notice(t('场景已存在')); return; }
     void (async () => {
       let moved = 0;
       try {
         moved = await MemoData.updateSceneBulk(scene, name); // 批量改条目 scene 字段（同源 memo.json）
         if (moved === 0 && count > 0) throw new Error('场景迁移未生效');
-        await commitScenarios(scenes.map((s) => (s === scene ? name : s)), `已重命名为「${name}」`, (styles) => {
+        await commitScenarios(scenes.map((s) => (s === scene ? name : s)), t('已重命名为「{name}」', { name }), (styles) => {
           if (styles[scene]) {
             styles[name] = styles[scene];
             delete styles[scene];
@@ -2519,7 +2520,7 @@ function openRenameSceneDialog(scene: string): void {
         if (moved > 0) {
           try { await MemoData.updateSceneBulk(name, scene); } catch { /* 补偿失败仅留痕，抛原错误 */ }
         }
-        notifySaveError(e, '重命名场景');
+        notifySaveError(e, t('重命名场景'));
         console.error(e);
       }
     })();
@@ -2534,29 +2535,29 @@ function openRenameSceneDialog(scene: string): void {
 /** 删除场景：非空条目确认迁入默认场景（memoDefaultScene，兜底其余场景第一个）；空场景直接确认移除
  *  （默认场景拒删，issue 200 拍板） */
 async function deleteSceneConfirm(scene: string): Promise<void> {
-  if (DEFAULT_SCENARIOS.includes(scene)) { notice('默认场景不支持删除'); return; }
+  if (DEFAULT_SCENARIOS.includes(scene)) { notice(t('默认场景不支持删除')); return; }
   const scenes = MemoData.getScenarios();
   const others = scenes.filter((s) => s !== scene);
   const defSetting = tryGetSettings().memoDefaultScene;
   const target = defSetting && others.includes(defSetting) ? defSetting : others[0];
-  if (!target) { notice('至少保留一个场景'); return; }
+  if (!target) { notice(t('至少保留一个场景')); return; }
   const count = M.items.filter((i) => i.scene === scene).length;
   const ok = await openFlowDialog({
-    title: '删除场景',
+    title: t('删除场景'),
     message: count > 0
-      ? `确定删除场景「${scene}」吗？\n其中 ${count} 条备忘录将迁入默认场景「${target}」。`
-      : `确定删除场景「${scene}」吗？\n场景将从设置中移除。`,
+      ? t('确定删除场景「{scene}」吗？\n其中 {count} 条备忘录将迁入默认场景「{target}」。', { scene, count, target })
+      : t('确定删除场景「{scene}」吗？\n场景将从设置中移除。', { scene }),
     className: skinClass(), // 挂 body 的流程框须显式带皮肤类（issue 291）
     actions: [
-      { label: '取消', value: 'cancel' },
-      { label: '删除', value: 'delete', danger: true, cta: true },
+      { label: t('取消'), value: 'cancel' },
+      { label: t('删除'), value: 'delete', danger: true, cta: true },
     ],
   });
   if (ok !== 'delete') return;
   let moved = 0;
   try {
     moved = count > 0 ? await MemoData.updateSceneBulk(scene, target) : 0;
-    await commitScenarios(others, `已删除场景「${scene}」`, (styles) => { delete styles[scene]; });
+    await commitScenarios(others, t('已删除场景「{scene}」', { scene }), (styles) => { delete styles[scene]; });
     if (M.activeScene === scene) M.activeScene = '全部';
     renderAll();
   } catch (e) {
@@ -2565,7 +2566,7 @@ async function deleteSceneConfirm(scene: string): Promise<void> {
     if (moved > 0) {
       try { await MemoData.updateSceneBulk(target, scene); } catch { /* 补偿失败仅留痕，抛原错误 */ }
     }
-    notifySaveError(e, '删除场景');
+    notifySaveError(e, t('删除场景'));
     console.error(e);
   }
 }

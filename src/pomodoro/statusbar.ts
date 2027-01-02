@@ -9,6 +9,7 @@ import type { App } from 'obsidian';
 import type { PomodoroState } from './state';
 import { motionStatusbarPop } from './motion';
 import { trackCommand } from '../core/usage';
+import { t } from '../i18n/strings';
 
 let statusEl: HTMLElement | null = null;
 let textSpan: HTMLElement | null = null;
@@ -19,7 +20,7 @@ export function mountPomodoroStatusBar(container: HTMLElement, app: App): void {
   if (statusEl) return;
   statusEl = document.createElement('span');
   statusEl.className = 'pomodoro-statusbar pomodoro-statusbar-idle';
-  statusEl.title = '番茄钟';
+  statusEl.title = t('番茄钟');
   const iconEl = document.createElement('span');
   iconEl.className = 'pomodoro-statusbar-icon';
   setIcon(iconEl, 'timer'); // Obsidian 原生 lucide 图标（与命令 icon 一致）
@@ -64,7 +65,7 @@ export function syncPomodoroStatusBar(state: PomodoroState, remainSec: number): 
     motionStatusbarPop(statusEl, sig, first);
   }
   // 深审 PE1：render 每秒驱动本函数，同值短路（textContent/title setter 同值也会重建文本节点）
-  const wantTitle = state.task ? `番茄钟：${state.task}` : '番茄钟';
+  const wantTitle = state.task ? t('番茄钟：{task}', { task: state.task }) : t('番茄钟');
   if (statusEl.title !== wantTitle) statusEl.title = wantTitle;
   if (textSpan) {
     if (running) {
@@ -74,7 +75,7 @@ export function syncPomodoroStatusBar(state: PomodoroState, remainSec: number): 
       if (textSpan.textContent !== want) textSpan.textContent = want;
     } else {
       // 暂停恒「已暂停」通用标签（PF3 口径：toast 按阶段取文案，状态栏保持通用）
-      const want = paused ? '已暂停' : '';
+      const want = paused ? t('已暂停') : '';
       if (textSpan.textContent !== want) textSpan.textContent = want;
     }
   }

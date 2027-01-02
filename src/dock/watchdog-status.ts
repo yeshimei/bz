@@ -12,6 +12,7 @@
 
 import { currentFs } from './files';
 import { vaultKeyOf } from '../core/vault-key';
+import { t } from '../i18n/strings';
 
 export const WATCHDOG_DIRNAME = 'bz-dock-watch';
 /** 心跳超过这么久没更新，就当那个进程已经不在了（值守一拍 30 秒，给两拍余量） */
@@ -230,20 +231,20 @@ export function liveLogOf(toolId: string, limit = 40, fs = currentFs(), vault = 
 export function watchdogModeText(mode?: string): string {
   switch (mode) {
     case 'watch':
-      return '正在值守';
+      return t('正在值守');
     case 'busy':
-      return '让给插件（锁在插件手里）';
+      return t('让给插件（锁在插件手里）');
     case 'off':
-      return '离场调度关着';
+      return t('离场调度关着');
     case 'auto-off':
-      return '自动运行关着';
+      return t('自动运行关着');
     case 'wait-net':
-      return '在等网络';
+      return t('在等网络');
     case 'no-plugin-data':
-      return '读不到插件数据';
+      return t('读不到插件数据');
     case 'error':
-      return '上一拍出错';
+      return t('上一拍出错');
     default:
-      return mode ? mode : '未知';
+      return mode ? mode : t('未知');
   }
 }

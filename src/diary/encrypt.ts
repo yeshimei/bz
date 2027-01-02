@@ -25,6 +25,7 @@ import {
 import { DIARY_DIRECTORY, ENCRYPT_TAG, diaryDayPath, getTagEmoji, isDayFormat } from './config';
 import { serializeLegacyBlock } from './legacy';
 import type { DiaryEntry } from './types';
+import { t } from '../i18n/strings';
 
 // 加密分类标签名（ADR-0017；写入块标题、参与筛选/计数）——单一来源在 config，此处转出给 UI 层
 export { ENCRYPT_TAG };
@@ -127,7 +128,7 @@ async function collectAttachmentsForContent(content: string, datePath: string): 
  */
 export async function encryptEntry(entry: DiaryEntry): Promise<DiaryEntry | null> {
   const safe = getSafeManager();
-  if (!safe.unlocked) throw new Error('未解锁，无法加密日记');
+  if (!safe.unlocked) throw new Error(t('未解锁，无法加密日记'));
 
   const tags = [...new Set([...entry.tags, ENCRYPT_TAG])];
   // 块格式 v2（ADR-0130）：头行 `# 标签名/标签名 HH:mm`——emoji 表不再参与加密链路
@@ -139,14 +140,14 @@ export async function encryptEntry(entry: DiaryEntry): Promise<DiaryEntry | null
   // N9：全部附件超限 → 整条拒绝（密文缺媒体已不完整，硬加密徒增一份大密文）
   if (attachments.length === 0 && oversized.length > 0) {
     notify(
-      `加密取消：条目引用的 ${oversized.length} 个附件都超过 64MB，未加密（原文件仍留在盘上）。请先移出大媒体再加密。`,
+      t('加密取消：条目引用的 {n} 个附件都超过 64MB，未加密（原文件仍留在盘上）。请先移出大媒体再加密。', { n: oversized.length }),
       { type: 'error' }
     );
     return null;
   }
   // N9：部分附件超限 → 继续加密其余附件，通知缺失面（原文件不动）
   if (oversized.length > 0) {
-    notify(`有 ${oversized.length} 个附件过大（超过 64MB）未加密（原文件仍留在盘上）。`, { type: 'warning' });
+    notify(t('有 {n} 个附件过大（超过 64MB）未加密（原文件仍留在盘上）。', { n: oversized.length }), { type: 'warning' });
   }
 
   // D9：lockNote 本就返回入库的 SafeNote——不再取 notes[length-1]（耦合「追加在末尾」实现，
@@ -154,7 +155,7 @@ export async function encryptEntry(entry: DiaryEntry): Promise<DiaryEntry | null
   const note = await safe.lockNote(
     {
       path: datePath,
-      title: `${entry.date} · ${entry.time} 日记`,
+      title: t('{date} · {time} 日记', { date: entry.date, time: entry.time }),
       kind: 'diary-entry',
       content: block,
       attachments,
@@ -233,7 +234,7 @@ function parseDiaryBlock(block: string, date: string, noteId: string, notePath?:
 
 export async function deleteEncryptedEntry(noteId: string): Promise<void> {
   const safe = getSafeManager();
-  if (!safe.unlocked) throw new Error('未解锁');
+  if (!safe.unlocked) throw new Error(t('未解锁'));
   await safe.removeNote(noteId);
 }
 

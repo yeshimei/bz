@@ -68,7 +68,7 @@ describe('issue 266 · A. 移动端真全屏关闭按钮必须可见可用', () 
     const ts = read('src/memo/render.ts');
     expect(ts).toContain('data-memo-head-close');
     expect(ts).toContain('bz-memo-head-close');
-    expect(ts).toContain('title="关闭"');
+    expect(ts).toContain("t('关闭')");
     // 独立类而非 .bz-icon-btn--close：核心层对该类无条件 display:none（ADR-0019 第 4 条）
     expect(ts).not.toMatch(/bz-memo-head-close[^>]*bz-icon-btn--close/);
   });
@@ -158,7 +158,7 @@ describe('issue 268 · B. 移动端头行只留关闭，设置/新建撤出', ()
     expect(css).not.toContain('bz-memo-head-settings');
     // 设置入口仍在（场景项菜单「在设置中编辑」）
     expect(ts).toContain('openMemoInSettings');
-    expect(ts).toContain("label: '在设置中编辑'");
+    expect(ts).toContain("t('在设置中编辑')");
   });
 
   it('移动端专属新建钮 .bz-memo-head-new 退役（issue 266 引入 → 268 撤除）', () => {

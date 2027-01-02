@@ -6,6 +6,7 @@
  * 让 data 层新符号自动泄入域公共 API 面。
  */
 import { getApp } from '../core/app';
+import { t } from '../i18n/strings';
 import { moveAttachments } from './ui';
 
 export const ATTACH_COMMAND_ID = 'bz-attach-move';
@@ -28,7 +29,7 @@ export function ensureAttachFileMenu(plugin: any): void {
         if (!file || file.isFolder || !file.path || file.extension !== 'md') return;
         menu.addItem((item: any) => {
           item
-            .setTitle('搬移此笔记附件')
+            .setTitle(t('搬移此笔记附件'))
             .setIcon('folder-down')
             .onClick(() => openAttachMove(plugin.app, file));
         });

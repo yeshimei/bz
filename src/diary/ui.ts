@@ -112,6 +112,7 @@ import { MEDIA_PICK_MAX_MB, PICK_MEDIA_ACCEPT, writePickedMedia } from './media-
    插件端走 setIcon（全 lucide 名）。 */
 import { mountIcons, uiProgress, uiBtn } from '../core/ui';
 import { needsFolderSetup, openFolderSettings, folderState } from '../core/folder-setup';
+import { t } from '../i18n';
 
 // ===== 常量 =====
 
@@ -315,9 +316,9 @@ export function pageDateOf(page: Page): string | null {
 
 /** HTML 串 → 元素（render 层出串，行为层要 DOM 才量得动） */
 function elOf(html: string): HTMLElement {
-  const t = document.createElement('template');
-  t.innerHTML = html;
-  return t.content.firstElementChild as HTMLElement;
+  const tmpl = document.createElement('template');
+  tmpl.innerHTML = html;
+  return tmpl.content.firstElementChild as HTMLElement;
 }
 
 /** `#标签` 收集（换贴纸后要就地重画类型签；口径与 render.entryBlockHTMLs 内部那份一致） */
@@ -336,7 +337,7 @@ function hashesOf(e: WallEntry): string[] {
 /** 条目 → 誊录用纯文本 */
 export function plainTextOf(e: WallEntry): string {
   const x = e.extra || {};
-  if (e.kind === 'movie') return `《${x.title || ''}》观影于 ${e.date}\n${x.review || ''}`;
+  if (e.kind === 'movie') return t('《{title}》观影于 {date}\n{review}', { title: x.title || '', date: e.date, review: x.review || '' });
   if (e.kind === 'book') return `《${x.title || ''}》${x.author || ''}\n${x.review || ''}`;
   if (e.kind === 'letter') return `${e.filename ? e.filename.split('/').pop()?.replace(/\.md$/, '') + '\n' : ''}${e.content || ''}`;
   return e.content || '';
@@ -1338,17 +1339,17 @@ export class DiaryAppController {
   private stepVolume(dir: 1 | -1): boolean {
     const next = this.volIndex + dir;
     if (next < 0) {
-      this.toast('这是最新的一卷了');
+      this.toast(t('这是最新的一卷了'));
       return false;
     }
     if (next > this.volumes.length - 1) {
-      this.toast(this.hasMore ? '再往前的日子还在读，稍等' : '这是最旧的一卷了');
+      this.toast(this.hasMore ? t('再往前的日子还在读，稍等') : t('这是最旧的一卷了'));
       return false;
     }
     this.relayout(dir > 0 ? { volume: next + 1, page: 0 } : { volume: next + 1, toEnd: true });
     const first = this.volumes[next];
     const date = first ? this.visibleEntries()[first.start]?.date : '';
-    this.toast(`第 ${next + 1} 卷${date ? ` · ${date.slice(0, 7)} 起` : ''}`);
+    this.toast(t('第 {n} 卷{tail}', { n: next + 1, tail: date ? t(' · {d} 起', { d: date.slice(0, 7) }) : '' }));
     return true;
   }
 
@@ -1413,34 +1414,26 @@ export class DiaryAppController {
       vols
     );
     if (!list.length || !spans.length) {
-      this.toast('册页还空着');
+      this.toast(t('册页还空着'));
       return;
     }
     const total = list.length;
     /* 条目最新在前：list[0] 是最新一篇，list[last] 是最旧一篇 */
     let html =
-      '<div class="bz-diary-sheet-meta">自 ' +
-      list[total - 1].date +
-      ' 至 ' +
-      list[0].date +
-      ' · 凡 ' +
-      cnNum(total) +
-      ' 则 · ' +
-      cnNum(spans.length) +
-      ' 个月</div>';
+      '<div class="bz-diary-sheet-meta">' +
+      t('自 {from} 至 {to} · 凡 {n} 则 · {months} 个月', { from: list[total - 1].date, to: list[0].date, n: cnNum(total), months: cnNum(spans.length) }) +
+      '</div>';
     html +=
-      '<div class="bz-diary-sheet-meta">共 ' +
-      cnNum(vols.length) +
-      ' 卷 · 现在第 ' +
-      cnNum(this.volIndex + 1) +
-      ' 卷</div>';
+      '<div class="bz-diary-sheet-meta">' +
+      t('共 {vols} 卷 · 现在第 {cur} 卷', { vols: cnNum(vols.length), cur: cnNum(this.volIndex + 1) }) +
+      '</div>';
     let curY: string | null = null;
     let open = false;
     for (const m of spans) {
       const parts = m.key.split('-');
       if (parts[0] !== curY) {
         if (open) html += '</div></div>';
-        html += `<div class="bz-diary-idx-year"><div class="bz-diary-iy-head">${parts[0]} 年</div><div class="bz-diary-iy-months">`;
+        html += `<div class="bz-diary-idx-year"><div class="bz-diary-iy-head">${t('{year} 年', { year: parts[0] })}</div><div class="bz-diary-iy-months">`;
         curY = parts[0];
         open = true;
       }
@@ -1449,18 +1442,18 @@ export class DiaryAppController {
          口径，读起来就是两套坐标。卷号是全书都成立的那一套，点哪一行都跳到「那一卷的那个月」。 */
       const right =
         m.vols.length === 1
-          ? `卷 ${m.vols[0] || 1}`
-          : `卷 ${m.vols[0]}–${m.vols[m.vols.length - 1]}`;
+          ? t('卷 {v}', { v: m.vols[0] || 1 })
+          : t('卷 {a}–{b}', { a: m.vols[0], b: m.vols[m.vols.length - 1] });
       html +=
         `<div class="bz-diary-idx-row" data-jump-vol="${m.vols[0] || 1}" data-jump-month="${m.key}">` +
-        `<span class="bz-diary-ir-m">${parseInt(parts[1], 10)} 月</span><span class="bz-diary-ir-dots"></span>` +
-        `<span class="bz-diary-ir-n">${cnNum(m.n)} 则</span><span class="bz-diary-ir-p">${right}</span></div>`;
+        `<span class="bz-diary-ir-m">${t('{m} 月', { m: parseInt(parts[1], 10) })}</span><span class="bz-diary-ir-dots"></span>` +
+        `<span class="bz-diary-ir-n">${t('{n} 则', { n: cnNum(m.n) })}</span><span class="bz-diary-ir-p">${right}</span></div>`;
     }
     if (open) html += '</div></div>';
     /* 后台还在读更旧的日子（ADR-0259 决策 3）：目录此刻报的是「已读齐的那一段」，
        得说清楚，否则「凡五十则 · 四个月」会像把十年日记记成了五十则 */
-    if (this.hasMore) html += '<div class="bz-diary-sheet-meta">目录还在读更旧的日子 · 读齐即全</div>';
-    this.openSheet('册 页 索 引', html);
+    if (this.hasMore) html += `<div class="bz-diary-sheet-meta">${t('目录还在读更旧的日子 · 读齐即全')}</div>`;
+    this.openSheet(t('册 页 索 引'), html);
   }
 
   // ============================================================
@@ -1486,7 +1479,7 @@ export class DiaryAppController {
             img.remove();
             const ph = document.createElement('div');
             ph.className = 'bz-diary-ph-empty';
-            ph.textContent = '相片未冲出';
+            ph.textContent = t('相片未冲出');
             m.appendChild(ph);
           }
         },
@@ -1547,7 +1540,7 @@ export class DiaryAppController {
           }
         }
       });
-      void a.play().catch(() => this.toast('这段录音放不出来'));
+      void a.play().catch(() => this.toast(t('这段录音放不出来')));
     } else a.pause();
   }
 
@@ -1586,7 +1579,7 @@ export class DiaryAppController {
         if (tm) tm.textContent = `-${this.fmtClock(a.duration - a.currentTime)}`;
       });
       a.addEventListener('error', () => {
-        if (tm) tm.textContent = '放不出';
+        if (tm) tm.textContent = t('放不出');
       });
     });
   }
@@ -1931,7 +1924,7 @@ export class DiaryAppController {
     if ((this.flip || this.daySections.length) && (this.cursor > 0 || this.volIndex > 0)) {
       if (this.volIndex > 0) this.relayout({ volume: 1, page: 0 });
       else this.jumpToPage(0);
-      this.toast('翻到最新');
+      this.toast(t('翻到最新'));
       return;
     }
     this.hide();
@@ -2037,7 +2030,7 @@ export class DiaryAppController {
     const app = this.app();
     const file = app.metadataCache.getFirstLinkpathDest(target, '');
     if (file) void app.workspace.getLeaf(false).openFile(file);
-    else this.toast(`找不到「${el.textContent || target}」`);
+    else this.toast(t('找不到「{name}」', { name: el.textContent || target }));
   }
 
   // ============================================================
@@ -2109,15 +2102,15 @@ export class DiaryAppController {
     const x = e.extra || {};
     if (e.kind === 'movie') {
       this.openSheet(
-        `《${x.title || ''}》影评`,
-        `<div class="bz-diary-sheet-meta">${e.date} 观影 · ${e.tags
-          .map((t) => `${getTagEmoji(t)}${t}`)
-          .join(' ')}</div>${this.sheetParas(x.review || '')}`
+        t('《{title}》影评', { title: x.title || '' }),
+        `<div class="bz-diary-sheet-meta">${t('{date} 观影 · {tags}', { date: e.date, tags: e.tags
+          .map((tag) => `${getTagEmoji(tag)}${tag}`)
+          .join(' ') })}</div>${this.sheetParas(x.review || '')}`
       );
     } else if (e.kind === 'book') {
       this.openSheet(
-        `《${x.title || ''}》书评`,
-        `<div class="bz-diary-sheet-meta">${[x.author, x.category, e.date ? `读毕 ${e.date}` : '']
+        t('《{title}》书评', { title: x.title || '' }),
+        `<div class="bz-diary-sheet-meta">${[x.author, x.category, e.date ? t('读毕 {date}', { date: e.date }) : '']
           .filter(Boolean)
           .join(' · ')}</div>${this.sheetParas(x.review || '')}`
       );
@@ -2175,7 +2168,7 @@ export class DiaryAppController {
       this.lbMediaEl.innerHTML = '';
       const fail = document.createElement('div');
       fail.className = 'bz-diary-lb-fail';
-      fail.textContent = '这张没能解密';
+      fail.textContent = t('这张没能解密');
       this.lbMediaEl.appendChild(fail);
       this.lbPhotoEl.className = `bz-diary-lb-photo ${tiltClassOf(idx + 3)}`;
     };
@@ -2242,7 +2235,7 @@ export class DiaryAppController {
     show('copylink', !enc && !!(e.filePath || e.filename));
     show('tear', isDiary);
     const tear = this.menuEl.querySelector<HTMLElement>('.bz-diary-mn-item[data-act="tear"]');
-    if (tear) tear.textContent = enc ? '撕掉（销毁密文）' : '撕掉';
+    if (tear) tear.textContent = enc ? t('撕掉（销毁密文）') : t('撕掉');
     this.menuEl.hidden = false;
     /* 夹在窗口内：上下都要夹（只有上界时，窗口比菜单窄 left 会是负数） */
     const mw = this.menuEl.offsetWidth;
@@ -2281,7 +2274,7 @@ export class DiaryAppController {
           void this.decryptEntryAction(e);
           break;
         case 'copytext':
-          writeClipboard(plainTextOf(e), '誊好了，在剪贴板里', '誊不成……');
+          writeClipboard(plainTextOf(e), t('誊好了，在剪贴板里'), t('誊不成……'));
           break;
         case 'copylink':
           void this.copyLink(e);
@@ -2354,26 +2347,26 @@ export class DiaryAppController {
     try {
       if (e.encrypted) {
         await navigator.clipboard.writeText(e.content || e.text || '');
-        notice('已复制加密日记正文', 'success');
+        notice(t('已复制加密日记正文'), 'success');
         return;
       }
       if (e.kind !== 'diary') {
         if (!e.filename) {
-          notice('找不到原文，无法复制双链', 'error');
+          notice(t('找不到原文，无法复制双链'), 'error');
           return;
         }
         const path = e.filename.replace(/\.md$/, '');
         await navigator.clipboard.writeText(`[[${path}]]`);
-        notice('已复制双链引用', 'success');
+        notice(t('已复制双链引用'), 'success');
         return;
       }
       if (!e.filePath && !e.filename) {
-        notice('找不到原文，无法复制双链', 'error');
+        notice(t('找不到原文，无法复制双链'), 'error');
         return;
       }
       await copyDiaryLink({ filename: e.filename || '', filePath: e.filePath, emoji: e.emoji, time: e.time });
     } catch {
-      notice('复制双链失败', 'error');
+      notice(t('复制双链失败'), 'error');
     }
   }
 
@@ -2396,12 +2389,12 @@ export class DiaryAppController {
         return;
       }
       if (!e.filename) {
-        notice('找不到原文', 'error');
+        notice(t('找不到原文'), 'error');
         return;
       }
       await this.app().workspace.openLinkText(stripMdExt(e.filename), '', false, { active: true });
     } catch (err) {
-      notice(`打开笔记失败：${err instanceof Error ? err.message : String(err)}`, 'error');
+      notice(t('打开笔记失败：{msg}', { msg: err instanceof Error ? err.message : String(err) }), 'error');
     }
   }
 
@@ -2427,19 +2420,19 @@ export class DiaryAppController {
       const unlocked = await this.ensureUnlocked();
       if (!unlocked) return;
       const ok = await openFlowDialog({
-        title: '加密这篇日记',
+        title: t('加密这篇日记'),
         // 与「撕掉」同一张纸：core 只给中性壳，日记本的皮在 styles.css 的 .bz-diary-flow-dialog
         className: 'bz-diary-flow-dialog',
-        message: `将把「${e.date} ${e.time}」这条日记锁进保险库，原位置不再保留明文。想拿回来时，到「加密」分类里解密。`,
+        message: t('将把「{date} {time}」这条日记锁进保险库，原位置不再保留明文。想拿回来时，到「加密」分类里解密。', { date: e.date, time: e.time }),
         actions: [
-          { label: '取消', value: 'cancel' },
-          { label: '加密', value: 'ok', cta: true, danger: true },
+          { label: t('取消'), value: 'cancel' },
+          { label: t('加密'), value: 'ok', cta: true, danger: true },
         ],
       });
       if (ok !== 'ok') return;
       const entry = await findDiaryEntry(e.filePath || e.filename || e.date, e.time, e.lineNumber);
       if (!entry) {
-        notice('找不到原文条目，无法加密', 'error');
+        notice(t('找不到原文条目，无法加密'), 'error');
         return;
       }
       enc = await encryptEntry(entry);
@@ -2457,7 +2450,7 @@ export class DiaryAppController {
       }
       if (removed === 0) {
         await this.rollbackEncryptedNote(enc);
-        notice('加密失败：原文块摘除未生效', 'error');
+        notice(t('加密失败：原文块摘除未生效'), 'error');
         return;
       }
       /* 加密 = 原条目文件摘除，同级磁盘变更须发同通道域事件（对齐删除的发射形态） */
@@ -2466,7 +2459,7 @@ export class DiaryAppController {
       await this.loadAndRelayout();
     } catch (err) {
       if (err && (isUnparsedRefusal(err) || isDiaryReadFailure(err))) return; // 守卫拒处理/读失败：写层已发人话通知
-      notice('加密失败', 'error');
+      notice(t('加密失败'), 'error');
     }
   }
 
@@ -2489,20 +2482,19 @@ export class DiaryAppController {
     try {
       const noteId = e.noteId;
       if (!noteId) {
-        notice('无法解密（缺少保险箱记录）', 'error');
+        notice(t('无法解密（缺少保险箱记录）'), 'error');
         return;
       }
       // 此前不问解锁直接取，锁着时只会报一句「主密码可能不正确」（其实是压根没问过密码）
       if (!(await this.ensureUnlocked())) return;
       const ok = await openFlowDialog({
-        title: '解密这篇日记',
+        title: t('解密这篇日记'),
         className: 'bz-diary-flow-dialog',
         message:
-          `将把「${e.date} ${e.time}」从保险库解密，按当前的日记格式与目录写回日记本；` +
-          '保险库里不再保留这份密文。',
+          t('将把「{date} {time}」从保险库解密，按当前的日记格式与目录写回日记本；保险库里不再保留这份密文。', { date: e.date, time: e.time }),
         actions: [
-          { label: '取消', value: 'cancel' },
-          { label: '解密', value: 'ok', cta: true },
+          { label: t('取消'), value: 'cancel' },
+          { label: t('解密'), value: 'ok', cta: true },
         ],
       });
       if (ok !== 'ok') return;
@@ -2510,7 +2502,7 @@ export class DiaryAppController {
       const done = await reclassifyEntry(noteId, newTags);
       if (!done) {
         notice(
-          '解密失败：主密码可能不正确，或目标那天是 Obsidian 原生日记（需先把日记格式切成「一篇一个文件」）；密文未受影响',
+          t('解密失败：主密码可能不正确，或目标那天是 Obsidian 原生日记（需先把日记格式切成「一篇一个文件」）；密文未受影响'),
           'error',
         );
         return;
@@ -2521,11 +2513,11 @@ export class DiaryAppController {
       /* 它已不是加密条目：加密册里会当场消失，告诉人它回到哪一天 */
       this.toast(
         this.filterTag === ENCRYPT_TAG
-          ? `已解密，回到 ${e.date} ${e.time}——取下书签就能看到`
-          : `已解密，写在 ${e.date} ${e.time}`
+          ? t('已解密，回到 {date} {time}——取下书签就能看到', { date: e.date, time: e.time })
+          : t('已解密，写在 {date} {time}', { date: e.date, time: e.time })
       );
     } catch {
-      notice('解密失败：主密码可能不正确，密文未受影响', 'error');
+      notice(t('解密失败：主密码可能不正确，密文未受影响'), 'error');
     }
   }
 
@@ -2534,21 +2526,20 @@ export class DiaryAppController {
     if (this.decryptAllBusy) return;
     const list = this.visibleEntries().filter((x) => !!x.noteId);
     if (!list.length) {
-      this.toast('加密册里还没有日记');
+      this.toast(t('加密册里还没有日记'));
       return;
     }
     this.decryptAllBusy = true;
     try {
       if (!(await this.ensureUnlocked())) return;
       const ok = await openFlowDialog({
-        title: '全部解密',
+        title: t('全部解密'),
         className: 'bz-diary-flow-dialog',
         message:
-          `将把这一册的 ${list.length} 篇加密日记全部解密，按当前的日记格式与目录写回日记本；` +
-          '保险库里不再保留这些密文。',
+          t('将把这一册的 {n} 篇加密日记全部解密，按当前的日记格式与目录写回日记本；保险库里不再保留这些密文。', { n: list.length }),
         actions: [
-          { label: '取消', value: 'cancel' },
-          { label: `全部解密（${list.length} 篇）`, value: 'ok', cta: true, danger: true },
+          { label: t('取消'), value: 'cancel' },
+          { label: t('全部解密（{n} 篇）', { n: list.length }), value: 'ok', cta: true, danger: true },
         ],
       });
       if (ok !== 'ok') return;
@@ -2583,7 +2574,7 @@ export class DiaryAppController {
         }
       }
       await this.loadAndRelayout();
-      this.toast(failed ? `解密了 ${done} 篇，${failed} 篇没解开` : `全部解密完成：${done} 篇`);
+      this.toast(failed ? t('解密了 {done} 篇，{failed} 篇没解开', { done, failed }) : t('全部解密完成：{done} 篇', { done }));
     } finally {
       this.decryptAllBusy = false;
     }
@@ -2593,7 +2584,7 @@ export class DiaryAppController {
   private async tearEntry(e: WallEntry): Promise<void> {
     try {
       if (e.kind !== 'diary') {
-        notice('影视、信、书条目请在对应面板中管理', 'info');
+        notice(t('影视、信、书条目请在对应面板中管理'), 'info');
         return;
       }
       const els = Array.from(this.blockEl.querySelectorAll<HTMLElement>('[data-eid]')).filter(
@@ -2611,7 +2602,7 @@ export class DiaryAppController {
         noteId: e.noteId,
       });
     } catch {
-      notice('删除暂不可用', 'error');
+      notice(t('删除暂不可用'), 'error');
     }
   }
 
@@ -2706,7 +2697,7 @@ export class DiaryAppController {
     this.albumGridEl.innerHTML = '';
     const ok = this.albumEl.querySelector<HTMLElement>('.bz-diary-ap-confirm');
     if (target) {
-      this.albumSubEl.textContent = `点几张，盖到 ${target.date} 这一页上`;
+      this.albumSubEl.textContent = t('点几张，盖到 {date} 这一页上', { date: target.date });
       for (const t of getSortedTagsForAddDialog()) {
         const b = document.createElement('span');
         b.className = 'bz-diary-ap-sticker';
@@ -2722,7 +2713,7 @@ export class DiaryAppController {
     }
 
     const counts = this.tagCounts();
-    this.albumSubEl.textContent = '点一张，就按它重装订一本分类册';
+    this.albumSubEl.textContent = t('点一张，就按它重装订一本分类册');
     const tags = Array.from(counts.keys())
       .filter((t) => t !== ENCRYPT_TAG)
       .sort((a, b) => (counts.get(b) || 0) - (counts.get(a) || 0));
@@ -2767,12 +2758,12 @@ export class DiaryAppController {
       .map((el) => el.dataset.tag || '')
       .filter(Boolean);
     if (!tags.length) {
-      this.toast('至少留一张贴纸');
+      this.toast(t('至少留一张贴纸'));
       return;
     }
     const btn = this.albumEl.querySelector<HTMLElement>('.bz-diary-ap-confirm');
     this.albumBusy = true;
-    if (btn) btn.textContent = '盖着…';
+    if (btn) btn.textContent = t('盖着…');
     try {
       const loc = {
         filename: e.filename || e.date,
@@ -2786,18 +2777,18 @@ export class DiaryAppController {
         filePath: e.filePath,
       });
       if (!updated) {
-        notice('未能在日记数据中定位该条目，贴纸没有换', 'error');
+        notice(t('未能在日记数据中定位该条目，贴纸没有换'), 'error');
         return;
       }
       this.closeAlbum();
-      this.toast('贴纸换好了');
+      this.toast(t('贴纸换好了'));
     } catch (err) {
       if (isUnparsedRefusal(err) || isDiaryReadFailure(err)) return; // 人话通知已由写层发出
       console.error('换贴纸失败:', err);
-      notice(`换贴纸失败：${err instanceof Error ? err.message : String(err)}`, 'error');
+      notice(t('换贴纸失败：{msg}', { msg: err instanceof Error ? err.message : String(err) }), 'error');
     } finally {
       this.albumBusy = false;
-      if (btn) btn.textContent = '盖上去';
+      if (btn) btn.textContent = t('盖上去');
     }
   }
 
@@ -2832,13 +2823,13 @@ export class DiaryAppController {
     if (this.filterTag === ENCRYPT_TAG) {
       this.setFilterTab(`🔐 ${ENCRYPT_TAG}`, true);
       const n = this.visibleEntries().length;
-      this.toast(n ? `加密册打开了：${n} 篇` : '加密册里还没有日记：先右键「加密」一篇');
+      this.toast(n ? t('加密册打开了：{n} 篇', { n }) : t('加密册里还没有日记：先右键「加密」一篇'));
     } else if (this.filterTag) {
       this.setFilterTab(`${getTagEmoji(this.filterTag)} ${this.filterTag}`);
-      this.toast(`分类册装订好了：${this.filterTag}`);
+      this.toast(t('分类册装订好了：{tag}', { tag: this.filterTag }));
     } else {
       this.resetFilterTab();
-      this.toast('整本册子回来了');
+      this.toast(t('整本册子回来了'));
     }
   }
 
@@ -2932,7 +2923,7 @@ export class DiaryAppController {
   private renderCal(): void {
     const { year, month } = this.cal;
     const writeMode = this.calMode === 'write';
-    this.calYmEl.textContent = `${year} 年 ${month} 月`;
+    this.calYmEl.textContent = t('{year} 年 {month} 月', { year, month });
     const byDay = new Map<number, number>();
     /* 每日「当天几则」按**当前这本册子的可见集**算（筛选标一挂，册子里就只剩那个标的内容）。
        读未过滤的 `this.entries` 会让筛选态把筛掉的日子的标成「有」：角上那枚小字虚高，
@@ -2982,7 +2973,7 @@ export class DiaryAppController {
     const list = this.visibleEntries();
     const at = list.findIndex((e) => e.date === date);
     if (at < 0) {
-      this.toast('这本册子里，那天没落笔');
+      this.toast(t('这本册子里，那天没落笔'));
       return;
     }
     this.planVolumes();
@@ -3011,7 +3002,7 @@ export class DiaryAppController {
     const raw = this.calInputEl.value.trim();
     const time = this.parseCalTime(raw);
     if (!time) {
-      this.calErrEl.textContent = '这行时辰没认出来';
+      this.calErrEl.textContent = t('这行时辰没认出来');
       return;
     }
     d.date = this.calDate || d.date;
@@ -3019,7 +3010,7 @@ export class DiaryAppController {
     this.renderWspDay();
     this.scheduleDraftSave();
     this.closeCal();
-    this.toast(`写成 ${d.date} ${d.time}`);
+    this.toast(t('写成 {date} {time}', { date: d.date, time: d.time }));
   }
 
   /** 时辰输入 → `HH:mm`；`21:30` 这类直读，其余交自然语言解析取时分 */
@@ -3096,9 +3087,9 @@ export class DiaryAppController {
         this.resetFilterTab();
       }
       this.openSlip({
-        title: '没 找 到',
-        body: `整本册子都翻了，没有「${escapeHtml(kw)}」这个词。`,
-        ok: '知道了',
+        title: t('没 找 到'),
+        body: t('整本册子都翻了，没有「{kw}」这个词。', { kw: escapeHtml(kw) }),
+        ok: t('知道了'),
       });
       return;
     }
@@ -3108,7 +3099,7 @@ export class DiaryAppController {
     /* relayout 里 visibleEntries 按 searchKw 过滤 → 命中条目重排成一册；buildBook 后 markAllHits 打标 */
     this.relayout({ volume: 1, page: 0 });
     this.setFilterTab(`🔎 ${kw}`);
-    this.toast(`「${kw}」订成一册：${hits.length} 则 · 命中处都划了荧光笔`);
+    this.toast(t('「{kw}」订成一册：{n} 则 · 命中处都划了荧光笔', { kw, n: hits.length }));
   }
 
   /** 整本每一页的命中处划荧光笔：每次重排（换卷/回刷）后都重打一遍，不随翻页丢失 */
@@ -3198,12 +3189,12 @@ export class DiaryAppController {
 
   private askSearch(): void {
     this.openSlip({
-      title: '放 大 镜',
-      body: '要找哪个词？命中的日记替你订成一册，翻着看就够。',
-      input: { placeholder: '比如：雨、猫、游戏……' },
-      ok: '订成册',
+      title: t('放 大 镜'),
+      body: t('要找哪个词？命中的日记替你订成一册，翻着看就够。'),
+      input: { placeholder: t('比如：雨、猫、游戏……') },
+      ok: t('订成册'),
       onSubmit: (v) => {
-        if (!v) return '写一个词嘛';
+        if (!v) return t('写一个词嘛');
         this.runSearch(v);
         return null;
       },
@@ -3236,13 +3227,13 @@ export class DiaryAppController {
     }
     const cancel = document.createElement('span');
     cancel.className = 'bz-diary-slip-btn';
-    cancel.textContent = opt.cancelText || '算了';
+    cancel.textContent = opt.cancelText || t('算了');
     cancel.addEventListener('click', () => this.closeSlip());
     this.slipRowEl.appendChild(cancel);
 
     const ok = document.createElement('span');
     ok.className = `bz-diary-slip-btn bz-diary-primary${opt.danger ? ' bz-diary-danger' : ''}`;
-    ok.textContent = opt.ok || '好';
+    ok.textContent = opt.ok || t('好');
     ok.addEventListener('click', () => {
       const v = input ? input.value.trim() : undefined;
       const err = opt.onSubmit ? opt.onSubmit(v) : null;
@@ -3311,7 +3302,7 @@ export class DiaryAppController {
    */
   private startWrite(): void {
     if (this.draft) {
-      this.toast('先把这张纸写完，或揉掉');
+      this.toast(t('先把这张纸写完，或揉掉'));
       this.focusWrite();
       return;
     }
@@ -3341,11 +3332,11 @@ export class DiaryAppController {
     if (e.kind !== 'diary' || e.encrypted) return;
     const filePath = e.filePath || e.filename;
     if (!filePath) {
-      notice('找不到原文，改不了', 'error');
+      notice(t('找不到原文，改不了'), 'error');
       return;
     }
     if (this.draft) {
-      this.toast(this.draft.edit ? '先把这篇改完，或作罢' : '先把这张纸写完，或揉掉');
+      this.toast(this.draft.edit ? t('先把这篇改完，或作罢') : t('先把这张纸写完，或揉掉'));
       this.focusWrite();
       return;
     }
@@ -3379,10 +3370,10 @@ export class DiaryAppController {
     const discard = this.wspEl.querySelector<HTMLElement>('[data-wact="discard"]');
     const save = this.wspEl.querySelector<HTMLElement>('[data-wact="save"]');
     const pageno = this.wspEl.querySelector<HTMLElement>('.bz-diary-wsp-pageno');
-    if (discard) discard.textContent = editing ? '作罢' : '揉掉';
-    if (save) save.textContent = editing ? '改好' : '落笔';
-    if (pageno) pageno.textContent = editing ? '— 旧字重写 —' : '— 新的一页 —';
-    this.wspAreaEl.placeholder = editing ? '' : '笔递给你了，写吧……';
+    if (discard) discard.textContent = editing ? t('作罢') : t('揉掉');
+    if (save) save.textContent = editing ? t('改好') : t('落笔');
+    if (pageno) pageno.textContent = editing ? t('— 旧字重写 —') : t('— 新的一页 —');
+    this.wspAreaEl.placeholder = editing ? '' : t('笔递给你了，写吧……');
   }
 
   private focusWrite(): void {
@@ -3413,7 +3404,7 @@ export class DiaryAppController {
       )
       .join('');
     this.wspToolsEl.innerHTML =
-      `<span class="bz-diary-wsp-media" title="从本机选照片 / 录音 / 视频，放进 vault 里引用">＋ 贴一件</span>` +
+      `<span class="bz-diary-wsp-media" title="${t('从本机选照片 / 录音 / 视频，放进 vault 里引用')}">${t('＋ 贴一件')}</span>` +
       chips;
   }
 
@@ -3447,7 +3438,7 @@ export class DiaryAppController {
     if (!d || !tag) return;
     /* 整篇无头行的原生日记：写层拒改它的标签（ADR-0286），纸上也不让点 */
     if (d.edit?.whole) {
-      this.toast('原生日记只改字，不换贴纸');
+      this.toast(t('原生日记只改字，不换贴纸'));
       return;
     }
     const i = d.tags.indexOf(tag);
@@ -3463,15 +3454,15 @@ export class DiaryAppController {
     if (!this.draft) return;
     const editing = !!this.draft.edit;
     if (this.saving) {
-      this.toast(editing ? '正在改，等一下' : '正在落笔，等一下'); // 落笔在途时揉掉＝条目照样写进去，语义被否
+      this.toast(editing ? t('正在改，等一下') : t('正在落笔，等一下')); // 落笔在途时揉掉＝条目照样写进去，语义被否
       return;
     }
     if (this.wspAreaEl.value.trim()) {
       this.openSlip({
-        title: editing ? '这篇还没改好' : '这张纸还没落笔',
-        body: editing ? '作罢就白改了，原文还在册上。' : '揉掉就没了。',
-        ok: editing ? '作罢' : '揉掉',
-        cancelText: editing ? '接着改' : '接着写',
+        title: editing ? t('这篇还没改好') : t('这张纸还没落笔'),
+        body: editing ? t('作罢就白改了，原文还在册上。') : t('揉掉就没了。'),
+        ok: editing ? t('作罢') : t('揉掉'),
+        cancelText: editing ? t('接着改') : t('接着写'),
         danger: true,
         onSubmit: () => {
           this.closeSlip();
@@ -3600,7 +3591,7 @@ export class DiaryAppController {
     }
     d.edit = undefined;
     this.setWriteMode(false);
-    notice('原来那篇找不到了，这张纸改成新写一篇', 'warning');
+    notice(t('原来那篇找不到了，这张纸改成新写一篇'), 'warning');
   }
 
   private dropWrite(): void {
@@ -3632,7 +3623,7 @@ export class DiaryAppController {
     if (!d || this.saving) return false;
     const text = this.wspAreaEl.value.trim();
     if (!text) {
-      this.toast(d.edit ? '改成一个字都不剩，就先作罢吧' : '一个字都没写呢');
+      this.toast(d.edit ? t('改成一个字都不剩，就先作罢吧') : t('一个字都没写呢'));
       this.focusWrite();
       return false;
     }
@@ -3644,7 +3635,7 @@ export class DiaryAppController {
         const saved = await this.saveEdit(text);
         if (!saved) return false;
         this.dropWrite();
-        this.toast('改好了');
+        this.toast(t('改好了'));
         return true;
       }
       const created = await addEntry(d.date, d.time, d.tags.length ? d.tags : ['日记'], text);
@@ -3669,13 +3660,13 @@ export class DiaryAppController {
         const vol = volumeOf(vols, idx);
         this.relayout(vol > 0 ? { volume: vol, eid: entry.id } : { volume: 1, page: 0 });
       }
-      this.toast('记下了，盖个章');
+      this.toast(t('记下了，盖个章'));
       return true;
     } catch (e) {
       // 守卫拒写 / 读盘失败的人话通知已由写层发出，这里只兜底其余异常
       if (!isUnparsedRefusal(e) && !isDiaryReadFailure(e)) {
         console.error('落笔失败:', e);
-        notice(`${this.draft?.edit ? '没改成' : '落笔没成'}：${e instanceof Error ? e.message : String(e)}`, 'error');
+        notice(this.draft?.edit ? t('没改成：{msg}', { msg: e instanceof Error ? e.message : String(e) }) : t('落笔没成：{msg}', { msg: e instanceof Error ? e.message : String(e) }), 'error');
       }
       return false;
     } finally {
@@ -3716,19 +3707,19 @@ export class DiaryAppController {
     } catch (err) {
       if (!isDiaryContentConflict(err)) throw err;
       const choice = await openFlowDialog({
-        title: '这篇在别处刚改过',
+        title: t('这篇在别处刚改过'),
         className: 'bz-diary-flow-dialog',
-        message: '磁盘上的字和册子里看到的不一样了。要以册子里的这份为准，盖掉那边的改动吗？',
+        message: t('磁盘上的字和册子里看到的不一样了。要以册子里的这份为准，盖掉那边的改动吗？'),
         actions: [
-          { label: '先不改', value: 'cancel' },
-          { label: '以册子为准', value: 'overwrite', cta: true, danger: true },
+          { label: t('先不改'), value: 'cancel' },
+          { label: t('以册子为准'), value: 'overwrite', cta: true, danger: true },
         ],
       });
       if (choice !== 'overwrite') return false;
       hit = await write(true);
     }
     if (!hit) {
-      notice('未能在日记数据中定位该条目，这次没改', 'error');
+      notice(t('未能在日记数据中定位该条目，这次没改'), 'error');
       return false;
     }
     /* 贴纸放在正文之后：正文冲突时若先写贴纸，会出现「说了先不改、贴纸却换了」的假同步。
@@ -3738,7 +3729,7 @@ export class DiaryAppController {
       const updated = await updateDiaryTags(d.date, buildLocatorPredicateFor(d.date, after), d.tags, {
         filePath: ed.filePath,
       });
-      if (!updated) notice('字改好了，贴纸没换成', 'error');
+      if (!updated) notice(t('字改好了，贴纸没换成'), 'error');
     }
     return true;
   }
@@ -3791,10 +3782,10 @@ export class DiaryAppController {
       }
     }
     /* 三类结果分开说：超限是「这件太大」，写失败是「盘上没写成」，两件事的下一步不一样 */
-    if (tooBig.length) notice(`超过 ${MEDIA_PICK_MAX_MB}MB，没放进册子：${tooBig.join('、')}`, 'warning');
-    if (failed.length) notice(`这些写盘没成：${failed.join('、')}`, 'error');
+    if (tooBig.length) notice(t('超过 {mb}MB，没放进册子：{names}', { mb: MEDIA_PICK_MAX_MB, names: tooBig.join('、') }), 'warning');
+    if (failed.length) notice(t('这些写盘没成：{names}', { names: failed.join('、') }), 'error');
     if (done.length) {
-      notice(`放进册子 ${done.length} 件`, tooBig.length || failed.length ? 'warning' : 'success');
+      notice(t('放进册子 {n} 件', { n: done.length }), tooBig.length || failed.length ? 'warning' : 'success');
     }
   }
 
@@ -3851,7 +3842,7 @@ export class DiaryAppController {
   private async submitPass(): Promise<void> {
     const pw = this.passInputEl.value;
     if (!pw) {
-      this.passErrEl.textContent = '先填主密码';
+      this.passErrEl.textContent = t('先填主密码');
       return;
     }
     const { getSafeManager } = (await import('../encrypt')) as typeof import('../encrypt');
@@ -3864,7 +3855,7 @@ export class DiaryAppController {
     }
     if (!ok) {
       // 不对就留在框里让人重输（密文没被动过，重输没有代价）
-      this.passErrEl.textContent = '主密码不对，再来一次';
+      this.passErrEl.textContent = t('主密码不对，再来一次');
       this.passInputEl.select();
       return;
     }
@@ -3883,7 +3874,7 @@ export class DiaryAppController {
       safe = mod.getSafeManager();
     } catch (err) {
       // 保险箱没起来（旧评审壳（已退役）里常见）：说清原因，别静默吞掉动作
-      notice(`保险箱暂不可用：${err instanceof Error ? err.message : String(err)}`, 'error');
+      notice(t('保险箱暂不可用：{msg}', { msg: err instanceof Error ? err.message : String(err) }), 'error');
       return false;
     }
     if (safe.unlocked) return true;
@@ -3916,13 +3907,13 @@ export class DiaryAppController {
     return new Promise<boolean>((resolve) => {
       let su: ReturnType<typeof uiSetupScreen>;
       su = uiSetupScreen({
-        title: '设置主密码',
-        action: '设置并解锁',
+        title: t('设置主密码'),
+        action: t('设置并解锁'),
         onSubmit: async (pw) => {
           const ok = await safe.unlock(pw);
-          if (!ok) throw new Error('设置失败：无法写入清单，请检查磁盘空间后重试');
+          if (!ok) throw new Error(t('设置失败：无法写入清单，请检查磁盘空间后重试'));
           su.close();
-          notice('密码已设置，数据已加密', 'success');
+          notice(t('密码已设置，数据已加密'), 'success');
           resolve(true);
         },
         onCancel: () => resolve(false),
@@ -4080,7 +4071,7 @@ export class DiaryAppController {
       this.entries = [];
       this.hasMore = false;
       this._loadError = e instanceof Error ? e.message : String(e);
-      notice(`加载日记失败：${this._loadError}`, 'error');
+      notice(t('加载日记失败：{msg}', { msg: this._loadError }), 'error');
     }
     // 保险箱已解锁：一并并入加密日记（幂等；上锁态不可见）
     await this.mergeEncryptedEntries();
@@ -4353,7 +4344,7 @@ export class DiaryAppController {
     const st = folderState('diary');
     const plan = st.plan;
     // 文案只有一处真理（FOLDER_PLANS）：这里再另写一句「这本册子还没定文件夹」，改文案必漏一边
-    const missing = st.missing.map((f) => f.field.label).join('、') || '日记文件夹';
+    const missing = st.missing.map((f) => f.field.label).join('、') || t('日记文件夹');
     const reco = st.missing.map((f) => f.field.reco).find((r) => !!r);
     paper.textContent = '';
     paper.classList.add('bz-diary-fb-lead');
@@ -4362,12 +4353,12 @@ export class DiaryAppController {
     title.textContent = plan.title;
     const desc = document.createElement('div');
     desc.className = 'bz-diary-fb-lead-desc';
-    desc.textContent = `${plan.desc}要填${missing}${reco ? `（推荐 ${reco}）` : ''}。`;
+    desc.textContent = t('{desc}要填{missing}{reco}。', { desc: plan.desc, missing, reco: reco ? t('（推荐 {reco}）', { reco }) : '' });
     const act = document.createElement('div');
     act.className = 'bz-diary-fb-lead-act';
     act.appendChild(
       uiBtn({
-        label: '设置日记文件夹',
+        label: t('设置日记文件夹'),
         icon: 'settings',
         tone: 'primary',
         // 配完再回来时本册还停在引导纸上（日记没有「设置变更后重渲」的入口），先合上
@@ -4378,7 +4369,7 @@ export class DiaryAppController {
     const tut = document.createElement('button');
     tut.type = 'button';
     tut.className = 'bz-diary-fb-lead-tut';
-    tut.textContent = '看视频教程 →';
+    tut.textContent = t('看视频教程 →');
     tut.addEventListener('click', () => openTutorialVideo());
     act.appendChild(tut);
     paper.append(title, desc, act);
@@ -4391,7 +4382,7 @@ export class DiaryAppController {
     const paper = this.fallbackEl?.querySelector<HTMLElement>('.bz-diary-fb-paper');
     if (!paper || !paper.classList.contains('bz-diary-fb-lead')) return;
     paper.classList.remove('bz-diary-fb-lead');
-    paper.textContent = '册子的数据没读出来。\n可以把日记本关掉再开一次试试。';
+    paper.textContent = t('册子的数据没读出来。\n可以把日记本关掉再开一次试试。');
     this.fallbackEl.hidden = true;
   }
 
@@ -4407,9 +4398,9 @@ export class DiaryAppController {
     title.className = 'bz-diary-void-title';
     title.textContent = this.filterTag
       ? this.filterTag === ENCRYPT_TAG
-        ? '加密册还是空的。'
-        : `「${this.filterTag}」这一册还是空的。`
-      : '这本册子还是空的。';
+        ? t('加密册还是空的。')
+        : t('「{tag}」这一册还是空的。', { tag: this.filterTag })
+      : t('这本册子还是空的。');
 
     const acts = document.createElement('div');
     acts.className = 'bz-diary-void-acts';
@@ -4419,12 +4410,12 @@ export class DiaryAppController {
       desc.className = 'bz-diary-void-desc';
       desc.textContent =
         this.filterTag === ENCRYPT_TAG
-          ? '在日记上右键点「加密」，它就会锁进这里；这里看到的已经是解开的样子。'
-          : '取下书签就回整本了，或者换一张分类贴纸。';
+          ? t('在日记上右键点「加密」，它就会锁进这里；这里看到的已经是解开的样子。')
+          : t('取下书签就回整本了，或者换一张分类贴纸。');
       const back = document.createElement('button');
       back.type = 'button';
       back.className = 'bz-diary-void-link';
-      back.textContent = '取下书签，回整本 →';
+      back.textContent = t('取下书签，回整本 →');
       back.addEventListener('click', () => {
         this.filterTag = null;
         this.applyFilter();
@@ -4438,13 +4429,13 @@ export class DiaryAppController {
     const act = document.createElement('button');
     act.type = 'button';
     act.className = 'bz-diary-void-link';
-    act.textContent = '写第一篇 →';
+    act.textContent = t('写第一篇 →');
     act.addEventListener('click', () => this.openWrite());
 
     const tut = document.createElement('button');
     tut.type = 'button';
     tut.className = 'bz-diary-void-link bz-diary-void-tut';
-    tut.textContent = '看视频教程 →';
+    tut.textContent = t('看视频教程 →');
     tut.addEventListener('click', () => openTutorialVideo());
 
     acts.append(act, tut);
@@ -4495,7 +4486,7 @@ export class DiaryAppController {
     if (this.bookFresh && this.entries.length && !this._loadError && this.bookStillValid()) {
       this.resyncDraftEdit(); // 册子在手：先把「改字」草稿的行号对准（行可能漂了）
       this.promptFirstOpenTutorial(firstOpen);
-      this.toast(reopen ? '又翻开了' : '翻开的是最新那篇');
+      this.toast(reopen ? t('又翻开了') : t('翻开的是最新那篇'));
       return;
     }
 
@@ -4521,7 +4512,7 @@ export class DiaryAppController {
       if (this._loadError) {
         // 兜底纸已经摆出来了：别再写「正在装订… 共 0 则」自相矛盾
         this.hideLoading();
-        this.toast('这一册没读出来');
+        this.toast(t('这一册没读出来'));
         return;
       }
       this.setLoadingBinding();
@@ -4535,7 +4526,7 @@ export class DiaryAppController {
       this.startBackgroundFill();
       this.resyncDraftEdit(); // 册子读完了：把「改字」草稿的行号对准（行可能漂了）
       this.promptFirstOpenTutorial(firstOpen);
-      this.toast(reopen ? '又翻开了' : '翻开的是最新那篇');
+      this.toast(reopen ? t('又翻开了') : t('翻开的是最新那篇'));
     })();
     this.loadTask = task;
   }
@@ -4576,7 +4567,7 @@ export class DiaryAppController {
       .catch((e) => {
         // 建书/重排抛错时 loadTask 会 reject：命令不能静默失联
         console.error('[diary] 写日记打开失败:', e);
-        notice(`写日记打开失败：${e instanceof Error ? e.message : String(e)}`, 'error');
+        notice(t('写日记打开失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }), 'error');
       });
   }
 
@@ -4586,7 +4577,7 @@ export class DiaryAppController {
 
   /** 摆出进度纸条。读得快（预热缓存命中）时不摆：先压一个 120ms 的延时，读完即撤。 */
   private showLoading(): void {
-    this.loadingTitleEl.textContent = '正在翻找…';
+    this.loadingTitleEl.textContent = t('正在翻找…');
     this.loadingCountEl.textContent = '';
     if (!this.loadBar) {
       this.loadBar = uiProgress({ thin: true });
@@ -4603,7 +4594,7 @@ export class DiaryAppController {
   /** 读盘进度（`done / total` = 日记正文篇数，一目一文件 ⇒ 读完就是全量到位） */
   private updateLoading(done: number, total: number): void {
     if (total > 0) this.loadBar?.setValue(Math.round((done / total) * 100));
-    this.loadingCountEl.textContent = total > 0 ? `${done} / ${total} 篇` : '';
+    this.loadingCountEl.textContent = total > 0 ? t('{done} / {total} 篇', { done, total }) : '';
   }
 
   /** 读齐了，换到「装订」这一段：这一段是同步的，进度条停在 100% 不动 */
@@ -4613,9 +4604,9 @@ export class DiaryAppController {
       this.loadShowTimer = null;
     }
     this.loadingEl.hidden = false;
-    this.loadingTitleEl.textContent = '正在装订…';
+    this.loadingTitleEl.textContent = t('正在装订…');
     this.loadBar?.setValue(100);
-    this.loadingCountEl.textContent = `共 ${this.entries.length} 则`;
+    this.loadingCountEl.textContent = t('共 {n} 则', { n: this.entries.length });
   }
 
   private hideLoading(): void {
@@ -4643,7 +4634,7 @@ export class DiaryAppController {
    */
   private writeGuard(): boolean {
     if (!this.hasDraft()) return false;
-    this.toast(this.draft?.edit ? '先改好，或把这张纸作罢' : '先落笔，或把这张纸揉掉');
+    this.toast(this.draft?.edit ? t('先改好，或把这张纸作罢') : t('先落笔，或把这张纸揉掉'));
     return true;
   }
 
@@ -4667,12 +4658,12 @@ export class DiaryAppController {
       choice = await openFlowDialog({
         // 域内其余五处确认框都穿日记本的纸面皮肤，这一处此前漏了，掉回 core 裸壳
         className: 'bz-diary-flow-dialog',
-        title: editing ? '这篇还没改好' : '这张纸还没落笔',
-        message: '先收着的话，下次翻开日记本还在这张纸上。',
+        title: editing ? t('这篇还没改好') : t('这张纸还没落笔'),
+        message: t('先收着的话，下次翻开日记本还在这张纸上。'),
         actions: [
-          { label: editing ? '接着改' : '接着写', value: 'stay' },
-          { label: '先收着', value: 'hold' },
-          { label: editing ? '改好' : '落笔', value: 'save', cta: true },
+          { label: editing ? t('接着改') : t('接着写'), value: 'stay' },
+          { label: t('先收着'), value: 'hold' },
+          { label: editing ? t('改好') : t('落笔'), value: 'save', cta: true },
         ],
       });
     } catch {

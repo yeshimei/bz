@@ -7,6 +7,7 @@
 import { escapeHtml as esc, iconSpan } from '../core/ui/str';
 import { autoSceneColor, SCENE_FIXED_COLORS, type SceneStyle } from './scene-style';
 import type { MemoItem } from './types';
+import { t } from '../i18n/strings';
 
 /** 域图标表（lucide 名；渲染后组件库 mountIcons 统一 setIcon） */
 export const MEMO_ICONS = {
@@ -96,24 +97,24 @@ export function sceneLeadHtml(
 /** 主头行计数（当前场景 + 当前搜索下的总数/未完成，对齐原型 updateCount；
  *  数字包 .bz-memo-cnt-num 供皮肤染色——issue 210 纸感/编辑部计数数字着色） */
 export function mainCountHtml(total: number, undone: number): string {
-	return `· <span class="bz-memo-cnt-num">${total}</span> 项 · <span class="bz-memo-cnt-num">${undone}</span> 未完成`;
+	return t('· <span class="bz-memo-cnt-num">{total}</span> 项 · <span class="bz-memo-cnt-num">{undone}</span> 未完成', { total, undone });
 }
 
 /** 桌面场景 nav 项（.bz-rail-item） */
 export function navBtnHtml(o: { scene: string; dot: string; icon?: string; custom?: boolean }, active: boolean, count: number): string {
-	return `<button class="bz-rail-item${active ? ' on' : ''}" data-memo-scene="${esc(o.scene)}">${sceneLeadHtml(o, 'bz-rail-dot')}<span class="bz-rail-name">${esc(sceneLabel(o.scene))}</span><span class="bz-rail-count">${count}</span></button>`;
+	return `<button class="bz-rail-item${active ? ' on' : ''}" data-memo-scene="${esc(o.scene)}">${sceneLeadHtml(o, 'bz-rail-dot')}<span class="bz-rail-name">${esc(t(sceneLabel(o.scene)))}</span><span class="bz-rail-count">${count}</span></button>`;
 }
 
 /** 移动场景 chip（.bz-mobstrip-chip） */
 export function mobChipHtml(o: { scene: string; dot: string; icon?: string; custom?: boolean }, active: boolean): string {
-	return `<button class="bz-mobstrip-chip${active ? ' is-on' : ''}" data-memo-scene="${esc(o.scene)}">${sceneLeadHtml(o, 'bz-mobstrip-dot')}${esc(sceneLabel(o.scene))}</button>`;
+	return `<button class="bz-mobstrip-chip${active ? ' is-on' : ''}" data-memo-scene="${esc(o.scene)}">${sceneLeadHtml(o, 'bz-mobstrip-dot')}${esc(t(sceneLabel(o.scene)))}</button>`;
 }
 
 /** 移动场景条尾部「添加场景」chip（issue 268）：虚线空底 + tag 图标，挂在最后一个场景之后
  *  （左栏 .bz-memo-side-add 同语义的另一形态；虚线磁贴范式同收藏本 .bz-fav-chip-add）。
  *  动作不是场景：无 is-on / 无计数，data-memo-addscene 复用 ui.ts 既有委托。 */
 export function mobAddSceneChipHtml(): string {
-	return `<button class="bz-mobstrip-chip bz-mobstrip-add" data-memo-addscene title="添加场景">${iconSpan(MEMO_ICONS.addScene)}${esc('添加场景')}</button>`;
+	return `<button class="bz-mobstrip-chip bz-mobstrip-add" data-memo-addscene title="${esc(t('添加场景'))}">${iconSpan(MEMO_ICONS.addScene)}${esc(t('添加场景'))}</button>`;
 }
 
 /** 面板壳首帧模板（.bz-panel-frame.bz-memo-panel；各槽位的渲染与行为接线在 ui.ts）
@@ -129,36 +130,36 @@ export function panelShellHtml(): string {
     <div class="bz-panel-frame bz-memo-panel bz-panel-mtop bz-main-panel">
       <div class="bz-panel-head">
         <div class="bz-panel-brand">${iconSpan(MEMO_ICONS.brand, 'bz-ic--sm')}</div>
-        <div class="bz-panel-title">备忘录</div>
+        <div class="bz-panel-title">${t('备忘录')}</div>
         <div class="bz-panel-head-sp"></div>
         <div class="bz-panel-head-btns">
-          <button class="bz-icon-btn bz-touch-target bz-touch-target--lg bz-memo-head-close" data-memo-head-close title="关闭">${iconSpan(MEMO_ICONS.close)}</button>
+          <button class="bz-icon-btn bz-touch-target bz-touch-target--lg bz-memo-head-close" data-memo-head-close title="${esc(t('关闭'))}">${iconSpan(MEMO_ICONS.close)}</button>
         </div>
       </div>
       <div class="bz-memo-body">
         <div class="bz-rail">
           <div class="bz-rail-scroll">
-            <div class="bz-rail-label">场景</div>
+            <div class="bz-rail-label">${t('场景')}</div>
             <div data-memo-nav></div>
-            <button class="bz-memo-side-add" data-memo-addscene>${iconSpan(MEMO_ICONS.addScene)} 添加场景</button>
+            <button class="bz-memo-side-add" data-memo-addscene>${iconSpan(MEMO_ICONS.addScene)} ${t('添加场景')}</button>
           </div>
         </div>
         <div class="bz-memo-main">
           <div class="bz-main-head">
-            <div class="bz-main-title" data-memo-main-title>全部</div>
+            <div class="bz-main-title" data-memo-main-title>${t('全部')}</div>
             <div class="bz-main-count" data-memo-main-count></div>
             <div class="bz-main-spacer"></div>
-            <button class="bz-btn bz-btn--primary bz-btn--md" data-memo-newbtn>${iconSpan(MEMO_ICONS.add, 'bz-ic--sm')} 新建备忘录</button>
+            <button class="bz-btn bz-btn--primary bz-btn--md" data-memo-newbtn>${iconSpan(MEMO_ICONS.add, 'bz-ic--sm')} ${t('新建备忘录')}</button>
           </div>
           <div class="bz-toolrow">
-            <div class="bz-search bz-memo-search">${iconSpan(MEMO_ICONS.search)}<input class="bz-input" type="text" data-memo-search placeholder="搜索内容 / 场景…"><button type="button" class="bz-memo-search-clear" data-memo-search-clear title="清除搜索" aria-label="清除搜索" hidden>${iconSpan(MEMO_ICONS.close)}</button></div>
+            <div class="bz-search bz-memo-search">${iconSpan(MEMO_ICONS.search)}<input class="bz-input" type="text" data-memo-search placeholder="${esc(t('搜索内容 / 场景…'))}"><button type="button" class="bz-memo-search-clear" data-memo-search-clear title="${esc(t('清除搜索'))}" aria-label="${esc(t('清除搜索'))}" hidden>${iconSpan(MEMO_ICONS.close)}</button></div>
             <div class="bz-memo-sort" data-memo-sort></div>
           </div>
           <div class="bz-mobstrip" data-memo-mob-scenes></div>
           <div class="bz-memo-content" data-memo-content></div>
           <div class="bz-memo-composer">
-            <input class="bz-input" type="text" data-memo-composer-input placeholder="输入内容，Enter 保存…">
-            <button class="bz-btn bz-btn--primary" data-memo-composer-add>${iconSpan(MEMO_ICONS.add, 'bz-ic--sm')} 添加</button>
+            <input class="bz-input" type="text" data-memo-composer-input placeholder="${esc(t('输入内容，Enter 保存…'))}">
+            <button class="bz-btn bz-btn--primary" data-memo-composer-add>${iconSpan(MEMO_ICONS.add, 'bz-ic--sm')} ${t('添加')}</button>
           </div>
         </div>
       </div>
@@ -173,20 +174,20 @@ export type MetaDue = { status: 'overdue' | 'today' | 'future'; text: string } |
  *  切片重建（SP2 同款，无注入面），逐段 esc 后拼接；kw 空或未命中退化为纯 esc(text)。
  *  过滤口径（getVisibleItems 的 hay 小写子串 includes）同为归一切片，命中必高亮。 */
 export function hitTextHtml(text: string, kw: string): string {
-  const t = text ?? '';
+  const raw = text ?? '';
   const needle = kw.trim().toLowerCase();
-  if (!t || !needle) return esc(t);
-  const lower = t.toLowerCase();
+  if (!raw || !needle) return esc(raw);
+  const lower = raw.toLowerCase();
   let out = '';
   let cursor = 0;
   for (;;) {
     const at = lower.indexOf(needle, cursor);
     if (at < 0) break;
-    out += esc(t.slice(cursor, at));
-    out += `<mark class="bz-memo-hit">${esc(t.slice(at, at + needle.length))}</mark>`;
+    out += esc(raw.slice(cursor, at));
+    out += `<mark class="bz-memo-hit">${esc(raw.slice(at, at + needle.length))}</mark>`;
     cursor = at + needle.length;
   }
-  return out + esc(t.slice(cursor));
+  return out + esc(raw.slice(cursor));
 }
 
 /** 卡片 meta 行（顺序对齐 memo buildMeta：课程→脚本→链接→位置→场景→截止→时间）。
@@ -204,7 +205,7 @@ export function metaTagsHtml(it: MemoItem, due: MetaDue, relTime: string, kw: st
 	}
 	// 3. 链接
 	if (it.url) {
-		let host = '链接';
+		let host = t('链接');
 		try { host = new URL(it.url).hostname.replace(/^www\./, ''); } catch (e) { /* 保持默认 */ }
 		tags.push(`<span class="bz-memo-tag bz-memo-tag-url" title="${esc(it.url)}">${iconSpan(MEMO_ICONS.url)} ${hitTextHtml(host, kw)}</span>`);
 	}
@@ -234,7 +235,7 @@ export function metaTagsHtml(it: MemoItem, due: MetaDue, relTime: string, kw: st
  *  title 随态换文案，data-memo-check 锚点两处同款——点击行为各自接线在 ui.ts）。
  *  role/tabindex 供键盘可达（memo2-ui M3-10：Enter/Space 切换，行为接线在 ui.ts 委托） */
 export function checkHtml(it: MemoItem): string {
-  return `<span class="bz-memo-check${it.completed ? ' bz-memo-checked' : ''}" data-memo-check role="checkbox" aria-checked="${it.completed ? 'true' : 'false'}" tabindex="0" title="${it.completed ? '恢复未完成' : '标记完成'}"></span>`;
+  return `<span class="bz-memo-check${it.completed ? ' bz-memo-checked' : ''}" data-memo-check role="checkbox" aria-checked="${it.completed ? 'true' : 'false'}" tabindex="0" title="${esc(it.completed ? t('恢复未完成') : t('标记完成'))}"></span>`;
 }
 
 /** 条目卡（勾选/标题/meta；标题带 linkedNote/url 时为可点链接，点击行为接线在 ui.ts）。
@@ -263,10 +264,10 @@ export function sectionLabelHtml(label: string, count: number): string {
 /** 已完成折叠条（open = 展开态；role/tabindex 供键盘可达——memo2-ui M3-10） */
 export function doneBarHtml(open: boolean, count: number): string {
 	return `<div class="bz-memo-donebar${open ? ' bz-memo-donebar-open' : ''}" data-memo-donebar role="button" tabindex="0">
-      ${iconSpan(MEMO_ICONS.doneFold)} 已完成 <span class="bz-memo-donebar-cnt">${count}</span></div>`;
+      ${iconSpan(MEMO_ICONS.doneFold)} ${t('已完成')} <span class="bz-memo-donebar-cnt">${count}</span></div>`;
 }
 
 /** 「更早 N 条」放全钮 */
 export function doneMoreHtml(n: number): string {
-	return `<button class="bz-memo-done-more" data-memo-donemore>更早 ${n} 条</button>`;
+	return `<button class="bz-memo-done-more" data-memo-donemore>${t('更早 {n} 条', { n })}</button>`;
 }

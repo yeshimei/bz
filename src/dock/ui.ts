@@ -23,6 +23,7 @@ import { fileDiskPath } from '../core/path-picker';
 import { escManager } from '../core/esc-manager';
 import { trapPanelFocus } from '../core/ui/focus-trap';
 import { notice } from '../core/notice';
+import { t } from '../i18n';
 import {
   uiBtn,
   uiBtnRow,
@@ -231,13 +232,13 @@ function dueOf(v: DockToolView): { due: boolean; detail: string } {
       at.setHours(Number(m[1]), Number(m[2]), 0, 0);
       const done = !!last && last.status === 'ok' && isToday(last.startedAt);
       if (now > at.getTime() && !done && (fired ?? 0) < at.getTime()) {
-        return { due: true, detail: '今日未跑' };
+        return { due: true, detail: t('今日未跑') };
       }
     } else if (rule.trigger.kind === 'interval') {
       const span = rule.trigger.everyMin * 60_000;
       const base = fired ?? (last ? Date.parse(last.startedAt) : undefined);
       if (base !== undefined && now > base + span + 5 * 60_000) {
-        return { due: true, detail: '该跑没跑' };
+        return { due: true, detail: t('该跑没跑') };
       }
     }
   }
@@ -256,25 +257,25 @@ function isAlarmView(v: DockToolView): boolean {
 /** 「未信任」与「信任过期」共用的标签文案 */
 function trustTagOf(v: DockToolView): string | null {
   if (!canRun()) return null;
-  if (!v.trusted) return v.trustStale ? '命令已变，待重新确认' : '未授权';
+  if (!v.trusted) return v.trustStale ? t('命令已变，待重新确认') : t('未授权');
   return null;
 }
 
 /** 卡面「什么时候」 */
 function whenTextOf(v: DockToolView, last: DockRunRecord | undefined): string {
-  if (!last) return '还没有运行过';
+  if (!last) return t('还没有运行过');
   return relTime(last.startedAt.replace('T', ' '));
 }
 
 /** 卡面「结果」：在场运行给实时阶段，否则给工具自己留的那句话 */
 function messageTextOf(v: DockToolView, last: DockRunRecord | undefined): string {
-  if (!v.manifest) return v.error ?? '声明文件读不到，先把路径修好';
+  if (!v.manifest) return v.error ?? t('声明文件读不到，先把路径修好');
   const live = liveOf(v.id);
-  if (live) return live.phase ? `正在${live.phase}…` : '正在运行…';
+  if (live) return live.phase ? t('正在 {phase}…', { phase: live.phase }) : t('正在运行…');
   const ext = freshOf(v.heartbeat);
-  if (ext) return ext.step ? `后台跑：${ext.step}` : '后台值守正在跑…';
-  if (!v.entry) return '声明里没写 entry —— 只能看';
-  if (!last) return '等它按自己的节奏跑一次';
+  if (ext) return ext.step ? t('后台跑：{step}', { step: ext.step }) : t('后台值守正在跑…');
+  if (!v.entry) return t('声明里没写 entry —— 只能看');
+  if (!last) return t('等它按自己的节奏跑一次');
   return last.message || statusText(last.status);
 }
 
@@ -593,8 +594,8 @@ function renderHeadSub(): void {
   if (!sub) return;
   const alarms = views.filter(isAlarmView).length;
   sub.textContent = views.length
-    ? `${views.length} 个工具${alarms ? ` · ${alarms} 个待关注` : ''}`
-    : '还没有登记任何外部工具';
+    ? t('{n} 个工具{alarm}', { n: views.length, alarm: alarms ? t(' · {n} 个待关注', { n: alarms }) : '' })
+    : t('还没有登记任何外部工具');
 }
 
 /**
@@ -720,13 +721,13 @@ function renderHead(): void {
   sub.id = 'bz-dock-headsub';
   const btns = el('div', 'bz-panel-head-btns');
   btns.id = 'bz-dock-headbtns';
-  head.append(brand, el('div', 'bz-panel-title', '工具坞'), el('div', 'bz-panel-head-pipe'), sub, el('div', 'bz-panel-head-sp'), btns);
+  head.append(brand, el('div', 'bz-panel-title', t('工具坞')), el('div', 'bz-panel-head-pipe'), sub, el('div', 'bz-panel-head-sp'), btns);
   renderHeadSub();
 
   btns.appendChild(
     uiIconBtn({
       icon: 'search',
-      title: '搜索工具',
+      title: t('搜索工具'),
       on: searchOpen,
       onClick: () => {
         searchOpen = !searchOpen;
@@ -739,25 +740,25 @@ function renderHead(): void {
     btns.appendChild(
       uiIconBtn({
         icon: 'refresh-cw',
-        title: '重新读取运行记录',
+        title: t('重新读取运行记录'),
         onClick: () => {
           refresh();
-          notice('已重新读取');
+          notice(t('已重新读取'));
         },
       }),
     );
-    btns.appendChild(uiIconBtn({ icon: 'plus', title: '导入工具（选文件夹）', onClick: () => pickFolder() }));
+    btns.appendChild(uiIconBtn({ icon: 'plus', title: t('导入工具（选文件夹）'), onClick: () => pickFolder() }));
   }
   // 教程入口常驻（桌面 / 手机都在）：手机上调不出导入，但视频照样能看
   btns.appendChild(
     uiIconBtn({
       icon: 'play',
-      title: '看视频教程',
+      title: t('看视频教程'),
       className: 'bz-dock-tutbtn',
       onClick: openTutorial,
     }),
   );
-  btns.appendChild(uiIconBtn({ icon: 'x', title: '关闭', className: 'bz-dock-close', onClick: () => closeDock() }));
+  btns.appendChild(uiIconBtn({ icon: 'x', title: t('关闭'), className: 'bz-dock-close', onClick: () => closeDock() }));
 }
 
 /** 详情页头行：封面式（返回 + 大图标 + 名 + 标签 + 描述） */
@@ -767,7 +768,7 @@ function renderToolHead(head: HTMLElement, v: DockToolView): void {
 
   const back = uiIconBtn({
     icon: 'chevron-left',
-    title: '返回列表',
+    title: t('返回列表'),
     className: 'bz-dock-back',
     onClick: () => {
       view = { kind: 'list' };
@@ -787,7 +788,7 @@ function renderToolHead(head: HTMLElement, v: DockToolView): void {
   if (due.due) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--due', due.detail));
   const trustTag = trustTagOf(v);
   if (trustTag) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--warn', trustTag));
-  if (v.runtime.run?.pausedAt) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--warn', '自动已暂停'));
+  if (v.runtime.run?.pausedAt) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--warn', t('自动已暂停')));
   if (tags.children.length) line.appendChild(tags);
   txt.appendChild(line);
   const desc = v.manifest?.description;
@@ -858,8 +859,8 @@ function renderKpi(): void {
     tile(
       String(doneToday),
       ` / ${withRules.length}`,
-      '今日自动化达标',
-      withRules.length === 0 ? '还没有自动化工具' : left > 0 ? `还差 ${left} 个` : '今天都跑成了',
+      t('今日自动化达标'),
+      withRules.length === 0 ? t('还没有自动化工具') : left > 0 ? t('还差 {n} 个', { n: left }) : t('今天都跑成了'),
       withRules.length > 0 && left > 0 ? 'warn' : undefined,
     ),
   );
@@ -867,25 +868,27 @@ function renderKpi(): void {
     tile(
       rate === null ? '—' : String(Math.round(rate * 100)),
       rate === null ? '' : '%',
-      '近 7 天成功率',
-      total ? `${total} 次里成功 ${ok} 次` : '还没有可比的记录',
+      t('近 7 天成功率'),
+      total ? t('{total} 次里成功 {ok} 次', { total, ok }) : t('还没有可比的记录'),
     ),
   );
   host.appendChild(
     tile(
       String(alarms.length),
       '',
-      '待处理异常',
-      alarmHint ? `${displayNameOf(alarmHint)} · ${dueOf(alarmHint).due ? dueOf(alarmHint).detail : '上次没跑成'}` : '没有要管的事',
+      t('待处理异常'),
+      alarmHint
+        ? t('{name} · {detail}', { name: displayNameOf(alarmHint), detail: dueOf(alarmHint).due ? dueOf(alarmHint).detail : t('上次没跑成') })
+        : t('没有要管的事'),
       alarms.length ? 'bad' : undefined,
       'alarms',
     ),
   );
   if (next) {
     const left2 = untilText(next.at - Date.now());
-    host.appendChild(tile(left2.num, left2.unit, '距下次到期', next.name));
+    host.appendChild(tile(left2.num, left2.unit, t('距下次到期'), next.name));
   } else {
-    host.appendChild(tile('—', '', '距下次到期', '没有能算出下次到期的工具'));
+    host.appendChild(tile('—', '', t('距下次到期'), t('没有能算出下次到期的工具')));
   }
 }
 
@@ -937,7 +940,7 @@ function renderRunbar(): void {
     row.appendChild(el('span', 'bz-dock-rb-pulse'));
     row.appendChild(el('span', 'bz-dock-rb-name', v ? displayNameOf(v) : run.toolId));
     if (run.phase) row.appendChild(el('span', 'bz-dock-rb-phase', run.phase));
-    const lastStep = run.steps.length ? run.steps[run.steps.length - 1].text : '正在跑…';
+    const lastStep = run.steps.length ? run.steps[run.steps.length - 1].text : t('正在跑…');
     row.appendChild(el('span', 'bz-dock-rb-step', lastStep));
     if (run.pct !== null) {
       const track = el('div', 'bz-dock-rb-track');
@@ -954,8 +957,8 @@ function renderRunbar(): void {
     row.dataset.tool = v.id;
     row.appendChild(el('span', 'bz-dock-rb-pulse'));
     row.appendChild(el('span', 'bz-dock-rb-name', displayNameOf(v)));
-    row.appendChild(el('span', 'bz-dock-rb-tag', '离线'));
-    row.appendChild(el('span', 'bz-dock-rb-step', hb.step || '值守进程正在跑'));
+    row.appendChild(el('span', 'bz-dock-rb-tag', t('离线')));
+    row.appendChild(el('span', 'bz-dock-rb-step', hb.step || t('值守进程正在跑')));
     host.appendChild(row);
   }
 }
@@ -972,7 +975,7 @@ function renderBar(): void {
   bar.classList.remove('is-off');
   const sp = el('div', 'bz-dock-search');
   const search = uiSearch({
-    placeholder: '搜工具名 / 描述 / 命令',
+    placeholder: t('搜工具名 / 描述 / 命令'),
     value: query,
     onInput: (v) => {
       query = v;
@@ -1026,16 +1029,16 @@ function renderList(body: HTMLElement): void {
     body.appendChild(
       uiEmpty({
         icon: 'square-terminal',
-        title: '还没有外部工具',
+        title: t('还没有外部工具'),
         desc: canRun()
-          ? '选一个工具文件夹，bz 会自己找里面的 manifest.json。工具坞据此知道它叫什么、有哪些参数、该怎么跑。'
-          : '工具要在桌面端导入。手机上只读 —— 工具目录同步过来之后，这里就能看到它的声明、展示板与运行记录。',
+          ? t('选一个工具文件夹，bz 会自己找里面的 manifest.json。工具坞据此知道它叫什么、有哪些参数、该怎么跑。')
+          : t('工具要在桌面端导入。手机上只读 —— 工具目录同步过来之后，这里就能看到它的声明、展示板与运行记录。'),
         actions: uiBtnRow(
           [
             ...(canRun()
-              ? [uiBtn({ label: '导入工具', icon: 'file-input', tone: 'primary', onClick: () => pickFolder() })]
+              ? [uiBtn({ label: t('导入工具'), icon: 'file-input', tone: 'primary', onClick: () => pickFolder() })]
               : []),
-            uiBtn({ label: '看视频教程', icon: 'play', onClick: openTutorial }),
+            uiBtn({ label: t('看视频教程'), icon: 'play', onClick: openTutorial }),
           ],
           { center: true },
         ),
@@ -1048,8 +1051,8 @@ function renderList(body: HTMLElement): void {
     body.appendChild(
       uiEmpty({
         icon: 'search-x',
-        title: '没有匹配的工具',
-        desc: kpiFilter === 'alarms' ? '这个口径下没有 —— 点顶上的 KPI 格回到全部' : '换个词试试',
+        title: t('没有匹配的工具'),
+        desc: kpiFilter === 'alarms' ? t('这个口径下没有 —— 点顶上的 KPI 格回到全部') : t('换个词试试'),
       }),
     );
     return;
@@ -1079,9 +1082,9 @@ function makeCard(v: DockToolView): HTMLElement {
   if (due.due) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--due', due.detail));
   const trustTag = trustTagOf(v);
   if (trustTag) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--warn', trustTag));
-  if (!v.manifest) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--muted', '声明读不到'));
-  if (v.manifest && !v.entry) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--muted', '只能看'));
-  if (v.runtime.run?.pausedAt) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--warn', '自动已暂停'));
+  if (!v.manifest) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--muted', t('声明读不到')));
+  if (v.manifest && !v.entry) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--muted', t('只能看')));
+  if (v.runtime.run?.pausedAt) tags.appendChild(el('span', 'bz-dock-tag bz-dock-tag--warn', t('自动已暂停')));
   idbox.append(el('div', 'bz-dock-card-name', displayNameOf(v)), tags);
   top.append(ic, idbox);
   card.appendChild(top);
@@ -1098,8 +1101,8 @@ function makeCard(v: DockToolView): HTMLElement {
   state.appendChild(el('span', 'bz-dock-card-msg', messageTextOf(v, last)));
   const rate = rateOf(v);
   if (rate !== null) {
-    const rateEl = el('span', 'bz-dock-rate', `${Math.round(rate * 100)}% 成功`);
-    rateEl.title = '最近记录里成功了几条';
+    const rateEl = el('span', 'bz-dock-rate', t('{pct}% 成功', { pct: Math.round(rate * 100) }));
+    rateEl.title = t('最近记录里成功了几条');
     if (rate < 1) rateEl.classList.add('is-warn');
     state.appendChild(rateEl);
   }
@@ -1116,7 +1119,7 @@ function makeCard(v: DockToolView): HTMLElement {
 
   // 最近 7 次：通栏迷你时间轴（左旧右新）
   const strip = el('div', 'bz-dock-strip');
-  strip.title = '最近 7 次运行（左旧右新）';
+  strip.title = t('最近 7 次运行（左旧右新）');
   const runs = recentRunsOf(v.path, v.id, 7).slice().reverse();
   for (let i = 0; i < 7; i++) {
     const r = runs[i];
@@ -1125,7 +1128,7 @@ function makeCard(v: DockToolView): HTMLElement {
       pip.classList.add(`bz-dock-pip--${r.status}`);
       pip.title = `${relTime(r.startedAt.replace('T', ' '))} · ${statusText(r.status)}${r.message ? ` · ${r.message}` : ''}`;
     } else {
-      pip.title = '这一次没有运行记录';
+      pip.title = t('这一次没有运行记录');
     }
     strip.appendChild(pip);
   }
@@ -1135,11 +1138,11 @@ function makeCard(v: DockToolView): HTMLElement {
   const foot = el('div', 'bz-dock-card-foot');
   if (canRun()) {
     if (liveOf(id)) {
-      foot.appendChild(uiBtn({ label: '停止', icon: 'square', tone: 'danger', size: 'sm', onClick: () => stopLive(id) }));
+      foot.appendChild(uiBtn({ label: t('停止'), icon: 'square', tone: 'danger', size: 'sm', onClick: () => stopLive(id) }));
     } else {
       const gate = judgeRunGate(v, true);
       const runBtn = uiBtn({
-        label: '运行',
+        label: t('运行'),
         icon: 'play',
         tone: 'primary',
         size: 'sm',
@@ -1150,7 +1153,7 @@ function makeCard(v: DockToolView): HTMLElement {
       foot.appendChild(runBtn);
     }
   } else {
-    foot.appendChild(el('span', 'bz-dock-mobilehint', '移动端仅查看'));
+    foot.appendChild(el('span', 'bz-dock-mobilehint', t('移动端仅查看')));
   }
   card.appendChild(foot);
 
@@ -1173,7 +1176,7 @@ function cardActions(v: DockToolView): ItemAction[] {
   const acts: ItemAction[] = [
     {
       icon: 'chevron-right',
-      label: '打开详情',
+      label: t('打开详情'),
       onClick: () => {
         view = { kind: 'detail', id: v.id };
         render();
@@ -1182,16 +1185,16 @@ function cardActions(v: DockToolView): ItemAction[] {
   ];
   const gate = judgeRunGate(v, canRun());
   if (gate.ok && !externalRunOf(v)) {
-    acts.push({ icon: 'play', label: '运行', onClick: () => void doRun(v) });
+    acts.push({ icon: 'play', label: t('运行'), onClick: () => void doRun(v) });
   }
   if (v.runtime.run?.pausedAt) {
     acts.push({
       icon: 'rotate-ccw',
-      label: '恢复自动运行',
+      label: t('恢复自动运行'),
       onClick: () => {
         void clearBreakerSafely(v).then((ok) => {
           if (!ok) {
-            notice('有工具正在跑，等它跑完再恢复', 'warning');
+            notice(t('有工具正在跑，等它跑完再恢复'), 'warning');
             return;
           }
           refresh();
@@ -1199,10 +1202,10 @@ function cardActions(v: DockToolView): ItemAction[] {
       },
     });
   }
-  acts.push({ icon: 'folder-input', label: '重新选目录', onClick: () => pickFolder() });
+  acts.push({ icon: 'folder-input', label: t('重新选目录'), onClick: () => pickFolder() });
   acts.push({
     icon: v.intent.enabled === false ? 'play-circle' : 'pause-circle',
-    label: v.intent.enabled === false ? '启用' : '停用',
+    label: v.intent.enabled === false ? t('启用') : t('停用'),
     onClick: () => {
       writeIntent(v.path, { ...v.intent, v: 1, tool: v.id, enabled: v.intent.enabled === false });
       void kickDockScheduler();
@@ -1211,10 +1214,10 @@ function cardActions(v: DockToolView): ItemAction[] {
   });
   acts.push({
     icon: 'x-circle',
-    label: '移除登记',
+    label: t('移除登记'),
     kind: 'danger',
     onClick: () => {
-      if (!window.confirm(`从工具坞移除「${displayNameOf(v)}」？\n只删登记，不动磁盘上的文件。`)) return;
+      if (!window.confirm(t('从工具坞移除「{name}」？\n只删登记，不动磁盘上的文件。', { name: displayNameOf(v) }))) return;
       removeTool(v.id);
       refresh();
     },
@@ -1443,14 +1446,14 @@ function boardSection(v: DockToolView): HTMLElement | null {
       el(
         'div',
         'bz-dock-board-warn',
-        `panel.html 有 ${Math.round(bytes / 1024)} KB，超过 ${BOARD_MAX_BYTES / 1024} KB 就不渲染了 —— 展示板是「一眼看完的几行数」`,
+        t('panel.html 有 {kb} KB，超过 {max} KB 就不渲染了 —— 展示板是「一眼看完的几行数」', { kb: Math.round(bytes / 1024), max: BOARD_MAX_BYTES / 1024 }),
       ),
     );
     return host;
   }
 
   host.appendChild(
-    sandboxFrame(html, 'bz-dock-board-frame', `${displayNameOf(v)} 的展示板`, {
+    sandboxFrame(html, 'bz-dock-board-frame', t('{name} 的展示板', { name: displayNameOf(v) }), {
       maxHeight: BOARD_MAX_HEIGHT,
       allowPopups: true,
       allowScripts: true,
@@ -1473,9 +1476,9 @@ function toolStats(v: DockToolView): HTMLElement {
     return t;
   };
   box.append(
-    single(String(v.params.length), '', '参数', v.params.length ? '在运行台里改' : '这个工具没有参数'),
-    single(runs.length ? String(Math.round((ok / runs.length) * 100)) : '—', runs.length ? '%' : '', '成功率', runs.length ? `${runs.length} 条记录` : '还没跑过'),
-    single(v.rules.filter((r) => r.enabled !== false).length ? '自动' : '手动', '', '节奏', v.rules.length ? `${v.rules.length} 条规则` : '没有规则'),
+    single(String(v.params.length), '', t('参数'), v.params.length ? t('在运行台里改') : t('这个工具没有参数')),
+    single(runs.length ? String(Math.round((ok / runs.length) * 100)) : '—', runs.length ? '%' : '', t('成功率'), runs.length ? t('{n} 条记录', { n: runs.length }) : t('还没跑过')),
+    single(v.rules.filter((r) => r.enabled !== false).length ? t('自动') : t('手动'), '', t('节奏'), v.rules.length ? t('{n} 条规则', { n: v.rules.length }) : t('没有规则')),
   );
   return box;
 }
@@ -1489,24 +1492,24 @@ function metaRow(label: string, value: string, mono = false, onCopy?: () => void
   val.title = value;
   row.appendChild(val);
   if (onCopy) {
-    row.appendChild(uiIconBtn({ icon: 'copy', title: '复制', xs: true, onClick: onCopy }));
+    row.appendChild(uiIconBtn({ icon: 'copy', title: t('复制'), xs: true, onClick: onCopy }));
   }
   return row;
 }
 
 function metaSection(v: DockToolView): HTMLElement {
   const meta = el('div', 'bz-dock-meta');
-  meta.appendChild(metaRow('声明文件', v.path, true, () => void copyText(v.path, '声明文件路径')));
+  meta.appendChild(metaRow(t('声明文件'), v.path, true, () => void copyText(v.path, t('声明文件路径'))));
   if (v.entry) {
-    meta.appendChild(metaRow('命令', [v.entry.cmd, ...(v.entry.args ?? [])].join(' '), true));
-    if (v.entry.cwd) meta.appendChild(metaRow('工作目录', v.entry.cwd, true));
-    if (v.entry.shell) meta.appendChild(metaRow('经 shell 启动', '是'));
+    meta.appendChild(metaRow(t('命令'), [v.entry.cmd, ...(v.entry.args ?? [])].join(' '), true));
+    if (v.entry.cwd) meta.appendChild(metaRow(t('工作目录'), v.entry.cwd, true));
+    if (v.entry.shell) meta.appendChild(metaRow(t('经 shell 启动'), t('是')));
   } else {
-    meta.appendChild(metaRow('命令', '声明里没写 entry —— 能看，但不知道该怎么跑'));
+    meta.appendChild(metaRow(t('命令'), t('声明里没写 entry —— 能看，但不知道该怎么跑')));
   }
   const dir = v.dir;
-  meta.appendChild(metaRow('参数值文件', `${dir}/data.json`, true, () => void copyText(`${dir}/data.json`, '参数值文件路径')));
-  meta.appendChild(metaRow('运行记录', `${dir}/runs.jsonl`, true, () => void copyText(`${dir}/runs.jsonl`, '运行记录路径')));
+  meta.appendChild(metaRow(t('参数值文件'), `${dir}/data.json`, true, () => void copyText(`${dir}/data.json`, t('参数值文件路径'))));
+  meta.appendChild(metaRow(t('运行记录'), `${dir}/runs.jsonl`, true, () => void copyText(`${dir}/runs.jsonl`, t('运行记录路径'))));
   return meta;
 }
 
@@ -1515,14 +1518,14 @@ function metaSection(v: DockToolView): HTMLElement {
 function runPane(v: DockToolView): HTMLElement {
   const pane = el('section', 'bz-dock-pane bz-dock-runpane');
   const head = el('div', 'bz-dock-pane-head');
-  head.appendChild(el('h3', 'bz-dock-pane-title', '运行台'));
+  head.appendChild(el('h3', 'bz-dock-pane-title', t('运行台')));
   // 与规则表同口径：手机上只能看。标出来比让人点了没反应好
-  if (!canRun()) head.appendChild(el('span', 'bz-dock-pane-count', '只读'));
+  if (!canRun()) head.appendChild(el('span', 'bz-dock-pane-count', t('只读')));
   pane.appendChild(head);
 
   if (!v.manifest) {
     const box = el('div', 'bz-dock-noManifest');
-    box.appendChild(el('div', 'bz-dock-note', v.error ?? '声明文件读不到。'));
+    box.appendChild(el('div', 'bz-dock-note', v.error ?? t('声明文件读不到。')));
     pane.appendChild(box);
     return pane;
   }
@@ -1533,11 +1536,11 @@ function runPane(v: DockToolView): HTMLElement {
     for (const p of v.params) form.appendChild(paramRow(p, values, v));
     pane.appendChild(form);
   } else {
-    pane.appendChild(el('div', 'bz-dock-note', '这个工具没有参数。'));
+    pane.appendChild(el('div', 'bz-dock-note', t('这个工具没有参数。')));
   }
 
   if (!v.entry) {
-    pane.appendChild(el('div', 'bz-dock-meta-warn', '这份声明没写 entry —— 能看它的记录，但不知道该怎么跑。'));
+    pane.appendChild(el('div', 'bz-dock-meta-warn', t('这份声明没写 entry —— 能看它的记录，但不知道该怎么跑。')));
   }
 
   pane.appendChild(runBtns(v));
@@ -1546,7 +1549,7 @@ function runPane(v: DockToolView): HTMLElement {
   const tail = lastTails.get(v.id);
   if (!liveOf(v.id) && tail?.length) {
     const box = el('div', 'bz-dock-lastraw');
-    box.appendChild(el('div', 'bz-dock-lastraw-head', '上次现场输出（尾部）'));
+    box.appendChild(el('div', 'bz-dock-lastraw-head', t('上次现场输出（尾部）')));
     const pre = el('pre', 'bz-dock-raw');
     pre.textContent = tail.slice(-12).join('\n');
     box.appendChild(pre);
@@ -1569,45 +1572,45 @@ function runPane(v: DockToolView): HTMLElement {
 function runBtns(v: DockToolView): HTMLElement {
   const btns = el('div', 'bz-dock-runbtns');
   if (!canRun()) {
-    btns.appendChild(el('span', 'bz-dock-mobilehint', '移动端不能启动进程，只能看'));
+    btns.appendChild(el('span', 'bz-dock-mobilehint', t('移动端不能启动进程，只能看')));
     return btns;
   }
   const live = liveOf(v.id);
   const external = externalRunOf(v);
   if (live) {
-    btns.appendChild(uiBtn({ label: '停止', icon: 'square', tone: 'danger', onClick: () => stopLive(v.id) }));
+    btns.appendChild(uiBtn({ label: t('停止'), icon: 'square', tone: 'danger', onClick: () => stopLive(v.id) }));
   } else {
     const gate = judgeRunGate(v, true);
     const run = uiBtn({
-      label: external ? '后台正在跑' : '运行',
+      label: external ? t('后台正在跑') : t('运行'),
       icon: 'play',
       tone: 'primary',
       disabled: !gate.ok || !!external,
       onClick: () => void doRun(v),
     });
-    run.title = external ? '后台值守正在跑它，等它跑完' : gate.ok ? '' : gate.text ?? '';
+    run.title = external ? t('后台值守正在跑它，等它跑完') : gate.ok ? '' : gate.text ?? '';
     btns.appendChild(run);
   }
   if (!v.trusted) {
     btns.appendChild(
       uiBtn({
-        label: v.trustStale ? '重新授权' : '授权这条命令',
+        label: v.trustStale ? t('重新授权') : t('授权这条命令'),
         icon: 'shield-check',
         onClick: () => void doTrust(v),
       }),
     );
   } else {
-    btns.appendChild(uiBtn({ label: '撤销授权', size: 'sm', onClick: () => void doUntrust(v) }));
+    btns.appendChild(uiBtn({ label: t('撤销授权'), size: 'sm', onClick: () => void doUntrust(v) }));
   }
   if (v.runtime.run?.pausedAt) {
     btns.appendChild(
       uiBtn({
-        label: '恢复自动运行',
+        label: t('恢复自动运行'),
         size: 'sm',
         onClick: () => {
           void clearBreakerSafely(v).then((ok) => {
             if (!ok) {
-              notice('有工具正在跑，等它跑完再恢复', 'warning');
+              notice(t('有工具正在跑，等它跑完再恢复'), 'warning');
               return;
             }
             refresh();
@@ -1636,10 +1639,10 @@ function renderLiveIntoEl(host: HTMLElement, v: DockToolView): void {
 
   const box = el('div', 'bz-dock-livelog');
   if (live) {
-    box.appendChild(el('div', 'bz-dock-livelog-head', `工单 ${live.runId} · ${live.phase ?? '进行中'}${live.pct !== null ? ` ${live.pct}%` : ''}`));
+    box.appendChild(el('div', 'bz-dock-livelog-head', t('工单 {runId} · {phase}', { runId: live.runId, phase: live.phase ?? t('进行中') }) + (live.pct !== null ? ` ${live.pct}%` : '')));
     if (live.pct !== null) box.appendChild(uiProgress({ thin: true, value: live.pct }).el);
     const steps = live.steps.slice(-40);
-    if (!steps.length) box.appendChild(el('div', 'bz-dock-note', '还没有输出'));
+    if (!steps.length) box.appendChild(el('div', 'bz-dock-note', t('还没有输出')));
     for (const s of steps) box.appendChild(el('div', 'bz-dock-liveline', s.text));
     host.appendChild(box);
     return;
@@ -1647,13 +1650,13 @@ function renderLiveIntoEl(host: HTMLElement, v: DockToolView): void {
 
   // 后台值守拉起的：步骤由值守落到本机的 `live/<工具>.jsonl`，面板读那一个文件
   const runId = external?.runId ?? '';
-  box.appendChild(el('div', 'bz-dock-livelog-head', `后台进程在跑 · 工单 ${runId || '（未标注）'}`));
+  box.appendChild(el('div', 'bz-dock-livelog-head', t('后台进程在跑 · 工单 {runId}', { runId: runId || t('（未标注）') })));
   const steps = liveLogOf(v.id, 40).filter((s) => !runId || !s.runId || s.runId === runId);
   if (steps.length) {
     for (const s of steps) box.appendChild(el('div', 'bz-dock-liveline', s.text));
   } else {
     if (external?.step) box.appendChild(el('div', 'bz-dock-liveline', external.step));
-    box.appendChild(el('div', 'bz-dock-note', '后台这一轮刚开始，还没输出；跑完会出现在右边的记录里'));
+    box.appendChild(el('div', 'bz-dock-note', t('后台这一轮刚开始，还没输出；跑完会出现在右边的记录里')));
   }
   host.appendChild(box);
 }
@@ -1706,7 +1709,7 @@ function paramRow(p: DockParam, values: Record<string, unknown>, v: DockToolView
   return uiField({
     label,
     control: inp,
-    desc: p.type === 'secret' ? '凭据只存本机工具目录，不进命令行、不写运行记录' : desc,
+    desc: p.type === 'secret' ? t('凭据只存本机工具目录，不进命令行、不写运行记录') : desc,
   });
 }
 
@@ -1724,17 +1727,17 @@ function readonlyValueOf(p: DockParam, current: unknown): HTMLElement {
   if (p.type === 'secret') {
     const set = current !== undefined && current !== null && String(current) !== '';
     if (!set) box.classList.add('is-empty');
-    box.textContent = set ? '已设置（手机上不显示）' : '未填';
+    box.textContent = set ? t('已设置（手机上不显示）') : t('未填');
     return box;
   }
   if (p.type === 'bool') {
-    box.textContent = current === true ? '开' : '关';
+    box.textContent = current === true ? t('开') : t('关');
     return box;
   }
   const text = current === undefined || current === null ? '' : String(current).trim();
   if (!text) {
     box.classList.add('is-empty');
-    box.textContent = '未填';
+    box.textContent = t('未填');
     return box;
   }
   if (p.type === 'multiline') box.classList.add('bz-dock-roval--code');
@@ -1747,11 +1750,11 @@ function readonlyValueOf(p: DockParam, current: unknown): HTMLElement {
 function rulesPane(v: DockToolView): HTMLElement {
   const pane = el('section', 'bz-dock-pane bz-dock-rulespane');
   const head = el('div', 'bz-dock-pane-head');
-  head.appendChild(el('h3', 'bz-dock-pane-title', '自动运行'));
-  head.appendChild(el('span', 'bz-dock-pane-count', v.rules.length ? `${v.rules.length} 条` : '只能手动跑'));
+  head.appendChild(el('h3', 'bz-dock-pane-title', t('自动运行')));
+  head.appendChild(el('span', 'bz-dock-pane-count', v.rules.length ? t('{n} 条规则', { n: v.rules.length }) : t('只能手动跑')));
   pane.appendChild(head);
 
-  if (!v.rules.length) pane.appendChild(el('div', 'bz-dock-note', '没有规则 —— 加一条就有了'));
+  if (!v.rules.length) pane.appendChild(el('div', 'bz-dock-note', t('没有规则 —— 加一条就有了')));
 
   const list = el('div', 'bz-dock-rulelist');
   v.rules.forEach((rule, i) => list.appendChild(ruleRow(v, rule, i)));
@@ -1760,7 +1763,7 @@ function rulesPane(v: DockToolView): HTMLElement {
   if (canRun()) {
     pane.appendChild(
       uiBtn({
-        label: '添加规则',
+        label: t('添加规则'),
         icon: 'plus',
         size: 'sm',
         onClick: () => {
@@ -1782,13 +1785,13 @@ function ruleRow(v: DockToolView, rule: DockRule, index: number): HTMLElement {
   const row = el('div', 'bz-dock-rule');
   const main = el('div', 'bz-dock-rulemain');
   const nameOf = (id: string): string => {
-    const t = viewById(id);
-    return t ? displayNameOf(t) : id;
+    const w = viewById(id);
+    return w ? displayNameOf(w) : id;
   };
   main.appendChild(el('div', 'bz-dock-ruleline', triggerText(rule.trigger, nameOf)));
   const meta = [actionText(rule.action)];
-  if (rule.jitterMin) meta.push(`抖 ${rule.jitterMin} 分钟`);
-  if (rule.enabled === false) meta.push('已停用');
+  if (rule.jitterMin) meta.push(t('抖 {n} 分钟', { n: rule.jitterMin }));
+  if (rule.enabled === false) meta.push(t('已停用'));
   main.appendChild(el('div', 'bz-dock-rulemeta', meta.join(' · ')));
 
   const due = nextDueOf(rule, {
@@ -1798,7 +1801,7 @@ function ruleRow(v: DockToolView, rule: DockRule, index: number): HTMLElement {
       : undefined,
   });
   if (due && rule.enabled !== false && !isEventTrigger(rule.trigger.kind)) {
-    main.appendChild(el('div', 'bz-dock-rulemeta', `下次 ${new Date(due).toLocaleString()}`));
+    main.appendChild(el('div', 'bz-dock-rulemeta', t('下次 {time}', { time: new Date(due).toLocaleString() })));
   }
   row.appendChild(main);
 
@@ -1837,7 +1840,7 @@ function openRuleEditor(v: DockToolView, rule: DockRule | null, index: number): 
   const preview = el('div', 'bz-dock-rulepreview');
 
   const syncPreview = (): void => {
-    const jit = draft.jitterMin ? ` · 抖 ${draft.jitterMin} 分钟` : '';
+    const jit = draft.jitterMin ? t(' · 抖 {n} 分钟', { n: draft.jitterMin }) : '';
     preview.textContent = `${triggerText(draft.trigger, (id) => (viewById(id) ? displayNameOf(viewById(id)!) : id))} → ${actionText(draft.action)}${jit}`;
   };
   const rebuild = (): void => {
@@ -1846,9 +1849,9 @@ function openRuleEditor(v: DockToolView, rule: DockRule | null, index: number): 
   };
 
   const triggerPick = uiChoice<DockTriggerKind>({
-    options: TRIGGER_KINDS.map((k) => ({ value: k, label: TRIGGER_LABEL[k] })),
+    options: TRIGGER_KINDS.map((k) => ({ value: k, label: t(TRIGGER_LABEL[k]) })),
     value: draft.trigger.kind,
-    label: '触发条件',
+    label: t('触发条件'),
     onChange: (kind) => {
       draft.trigger = blankTrigger(kind);
       rebuild();
@@ -1857,11 +1860,11 @@ function openRuleEditor(v: DockToolView, rule: DockRule | null, index: number): 
 
   const actionPick = uiChoice<'run' | 'remind'>({
     options: [
-      { value: 'run', label: '运行' },
-      { value: 'remind', label: '只提醒' },
+      { value: 'run', label: t('运行') },
+      { value: 'remind', label: t('只提醒') },
     ],
     value: draft.action.kind,
-    label: '执行',
+    label: t('执行'),
     onChange: (kind) => {
       draft.action = { kind };
       syncPreview();
@@ -1891,22 +1894,22 @@ function openRuleEditor(v: DockToolView, rule: DockRule | null, index: number): 
     return box;
   };
 
-  form.appendChild(group('触发条件', [triggerPick.el, params]));
-  form.appendChild(group('执行', [actionPick.el, uiField({ label: '错峰：到点后再等（分钟）', control: jitter, desc: '0 = 不抖' })]));
-  form.appendChild(group('状态', [uiField({ label: '这条规则生效', control: enabled.el })]));
+  form.appendChild(group(t('触发条件'), [triggerPick.el, params]));
+  form.appendChild(group(t('执行'), [actionPick.el, uiField({ label: t('错峰：到点后再等（分钟）'), control: jitter, desc: t('0 = 不抖') })]));
+  form.appendChild(group(t('状态'), [uiField({ label: t('这条规则生效'), control: enabled.el })]));
   form.appendChild(preview);
   form.appendChild(err);
   rebuild();
 
-  const modal = uiModal({ head: true, title: rule ? '编辑规则' : '新建规则', content: form, maxWidth: 480 });
+  const modal = uiModal({ head: true, title: rule ? t('编辑规则') : t('新建规则'), content: form, maxWidth: 480 });
 
   /** 缺参数的规则跑不起来 —— 说清缺什么，比让它静默生效强 */
   const problem = (): string | null => {
-    const t = draft.trigger;
-    if ((t.kind === 'tool-ok' || t.kind === 'tool-fail') && !t.toolId) return '还没选工具';
-    if (t.kind === 'domain-event' && !t.channel.trim()) return '还没填事件通道';
-    if (t.kind === 'file-change' && !t.target.trim()) return '还没填目录';
-    if (t.kind === 'value-threshold' && (!t.path.trim() || !t.key.trim())) return '还没填文件与键';
+    const tr = draft.trigger;
+    if ((tr.kind === 'tool-ok' || tr.kind === 'tool-fail') && !tr.toolId) return t('还没选工具');
+    if (tr.kind === 'domain-event' && !tr.channel.trim()) return t('还没填事件通道');
+    if (tr.kind === 'file-change' && !tr.target.trim()) return t('还没填目录');
+    if (tr.kind === 'value-threshold' && (!tr.path.trim() || !tr.key.trim())) return t('还没填文件与键');
     return null;
   };
 
@@ -1914,7 +1917,7 @@ function openRuleEditor(v: DockToolView, rule: DockRule | null, index: number): 
   if (rule) {
     buttons.push(
       uiBtn({
-        label: '删除',
+        label: t('删除'),
         tone: 'danger',
         onClick: () => {
           modal.close();
@@ -1924,9 +1927,9 @@ function openRuleEditor(v: DockToolView, rule: DockRule | null, index: number): 
     );
   }
   buttons.push(
-    uiBtn({ label: '取消', onClick: () => modal.close() }),
+    uiBtn({ label: t('取消'), onClick: () => modal.close() }),
     uiBtn({
-      label: '保存',
+      label: t('保存'),
       tone: 'primary',
       onClick: () => {
         const bad = problem();
@@ -1949,18 +1952,18 @@ function openRuleEditor(v: DockToolView, rule: DockRule | null, index: number): 
 
 /** 触发类型的参数区（换类型时整块重建） */
 function triggerFieldsOf(draft: DockRule, rebuild: () => void): HTMLElement[] {
-  const t = draft.trigger;
+  const tr = draft.trigger;
   const out: HTMLElement[] = [];
-  if (t.kind === 'daily') {
-    const inp = uiInput({ type: 'time', value: t.at });
+  if (tr.kind === 'daily') {
+    const inp = uiInput({ type: 'time', value: tr.at });
     inp.addEventListener('change', () => {
       if (!/^\d{1,2}:\d{2}$/.test(inp.value)) return;
       draft.trigger = { kind: 'daily', at: inp.value };
       rebuild();
     });
-    out.push(uiField({ label: '每天几点', control: inp }));
-  } else if (t.kind === 'interval') {
-    const inp = uiInput({ type: 'number', value: String(t.everyMin) });
+    out.push(uiField({ label: t('每天几点'), control: inp }));
+  } else if (tr.kind === 'interval') {
+    const inp = uiInput({ type: 'number', value: String(tr.everyMin) });
     inp.min = '1';
     inp.addEventListener('change', () => {
       const n = Number(inp.value);
@@ -1968,9 +1971,9 @@ function triggerFieldsOf(draft: DockRule, rebuild: () => void): HTMLElement[] {
       draft.trigger = { kind: 'interval', everyMin: Math.min(43200, Math.floor(n)) };
       rebuild();
     });
-    out.push(uiField({ label: '每隔多少分钟', control: inp }));
-  } else if (t.kind === 'on-launch') {
-    const inp = uiInput({ type: 'number', value: String(t.delayMin) });
+    out.push(uiField({ label: t('每隔多少分钟'), control: inp }));
+  } else if (tr.kind === 'on-launch') {
+    const inp = uiInput({ type: 'number', value: String(tr.delayMin) });
     inp.min = '0';
     inp.addEventListener('change', () => {
       const n = Number(inp.value);
@@ -1978,64 +1981,64 @@ function triggerFieldsOf(draft: DockRule, rebuild: () => void): HTMLElement[] {
       draft.trigger = { kind: 'on-launch', delayMin: Math.min(1440, Math.floor(n)) };
       rebuild();
     });
-    out.push(uiField({ label: '启动 Obsidian 后多少分钟', control: inp }));
-  } else if (t.kind === 'tool-ok' || t.kind === 'tool-fail') {
-    const opts = [{ value: '', label: '（选一个工具）' }].concat(
+    out.push(uiField({ label: t('启动 Obsidian 后多少分钟'), control: inp }));
+  } else if (tr.kind === 'tool-ok' || tr.kind === 'tool-fail') {
+    const opts = [{ value: '', label: t('（选一个工具）') }].concat(
       views.map((v) => ({ value: v.id, label: displayNameOf(v) })),
     );
     const sel = uiSelect<string>({
       options: opts,
-      value: t.toolId,
+      value: tr.toolId,
       onChange: (id) => {
-        draft.trigger = t.kind === 'tool-ok' ? { kind: 'tool-ok', toolId: id } : { kind: 'tool-fail', toolId: id };
+        draft.trigger = tr.kind === 'tool-ok' ? { kind: 'tool-ok', toolId: id } : { kind: 'tool-fail', toolId: id };
         rebuild();
       },
     });
-    out.push(uiField({ label: '哪个工具', control: sel.el }));
-  } else if (t.kind === 'domain-event') {
-    const inp = uiInput({ value: t.channel });
+    out.push(uiField({ label: t('哪个工具'), control: sel.el }));
+  } else if (tr.kind === 'domain-event') {
+    const inp = uiInput({ value: tr.channel });
     inp.addEventListener('change', () => {
       draft.trigger = { kind: 'domain-event', channel: inp.value.trim() };
     });
-    out.push(uiField({ label: '事件通道', control: inp, desc: '例如 memo-saved；填错了这条规则永远不会响' }));
-  } else if (t.kind === 'file-change') {
-    const inp = uiInput({ value: t.target });
+    out.push(uiField({ label: t('事件通道'), control: inp, desc: t('例如 memo-saved；填错了这条规则永远不会响') }));
+  } else if (tr.kind === 'file-change') {
+    const inp = uiInput({ value: tr.target });
     inp.addEventListener('change', () => {
       draft.trigger = { kind: 'file-change', target: inp.value.trim().replace(/\/+$/, '') };
     });
-    out.push(uiField({ label: 'vault 里的目录', control: inp, desc: '那个目录里有文件变动就跑一次' }));
-  } else if (t.kind === 'value-threshold') {
-    const pathIn = uiInput({ value: t.path });
-    const keyIn = uiInput({ value: t.key });
+    out.push(uiField({ label: t('vault 里的目录'), control: inp, desc: t('那个目录里有文件变动就跑一次') }));
+  } else if (tr.kind === 'value-threshold') {
+    const pathIn = uiInput({ value: tr.path });
+    const keyIn = uiInput({ value: tr.key });
     const opSel = uiSelect<'>' | '<' | '='>({
       options: [
-        { value: '>', label: '大于' },
-        { value: '<', label: '小于' },
-        { value: '=', label: '等于' },
+        { value: '>', label: t('大于') },
+        { value: '<', label: t('小于') },
+        { value: '=', label: t('等于') },
       ],
-      value: t.op,
+      value: tr.op,
       onChange: (op) => {
-        draft.trigger = { ...t, op };
+        draft.trigger = { ...tr, op };
       },
     });
-    const numIn = uiInput({ type: 'number', value: String(t.value) });
+    const numIn = uiInput({ type: 'number', value: String(tr.value) });
     pathIn.addEventListener('change', () => {
-      draft.trigger = { ...t, path: pathIn.value.trim() };
+      draft.trigger = { ...tr, path: pathIn.value.trim() };
     });
     keyIn.addEventListener('change', () => {
-      draft.trigger = { ...t, key: keyIn.value.trim() };
+      draft.trigger = { ...tr, key: keyIn.value.trim() };
     });
     numIn.addEventListener('change', () => {
       const n = Number(numIn.value);
-      if (Number.isFinite(n)) draft.trigger = { ...t, value: n };
+      if (Number.isFinite(n)) draft.trigger = { ...tr, value: n };
     });
-    out.push(uiField({ label: '文件', control: pathIn, desc: 'vault 里的 JSON' }));
-    out.push(uiField({ label: '键', control: keyIn }));
+    out.push(uiField({ label: t('文件'), control: pathIn, desc: t('vault 里的 JSON') }));
+    out.push(uiField({ label: t('键'), control: keyIn }));
     const row = el('div', 'bz-dock-rule-edit');
     row.append(opSel.el, numIn);
-    out.push(uiField({ label: '条件', control: row }));
+    out.push(uiField({ label: t('条件'), control: row }));
   } else {
-    out.push(el('div', 'bz-dock-note', '这条触发不需要参数。'));
+    out.push(el('div', 'bz-dock-note', t('这条触发不需要参数。')));
   }
   return out;
 }
@@ -2077,16 +2080,16 @@ function histPane(v: DockToolView): HTMLElement {
   const pane = el('section', 'bz-dock-pane bz-dock-histpane');
   const runs = recentRunsOf(v.path, v.id, 60);
   const head = el('div', 'bz-dock-pane-head');
-  head.appendChild(el('h3', 'bz-dock-pane-title', '运行记录'));
-  head.appendChild(el('span', 'bz-dock-pane-count', `${runs.length} 条`));
+  head.appendChild(el('h3', 'bz-dock-pane-title', t('运行记录')));
+  head.appendChild(el('span', 'bz-dock-pane-count', t('{n} 条记录', { n: runs.length })));
   pane.appendChild(head);
 
   if (!runs.length) {
     pane.appendChild(
       uiEmpty({
         icon: 'history',
-        title: '还没有运行记录',
-        desc: '跑一次，或等它按规则自动跑完，记录就会出现',
+        title: t('还没有运行记录'),
+        desc: t('跑一次，或等它按规则自动跑完，记录就会出现'),
       }),
     );
     return pane;
@@ -2101,7 +2104,7 @@ function histPane(v: DockToolView): HTMLElement {
     const alive = new Set(runs.map((r) => r.runId));
     for (const id of open) if (!alive.has(id)) open.delete(id);
   }
-  if (runs.length >= 60) pane.appendChild(el('div', 'bz-dock-note', '只显示最近 60 条'));
+  if (runs.length >= 60) pane.appendChild(el('div', 'bz-dock-note', t('只显示最近 60 条')));
   return pane;
 }
 
@@ -2115,7 +2118,7 @@ function histRow(r: DockRunRecord, toolId: string): HTMLElement {
   head.appendChild(el('span', 'bz-dock-histtime', relTime(r.startedAt.replace('T', ' '))));
   head.appendChild(el('span', 'bz-dock-histstatus', statusText(r.status)));
   if (r.durationMs) head.appendChild(el('span', 'bz-dock-histdur', `${Math.round(r.durationMs / 1000)}s`));
-  head.appendChild(el('span', 'bz-dock-histtrig', r.trigger === 'auto' ? '自动' : '手动'));
+  head.appendChild(el('span', 'bz-dock-histtrig', r.trigger === 'auto' ? t('自动') : t('手动')));
   row.appendChild(head);
   if (r.message) row.appendChild(el('div', 'bz-dock-histmsg', r.message));
 
@@ -2135,7 +2138,7 @@ function histRow(r: DockRunRecord, toolId: string): HTMLElement {
     !!r.error?.stderr;
   if (hasMore) {
     const btn = uiBtn({
-      label: wasOpen ? '收起' : '展开',
+      label: wasOpen ? t('收起') : t('展开'),
       size: 'sm',
       className: 'bz-dock-histtoggle',
     });
@@ -2144,22 +2147,22 @@ function histRow(r: DockRunRecord, toolId: string): HTMLElement {
     if (wasOpen) row.classList.add('is-open');
 
     const more = el('div', 'bz-dock-histmore');
-    if (r.steps?.length) more.appendChild(block('步骤', r.steps.map((s) => s.text).join('\n')));
-    if (r.metrics) more.appendChild(block('指标', JSON.stringify(r.metrics, null, 2)));
+    if (r.steps?.length) more.appendChild(block(t('步骤'), r.steps.map((s) => s.text).join('\n')));
+    if (r.metrics) more.appendChild(block(t('指标'), JSON.stringify(r.metrics, null, 2)));
     if (r.artifacts?.length) {
       const box = el('div', 'bz-dock-block');
-      box.appendChild(el('div', 'bz-dock-block-label', '产物'));
+      box.appendChild(el('div', 'bz-dock-block-label', t('产物')));
       for (const a of r.artifacts) {
         const line = el('div', 'bz-dock-artrow');
         line.appendChild(el('span', 'bz-dock-artrow-path', `${a.label ? a.label + ' · ' : ''}${a.path}`));
-        line.appendChild(uiIconBtn({ icon: 'external-link', title: '打开 / 定位产物', xs: true, onClick: () => openArtifact(a.path) }));
+        line.appendChild(uiIconBtn({ icon: 'external-link', title: t('打开 / 定位产物'), xs: true, onClick: () => openArtifact(a.path) }));
         box.appendChild(line);
       }
       more.appendChild(box);
     }
-    if (r.result !== undefined) more.appendChild(block('结果', JSON.stringify(r.result, null, 2)));
-    if (r.info?.length) more.appendChild(block('信息', JSON.stringify(r.info, null, 2)));
-    if (r.error?.stderr) more.appendChild(block('stderr 尾部', r.error.stderr));
+    if (r.result !== undefined) more.appendChild(block(t('结果'), JSON.stringify(r.result, null, 2)));
+    if (r.info?.length) more.appendChild(block(t('信息'), JSON.stringify(r.info, null, 2)));
+    if (r.error?.stderr) more.appendChild(block(t('stderr 尾部'), r.error.stderr));
     row.appendChild(more);
 
     btn.addEventListener('click', () => {
@@ -2167,7 +2170,7 @@ function histRow(r: DockRunRecord, toolId: string): HTMLElement {
       if (open) openSet.add(r.runId);
       else openSet.delete(r.runId);
       const span = btn.querySelector('span');
-      if (span) span.textContent = open ? '收起' : '展开';
+      if (span) span.textContent = open ? t('收起') : t('展开');
     });
   }
   if (r.startedAt) {
@@ -2189,7 +2192,7 @@ function block(label: string, text: string): HTMLElement {
 
 async function doRun(v: DockToolView): Promise<void> {
   const outcome = await runToolManually(v);
-  if (outcome) notice(`${displayNameOf(v)}：${outcome.ok ? '跑完了' : '失败了'}`, outcome.ok ? 'success' : 'error');
+  if (outcome) notice(t('{name}：{state}', { name: displayNameOf(v), state: outcome.ok ? t('跑完了') : t('失败了') }), outcome.ok ? 'success' : 'error');
   refresh();
 }
 
@@ -2198,23 +2201,23 @@ function doTrust(v: DockToolView): void {
   if (!v.entry) return;
   const content = document.createElement('div');
   content.className = 'bz-dock-trust';
-  content.appendChild(el('div', 'bz-dock-note', '授权之后，工具坞可以按这条命令启动它。声明里的命令一改，这道授权就失效。'));
+  content.appendChild(el('div', 'bz-dock-note', t('授权之后，工具坞可以按这条命令启动它。声明里的命令一改，这道授权就失效。')));
   const pre = el('pre', 'bz-dock-json');
   pre.textContent = [v.entry.cmd, ...(v.entry.args ?? [])].join(' ');
   content.appendChild(pre);
 
-  const modal = uiModal({ content, head: true, title: '授权这条命令', maxWidth: 520 });
+  const modal = uiModal({ content, head: true, title: t('授权这条命令'), maxWidth: 520 });
   content.appendChild(
     uiBtnRow(
       [
-        uiBtn({ label: '取消', onClick: () => modal.close() }),
+        uiBtn({ label: t('取消'), onClick: () => modal.close() }),
         uiBtn({
-          label: '授权',
+          label: t('授权'),
           tone: 'primary',
           onClick: () => {
             modal.close();
             void trustTool(v.id, v.entry!).then(() => {
-              notice(`${displayNameOf(v)} 已授权`, 'success');
+              notice(t('{name} 已授权', { name: displayNameOf(v) }), 'success');
               refresh();
             });
           },
@@ -2226,7 +2229,7 @@ function doTrust(v: DockToolView): void {
 }
 
 async function doUntrust(v: DockToolView): Promise<void> {
-  if (!window.confirm(`撤销「${displayNameOf(v)}」的授权？\n撤销后它不能再跑，直到重新授权。`)) return;
+  if (!window.confirm(t('撤销「{name}」的授权？\n撤销后它不能再跑，直到重新授权。', { name: displayNameOf(v) }))) return;
   await untrustTool(v.id);
   refresh();
 }
@@ -2246,19 +2249,19 @@ function pickFolder(): void {
       .map((f) => ({ f, depth: (f.webkitRelativePath || f.name).split('/').length }))
       .sort((a, b) => a.depth - b.depth);
     if (!cands.length) {
-      notice('这个文件夹里没有 manifest.json', 'warning');
+      notice(t('这个文件夹里没有 manifest.json'), 'warning');
       return;
     }
     const shallow = cands.filter((c) => c.depth === cands[0].depth);
     if (shallow.length > 1) {
-      notice(`这个文件夹里有 ${shallow.length} 个工具，请选中具体的那一个工具目录`, 'warning');
+      notice(t('这个文件夹里有 {n} 个工具，请选中具体的那一个工具目录', { n: shallow.length }), 'warning');
       return;
     }
     // 只能用 `fileDiskPath` 这条：Electron ≥32 删了 `File.path`，上一版只读它，
     // 于是新版宿主上每次导入都报「读不到文件夹路径」，还把锅推给「平台不支持」
     const abs = fileDiskPath(shallow[0].f);
     if (!abs) {
-      notice('读不到文件夹路径（这个平台不支持）', 'warning');
+      notice(t('读不到文件夹路径（这个平台不支持）'), 'warning');
       return;
     }
     void importFrom(abs.replace(/\\/g, '/'));
@@ -2269,28 +2272,28 @@ function pickFolder(): void {
 async function importFrom(manifestPath: string): Promise<void> {
   const fs = currentFs();
   if (!fs) {
-    notice('桌面端才能导入', 'warning');
+    notice(t('桌面端才能导入'), 'warning');
     return;
   }
   const text = fs.readText(manifestPath);
   if (text === null) {
-    notice('读不到这个文件', 'warning');
+    notice(t('读不到这个文件'), 'warning');
     return;
   }
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    notice('manifest.json 不是合法 JSON', 'warning');
+    notice(t('manifest.json 不是合法 JSON'), 'warning');
     return;
   }
   const manifest = parseManifest(raw);
   if (!manifest) {
-    notice('声明校验不过（需要 v:2、合法 id、非空 name）', 'warning');
+    notice(t('声明校验不过（需要 v:2、合法 id、非空 name）'), 'warning');
     return;
   }
   upsertTool({ id: manifest.id, path: manifestPath });
-  notice(`已登记「${manifest.name}」，先看一眼它会跑什么，再授权`);
+  notice(t('已登记「{name}」，先看一眼它会跑什么，再授权', { name: manifest.name }));
   view = { kind: 'detail', id: manifest.id };
   refresh();
 }
@@ -2342,10 +2345,10 @@ function maybeOfflineReport(): void {
 
   const box = el('div', 'bz-dock-rep');
   const sum = el('div', 'bz-dock-rep-sum');
-  sum.appendChild(el('div', 'bz-dock-rep-lead', `上次打开之后，自动跑了 ${hits.length} 次`));
+  sum.appendChild(el('div', 'bz-dock-rep-lead', t('上次打开之后，自动跑了 {n} 次', { n: hits.length })));
   const tally = el('div', 'bz-dock-rep-tally');
-  tally.appendChild(el('span', 'bz-dock-rep-ok', `成功 ${ok}`));
-  if (bad) tally.appendChild(el('span', 'bz-dock-rep-bad', `没跑成 ${bad}`));
+  tally.appendChild(el('span', 'bz-dock-rep-ok', t('成功 {n}', { n: ok })));
+  if (bad) tally.appendChild(el('span', 'bz-dock-rep-bad', t('没跑成 {n}', { n: bad })));
   tally.appendChild(el('span', 'bz-dock-rep-span', new Date(prev).toLocaleString()));
   sum.appendChild(tally);
   box.appendChild(sum);
@@ -2362,20 +2365,20 @@ function maybeOfflineReport(): void {
     list.appendChild(item);
   }
   box.appendChild(list);
-  if (hits.length > 12) box.appendChild(el('div', 'bz-dock-note', `只列最近 12 条，其余去各工具的记录里看`));
+  if (hits.length > 12) box.appendChild(el('div', 'bz-dock-note', t('只列最近 12 条，其余去各工具的记录里看')));
 
   box.appendChild(
-    uiBtnRow([uiBtn({ label: '知道了', tone: 'primary', onClick: () => modal.close() })], { center: true }),
+    uiBtnRow([uiBtn({ label: t('知道了'), tone: 'primary', onClick: () => modal.close() })], { center: true }),
   );
-  const modal = uiModal({ head: true, title: '自动运行简报', content: box, maxWidth: 460 });
+  const modal = uiModal({ head: true, title: t('自动运行简报'), content: box, maxWidth: 460 });
 }
 
 async function copyText(text: string, what: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
-    notice(`已复制${what}`);
+    notice(t('已复制{what}', { what }));
   } catch {
-    notice(`复制失败，请手动复制：${text}`, 'warning');
+    notice(t('复制失败，请手动复制：{text}', { text }), 'warning');
   }
 }
 
@@ -2386,7 +2389,7 @@ function openArtifact(p: string): void {
   };
   const shell = w.require?.('electron')?.shell;
   if (!shell) {
-    void copyText(p, '产物路径');
+    void copyText(p, t('产物路径'));
     return;
   }
   const norm = p.replace(/\\/g, '/');
@@ -2407,7 +2410,7 @@ function openArtifact(p: string): void {
 /** 供 main.ts 注册直达命令时读登记表 */
 export function listToolEntries(): { id: string; path: string }[] {
   const { registry } = readRegistry();
-  return registry.tools.map((t) => ({ id: t.id, path: t.path }));
+  return registry.tools.map((e) => ({ id: e.id, path: e.path }));
 }
 
 export { runToolDirect };

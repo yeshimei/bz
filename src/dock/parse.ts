@@ -34,6 +34,7 @@ import {
   type DockRuntime,
   type DockTrigger,
 } from './types';
+import { t } from '../i18n/strings';
 
 // ==================== 基础 ====================
 
@@ -391,11 +392,11 @@ export function parseRegistry(raw: unknown): { registry: DockRegistry; errors: s
   const errors: string[] = [];
   const base = emptyRegistry();
   if (!isObj(raw)) {
-    if (raw !== null && raw !== undefined) errors.push('登记表不是 JSON 对象，已按空处理');
+    if (raw !== null && raw !== undefined) errors.push(t('登记表不是 JSON 对象，已按空处理'));
     return { registry: base, errors };
   }
   if (raw.v !== REGISTRY_VERSION) {
-    errors.push(`登记表版本是 ${String(raw.v)}，本版认 ${REGISTRY_VERSION} —— 已按空处理`);
+    errors.push(t('登记表版本是 {v}，本版认 {cur} —— 已按空处理', { v: String(raw.v), cur: REGISTRY_VERSION }));
     return { registry: base, errors };
   }
   const tools: DockRegistryEntry[] = [];
@@ -405,7 +406,7 @@ export function parseRegistry(raw: unknown): { registry: DockRegistry; errors: s
       const e = parseRegistryEntry(item);
       if (!e) continue;
       if (seen.has(e.id)) {
-        errors.push(`登记表里有重复的 id：${e.id}（只留第一条）`);
+        errors.push(t('登记表里有重复的 id：{id}（只留第一条）', { id: e.id }));
         continue;
       }
       seen.add(e.id);

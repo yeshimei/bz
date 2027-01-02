@@ -11,6 +11,7 @@
 import type { App, EventRef } from 'obsidian';
 import { tryGetSettings } from '../core/settings-provider';
 import { notifyActionError } from '../core/notice';
+import { t } from '../i18n/strings';
 import { MemoData } from './data';
 import { getDueStatus } from './due';
 import { M } from './state';
@@ -99,7 +100,7 @@ export function ensureMemoReminders(app: App, opts: { skipStartPopup?: boolean }
         }
       } catch (e) {
         // memo2-func #7 / memo2-arch A9：读盘通道级失败此前沿 void 链静默断，提醒失效无解释
-        notifyActionError(e, '读取备忘录');
+        notifyActionError(e, t('读取备忘录'));
         console.error(e);
       }
     })();

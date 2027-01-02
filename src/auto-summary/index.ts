@@ -26,6 +26,7 @@ import { clipDir } from '../clipbook/save';
 import { AUTO_SUMMARY_KEYS } from './keys';
 import { processFile, type ProcessOutcome } from './processor';
 import { needsFolderSetup } from '../core/folder-setup';
+import { t } from '../i18n/strings';
 
 /** 监听目录与剪藏本设置一致（articleDirectory）：直引 clipDir 单源（N1/一致#3） */
 function getWatchDir(): string {
@@ -141,12 +142,12 @@ async function drainQueue(): Promise<void> {
       // 挂起不收场（批次态与进度通知保留），继续后原地续跑，stop 则清队唤醒自然收场
       if (consecutiveFailures >= FAIL_LIMIT && jobQueue.length > 0) {
         const remaining = jobQueue.length;
-        notify(`AI 连续失败 ${FAIL_LIMIT} 篇，批量摘要已暂停，剩余 ${remaining} 篇待处理`, {
+        notify(t('AI 连续失败 {limit} 篇，批量摘要已暂停，剩余 {remaining} 篇待处理', { limit: FAIL_LIMIT, remaining }), {
           type: 'warning',
           duration: 0,
           actions: [
             {
-              label: '继续',
+              label: t('继续'),
               onClick: () => {
                 const r = resumeDrain;
                 resumeDrain = null;
@@ -172,11 +173,11 @@ async function drainQueue(): Promise<void> {
     // 全部早退（字段齐全/过短）无 AI 产出不发汇总
     if (batchTotal > 1) {
       if (failCount > 0 && okCount > 0) {
-        notify(`已生成 ${okCount} 篇摘要，${failCount} 篇失败`, { type: 'warning' });
+        notify(t('已生成 {ok} 篇摘要，{fail} 篇失败', { ok: okCount, fail: failCount }), { type: 'warning' });
       } else if (failCount > 0) {
-        notify(`批量摘要生成失败（${failCount} 篇）`, { type: 'error', duration: 0 });
+        notify(t('批量摘要生成失败（{fail} 篇）', { fail: failCount }), { type: 'error', duration: 0 });
       } else if (okCount > 0) {
-        notify(`已生成 ${okCount} 篇摘要`, { type: 'success' });
+        notify(t('已生成 {ok} 篇摘要', { ok: okCount }), { type: 'success' });
       }
     }
     batchTotal = 0;
@@ -188,7 +189,7 @@ async function drainQueue(): Promise<void> {
  *  单篇仍走 processor 自带进度通知（结果原地合并语义不变） */
 function updateBatchNotice(): void {
   if (batchTotal <= 1) return;
-  const msg = `正在生成摘要 ${batchDone}/${batchTotal}…`;
+  const msg = t('正在生成摘要 {done}/{total}…', { done: batchDone, total: batchTotal });
   if (batchNotice) {
     batchNotice.setMessage(msg);
   } else {
@@ -216,10 +217,10 @@ function queueProcess(app: any, file: any): void {
 export function regenerateSummary(app: any, file: any): Promise<void> {
   if (!file || file.extension !== 'md') return Promise.resolve();
   if (processingPaths.has(file.path)) {
-    notify('该篇正在处理中，请稍后再试', { type: 'info' });
+    notify(t('该篇正在处理中，请稍后再试'), { type: 'info' });
     return Promise.resolve();
   }
-  if (draining) notify('已加入摘要队列，当前篇完成后优先处理', { type: 'info' });
+  if (draining) notify(t('已加入摘要队列，当前篇完成后优先处理'), { type: 'info' });
   return enqueueJob({ app, ai: createAI(), file, force: true }, true);
 }
 
@@ -229,10 +230,10 @@ export function regenerateSummary(app: any, file: any): Promise<void> {
 export function retrySummaryWithAI(app: any, ai: any, file: any, force: boolean): Promise<void> {
   if (!file || file.extension !== 'md') return Promise.resolve();
   if (processingPaths.has(file.path)) {
-    notify('该篇正在处理中，请稍后再试', { type: 'info' });
+    notify(t('该篇正在处理中，请稍后再试'), { type: 'info' });
     return Promise.resolve();
   }
-  if (draining) notify('已加入摘要队列，当前篇完成后优先处理', { type: 'info' });
+  if (draining) notify(t('已加入摘要队列，当前篇完成后优先处理'), { type: 'info' });
   return enqueueJob({ app, ai, file, force }, true);
 }
 
@@ -242,7 +243,7 @@ export async function redoSummaryForActiveFile(app: any): Promise<void> {
   const ws = app && app.workspace;
   const file = ws && typeof ws.getActiveFile === 'function' ? ws.getActiveFile() : null;
   if (!file || file.extension !== 'md' || !isWatchedTopLevel(String(file.path || ''))) {
-    notify('当前打开的不是剪藏笔记，无法重新生成摘要', { type: 'info' });
+    notify(t('当前打开的不是剪藏笔记，无法重新生成摘要'), { type: 'info' });
     return;
   }
   await regenerateSummary(app, file);

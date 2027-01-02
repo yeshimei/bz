@@ -7,6 +7,7 @@
  */
 import moment from 'moment';
 import { localDayKey } from '../core/utils';
+import { t } from '../i18n/strings';
 
 /** 当前时刻（'YYYY-MM-DD HH:mm'，getDueStatus 内部用） */
 function getNowStr(): string {
@@ -42,12 +43,12 @@ export function formatDueText(due: string): string {
   const dueDate = due.slice(0, 10);
 
   if (status === 'overdue') {
-    if (dueDate === today) return `今天 ${timeStr} 已过期`;
+    if (dueDate === today) return t('今天 {time} 已过期', { time: timeStr });
     const days = moment().diff(moment(dueDate), 'days');
-    return `${days}天前已过期`;
+    return t('{n}天前已过期', { n: days });
   }
-  if (status === 'today') return `今天 ${timeStr} 到期`;
+  if (status === 'today') return t('今天 {time} 到期', { time: timeStr });
   const days = moment(dueDate).diff(moment(today), 'days');
-  if (days === 1) return `明天 ${timeStr} 到期`;
-  return `${dateStr} ${timeStr} 到期`;
+  if (days === 1) return t('明天 {time} 到期', { time: timeStr });
+  return t('{date} {time} 到期', { date: dateStr, time: timeStr });
 }

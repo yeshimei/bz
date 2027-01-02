@@ -32,6 +32,7 @@ import {
 import { DIARY_DIRECTORY, diaryDayPath, type DiaryEntryFormat } from './config';
 import { parseDayFileForRead, serializeLegacyBlock } from './legacy';
 import { parseEntryFile } from './parser';
+import { t } from '../i18n/strings';
 
 export interface ConvertProgress {
   done: number;
@@ -105,7 +106,7 @@ export async function convertLegacyToEntries(
     onProgress?.({ done, total, current: path });
     const file = app.vault.getAbstractFileByPath(path) as any;
     if (!file) {
-      report.errors.push({ path, reason: '文件不存在' });
+      report.errors.push({ path, reason: t('文件不存在') });
       done++;
       continue;
     }
@@ -120,12 +121,12 @@ export async function convertLegacyToEntries(
        */
       const day = parseDayFileForRead(content, path, dayDate ?? undefined, file.stat?.ctime);
       if (!day) {
-        report.skipped.push({ path, reason: '不是日记日期文件' });
+        report.skipped.push({ path, reason: t('不是日记日期文件') });
         done++;
         continue;
       }
       if (day.unparsed > 0) {
-        report.skipped.push({ path, reason: `有 ${day.unparsed} 行游离正文/坏时间头行，整份未转换` });
+        report.skipped.push({ path, reason: t('有 {n} 行游离正文/坏时间头行，整份未转换', { n: day.unparsed }) });
         done++;
         continue;
       }
@@ -137,7 +138,7 @@ export async function convertLegacyToEntries(
       if (day.whole) {
         report.inferred.push({
           path,
-          reason: `原文件没有分段时间头，整篇转一条，时间 ${day.blocks[0]?.time ?? '00:00'}`,
+          reason: t('原文件没有分段时间头，整篇转一条，时间 {time}', { time: day.blocks[0]?.time ?? '00:00' }),
         });
       }
 
@@ -239,12 +240,12 @@ export async function convertEntriesToLegacy(
         });
       }
     } catch (e) {
-      report.skipped.push({ path: target, reason: `读取失败，整日未转换：${e instanceof Error ? e.message : String(e)}` });
+      report.skipped.push({ path: target, reason: t('读取失败，整日未转换：{msg}', { msg: e instanceof Error ? e.message : String(e) }) });
       done++;
       continue;
     }
     if (parseFailed) {
-      report.skipped.push({ path: target, reason: '当天有条目文件解析失败，整日未转换' });
+      report.skipped.push({ path: target, reason: t('当天有条目文件解析失败，整日未转换') });
       done++;
       continue;
     }
@@ -264,7 +265,7 @@ export async function convertEntriesToLegacy(
         same = false;
       }
       if (!same) {
-        report.skipped.push({ path: target, reason: `当天已存在 ${target.split('/').pop()}，整日跳过（避免合并冲突）` });
+        report.skipped.push({ path: target, reason: t('当天已存在 {name}，整日跳过（避免合并冲突）', { name: target.split('/').pop() || target }) });
         done++;
         continue;
       }
@@ -299,7 +300,7 @@ export async function convertEntriesToLegacy(
       if (left > 0) {
         report.leftovers.push({
           path: target,
-          reason: `有 ${left} 个原条目文件未移入回收站（可手动删除；重跑也会补移）`,
+          reason: t('有 {n} 个原条目文件未移入回收站（可手动删除；重跑也会补移）', { n: left }),
         });
       }
     }

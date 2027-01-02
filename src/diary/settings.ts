@@ -17,6 +17,7 @@ import { mountDiaryFormatEditor } from './settings-format';
 import { mountDiaryTypeEditor } from './settings-types';
 import { emitDomainEvent } from '../core/domain-bus';
 import { invalidateWallCache } from './data';
+import { t } from '../i18n/strings';
 
 /**
  * 「收录影院 / 收录书库」两次连切的合并广播间隔：两个开关各自 emit 会让整册重读重排两次。
@@ -47,21 +48,21 @@ export function diarySettingsSchema(): SettingsSchema {
       {
         // 外观组（issue 246 范式）：布局/主题各一档，域 UI 消费待皮肤设计时接入
         icon: 'palette',
-        name: '外观',
+        name: t('外观'),
         rows: [
-          { type: 'choiceCards', name: '面板布局', binding: { key: 'diarySkin' }, options: [{ value: 'default', label: '媒体墙', prevClass: 'bz-sp-prev-panel' }] },
-          { type: 'choiceCards', name: '面板主题', binding: { key: 'diarySkinTheme' }, layoutKey: 'diarySkin', options: [{ value: 'gallery', label: '画廊白', layout: 'default', prevClass: 'bz-sp-prev-gallery' }] },
+          { type: 'choiceCards', name: t('面板布局'), binding: { key: 'diarySkin' }, options: [{ value: 'default', label: t('媒体墙'), prevClass: 'bz-sp-prev-panel' }] },
+          { type: 'choiceCards', name: t('面板主题'), binding: { key: 'diarySkinTheme' }, layoutKey: 'diarySkin', options: [{ value: 'gallery', label: t('画廊白'), layout: 'default', prevClass: 'bz-sp-prev-gallery' }] },
         ],
       },
       {
         icon: 'folder-open',
-        name: '目录',
+        name: t('目录'),
         rows: [
           {
             type: 'path',
             mode: 'single',
-            name: '日记文件夹',
-            desc: '留空则跟随 Obsidian 日记的新笔记存放位置',
+            name: t('日记文件夹'),
+            desc: t('留空则跟随 Obsidian 日记的新笔记存放位置'),
             binding: { key: 'diaryDirectory' },
             // 留空时把「实际跟随到哪」显式挂成锁定 chip（只展示不落盘；点击可改为显式目录）。
             // 2026-11-05 用户重装后报「设置里空着，看不出到底跟到了哪个文件夹」。
@@ -72,28 +73,28 @@ export function diarySettingsSchema(): SettingsSchema {
       },
       {
         icon: 'eye',
-        name: '显示',
+        name: t('显示'),
         rows: [
-          { type: 'toggle', name: '默认日期取自文件', desc: '默认日期取自当前打开的日记文件', binding: { key: 'useFileDateTime' } },
+          { type: 'toggle', name: t('默认日期取自文件'), desc: t('默认日期取自当前打开的日记文件'), binding: { key: 'useFileDateTime' } },
           {
             type: 'toggle',
-            name: '收录影院',
-            desc: '把影院的观影票根排进这本册子',
+            name: t('收录影院'),
+            desc: t('把影院的观影票根排进这本册子'),
             binding: { key: 'diaryShowCinema' },
             // 保存后作废缓存 + 合并广播：日记本关着时缓存也要失效，开着时按新开关重读重排（聚合在 data.ts）
             onChange: () => notifyDiaryDisplayChanged(),
           },
           {
             type: 'toggle',
-            name: '收录书库',
-            desc: '把书库的藏书票排进这本册子',
+            name: t('收录书库'),
+            desc: t('把书库的藏书票排进这本册子'),
             binding: { key: 'diaryShowBookshelf' },
             onChange: () => notifyDiaryDisplayChanged(),
           },
           {
             type: 'number',
-            name: '每卷装多少则',
-            desc: '一册只摊开一卷，凑够这么多则就另装一卷',
+            name: t('每卷装多少则'),
+            desc: t('一册只摊开一卷，凑够这么多则就另装一卷'),
             binding: { key: 'diaryPageSize' },
             min: 10,
             max: 500,
@@ -103,12 +104,12 @@ export function diarySettingsSchema(): SettingsSchema {
       },
       {
         icon: 'hard-drive',
-        name: '存储',
+        name: t('存储'),
         rows: [{ type: 'custom', render: (body) => mountDiaryFormatEditor(body) }],
       },
       {
         icon: 'tags',
-        name: '分类',
+        name: t('分类'),
         rows: [{ type: 'custom', render: (body) => mountDiaryTypeEditor(body) }],
       },
     ],

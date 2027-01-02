@@ -22,6 +22,7 @@ import { uiBtn, uiIcon, uiEmpty, uiProgress } from '../core/ui';
 import { openFlowDialog } from '../core/flow-dialog';
 import type { CheckIssue, CheckupReport } from './types';
 import { getLastCheckupReport, runCheckup, fixOrphanIssues, CHECK_LABELS, cacheFreshness } from './run';
+import { t } from '../i18n/strings';
 
 let overlay: HTMLElement | null = null;
 let escHandle: { unregister: () => void } | null = null;
@@ -95,7 +96,7 @@ function build(app: App): void {
   brand.appendChild(uiIcon('stethoscope'));
   const title = document.createElement('div');
   title.className = 'bz-panel-title';
-  title.textContent = '数据体检';
+  title.textContent = t('数据体检');
   const sp = document.createElement('div');
   sp.className = 'bz-panel-head-sp';
   head.append(brand, title, sp);
@@ -145,12 +146,12 @@ function renderIdle(): void {
   body.innerHTML = '';
   const actions = document.createElement('div');
   actions.className = 'bz-btn-row bz-btn-row--center';
-  actions.appendChild(uiBtn({ label: '开始体检', icon: 'stethoscope', tone: 'primary', onClick: () => void startRun() }));
+  actions.appendChild(uiBtn({ label: t('开始体检'), icon: 'stethoscope', tone: 'primary', onClick: () => void startRun() }));
   body.appendChild(
     uiEmpty({
       icon: 'stethoscope',
-      title: '还没体检过',
-      desc: '检查各域数据文件的完整性与失效指向',
+      title: t('还没体检过'),
+      desc: t('检查各域数据文件的完整性与失效指向'),
       actions,
     })
   );
@@ -163,12 +164,12 @@ function renderFoot(): void {
   const foot = footEl();
   foot.innerHTML = '';
   if (running || fixing) {
-    foot.appendChild(uiBtn({ label: fixing ? '修复中…' : '取消体检', onClick: () => cancelRun(), disabled: fixing }));
+    foot.appendChild(uiBtn({ label: fixing ? t('修复中…') : t('取消体检'), onClick: () => cancelRun(), disabled: fixing }));
     return;
   }
   if (!getLastCheckupReport()) return; // 空态：入口唯一（uiEmpty 的 CTA）
   foot.appendChild(
-    uiBtn({ label: '重新体检', icon: 'stethoscope', tone: 'primary', onClick: () => void startRun() })
+    uiBtn({ label: t('重新体检'), icon: 'stethoscope', tone: 'primary', onClick: () => void startRun() })
   );
 }
 
@@ -195,18 +196,18 @@ async function startRun(): Promise<void> {
       if (!isPanelVisible()) {
         const counts = severityCounts(report);
         const text = counts.error
-          ? `体检完成：${counts.error} 个问题需要处理`
+          ? t('体检完成：{n} 个问题需要处理', { n: counts.error })
           : counts.warn + counts.info
-            ? `体检完成：${counts.warn + counts.info} 处建议处理`
-            : '体检完成：未发现问题';
-        notify(text, { action: { label: '查看', onClick: () => hostApp && openDataCheckup(hostApp) } });
+            ? t('体检完成：{n} 处建议处理', { n: counts.warn + counts.info })
+            : t('体检完成：未发现问题');
+        notify(text, { action: { label: t('查看'), onClick: () => hostApp && openDataCheckup(hostApp) } });
       }
     } else renderBody();
   } catch (e) {
     running = false;
     if (seq !== runSeq) return;
     // 失败重试出口（eff P3-3）：notifyActionError 挂「重试」action（startRun 有 running/hostApp 守卫，重入安全）
-    notifyActionError(e, '体检', { onRetry: () => void startRun() });
+    notifyActionError(e, t('体检'), { onRetry: () => void startRun() });
     renderBody();
   }
 }
@@ -227,7 +228,7 @@ function renderRunning(): void {
   const progress = document.createElement('div');
   progress.className = 'bz-checkup-progress';
   // 首帧直接用第一项名（不再写会被立即覆盖的死文案）
-  progress.textContent = `体检中（1/${CHECK_LABELS.length}）：${CHECK_LABELS[0]}`;
+  progress.textContent = t('体检中（{done}/{total}）：{label}', { done: 1, total: CHECK_LABELS.length, label: CHECK_LABELS[0] });
   progressCtl = uiProgress();
   body.append(progress, progressCtl.el);
 
@@ -241,7 +242,7 @@ function renderRunning(): void {
     mark.className = 'bz-checkup-step-mark';
     const name = document.createElement('span');
     name.className = 'bz-checkup-step-name';
-    name.textContent = CHECK_LABELS[i];
+    name.textContent = t(CHECK_LABELS[i]);
     row.append(mark, name);
     list.appendChild(row);
   }
@@ -253,7 +254,7 @@ function renderRunning(): void {
 function updateProgress(index: number, total: number, label: string, subDone?: number, subTotal?: number): void {
   if (!overlay) return;
   const progress = overlay.querySelector('.bz-checkup-progress') as HTMLElement | null;
-  if (progress) progress.textContent = `体检中（${index + 1}/${total}）：${label}`;
+  if (progress) progress.textContent = t('体检中（{done}/{total}）：{label}', { done: index + 1, total, label });
   const sub = subTotal && subTotal > 0 ? Math.min(1, Math.max(0, subDone || 0) / subTotal) : 0;
   progressCtl?.setValue(((index + sub) / total) * 100);
   overlay.querySelectorAll<HTMLElement>('.bz-checkup-step').forEach((row) => {
@@ -286,8 +287,8 @@ function renderReport(report: CheckupReport, stale: boolean): void {
     // 点前缀数据目录不在索引里）——判定回来若是 clean 就原地降级文案、摘掉行动钮。
     hint.classList.add('bz-checkup-stale--actionable');
     const txt = document.createElement('span');
-    txt.textContent = `上次体检：${report.finishedAt} · 数据可能已变化，`;
-    hint.append(txt, uiBtn({ label: '重新体检', size: 'sm', onClick: () => void startRun() }));
+    txt.textContent = t('上次体检：{time} · 数据可能已变化，', { time: report.finishedAt });
+    hint.append(txt, uiBtn({ label: t('重新体检'), size: 'sm', onClick: () => void startRun() }));
     body.appendChild(hint);
     if (hostApp) {
       const app = hostApp;
@@ -298,7 +299,7 @@ function renderReport(report: CheckupReport, stale: boolean): void {
         } catch { /* 指纹采集失败按「可能已变化」保守口径 */ }
         if (!fresh || !hint.isConnected) return;
         hint.classList.remove('bz-checkup-stale--actionable');
-        hint.textContent = `上次体检：${report.finishedAt} · 此后数据未变化`;
+        hint.textContent = t('上次体检：{time} · 此后数据未变化', { time: report.finishedAt });
       })();
     }
   }
@@ -310,10 +311,10 @@ function renderReport(report: CheckupReport, stale: boolean): void {
   const summary = document.createElement('div');
   summary.className = 'bz-checkup-summary' + (counts.error ? ' bz-checkup-summary--bad' : warnsCount ? ' bz-checkup-summary--warn' : ' bz-checkup-summary--ok');
   summary.textContent = counts.error
-    ? `体检完成：${counts.error} 个问题需要处理`
+    ? t('体检完成：{n} 个问题需要处理', { n: counts.error })
     : warnsCount
-      ? `体检完成：${warnsCount} 处建议处理`
-      : '体检完成：全部通过';
+      ? t('体检完成：{n} 处建议处理', { n: warnsCount })
+      : t('体检完成：全部通过');
   body.appendChild(summary);
 
   const allIssues = report.sections.flatMap((s) => s.issues);
@@ -321,10 +322,10 @@ function renderReport(report: CheckupReport, stale: boolean): void {
   const warns = allIssues.filter((i) => i.severity === 'warn' || i.severity === 'info');
   const cleanSections = report.sections.filter((s) => !s.issues.length);
 
-  if (errors.length) appendIssueGroup(body, '需要处理', 'bad', errors);
+  if (errors.length) appendIssueGroup(body, t('需要处理'), 'bad', errors);
   if (warns.length) {
     const fixable = warns.filter((i) => i.fixGroup && i.fixKey);
-    appendIssueGroup(body, '建议处理', 'warn', warns, fixable.length ? { issues: fixable } : undefined);
+    appendIssueGroup(body, t('建议处理'), 'warn', warns, fixable.length ? { issues: fixable } : undefined);
   }
   appendCleanGroup(body, report, cleanSections);
 }
@@ -351,14 +352,14 @@ function appendIssueGroup(
   sec.className = 'bz-checkup-group bz-checkup-group--' + tone;
   const head = document.createElement('div');
   head.className = 'bz-checkup-group-head';
-  const t = document.createElement('span');
-  t.className = 'bz-checkup-group-title';
-  t.textContent = `${title}（${issues.length}）`;
-  head.appendChild(t);
+  const tg = document.createElement('span');
+  tg.className = 'bz-checkup-group-title';
+  tg.textContent = t('{title}（{n}）', { title, n: issues.length });
+  head.appendChild(tg);
   if (fixAll) {
     head.appendChild(
       uiBtn({
-        label: `一键修复（${fixAll.issues.length}）`,
+        label: t('一键修复（{n}）', { n: fixAll.issues.length }),
         onClick: () => void confirmFix(fixAll.issues, '一键修复'),
       })
     );
@@ -377,9 +378,9 @@ function appendIssueGroup(
       for (const d of domainRows) {
         row.appendChild(
           uiBtn({
-            label: `修${d.label}（${d.issues.length}）`,
+            label: t('修{label}（{n}）', { label: t(d.label), n: d.issues.length }),
             size: 'sm',
-            onClick: () => void confirmFix(d.issues, `修复${d.label}`),
+            onClick: () => void confirmFix(d.issues, d.label),
           })
         );
       }
@@ -396,21 +397,21 @@ function appendCleanGroup(body: HTMLElement, report: CheckupReport, cleanSection
   sec.className = 'bz-checkup-group bz-checkup-group--ok';
   const head = document.createElement('div');
   head.className = 'bz-checkup-group-head';
-  const t = document.createElement('span');
-  t.className = 'bz-checkup-group-title';
-  t.textContent = `通过（${cleanSections.length}）`;
-  head.appendChild(t);
+  const tg = document.createElement('span');
+  tg.className = 'bz-checkup-group-title';
+  tg.textContent = t('通过（{n}）', { n: cleanSections.length });
+  head.appendChild(tg);
   sec.appendChild(head);
   if (!cleanSections.length) {
     const none = document.createElement('div');
     none.className = 'bz-checkup-clean-line';
-    none.textContent = '没有完全通过的检查项';
+    none.textContent = t('没有完全通过的检查项');
     sec.appendChild(none);
   }
   for (const s of cleanSections) {
     const line = document.createElement('div');
     line.className = 'bz-checkup-clean-line';
-    line.textContent = `${s.name}：${s.summary}`;
+    line.textContent = t('{name}：{summary}', { name: t(s.name), summary: s.summary });
     sec.appendChild(line);
   }
   body.appendChild(sec);
@@ -434,7 +435,7 @@ function issueRow(issue: CheckIssue): HTMLElement {
     // bz-touch-target--lg（core components.css 修饰类，可独立挂）：小字链触屏热区外扩——
     // 用 --lg（-8px）保守档：问题行行距紧凑，--xl（-12px）外扩会盖住相邻行命中（ui P3-3）
     toggle.className = 'bz-checkup-detail-toggle bz-touch-target--lg';
-    toggle.textContent = '查看详情';
+    toggle.textContent = t('查看详情');
     toggle.setAttribute('aria-expanded', 'false');
     const detail = document.createElement('pre');
     detail.className = 'bz-checkup-detail';
@@ -447,7 +448,7 @@ function issueRow(issue: CheckIssue): HTMLElement {
         filled = true;
       }
       detail.style.display = open ? 'none' : 'block';
-      toggle.textContent = open ? '查看详情' : '收起详情';
+      toggle.textContent = open ? t('查看详情') : t('收起详情');
       toggle.setAttribute('aria-expanded', open ? 'false' : 'true');
     });
     main.appendChild(toggle);
@@ -457,7 +458,7 @@ function issueRow(issue: CheckIssue): HTMLElement {
   if (issue.fixGroup && issue.fixKey) {
     row.appendChild(
       uiBtn({
-        label: issue.fixLabel || '修复',
+        label: t(issue.fixLabel || '修复'),
         onClick: () => void confirmFix([issue], issue.fixLabel || '修复'),
       })
     );
@@ -491,13 +492,13 @@ async function confirmFix(issues: CheckIssue[], what: string): Promise<void> {
   if (fixable.length > 1) {
     const v = await openFlowDialog({
       // 动作名入题（cons UX-1：消费 what 形参，批量确认语境有区分）
-      title: what === '一键修复' ? '修复确认' : `${what}确认`,
-      message: `将清除 ${fixable.length} 项失效引用（数据文件里的关联/残留，不动你的笔记），清除后可在通知里撤销`,
+      title: what === '一键修复' ? t('修复确认') : t('修复{label}确认', { label: t(what) }),
+      message: t('将清除 {n} 项失效引用（数据文件里的关联/残留，不动你的笔记），清除后可在通知里撤销', { n: fixable.length }),
       actions: [
-        { label: '取消', value: 'cancel' },
+        { label: t('取消'), value: 'cancel' },
         // danger（issue 291 评审补）：清除会从数据文件里删掉失效引用/残留（可撤销但仍是删除类
         // 主动作，与 belongings/favorites/memo 的可撤销删除同口径）→ 主钮不高亮（手册 §9/§10）
-        { label: '清除', value: 'ok', cta: true, danger: true },
+        { label: t('清除'), value: 'ok', cta: true, danger: true },
       ],
     });
     if (v !== 'ok') return;
@@ -512,8 +513,8 @@ async function confirmFix(issues: CheckIssue[], what: string): Promise<void> {
     const hit = result.outcomes.filter((o) => o.fixed > 0);
     if (hit.length) {
       const total = hit.reduce((a, o) => a + o.fixed, 0);
-      const detail = hit.map((o) => `${o.group} ${o.fixed}`).join('、');
-      notifyUndo(`已清除 ${total} 项失效引用：${detail}`, () => {
+      const detail = hit.map((o) => `${t(o.group)} ${o.fixed}`).join('、');
+      notifyUndo(t('已清除 {n} 项失效引用：{detail}', { n: total, detail }), () => {
         (async () => {
           for (const o of hit) await o.undo();
         })()
@@ -521,20 +522,20 @@ async function confirmFix(issues: CheckIssue[], what: string): Promise<void> {
             // 撤销后报告收敛（ui P3-1）：数据回到失效态，报告必须跟着回去
             return startRun();
           })
-          .catch((e) => notifySaveError(e, '撤销清除'));
+          .catch((e) => notifySaveError(e, t('撤销清除')));
       });
     } else if (!failures.length) {
-      notice('没有需要清除的项（数据已变化）');
+      notice(t('没有需要清除的项（数据已变化）'));
     }
     if (failures.length) {
       // 部分组失败（ui P3-2）：已落盘组的撤销链照常在，失败组单独提示 + 重试出口
-      notifyActionError(new Error('未完成：' + failures.join('、')), '清除失效引用', {
+      notifyActionError(new Error(t('未完成：{detail}', { detail: failures.map((f) => t(f)).join('、') })), t('清除失效引用'), {
         onRetry: () => void confirmFix(issues, what),
       });
     }
   } catch (e) {
     setFixing(false);
-    notifyActionError(e, '清除失效引用', { onRetry: () => void confirmFix(issues, what) });
+    notifyActionError(e, t('清除失效引用'), { onRetry: () => void confirmFix(issues, what) });
     return;
   }
   setFixing(false);

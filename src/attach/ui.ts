@@ -44,6 +44,7 @@ import { openFlowDialog, confirmDiscard } from '../core/flow-dialog';
 import { emitDomainEvent } from '../core/domain-bus';
 import type BzSettings from '../settings';
 import { collectResources, collectResourcesCached, planMoves, type MoveOp } from './data';
+import { t } from '../i18n/strings';
 
 /** 大批量阈值：附件数 ≥ 此值时用 progress 通知逐个更新 i/N */
 const PROGRESS_MIN = 10;
@@ -153,9 +154,9 @@ function reportFailures(app: any, note: any, dest: string, failedOps: MoveFailur
   const missing = failedOps.filter((f) => f.missing);
   const errored = failedOps.filter((f) => !f.missing);
   const parts: string[] = [];
-  if (errored.length) parts.push(`${errored.length} 个搬移出错（如 ${errored[0].fromPath}）`);
-  if (missing.length) parts.push(`${missing.length} 个源文件已不存在`);
-  notifyActionError(new Error(parts.join('；')), '附件搬移', {
+  if (errored.length) parts.push(t('{n} 个搬移出错（如 {path}）', { n: errored.length, path: errored[0].fromPath }));
+  if (missing.length) parts.push(t('{n} 个源文件已不存在', { n: missing.length }));
+  notifyActionError(new Error(parts.join('；')), t('附件搬移'), {
     onRetry: retryMove(app, note, dest, failedOps.map((f) => f.fromPath)),
   });
 }
@@ -171,7 +172,7 @@ function reportFailures(app: any, note: any, dest: string, failedOps: MoveFailur
  */
 export async function runMove(app: any, note: any, destFolder: string, only?: string[], scan?: MoveScan): Promise<MoveSummary | null> {
   if (moveInFlight) {
-    notice('附件搬移进行中，请稍候', 'warning');
+    notice(t('附件搬移进行中，请稍候'), 'warning');
     return null;
   }
   moveInFlight = true;
@@ -180,7 +181,7 @@ export async function runMove(app: any, note: any, destFolder: string, only?: st
     const allFiles = scan?.allFiles ?? listAllFilePaths(app);
     const resources = scan?.resources ?? collectForNote(app, note, await app.vault.read(note), allFiles);
     if (resources.length === 0) {
-      notice('当前笔记没有可搬移的附件', 'info');
+      notice(t('当前笔记没有可搬移的附件'), 'info');
       return null;
     }
     let moves = planMoves(resources, dest, allFiles);
@@ -189,7 +190,7 @@ export async function runMove(app: any, note: any, destFolder: string, only?: st
       moves = moves.filter((m) => allow.has(m.fromPath));
     }
     if (moves.length === 0) {
-      notice(only ? '未勾选任何要搬移的附件' : '附件已全部在目标文件夹', 'info');
+      notice(only ? t('未勾选任何要搬移的附件') : t('附件已全部在目标文件夹'), 'info');
       return null;
     }
 
@@ -199,14 +200,14 @@ export async function runMove(app: any, note: any, destFolder: string, only?: st
     const movedOps: MoveOp[] = [];
     const failedOps: MoveFailure[] = [];
     // 大批量进度反馈：≥ PROGRESS_MIN 个用 progress 形态逐个更新「i/N」（常驻通知，循环不再像卡死）
-    const prog = moves.length >= PROGRESS_MIN ? notify(`正在搬移附件 0/${moves.length}`, { type: 'progress' }) : null;
+    const prog = moves.length >= PROGRESS_MIN ? notify(t('正在搬移附件 0/{total}', { total: moves.length }), { type: 'progress' }) : null;
     // 中止出口（EFF-5）：progress 帧挂「中止」，循环每轮检查——已移动部分照常出汇总 + 撤销
     let aborted = false;
-    prog?.setAction({ label: '中止', onClick: () => { aborted = true; } });
+    prog?.setAction({ label: t('中止'), onClick: () => { aborted = true; } });
     for (let i = 0; i < moves.length; i++) {
       if (aborted) break;
       const m = moves[i];
-      prog?.setMessage(`正在搬移附件 ${i + 1}/${moves.length}`);
+      prog?.setMessage(t('正在搬移附件 {i}/{total}', { i: i + 1, total: moves.length }));
       prog?.setProgress(Math.round(((i + 1) / moves.length) * 100));
       const f = app.vault.getAbstractFileByPath(m.fromPath);
       if (!f) {
@@ -238,26 +239,26 @@ export async function runMove(app: any, note: any, destFolder: string, only?: st
     const linksAuto = !!fmRename;
     const renamedCount = movedOps.filter((m) => m.renamed).length;
     const failed = failedOps.length;
-    const destLabel = dest || '库根目录';
+    const destLabel = dest || t('库根目录');
     // 全失败 / 全中止（0 成功）分支（AC-2/UI-P3-3 文案 gate）：不宣称链接已更新，专用文案如实；
     // 全失败挂「重试」出口（AF-3），全中止为用户主动行为挂 info 即可
     if (movedOps.length === 0) {
       if (aborted) {
-        notice(`附件搬移已中止：0/${moves.length} 个搬移（原文件未改动）`, 'info');
+        notice(t('附件搬移已中止：0/{total} 个搬移（原文件未改动）', { total: moves.length }), 'info');
         return null;
       }
-      notify(`附件搬移失败：0/${moves.length} 个搬移成功（原文件未改动）`, {
+      notify(t('附件搬移失败：0/{total} 个搬移成功（原文件未改动）', { total: moves.length }), {
         type: 'error',
-        action: { label: '重试', onClick: retryMove(app, note, dest, moves.map((m) => m.fromPath)) },
+        action: { label: t('重试'), onClick: retryMove(app, note, dest, moves.map((m) => m.fromPath)) },
       });
       return null;
     }
     // 成功数口径（P2）：moved = 实际成功数（movedOps），通知文案与实际一致；
     // linkTail 仅在确有成功时宣称（UI-P3-3 gate），部分失败/中止追加如实尾缀
-    const failTail = failed ? `，失败 ${failed} 个` : '';
-    const abortTail = aborted ? '，已中止' : '';
-    const linkTail = linksAuto ? '，内部链接已自动更新' : '，链接未自动更新';
-    const summaryMsg = `已搬移 ${movedOps.length} 个附件到「${destLabel}」，改名 ${renamedCount} 个${linkTail}${failTail}${abortTail}`;
+    const failTail = failed ? t('，失败 {n} 个', { n: failed }) : '';
+    const abortTail = aborted ? t('，已中止') : '';
+    const linkTail = linksAuto ? t('，内部链接已自动更新') : t('，链接未自动更新');
+    const summaryMsg = t('已搬移 {n} 个附件到「{dest}」，改名 {renamed} 个{linkTail}{failTail}{abortTail}', { n: movedOps.length, dest: destLabel, renamed: renamedCount, linkTail, failTail, abortTail });
     // 撤销搬移（误搬兜底）：点击「撤销」逆序 renameFile 回原路径，链接由 Obsidian 内建自动回改
     notifyUndo(summaryMsg, () => void undoMove(app, movedOps), { type: 'restore' });
     // AF-3：部分失败明细 + 重试出口（与撤销钮并存——撤销是误搬兜底、重试是补救，语义不冲突）
@@ -270,7 +271,7 @@ export async function runMove(app: any, note: any, destFolder: string, only?: st
     return summary;
   } catch (e) {
     console.error('[附件搬移] 失败:', e);
-    notice('附件搬移失败，已中止（原文件未改动）', 'error');
+    notice(t('附件搬移失败，已中止（原文件未改动）'), 'error');
     return null;
   } finally {
     moveInFlight = false;
@@ -285,12 +286,12 @@ export async function runMove(app: any, note: any, destFolder: string, only?: st
 async function undoMove(app: any, ops: MoveOp[]): Promise<void> {
   const fmRename = app?.fileManager?.renameFile;
   let failed = 0;
-  const prog = ops.length >= PROGRESS_MIN ? notify(`正在撤销 0/${ops.length}`, { type: 'progress' }) : null;
+  const prog = ops.length >= PROGRESS_MIN ? notify(t('正在撤销 0/{total}', { total: ops.length }), { type: 'progress' }) : null;
   let done = 0;
   for (let i = ops.length - 1; i >= 0; i--) {
     const m = ops[i];
     done++;
-    prog?.setMessage(`正在撤销 ${done}/${ops.length}`);
+    prog?.setMessage(t('正在撤销 {done}/{total}', { done, total: ops.length }));
     prog?.setProgress(Math.round((done / ops.length) * 100));
     try {
       const f = app.vault.getAbstractFileByPath(m.toPath);
@@ -306,8 +307,8 @@ async function undoMove(app: any, ops: MoveOp[]): Promise<void> {
     }
   }
   prog?.hide();
-  if (failed) notice(`撤销未完成：${failed} 个附件未能回到原位置（原位置可能已被占用）`, 'warning');
-  else notice(`已撤销搬移，${ops.length} 个附件回到原位置`, 'success');
+  if (failed) notice(t('撤销未完成：{n} 个附件未能回到原位置（原位置可能已被占用）', { n: failed }), 'warning');
+  else notice(t('已撤销搬移，{n} 个附件回到原位置', { n: ops.length }), 'success');
 }
 
 /**
@@ -323,7 +324,7 @@ async function undoMove(app: any, ops: MoveOp[]): Promise<void> {
  * scan（可选，EFF-1）：透传给 runMove，执行段不再重收集。
  */
 export function openMovePreview(app: any, note: any, dest: string, moves: MoveOp[], scan?: MoveScan): void {
-  const destLabel = dest || '库根目录';
+  const destLabel = dest || t('库根目录');
   const renamedCount = moves.filter((m) => m.renamed).length;
 
   const body = document.createElement('div');
@@ -331,12 +332,16 @@ export function openMovePreview(app: any, note: any, dest: string, moves: MoveOp
 
   const sum = document.createElement('div');
   sum.className = 'bz-attach-preview-sum';
-  sum.textContent = `将搬移 ${moves.length} 个附件到「${destLabel}」${renamedCount ? `，${renamedCount} 个将改名（目标已有同名文件）` : ''}`;
+  sum.textContent = t('将搬移 {n} 个附件到「{dest}」{rename}', {
+    n: moves.length,
+    dest: destLabel,
+    rename: renamedCount ? t('，{n} 个将改名（目标已有同名文件）', { n: renamedCount }) : '',
+  });
   body.appendChild(sum);
 
   const hint = document.createElement('div');
   hint.className = 'bz-attach-preview-hint';
-  hint.textContent = '搬移后全库引用这些附件的链接会自动更新；不想动的附件可取消勾选。';
+  hint.textContent = t('搬移后全库引用这些附件的链接会自动更新；不想动的附件可取消勾选。');
   body.appendChild(hint);
 
   // 勾选状态单源 = 被排除集（EFF-2 渲染护栏配套）：只渲染前 RENDER_LIMIT 行建 DOM，
@@ -377,7 +382,7 @@ export function openMovePreview(app: any, note: any, dest: string, moves: MoveOp
       toEl.classList.add('bz-attach-preview-to--renamed');
       const badge = document.createElement('span');
       badge.className = 'bz-badge bz-badge--warning bz-attach-preview-badge';
-      badge.textContent = '将改名';
+      badge.textContent = t('将改名');
       row.appendChild(box);
       row.appendChild(fromEl);
       row.appendChild(arrow);
@@ -395,7 +400,7 @@ export function openMovePreview(app: any, note: any, dest: string, moves: MoveOp
   if (moves.length > RENDER_LIMIT) {
     const more = document.createElement('div');
     more.className = 'bz-attach-preview-more';
-    more.textContent = `已显示前 ${RENDER_LIMIT} 个（共 ${moves.length} 个附件），其余默认勾选并将一并移动`;
+    more.textContent = t('已显示前 {limit} 个（共 {total} 个附件），其余默认勾选并将一并移动', { limit: RENDER_LIMIT, total: moves.length });
     body.appendChild(more);
   }
 
@@ -418,8 +423,8 @@ export function openMovePreview(app: any, note: any, dest: string, moves: MoveOp
     });
     return btn;
   };
-  tools.appendChild(mkToggle('全选', true));
-  tools.appendChild(mkToggle('全不选', false));
+  tools.appendChild(mkToggle(t('全选'), true));
+  tools.appendChild(mkToggle(t('全不选'), false));
   body.appendChild(tools);
 
   let okBtnRef: HTMLButtonElement | null = null;
@@ -434,7 +439,7 @@ export function openMovePreview(app: any, note: any, dest: string, moves: MoveOp
   const collectOnly = (): string[] => moves.filter((m) => !excluded.has(m.fromPath)).map((m) => m.fromPath);
 
   const actions = uiDialogActions({
-    okText: `搬移 ${moves.length} 个`,
+    okText: t('搬移 {n} 个', { n: moves.length }),
     onOk: () => {
       const only = collectOnly();
       closePreview();
@@ -447,7 +452,7 @@ export function openMovePreview(app: any, note: any, dest: string, moves: MoveOp
   // 「跳过预览直接搬」快捷出口（呈报#11/AT2）：本次按当前勾选照常执行，并置位会话旗标——
   // 后续搬移选完文件夹直接执行不再弹预览（重复搬移免两段确认；模式在选择器 desc 明示）
   const skipBtn = uiBtn({
-    label: '跳过预览直接搬（本会话）',
+    label: t('跳过预览直接搬（本会话）'),
     onClick: () => {
       skipPreviewSession = true;
       const only = collectOnly();
@@ -462,14 +467,14 @@ export function openMovePreview(app: any, note: any, dest: string, moves: MoveOp
     actions.okBtn.disabled = n === 0;
     skipBtn.disabled = n === 0; // 0 勾选与确认钮同禁（无可搬集合）
     const label = actions.okBtn.querySelector('span') || actions.okBtn;
-    label.textContent = `搬移 ${n} 个`;
+    label.textContent = t('搬移 {n} 个', { n });
   };
 
   const { popup, close } = uiModal({
     content: body,
     maxWidth: 480,
     head: true, // 标题头行保留；✕ 已在 core uiModal 退役（issue 271：点遮罩/ESC 关闭）
-    title: '搬移附件',
+    title: t('搬移附件'),
     className: 'bz-attach-preview-pop',
     // EFF-3/SUG-2 脏关闭拦截（belongings requestCloseBelForm 同款）：有取消勾选项时
     // ESC/遮罩先弹放弃确认，零勾选改动直关
@@ -491,22 +496,22 @@ export function moveAttachments(app: any, noteOverride?: any): void {
   void (async () => {
     // 防重入（UI-P3-1/ARCH-2）：预览弹窗存活不叠开（DOM 判定，belongings openForm 先例）
     if (document.querySelector('.bz-attach-preview-pop')) {
-      notice('搬移清单已打开，请先确认或关闭', 'info');
+      notice(t('搬移清单已打开，请先确认或关闭'), 'info');
       return;
     }
     if (moveInFlight) {
-      notice('附件搬移进行中，请稍候', 'warning');
+      notice(t('附件搬移进行中，请稍候'), 'warning');
       return;
     }
     const note = noteOverride || getActiveNote(app);
     if (!note) {
-      notice('没有打开的笔记', 'warning');
+      notice(t('没有打开的笔记'), 'warning');
       return;
     }
     // 入口口径统一（AF-4/UX-1）：附件搬移语义是「笔记引用的附件」，非 md 活动文件
     // 与右键菜单 md-only 同口径前置拦截（原先守卫只在右键菜单侧）
     if (note.extension !== 'md') {
-      notice('附件搬移适用于 Markdown 笔记，请在笔记上运行', 'info');
+      notice(t('附件搬移适用于 Markdown 笔记，请在笔记上运行'), 'info');
       return;
     }
     try {
@@ -515,7 +520,7 @@ export function moveAttachments(app: any, noteOverride?: any): void {
       const noteContent = await app.vault.read(note);
       const resources = collectForNote(app, note, noteContent, allFiles);
       if (resources.length === 0) {
-        notice('当前笔记没有可搬移的附件', 'info');
+        notice(t('当前笔记没有可搬移的附件'), 'info');
         return;
       }
       // 记忆上次文件夹（attachLastFolder 持久化设置字段，不入设置页）：选择器初始高亮
@@ -525,22 +530,23 @@ export function moveAttachments(app: any, noteOverride?: any): void {
       // 先预告终止省掉选择器+预览两步；「换个文件夹」保留改投他处的出路
       if (last && planMoves(resources, last, allFiles).length === 0) {
         const v = await openFlowDialog({
-          title: '无需搬移',
-          message: `当前笔记引用的 ${resources.length} 个附件均已在上次目标「${last || '库根目录'}」，无需搬移。\n要搬到其他文件夹吗？`,
+          title: t('无需搬移'),
+          message: t('当前笔记引用的 {n} 个附件均已在上次目标「{dest}」，无需搬移。\n要搬到其他文件夹吗？', { n: resources.length, dest: last || t('库根目录') }),
           actions: [
-            { label: '不用了', value: 'cancel' },
-            { label: '换个文件夹', value: 'other', cta: true },
+            { label: t('不用了'), value: 'cancel' },
+            { label: t('换个文件夹'), value: 'other', cta: true },
           ],
         });
         if (v !== 'other') return;
       }
       openPathPicker({
-        title: '选择目标文件夹',
+        title: t('选择目标文件夹'),
         mode: 'single',
         // 确认键用选择器缺省「下一步」（两段式：选目录 → 下一步看清单）
-        desc: `当前笔记引用 ${resources.length} 个附件，选好目标文件夹后进入搬移清单确认（同名冲突自动改名，全库引用链接自动更新）${
-          skipPreviewSession ? '；跳过预览模式生效（本会话）：确认文件夹后直接搬移' : ''
-        }`,
+        desc: t('当前笔记引用 {n} 个附件，选好目标文件夹后进入搬移清单确认（同名冲突自动改名，全库引用链接自动更新）{skip}', {
+          n: resources.length,
+          skip: skipPreviewSession ? t('；跳过预览模式生效（本会话）：确认文件夹后直接搬移') : '',
+        }),
         selected: last ? [last] : [],
         onConfirm: (list) => {
           const dest = normalizeDest(list[0] || '');
@@ -548,7 +554,7 @@ export function moveAttachments(app: any, noteOverride?: any): void {
             // EFF-1：复用前置扫描结果规划（原确认段/执行段各重收集一遍，收敛为动线一次）
             const moves = planMoves(resources, dest, allFiles);
             if (moves.length === 0) {
-              notice('附件已全部在目标文件夹', 'info');
+              notice(t('附件已全部在目标文件夹'), 'info');
               return;
             }
             // 跳过预览模式（呈报#11/AT2）：重复搬移免两段确认，直接按全量规划执行
@@ -559,13 +565,13 @@ export function moveAttachments(app: any, noteOverride?: any): void {
             openMovePreview(app, note, dest, moves, { resources, allFiles });
           } catch (e) {
             console.error('[附件搬移] 预览失败:', e);
-            notice('附件搬移失败，已中止（原文件未改动）', 'error');
+            notice(t('附件搬移失败，已中止（原文件未改动）'), 'error');
           }
         },
       });
     } catch (e) {
       console.error('[附件搬移] 失败:', e);
-      notice('附件搬移失败，已中止（原文件未改动）', 'error');
+      notice(t('附件搬移失败，已中止（原文件未改动）'), 'error');
     }
   })();
 }

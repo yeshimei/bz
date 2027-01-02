@@ -18,6 +18,7 @@
  */
 import { esc, iconSpan } from '../core/ui/str';
 import { SYSTEM_ENCRYPT_TAG, type WallEntry, type WallMedia } from './types';
+import { isChineseUI, t } from '../i18n/strings';
 
 // ===== 媒体地址解析（纯层不碰 vault：回调由 ui 侧给） =====
 
@@ -46,6 +47,7 @@ export function pad2(n: number): string {
 export function cnNum(n: number): string {
   const v = Math.floor(Number(n));
   if (!isFinite(v) || v < 0) return '——';
+  if (!isChineseUI()) return String(v);
   if (v <= 10) return NUM_CN[v];
   if (v < 20) return '十' + (v % 10 ? NUM_CN[v % 10] : '');
   if (v < 100) return NUM_CN[Math.floor(v / 10)] + '十' + (v % 10 ? NUM_CN[v % 10] : '');
@@ -66,10 +68,12 @@ export function cnNum(n: number): string {
   return String(v);
 }
 
-/** `YYYY-MM-DD` → 「星期X」（正午取时避开时区跨日） */
+const WEEK_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** `YYYY-MM-DD` → 「星期X」（中文界面）/ 英文星期名（英文界面）；正午取时避开时区跨日 */
 export function weekdayOf(dateStr: string): string {
   const d = new Date(dateStr + 'T12:00:00');
-  return '星期' + WEEK[d.getDay()];
+  return isChineseUI() ? '星期' + WEEK[d.getDay()] : WEEK_EN[d.getDay()];
 }
 
 // ===== 确定性微旋角（照片歪得稳定：同一序号每次排版一样） =====
@@ -338,7 +342,7 @@ export function ticketHTML(e: WallEntry, ctx: RenderCtx): string {
   for (const [key, label] of TICKET_META_ROWS) {
     const v = meta[key];
     if (!v) continue;
-    rows.push('<b>' + esc(label) + '</b> ' + esc(label === '上映' ? v.slice(0, 10) : v.slice(0, 40)));
+    rows.push('<b>' + esc(t(label)) + '</b> ' + esc(label === '上映' ? v.slice(0, 10) : v.slice(0, 40)));
   }
   const score = meta['豆瓣评分']
     ? '<span class="bz-diary-tk-score">★ ' + esc(meta['豆瓣评分']) + '</span>'
@@ -354,7 +358,7 @@ export function ticketHTML(e: WallEntry, ctx: RenderCtx): string {
     '">' +
     '<div class="bz-diary-tk-main"><span class="bz-diary-tk-kind">' +
     esc(e.tags[0] || '') +
-    ' · 观影票根</span>' +
+    t(' · 观影票根') + '</span>' +
     '<div class="bz-diary-tk-title">《' +
     esc(x.title || '') +
     '》</div>' +
@@ -366,7 +370,7 @@ export function ticketHTML(e: WallEntry, ctx: RenderCtx): string {
     '<div class="bz-diary-tk-review">' +
     inlineMd(x.review || '') +
     '</div>' +
-    '<span class="bz-diary-tk-more">… 影评全文</span></div>' +
+    '<span class="bz-diary-tk-more">' + t('… 影评全文') + '</span></div>' +
     '<div class="bz-diary-tk-stub">' +
     poster +
     '<span class="bz-diary-tk-date">' +
@@ -392,7 +396,7 @@ export function exlibrisHTML(e: WallEntry, ctx: RenderCtx): string {
       esc(ctx.mediaSrc(x.cover)) +
       '" loading="lazy" alt="">'
     : '<i class="bz-diary-ex-nothing"></i>';
-  const byline = [x.author, x.publisher, x.pages ? x.pages + ' 页' : '']
+  const byline = [x.author, x.publisher, x.pages ? t('{n} 页', { n: x.pages }) : '']
     .filter((s): s is string => !!s && s.trim() !== '')
     .map((s) => esc(s))
     .join(' · ');
@@ -418,7 +422,7 @@ export function exlibrisHTML(e: WallEntry, ctx: RenderCtx): string {
     '<div class="bz-diary-ex-review">' +
     inlineMd(x.review || '') +
     '</div></div></div></div>' +
-    '<div class="bz-diary-ex-seal"><b>读毕</b><i>' +
+    '<div class="bz-diary-ex-seal"><b>' + t('读毕') + '</b><i>' +
     esc(stampYear) +
     '</i><i>' +
     esc(stampDate) +
@@ -557,11 +561,11 @@ export function daystampHTML(date: string, count: number): string {
     '</span>' +
     '<span class="bz-diary-ds-side"><b>' +
     parseInt(m, 10) +
-    '月</b><i>' +
+    t('月') + '</b><i>' +
     weekdayOf(date) +
     '</i><em>' +
     cnNum(count) +
-    ' 则</em></span>' +
+    t(' 则') + '</em></span>' +
     '<span class="bz-diary-ds-year">' +
     esc(y) +
     '</span></div>' +
@@ -582,9 +586,9 @@ export function writeDaystampHTML(date: string): string {
     '</span>' +
     '<span class="bz-diary-ds-side"><b>' +
     parseInt(m, 10) +
-    '月</b><i>' +
+    t('月') + '</b><i>' +
     weekdayOf(date) +
-    '</i><em><span class="bz-diary-wsp-datebtn">改日子 · 时辰</span></em></span>' +
+    '</i><em><span class="bz-diary-wsp-datebtn">' + t('改日子 · 时辰') + '</span></em></span>' +
     '<span class="bz-diary-ds-year">' +
     esc(y) +
     '</span></div>' +
@@ -609,7 +613,7 @@ function basenameOf(p: string | undefined): string {
 export function bookPanelHTML(): string {
   return `
   <!-- 收起整本：右上角常驻一枚出口（另两条路：点遮罩、Esc——先翻回最新那篇，再按一次收起） -->
-  <button class="bz-diary-close" type="button" title="收起日记本（Esc）" aria-label="收起日记本">${iconSpan('x')}</button>
+  <button class="bz-diary-close" type="button" title="${t('收起日记本（Esc）')}" aria-label="${t('收起日记本')}">${iconSpan('x')}</button>
 
     <div class="bz-diary-desk">
     <!-- 遮罩层（token 底色 + blur）：点空白处收起整本；书：打开就落在最新那篇（第 0 页 = 最近一则） -->
@@ -619,7 +623,7 @@ export function bookPanelHTML(): string {
       <div class="bz-diary-bk-under"></div>
       <!-- 书口：书页那一摞的侧面，压在书页底下只探出右沿几像素——点它抽出册页索引 -->
       <div class="bz-diary-bk-edge"></div>
-      <span class="bz-diary-eb-hint">抽出册页索引</span>
+      <span class="bz-diary-eb-hint">${t('抽出册页索引')}</span>
 
       <!-- 芯：StPageFlip 书（全是正文页，无扉页；库管理翻页动画/拖拽） -->
       <div class="bz-diary-bk-block">
@@ -627,7 +631,7 @@ export function bookPanelHTML(): string {
       </div>
 
       <!-- 分类书签条（筛选态）；加密册上多一枚「全部解密」 -->
-      <div class="bz-diary-filter-tab"><span class="bz-diary-ft-name"></span><span class="bz-diary-ft-all" hidden>全部解密</span><span class="bz-diary-ft-x">取下</span></div>
+      <div class="bz-diary-filter-tab"><span class="bz-diary-ft-name"></span><span class="bz-diary-ft-all" hidden>${t('全部解密')}</span><span class="bz-diary-ft-x">${t('取下')}</span></div>
 
       <!-- 写作内页（ADR-0233）：点「写」就在书上摊开一张素纸，正文写在这一页上。
            摆这一层（书页之上、书壳之内）而不是进 StPageFlip 的书页流：草稿不该被分页，
@@ -636,14 +640,14 @@ export function bookPanelHTML(): string {
       <div class="bz-diary-wsp" hidden>
         <div class="bz-diary-wsp-sheet">
           <div class="bz-diary-wsp-day"></div>
-          <textarea class="bz-diary-wsp-area" spellcheck="false" placeholder="笔递给你了，写吧……"></textarea>
+          <textarea class="bz-diary-wsp-area" spellcheck="false" placeholder="${t('笔递给你了，写吧……')}"></textarea>
           <div class="bz-diary-wsp-tools"></div>
           <div class="bz-diary-wsp-acts">
-            <span class="bz-diary-wsp-act" data-wact="discard">揉掉</span>
-            <span class="bz-diary-wsp-act bz-diary-wsp-primary" data-wact="save">落笔</span>
+            <span class="bz-diary-wsp-act" data-wact="discard">${t('揉掉')}</span>
+            <span class="bz-diary-wsp-act bz-diary-wsp-primary" data-wact="save">${t('落笔')}</span>
           </div>
         </div>
-        <div class="bz-diary-wsp-pageno">— 新的一页 —</div>
+        <div class="bz-diary-wsp-pageno">${t('— 新的一页 —')}</div>
       </div>
     </div>
 
@@ -663,10 +667,10 @@ export function bookPanelHTML(): string {
          文具共四件：写 / 找 / 跳 / 类 —— 原型第五件「抹（抹掉全部本地涂改）」处置见 ADR-0230
          决策 9：那是探索稿 localStorage 覆盖层专有的概念，单源没有对应的真对象，故不搬。 -->
     <div class="bz-diary-tools">
-      <span class="bz-diary-tl" data-tact="pencil" title="写一篇">${iconSpan('pen-line')}<b>写</b></span>
-      <span class="bz-diary-tl" data-tact="lens" title="找一找">${iconSpan('search')}<b>找</b></span>
-      <span class="bz-diary-tl" data-tact="calendar" title="跳日子">${iconSpan('calendar')}<b>跳</b></span>
-      <span class="bz-diary-tl" data-tact="stickers" title="按类翻">${iconSpan('tags')}<b>类</b></span>
+      <span class="bz-diary-tl" data-tact="pencil" title="${t('写一篇')}">${iconSpan('pen-line')}<b>${t('写')}</b></span>
+      <span class="bz-diary-tl" data-tact="lens" title="${t('找一找')}">${iconSpan('search')}<b>${t('找')}</b></span>
+      <span class="bz-diary-tl" data-tact="calendar" title="${t('跳日子')}">${iconSpan('calendar')}<b>${t('跳')}</b></span>
+      <span class="bz-diary-tl" data-tact="stickers" title="${t('按类翻')}">${iconSpan('tags')}<b>${t('类')}</b></span>
     </div>
 
     <!-- 明信片（那年今日）与引导便签已整件退役：开册就往桌上摆的非请求物件，
@@ -675,20 +679,20 @@ export function bookPanelHTML(): string {
 
   <!-- 便签菜单（条目操作） -->
   <div class="bz-diary-menu" hidden>
-    <div class="bz-diary-mn-item" data-act="open">打开笔记</div>
-    <div class="bz-diary-mn-item" data-act="edit">改字</div>
-    <div class="bz-diary-mn-item" data-act="retype">换张贴纸</div>
-    <div class="bz-diary-mn-item" data-act="envelope">加密</div>
-    <div class="bz-diary-mn-item" data-act="takeout">解密</div>
-    <div class="bz-diary-mn-item" data-act="copytext">誊录正文</div>
-    <div class="bz-diary-mn-item" data-act="copylink">誊录位置</div>
-    <div class="bz-diary-mn-item bz-diary-danger" data-act="tear">撕掉</div>
+    <div class="bz-diary-mn-item" data-act="open">${t('打开笔记')}</div>
+    <div class="bz-diary-mn-item" data-act="edit">${t('改字')}</div>
+    <div class="bz-diary-mn-item" data-act="retype">${t('换张贴纸')}</div>
+    <div class="bz-diary-mn-item" data-act="envelope">${t('加密')}</div>
+    <div class="bz-diary-mn-item" data-act="takeout">${t('解密')}</div>
+    <div class="bz-diary-mn-item" data-act="copytext">${t('誊录正文')}</div>
+    <div class="bz-diary-mn-item" data-act="copylink">${t('誊录位置')}</div>
+    <div class="bz-diary-mn-item bz-diary-danger" data-act="tear">${t('撕掉')}</div>
   </div>
 
   <!-- 抽出的一张纸：全文阅读（影评/书评/拆开的信） -->
   <div class="bz-diary-sheet" hidden>
     <div class="bz-diary-sheet-paper">
-      <div class="bz-diary-sheet-head"><span class="bz-diary-sh-title"></span><span class="bz-diary-sh-close">收回去</span></div>
+      <div class="bz-diary-sheet-head"><span class="bz-diary-sh-title"></span><span class="bz-diary-sh-close">${t('收回去')}</span></div>
       <div class="bz-diary-sheet-body"></div>
     </div>
   </div>
@@ -707,14 +711,14 @@ export function bookPanelHTML(): string {
   <div class="bz-diary-pass" hidden>
     <div class="bz-diary-pass-paper">
       <div class="bz-diary-pass-wax">${iconSpan('lock')}</div>
-      <div class="bz-diary-pass-title">解锁保险库</div>
-      <div class="bz-diary-pass-desc">这一下要动保险箱，先报主密码</div>
+      <div class="bz-diary-pass-title">${t('解锁保险库')}</div>
+      <div class="bz-diary-pass-desc">${t('这一下要动保险箱，先报主密码')}</div>
       <input class="bz-diary-pass-input" type="password" spellcheck="false"
-             autocomplete="off" placeholder="主密码">
+             autocomplete="off" placeholder="${t('主密码')}">
       <div class="bz-diary-pass-err"></div>
       <div class="bz-diary-pass-row">
-        <span class="bz-diary-pass-btn" data-pact="cancel">算了</span>
-        <span class="bz-diary-pass-btn bz-diary-primary" data-pact="ok">拆封</span>
+        <span class="bz-diary-pass-btn" data-pact="cancel">${t('算了')}</span>
+        <span class="bz-diary-pass-btn bz-diary-primary" data-pact="ok">${t('拆封')}</span>
       </div>
     </div>
   </div>
@@ -722,9 +726,9 @@ export function bookPanelHTML(): string {
   <!-- 贴纸册弹层 -->
   <div class="bz-diary-album-pop" hidden>
     <div class="bz-diary-ap-book">
-      <div class="bz-diary-ap-head">贴纸册<span class="bz-diary-ap-sub"></span></div>
+      <div class="bz-diary-ap-head">${t('贴纸册')}<span class="bz-diary-ap-sub"></span></div>
       <div class="bz-diary-ap-grid"></div>
-      <div class="bz-diary-ap-foot"><span class="bz-diary-ap-confirm bz-diary-slip-btn bz-diary-primary" hidden>盖上去</span><span class="bz-diary-ap-cancel">合上</span></div>
+      <div class="bz-diary-ap-foot"><span class="bz-diary-ap-confirm bz-diary-slip-btn bz-diary-primary" hidden>${t('盖上去')}</span><span class="bz-diary-ap-cancel">${t('合上')}</span></div>
     </div>
   </div>
 
@@ -738,11 +742,11 @@ export function bookPanelHTML(): string {
       </div>
       <div class="bz-diary-cal-grid"></div>
       <div class="bz-diary-cal-time-row" hidden>
-        <span class="bz-diary-ct-label">时辰</span>
-        <input class="bz-diary-ct-input" spellcheck="false" placeholder="21:30 或「1 分钟前」">
+        <span class="bz-diary-ct-label">${t('时辰')}</span>
+        <input class="bz-diary-ct-input" spellcheck="false" placeholder="${t('21:30 或「1 分钟前」')}">
         <span class="bz-diary-ct-err"></span>
       </div>
-      <div class="bz-diary-cal-foot"><span class="bz-diary-cal-ok">就这天</span><span class="bz-diary-cal-cancel">合上</span></div>
+      <div class="bz-diary-cal-foot"><span class="bz-diary-cal-ok">${t('就这天')}</span><span class="bz-diary-cal-cancel">${t('合上')}</span></div>
     </div>
   </div>
 
@@ -757,7 +761,7 @@ export function bookPanelHTML(): string {
   </div>
 
   <div class="bz-diary-toast" hidden></div>
-  <div class="bz-diary-fallback" hidden><div class="bz-diary-fb-paper">册子的数据没读出来。<br>可以把日记本关掉再开一次试试。</div></div>
+  <div class="bz-diary-fallback" hidden><div class="bz-diary-fb-paper">${t('册子的数据没读出来。<br>可以把日记本关掉再开一次试试。')}</div></div>
     `;
 }
 

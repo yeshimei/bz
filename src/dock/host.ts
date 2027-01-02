@@ -11,6 +11,7 @@
  */
 
 import { Platform, type App } from 'obsidian';
+import { t } from '../i18n/strings';
 import { notify } from '../core/notice';
 import { onDomainEvent } from '../core/domain-bus';
 import { dirOf } from './files';
@@ -167,19 +168,19 @@ async function tick(): Promise<void> {
 function announce(view: DockToolView, outcome: DockOutcome): void {
   const name = view.manifest?.name ?? view.id;
   if (outcome.ok) {
-    notify(`${name} 跑完了`, { type: 'success' });
+    notify(t('{name} 跑完了', { name }), { type: 'success' });
     return;
   }
   if (outcome.status === 'stopped') {
-    notify(`${name} 已中止`, { type: 'warning' });
+    notify(t('{name} 已中止', { name }), { type: 'warning' });
     return;
   }
-  notify(`${name} 失败：${outcome.recordMissing ?? '看运行记录里的 stderr 尾部'}`, { type: 'error' });
+  notify(t('{name} 失败：{detail}', { name, detail: outcome.recordMissing ?? t('看运行记录里的 stderr 尾部') }), { type: 'error' });
 }
 
 function remindOf(view: DockToolView, rule: DockRule): void {
-  const why = rule.name?.trim() || '规则';
-  notify(`${view.manifest?.name ?? view.id}：该手动跑一次了（${why}）`, { type: 'info' });
+  const why = rule.name?.trim() || t('规则');
+  notify(t('{name}：该手动跑一次了（{why}）', { name: view.manifest?.name ?? view.id, why }), { type: 'info' });
 }
 
 /** 必填参数没填的提示，每会话每工具一次 */
@@ -189,7 +190,7 @@ function reportMissingParams(decisions: readonly Decision[], views: readonly Doc
     if (d.reason !== 'missing-params' || warned.has(d.toolId)) continue;
     warned.add(d.toolId);
     const v = views.find((x) => x.id === d.toolId);
-    if (v) notify(`${v.manifest?.name ?? v.id} 没自动跑：必填参数还没填`, { type: 'warning' });
+    if (v) notify(t('{name} 没自动跑：必填参数还没填', { name: v.manifest?.name ?? v.id }), { type: 'warning' });
   }
 }
 
@@ -213,7 +214,7 @@ export async function runToolManually(
   if (!a) return null;
   const name = view.manifest?.name ?? view.id;
   if (liveOf(view.id)) {
-    notify(`${name} 正在跑，等它结束`, { type: 'info' });
+    notify(t('{name} 正在跑，等它结束', { name }), { type: 'info' });
     return null;
   }
 
@@ -261,7 +262,7 @@ export async function runToolManually(
   }
 
   if (!live) {
-    notify(`${name} 没能开始：调度权正被占用（值守在跑别的工具），过一会儿再点`, { type: 'warning' });
+    notify(t('{name} 没能开始：调度权正被占用（值守在跑别的工具），过一会儿再点', { name }), { type: 'warning' });
     return null;
   }
 

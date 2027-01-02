@@ -14,6 +14,7 @@ import { getAIProvider, type AIService } from '../core/ai';
 import { tryGetSettings } from '../core/settings-provider';
 import { clipDir } from '../clipbook/save';
 import { SUMMARY_CARD_KEY, summaryCardText, upsertSummaryCard } from '../clipbook/summary-card';
+import { t } from '../i18n/strings';
 
 /** 通知去重键自增序号：同一次尝试内 progress→结果 原地合并；不同文件/重试 各弹各（ticket 1） */
 let attemptSeq = 0;
@@ -36,9 +37,9 @@ export type ProcessOutcome =
 async function humanizeFailReason(): Promise<string> {
   try {
     await getAIProvider(); // 配置解析成功即缓存；仅在失败时复查一次
-    return '摘要生成失败，请重试';
+    return t('摘要生成失败，请重试');
   } catch {
-    return 'AI 服务未配置或不可用，请到设置页配置';
+    return t('AI 服务未配置或不可用，请到设置页配置');
   }
 }
 
@@ -182,7 +183,7 @@ function notifyRetryable(reason: string, retry: () => void): void {
   notify(reason, {
     type: 'error',
     duration: 0,
-    action: { label: '重试', onClick: retry },
+    action: { label: t('重试'), onClick: retry },
   });
 }
 
@@ -237,7 +238,7 @@ export async function processFile(app: any, ai: AIService, file: any, opts: Proc
     if (!bodyText || bodyText.length < 100) {
       // N-UI2：手动（force）路径短正文早退给人话反馈——右键/命令点按后零 toast 只能归因「坏了」；
       // 自动触发路径维持静默（无诉求）
-      if (force) notify('正文过短（不足 100 字），未生成摘要', { type: 'info' });
+      if (force) notify(t('正文过短（不足 100 字），未生成摘要'), { type: 'info' });
       return 'skipped-short';
     }
 
@@ -260,7 +261,7 @@ export async function processFile(app: any, ai: AIService, file: any, opts: Proc
     const startName = fm && fm.title ? fm.title : file.basename;
     const key = dedupeKeyFor(file);
     if (!opts.quiet) {
-      h = notify(`正在为《${startName}》生成摘要…`, { type: 'progress', dedupeKey: key });
+      h = notify(t('正在为《{name}》生成摘要…', { name: startName }), { type: 'progress', dedupeKey: key });
     }
     const aiResult = await aiProcess(ai, bodyText, missing, { summaryLength, tagsEnabled, tagCount });
     if (!aiResult) {
@@ -282,7 +283,7 @@ export async function processFile(app: any, ai: AIService, file: any, opts: Proc
       const outcome = await renameToTitle(app, file, aiResult.title);
       targetFile = outcome.target;
       if (outcome.renamed) {
-        notify(`已重命名为《${aiResult.title}》`, { type: 'success' });
+        notify(t('已重命名为《{title}》', { title: aiResult.title }), { type: 'success' });
       } else if (outcome.failed) {
         renameFailed = true;
       }
@@ -306,7 +307,7 @@ export async function processFile(app: any, ai: AIService, file: any, opts: Proc
     await app.vault.modify(targetFile, newContent);
     if (renameFailed) {
       // B5：标题已在上面真实写入 frontmatter，此刻的「已写入」文案才站得住
-      notify('自动改名失败，标题已写入笔记，请手动重命名', { type: 'warning' });
+      notify(t('自动改名失败，标题已写入笔记，请手动重命名'), { type: 'warning' });
     }
 
     // N-UI5 回执诚信 gate：比对「请求了但未拿到」的字段集——非空时不得谎报「已完成」
@@ -316,11 +317,11 @@ export async function processFile(app: any, ai: AIService, file: any, opts: Proc
     );
     if (notDelivered.length > 0) {
       const got = missing.filter((f) => !notDelivered.includes(f));
-      const gotTxt = got.map((f) => FIELD_LABELS[f]).join('、');
-      const missTxt = notDelivered.map((f) => FIELD_LABELS[f]).join('、');
-      const msg = gotTxt ? `已写入${gotTxt}，${missTxt}未能生成` : `AI 未生成${missTxt}`;
+      const gotTxt = got.map((f) => t(FIELD_LABELS[f])).join('、');
+      const missTxt = notDelivered.map((f) => t(FIELD_LABELS[f])).join('、');
+      const msg = gotTxt ? t('已写入{got}，{miss}未能生成', { got: gotTxt, miss: missTxt }) : t('AI 未生成{miss}', { miss: missTxt });
       if (opts.quiet) console.warn(`[自动摘要] 部分补全（批量批次，由收场汇总）: ${msg}`);
-      else notifyRetryable(`${msg}，可重试`, () => retryViaQueue(app, ai, targetFile, force));
+      else notifyRetryable(t('{msg}，可重试', { msg }), () => retryViaQueue(app, ai, targetFile, force));
       return 'partial';
     }
 
@@ -330,11 +331,11 @@ export async function processFile(app: any, ai: AIService, file: any, opts: Proc
     // 挂「查看」action（enh 包 3）：打开剪藏本面板并选中该条——clipbook 与本域互为依赖面，
     // 环引用按项目规约走函数级延迟解析（动态 import）
     if (!opts.quiet) {
-      notify('已完成', {
+      notify(t('已完成'), {
         type: 'success',
         dedupeKey: key,
         action: {
-          label: '查看',
+          label: t('查看'),
           onClick: () => {
             import('../clipbook/ui')
               .then((m) => m.revealClipArticle(targetFile.path))
@@ -351,7 +352,7 @@ export async function processFile(app: any, ai: AIService, file: any, opts: Proc
     // （常驻 error + 重试），旧实现全吞让 AI 花费白费且半失败态无人知晓；
     // 读盘等早段意外（1.5s 窗内文件被删等）维持 console 静默
     if (delivered) {
-      notifyRetryable('摘要写入失败，请重试', () => retryViaQueue(app, ai, file, force));
+      notifyRetryable(t('摘要写入失败，请重试'), () => retryViaQueue(app, ai, file, force));
       return 'write-failed';
     }
     return 'error';

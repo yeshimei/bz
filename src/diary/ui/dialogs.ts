@@ -37,6 +37,7 @@ import { addEntry, isUnparsedRefusal, isDiaryReadFailure } from '../store';
 import { createDateTimeControl, resetDateTimeControl, setDateTimeYearRangeProvider } from './datetime-picker';
 import { jumpToDiaryEntry } from './entry-actions';
 import { motionSheetDialog } from '../motion';
+import { t } from '../../i18n';
 
 /** 放弃确认框的域皮（与两浮层同皮，issue 291 先例） */
 const DIARY_FLOW_SKIN = 'bz-diary-flow-dialog';
@@ -45,7 +46,7 @@ const DIARY_FLOW_SKIN = 'bz-diary-flow-dialog';
 
 const tagUsageCount = new Map<string, number>();
 onDomainEvent<{ tags?: string[] }>('diary:entry-added', (evt) => {
-  for (const t of evt?.tags ?? []) tagUsageCount.set(t, (tagUsageCount.get(t) ?? 0) + 1);
+  for (const tag of evt?.tags ?? []) tagUsageCount.set(tag, (tagUsageCount.get(tag) ?? 0) + 1);
 });
 
 /** 使用频次降序稳定排序（次数相同 / 无历史保持传入原序） */
@@ -182,7 +183,7 @@ function setAddSavingUi(saving: boolean): void {
   if (!btn) return;
   btn.disabled = saving;
   const label = btn.querySelector('span') ?? btn;
-  label.textContent = saving ? '保存中…' : '添加';
+  label.textContent = saving ? t('保存中…') : t('添加');
 }
 
 export function openAddDialog(opts?: { yearRange?: { min: number; max: number }; onSaved?: () => void }) {
@@ -206,7 +207,7 @@ export function openAddDialog(opts?: { yearRange?: { min: number; max: number };
 
   const typeLabel = document.createElement('label');
   typeLabel.className = 'bz-diary-field-label';
-  typeLabel.textContent = '类型';
+  typeLabel.textContent = t('类型');
 
   const typeContainer = document.createElement('div');
   typeContainer.id = 'add-diary-type-container';
@@ -219,9 +220,9 @@ export function openAddDialog(opts?: { yearRange?: { min: number; max: number };
   const foot = document.createElement('div');
   foot.className = 'bz-diary-dialog-foot';
   // 取消（D-UI2 三件套）：显式退出入口，同样承接脏拦截分流
-  const cancelBtn = uiBtn({ label: '取消', className: 'bz-touch-target--xl', onClick: requestCloseAddDialog });
+  const cancelBtn = uiBtn({ label: t('取消'), className: 'bz-touch-target--xl', onClick: requestCloseAddDialog });
   const saveBtn = uiBtn({
-    label: '添加', // 一致#1：新建条目 = 添加口径（编辑既有条目的选择器保持「保存」）
+    label: t('添加'), // 一致#1：新建条目 = 添加口径（编辑既有条目的选择器保持「保存」）
     tone: 'primary',
     className: 'bz-touch-target--xl', // D-UI15：保存/取消钮同批触控抬档
     onClick: () => void saveNewEntry(),
@@ -235,7 +236,7 @@ export function openAddDialog(opts?: { yearRange?: { min: number; max: number };
     content,
     maxWidth: 400,
     head: true,
-    title: '写日记',
+    title: t('写日记'),
     className: 'bz-diary-add-popup',
     requestClose: requestCloseAddDialog, // ESC/遮罩关闭统一走脏拦截分流
   });
@@ -305,13 +306,13 @@ export async function saveNewEntry() {
   const userInput = datetimeInput.value.trim();
   const selTagNames = collectSelectedTags(typeContainer);
   if (selTagNames.length === 0) {
-    notice('请至少选择一个类型');
+    notice(t('请至少选择一个类型'));
     return;
   }
 
   let targetMoment = parseFlexibleDateTime(userInput);
   if (!targetMoment || !targetMoment.isValid()) {
-    notice('日期时间格式不正确');
+    notice(t('日期时间格式不正确'));
     return;
   }
 
@@ -337,7 +338,7 @@ export async function saveNewEntry() {
   } catch (error: any) {
     if (isUnparsedRefusal(error) || isDiaryReadFailure(error)) return; // 守卫拒写/读盘失败：人话通知已由写层发出
     console.error('保存日记失败:', error);
-    notifySaveError(error, '日记');
+    notifySaveError(error, t('日记'));
   } finally {
     savingNewEntry = false;
     setAddSavingUi(false); // 失败路径恢复按钮态（成功路径按钮已随壳摘除，复位为空操作）

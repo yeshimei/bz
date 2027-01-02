@@ -20,6 +20,7 @@ import {
   readDiaryFrontmatterFieldRaw,
 } from '../core/diary-format';
 import { diaryDayDateOf } from './config';
+import { t } from '../i18n/strings';
 
 export type DiaryLintReason = 'unparsable' | 'legacy' | 'name-mismatch';
 
@@ -72,7 +73,7 @@ export function lintDiaryFiles(files: { path: string; content: string }[]): Diar
   const out: DiaryLintItem[] = [];
   for (const f of files) {
     const reason = lintEntryFile(f.path, f.content);
-    if (reason) out.push({ path: f.path, reason, detail: LINT_REASON_TEXT[reason] });
+    if (reason) out.push({ path: f.path, reason, detail: t(LINT_REASON_TEXT[reason]) });
   }
   return out;
 }

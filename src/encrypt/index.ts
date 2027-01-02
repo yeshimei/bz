@@ -8,6 +8,7 @@ import { getSettings } from '../core/settings-provider';
 import { encryptDir } from '../core/storage';
 import { getApp } from '../core/app';
 import { notice } from '../core/notice';
+import { t } from '../i18n';
 import { EncryptAppController } from './ui';
 import { statusbarHtml } from './vault-assets-view';
 import { mountIcons } from '../core/ui';
@@ -54,7 +55,7 @@ export function mountEncryptStatusBar(container: HTMLElement): void {
   if (statusBarEl) return;
   const el = document.createElement('span');
   el.className = 'bz-encrypt-statusbar';
-  el.title = '保险库：点击打开';
+  el.title = t('保险库：点击打开');
   el.innerHTML = statusbarHtml(false);
   // 呈报#59/E5：状态栏锁图标占位兑现（core mountIcons 单源）
   mountIcons(el);
@@ -80,13 +81,13 @@ export function unmountEncryptStatusBar(): void {
 export function openEncrypt(app: App): void {
   void ensureEncrypt(app)
     .then(() => getController().openManager())
-    .catch(() => notice('保险库初始化失败，请重试', 'error'));
+    .catch(() => notice(t('保险库初始化失败，请重试'), 'error'));
 }
 
 export function encryptCurrentNote(app: App): void {
   void ensureEncrypt(app)
     .then(() => getController().lockCurrentNote())
-    .catch(() => notice('保险库初始化失败，请重试', 'error'));
+    .catch(() => notice(t('保险库初始化失败，请重试'), 'error'));
 }
 
 /**
@@ -120,8 +121,8 @@ export async function lockSafe(app: App): Promise<boolean> {
  */
 export async function lockEncrypt(app: App): Promise<void> {
   const ok = await lockSafe(app);
-  if (ok) notice('保险库已锁定', 'success');
-  else notice('保险库本来就是锁着的', 'warning');
+  if (ok) notice(t('保险库已锁定'), 'success');
+  else notice(t('保险库本来就是锁着的'), 'warning');
 }
 
 /**
@@ -133,7 +134,7 @@ export async function changeSafePassword(app: App): Promise<void> {
   try {
     await ensureEncrypt(app);
   } catch (e) {
-    notice('保险库初始化失败，请重试', 'error');
+    notice(t('保险库初始化失败，请重试'), 'error');
     return;
   }
   const controller = getController();

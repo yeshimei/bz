@@ -7,6 +7,7 @@
  */
 import { escapeHtml, formatRelativeTime } from '../core/utils';
 import { emptyHtmlStr } from '../core/ui/str';
+import { t } from '../i18n/strings';
 import type { SafeNote } from './data';
 
 export type VaultAsset = 'overview' | 'note' | 'diary';
@@ -67,7 +68,7 @@ export function vIc(name: string, size = 14): string {
  * 铁律：图标不用 emoji。
  */
 export function statusbarHtml(unlocked: boolean): string {
-  return `${vIc(unlocked ? 'lock-open' : 'lock', 12)} 保险库`;
+  return `${vIc(unlocked ? 'lock-open' : 'lock', 12)} ${t('保险库')}`;
 }
 
 /** 概览视图完整 HTML（host 挂到 area 后自绑 [data-hero] / .card[data-nav]） */
@@ -76,8 +77,8 @@ export function overviewHTML(stats: OverviewStats): string {
   const kb = attBytes > 0 ? (attBytes / 1024).toFixed(1) + ' KB' : '—';
   const healthRows =
     health == null
-      ? `<div class="bz-vault-hrow"><span class="dot" style="background:var(--bz-text-3)"></span><span class="lbl">待处理</span><span class="n">未体检</span></div>`
-      : `<div class="bz-vault-hrow"><span class="dot" style="background:${health.issues ? 'var(--bz-danger)' : 'var(--bz-success)'}"></span><span class="lbl">待处理</span><span class="n">${health.issues}</span></div>`;
+      ? `<div class="bz-vault-hrow"><span class="dot" style="background:var(--bz-text-3)"></span><span class="lbl">${t('待处理')}</span><span class="n">${t('未体检')}</span></div>`
+      : `<div class="bz-vault-hrow"><span class="dot" style="background:${health.issues ? 'var(--bz-danger)' : 'var(--bz-success)'}"></span><span class="lbl">${t('待处理')}</span><span class="n">${health.issues}</span></div>`;
   const recentRows = recent.length
     ? recent
         .map((r) => {
@@ -91,43 +92,43 @@ export function overviewHTML(stats: OverviewStats): string {
             <span class="tm">${escapeHtml(r.time)}</span></div>`;
         })
         .join('')
-    : emptyHtmlStr('lock', '还没有动态', '笔记或日记入库后，最近动态在这里显示');
+    : emptyHtmlStr('lock', t('还没有动态'), t('笔记或日记入库后，最近动态在这里显示'));
   return `
   <div class="bz-vault-hero">
-    <div class="ht">${vIc('lock', 14)} 保险库已解锁 · 笔记集中管理</div>
-    <div class="hn">${counts.note + counts.diary} 项资产${counts.note + counts.diary > 0 ? ' · 尽在掌握' : ''}</div>
-    <div class="hd">同一把主密码 · AES-256-GCM</div>
+    <div class="ht">${vIc('lock', 14)} ${t('保险库已解锁 · 笔记集中管理')}</div>
+    <div class="hn">${t('{n} 项资产', { n: counts.note + counts.diary })}${counts.note + counts.diary > 0 ? t(' · 尽在掌握') : ''}</div>
+    <div class="hd">${t('同一把主密码 · AES-256-GCM')}</div>
     <div class="hbtns">
-      <button class="hbtn" data-hero="lock-note">${vIc('file-lock', 14)} 存入笔记</button>
-      <button class="hbtn" data-hero="health">${vIc('stethoscope', 14)} 体检</button>
+      <button class="hbtn" data-hero="lock-note">${vIc('file-lock', 14)} ${t('存入笔记')}</button>
+      <button class="hbtn" data-hero="health">${vIc('stethoscope', 14)} ${t('体检')}</button>
     </div>
   </div>
   <div class="bz-vault-cards">
     <div class="card" role="button" tabindex="0" data-nav="note">
-      <div class="ct"><span class="k" style="background:${ASSET_COLOR.note}">${vIc('file-lock', 13)}</span>笔记条目</div>
-      <div class="num">${counts.note}<small>篇</small></div>
-      <div class="cd">${counts.note ? '正文与附件全量密文' : '还没有笔记'}</div>
+      <div class="ct"><span class="k" style="background:${ASSET_COLOR.note}">${vIc('file-lock', 13)}</span>${t('笔记条目')}</div>
+      <div class="num">${counts.note}<small>${t('篇')}</small></div>
+      <div class="cd">${counts.note ? t('正文与附件全量密文') : t('还没有笔记')}</div>
     </div>
     <div class="card" role="button" tabindex="0" data-nav="note">
-      <div class="ct"><span class="k" style="background:${ASSET_COLOR.note}">${vIc('image', 13)}</span>随库附件</div>
-      <div class="num">${attachments}<small>个</small></div>
-      <div class="cd">随笔记一并加密镜像</div>
+      <div class="ct"><span class="k" style="background:${ASSET_COLOR.note}">${vIc('image', 13)}</span>${t('随库附件')}</div>
+      <div class="num">${attachments}<small>${t('个')}</small></div>
+      <div class="cd">${t('随笔记一并加密镜像')}</div>
     </div>
     <div class="card" role="button" tabindex="0" data-nav="note">
-      <div class="ct"><span class="k" style="background:${ASSET_COLOR.note}">${vIc('lock', 13)}</span>附件密文</div>
+      <div class="ct"><span class="k" style="background:${ASSET_COLOR.note}">${vIc('lock', 13)}</span>${t('附件密文')}</div>
       <div class="num">${kb}</div>
-      <div class="cd">附件镜像密文字节</div>
+      <div class="cd">${t('附件镜像密文字节')}</div>
     </div>
   </div>
   <div class="bz-vault-two">
     <div class="panel">
-      <div class="pt">最近加密<span class="more" role="button" tabindex="0" data-hero="recent-all">查看全部 →</span></div>
+      <div class="pt">${t('最近加密')}<span class="more" role="button" tabindex="0" data-hero="recent-all">${t('查看全部 →')}</span></div>
       ${recentRows}
     </div>
-    <div class="panel" role="button" tabindex="0" data-hero="health" title="打开保险库体检">
-      <div class="pt">保险库体检<span class="more">查看 →</span></div>
+    <div class="panel" role="button" tabindex="0" data-hero="health" title="${t('打开保险库体检')}">
+      <div class="pt">${t('保险库体检')}<span class="more">${t('查看 →')}</span></div>
       ${healthRows}
-      <div class="bz-vault-hrow"><span class="dot" style="background:var(--bz-text-3)"></span><span class="lbl">完整性校验</span><span class="n">${health?.lastChecked || '—'}</span></div>
+      <div class="bz-vault-hrow"><span class="dot" style="background:var(--bz-text-3)"></span><span class="lbl">${t('完整性校验')}</span><span class="n">${health?.lastChecked || '—'}</span></div>
     </div>
   </div>`;
 }
@@ -138,8 +139,8 @@ export function noteRowHTML(note: SafeNote, kind: 'note' | 'diary', active: bool
   const iconName = kind === 'note' ? 'file-lock' : 'book-lock';
   const sub =
     kind === 'note'
-      ? `${note.attachments.length} 个附件 · ${escapeHtml(note.path)}`
-      : (note.path.split('/').pop() || note.title) + (note.attachments.length ? ` · ${note.attachments.length} 个附件` : '');
+      ? t('{n} 个附件 · {path}', { n: note.attachments.length, path: escapeHtml(note.path) })
+      : (note.path.split('/').pop() || note.title) + (note.attachments.length ? t(' · {n} 个附件', { n: note.attachments.length }) : '');
   return `
     <div class="bz-vault-row ${active ? 'on' : ''}" role="button" tabindex="0" data-noteid="${escapeHtml(note.id)}" data-kind="${kind}">
       <span class="av" style="background:${color}">${vIc(iconName, 16)}</span>
@@ -159,19 +160,19 @@ export function noteDetailHTML(note: SafeNote, kind: 'note' | 'diary', plainPrev
   const iconName = kind === 'note' ? 'file-lock' : 'book-lock';
   // 附件收敛为统计行（原型口径）：数字 + title 挂全部附件名，不再铺 chips
   const attLine = note.attachments.length
-    ? `<span class="val" title="${escapeHtml(note.attachments.map((a) => a.path.split('/').pop() || a.path).join('、'))}">${note.attachments.length} 个</span>`
-    : '<span class="val">无附件</span>';
-  const pathLine = kind === 'note' ? `${escapeHtml(note.path)} · 已移出` : `${escapeHtml(note.path)} · 已还原该段`;
+    ? `<span class="val" title="${escapeHtml(note.attachments.map((a) => a.path.split('/').pop() || a.path).join('、'))}">${t('{n} 个', { n: note.attachments.length })}</span>`
+    : `<span class="val">${t('无附件')}</span>`;
+  const pathLine = kind === 'note' ? t('{path} · 已移出', { path: escapeHtml(note.path) }) : t('{path} · 已还原该段', { path: escapeHtml(note.path) });
   const created = new Date(note.createdAt).toLocaleString('zh-CN', { hour12: false });
   const actionBtns =
     kind === 'note'
-      ? `<button class="bbtn teal" data-detail="preview">${vIc('eye', 14)} 解密预览</button>
-         <button class="bbtn" data-detail="restore">${vIc('download', 14)} 取出还原</button>
-         <button class="bbtn danger" data-detail="delete">${vIc('trash-2', 14)} 销毁</button>`
-      : `<button class="bbtn indigo" data-detail="preview">${vIc('eye', 14)} 图文预览</button>
-         <button class="bbtn" data-detail="restore-diary">${vIc('download', 14)} 还原回日记</button>
-         <button class="bbtn" data-detail="copy-diary">${vIc('copy', 14)} 复制正文</button>
-         <button class="bbtn danger" data-detail="destroy-diary">${vIc('trash-2', 14)} 彻底销毁</button>`;
+      ? `<button class="bbtn teal" data-detail="preview">${vIc('eye', 14)} ${t('解密预览')}</button>
+         <button class="bbtn" data-detail="restore">${vIc('download', 14)} ${t('取出还原')}</button>
+         <button class="bbtn danger" data-detail="delete">${vIc('trash-2', 14)} ${t('销毁')}</button>`
+      : `<button class="bbtn indigo" data-detail="preview">${vIc('eye', 14)} ${t('图文预览')}</button>
+         <button class="bbtn" data-detail="restore-diary">${vIc('download', 14)} ${t('还原回日记')}</button>
+         <button class="bbtn" data-detail="copy-diary">${vIc('copy', 14)} ${t('复制正文')}</button>
+         <button class="bbtn danger" data-detail="destroy-diary">${vIc('trash-2', 14)} ${t('彻底销毁')}</button>`;
   return `
     <div class="bz-vault-dhead">
       <span class="big" style="background:${color}">${vIc(iconName, 21)}</span>
@@ -179,13 +180,13 @@ export function noteDetailHTML(note: SafeNote, kind: 'note' | 'diary', plainPrev
     </div>
     <div class="bz-vault-dcontent">
       ${kind === 'note'
-        ? `<div class="field"><div class="lab">附件镜像</div><div class="valrow">${attLine}</div></div>
-           <div class="field"><div class="lab">加密时间</div><div class="valrow"><span class="val">${escapeHtml(created)}</span></div></div>
-           <div class="note hint">原笔记正文已 100% 密文化；双击列表行可压缩预览（原图按需加载原层）。</div>`
-        : `<div class="field"><div class="lab">正文</div><div class="note pre">${plainPreview ? escapeHtml(stripDiaryBlockHead(plainPreview)).replace(/\n/g, '<br>') : '（未解密预览）'}</div></div>
-           ${note.attachments.length ? '<div class="field"><div class="lab">图片与视频</div><div class="bz-vault-dmedia" data-diary-media></div></div>' : ''}
-           <div class="field"><div class="lab">附件</div><div class="valrow">${attLine}</div></div>
-           <div class="field"><div class="lab">加密于</div><div class="valrow"><span class="val">${escapeHtml(created)}</span></div></div>`}
+        ? `<div class="field"><div class="lab">${t('附件镜像')}</div><div class="valrow">${attLine}</div></div>
+           <div class="field"><div class="lab">${t('加密时间')}</div><div class="valrow"><span class="val">${escapeHtml(created)}</span></div></div>
+           <div class="note hint">${t('原笔记正文已 100% 密文化；双击列表行可压缩预览（原图按需加载原层）。')}</div>`
+        : `<div class="field"><div class="lab">${t('正文')}</div><div class="note pre">${plainPreview ? escapeHtml(stripDiaryBlockHead(plainPreview)).replace(/\n/g, '<br>') : t('（未解密预览）')}</div></div>
+           ${note.attachments.length ? `<div class="field"><div class="lab">${t('图片与视频')}</div><div class="bz-vault-dmedia" data-diary-media></div></div>` : ''}
+           <div class="field"><div class="lab">${t('附件')}</div><div class="valrow">${attLine}</div></div>
+           <div class="field"><div class="lab">${t('加密于')}</div><div class="valrow"><span class="val">${escapeHtml(created)}</span></div></div>`}
       <div class="bigbtns">${actionBtns}</div>
     </div>`;
 }

@@ -27,6 +27,7 @@ import {
   type DockToolView,
 } from './types';
 import { ruleDue, type RuleEvent } from './rules';
+import { t } from '../i18n/strings';
 import { makeRunId } from './parse';
 import { writeRuntime } from './files';
 import type { DockFs } from './files';
@@ -343,7 +344,7 @@ export async function runTick(deps: TickDeps): Promise<TickResult> {
         startedAt,
         finishedAt: new Date().toISOString(),
         durationMs: 0,
-        recordMissing: 'bz 自己出错，没跑起来',
+        recordMissing: t('bz 自己出错，没跑起来'),
       };
     }
 

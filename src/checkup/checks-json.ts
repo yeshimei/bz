@@ -10,6 +10,7 @@ import type { App } from 'obsidian';
 import type { CheckIssue, CheckOpts, CheckResult, CheckSection } from './types';
 import { corruptBackupsFor, dataFileExists, jsonScanTargets, readRawJson, CORRUPT_DIR } from './files';
 import { resolveReaderDataFilePath } from '../core/companions/reader-source';
+import { t } from '../i18n/strings';
 
 /** 单个数据文件的解析体检结果（纯数据，node 可测） */
 export interface JsonFileVerdict {
@@ -45,12 +46,12 @@ export function jsonIssuesOf(verdicts: JsonFileVerdict[]): { summary: string; is
   const bad = verdicts.filter((v) => v.state === 'corrupt');
   const stuck = verdicts.filter((v) => v.state === 'unreadable');
   for (const v of bad) {
-    const lines = [`文件：${v.file}`];
-    if (v.backups.length) lines.push(`留档：${v.backups.map((b) => `${CORRUPT_DIR}/${b}`).join('、')}`);
-    else lines.push(`留档：暂无（${CORRUPT_DIR}/ 下没有该文件的备份）`);
+    const lines = [t('文件：{file}', { file: v.file })];
+    if (v.backups.length) lines.push(t('留档：{backups}', { backups: v.backups.map((b) => `${CORRUPT_DIR}/${b}`).join('、') }));
+    else lines.push(t('留档：暂无（{dir}/ 下没有该文件的备份）', { dir: CORRUPT_DIR }));
     issues.push({
       severity: 'error',
-      title: `${v.label}数据文件无法解析`,
+      title: t('{label}数据文件无法解析', { label: t(v.label) }),
       detail: lines.join('\n'),
     });
   }
@@ -59,22 +60,22 @@ export function jsonIssuesOf(verdicts: JsonFileVerdict[]): { summary: string; is
     //（口径对齐 clipbook C24：读抛错 = 瞬时可重试，区别于损坏态）
     issues.push({
       severity: 'warn',
-      title: `${v.label}数据文件存在但读不动（非损坏非缺失）`,
-      detail: `文件：${v.file}\n读取时出错（可能被占用、权限不足或同步盘瞬时故障）。本次体检未检查该文件内容，请稍后重新体检。`,
+      title: t('{label}数据文件存在但读不动（非损坏非缺失）', { label: t(v.label) }),
+      detail: t('文件：{file}\n读取时出错（可能被占用、权限不足或同步盘瞬时故障）。本次体检未检查该文件内容，请稍后重新体检。', { file: v.file }),
     });
   }
   if (bad.length) {
     issues.push({
       severity: 'warn',
-      title: `坏文件将在对应功能下次读取时自动留档并重建（D1 契约）`,
-      detail: `对应功能下次读取该文件时，解析失败的原内容会先留档到 ${CORRUPT_DIR}/ 再重建默认文件，数据不会丢；可从留档手工恢复（体检当下不改动任何文件）。`,
+      title: t('坏文件将在对应功能下次读取时自动留档并重建（D1 契约）'),
+      detail: t('对应功能下次读取该文件时，解析失败的原内容会先留档到 {dir}/ 再重建默认文件，数据不会丢；可从留档手工恢复（体检当下不改动任何文件）。', { dir: CORRUPT_DIR }),
     });
   }
   const summary = bad.length
-    ? `${existing.length} 个数据文件中 ${bad.length} 个无法解析`
+    ? t('{existing} 个数据文件中 {bad} 个无法解析', { existing: existing.length, bad: bad.length })
     : stuck.length
-      ? `${existing.length} 个数据文件中 ${stuck.length} 个读不动（请重新体检）`
-      : `${existing.length} 个数据文件全部可解析`;
+      ? t('{existing} 个数据文件中 {stuck} 个读不动（请重新体检）', { existing: existing.length, stuck: stuck.length })
+      : t('{existing} 个数据文件全部可解析', { existing: existing.length });
   return { summary, issues };
 }
 
@@ -85,15 +86,15 @@ export async function checkJsonFiles(app: App, opts: CheckOpts = {}): Promise<Ch
   const targets = jsonScanTargets(app);
   const verdicts: JsonFileVerdict[] = [];
   for (let i = 0; i < targets.length; i++) {
-    const t = targets[i];
+    const tg = targets[i];
     if (opts.isCancelled?.()) return null;
-    const parsed = await readRawJson(app, t.file);
+    const parsed = await readRawJson(app, tg.file);
     // 读失败复核（func P3-1）：raw 读不到时区分「文件不在」（missing，懒创建常态）
     // 与「文件在但读不动」（unreadable，瞬时可重试）
-    const unreadable = parsed === null && (await dataFileExists(app, t.file));
-    const backups = parsed && !parsed.ok ? await corruptBackupsFor(app, t.file) : [];
-    verdicts.push(verdictOfJsonTarget(t.file, t.label, parsed, backups, unreadable));
-    await opts.tick?.(`${t.label}（${t.file}）`, { done: i + 1, total: targets.length });
+    const unreadable = parsed === null && (await dataFileExists(app, tg.file));
+    const backups = parsed && !parsed.ok ? await corruptBackupsFor(app, tg.file) : [];
+    verdicts.push(verdictOfJsonTarget(tg.file, tg.label, parsed, backups, unreadable));
+    await opts.tick?.(t('{label}（{file}）', { label: t(tg.label), file: tg.file }), { done: i + 1, total: targets.length });
   }
   const { summary, issues } = jsonIssuesOf(verdicts);
   const section: CheckSection = { id: 'json', name: '数据文件可解析', summary, issues, scanned: verdicts.filter((v) => v.state !== 'missing').length };

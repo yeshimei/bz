@@ -13,6 +13,7 @@ import { tryGetSettings } from '../core/settings-provider';
 import { enqueueFileTask, jsonFileStore, storageFile } from '../core/storage';
 import { SYNC_WATCHED_FOLDERS } from '../core/settings-common';
 import { createFileSync, type FileSyncRenameEvent } from '../core/file-sync';
+import { t } from '../i18n/strings';
 import { purgeStaleFields } from './data';
 
 // ---------- 同步纯函数（域内私有） ----------

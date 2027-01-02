@@ -9,6 +9,7 @@
 import type { App } from 'obsidian';
 import type { CheckIssue, CheckOpts, CheckResult, CheckSection } from './types';
 import { readRawJson, jsonScanTargets } from './files';
+import { t } from '../i18n/strings';
 
 /** 备忘录条目约定字段（memo/data.ts normalizeItem 同款 14 字段） */
 export const MEMO_ITEM_FIELDS = [
@@ -149,7 +150,7 @@ interface DriftDomainPlan {
 
 /** 本检查覆盖的域（条目级 + 段级；其余 json 只参与「可解析」检查） */
 function driftPlans(app: App): DriftDomainPlan[] {
-  const targets = new Map(jsonScanTargets(app).map((t) => [t.file, t.label]));
+  const targets = new Map(jsonScanTargets(app).map((tg) => [tg.file, tg.label]));
   const plans: DriftDomainPlan[] = [];
   const pathOf = (name: string): string => {
     const hit = [...targets.keys()].find((f) => f.endsWith('/' + name) || f === name);
@@ -183,10 +184,11 @@ export function driftIssuesOf(
     // 由检查四双链核对报红，此处不重复立项）
     if (r.plan.kind === 'item' && r.plan.file.endsWith('favorites.json') && r.parsed && r.parsed.ok && !Array.isArray(r.parsed.data)) {
       hasDrift = true;
+      const shape = Array.isArray(r.parsed.data) ? t('数组') : r.parsed.data && typeof r.parsed.data === 'object' ? t('对象') : typeof r.parsed.data;
       issues.push({
         severity: 'warn',
-        title: `${r.plan.label}：不是条目数组形态（读取链会失败）`,
-        detail: `文件：${r.plan.file}\n当前根是 ${Array.isArray(r.parsed.data) ? '数组' : r.parsed.data && typeof r.parsed.data === 'object' ? '对象' : typeof r.parsed.data}，收藏本读取链期望「条目数组」；请从留档或备份恢复。`,
+        title: t('{label}：不是条目数组形态（读取链会失败）', { label: t(r.plan.label) }),
+        detail: t('文件：{file}\n当前根是 {shape}，收藏本读取链期望「条目数组」；请从留档或备份恢复。', { file: r.plan.file, shape }),
       });
     }
     if (r.item) {
@@ -195,24 +197,28 @@ export function driftIssuesOf(
         hasDrift = true;
         issues.push({
           severity: 'error',
-          title: `${r.plan.label}：${s.nonObject} 条非对象条目（读取链会在这里中断）`,
-          detail: `文件：${r.plan.file}\n数组里混入了 ${s.nonObject} 条非对象内容（字符串/数字等），${r.plan.label}的读取链都会在这里中断，请从留档或备份修复该文件。`,
+          title: t('{label}：{n} 条非对象条目（读取链会在这里中断）', { label: t(r.plan.label), n: s.nonObject }),
+          detail: t('文件：{file}\n数组里混入了 {n} 条非对象内容（字符串/数字等），{label}的读取链都会在这里中断，请从留档或备份修复该文件。', { file: r.plan.file, n: s.nonObject, label: t(r.plan.label) }),
         });
       }
       if (Object.keys(s.extra).length) {
         hasDrift = true;
         issues.push({
           severity: 'warn',
-          title: `${r.plan.label}：条目出现约定外字段（共 ${Object.values(s.extra).reduce((a, b) => a + b, 0)} 处）`,
-          detail: `文件：${r.plan.file}\n${countsToText(s.extra)}\n约定字段集：${(r.plan.kind === 'history' ? POMODORO_HISTORY_FIELDS : r.plan.file.endsWith('favorites.json') ? FAVORITES_ITEM_FIELDS : MEMO_ITEM_FIELDS).join('、')}\n不影响读取，只报告不修改。`,
+          title: t('{label}：条目出现约定外字段（共 {n} 处）', { label: t(r.plan.label), n: Object.values(s.extra).reduce((a, b) => a + b, 0) }),
+          detail: t('文件：{file}\n{fields}\n约定字段集：{known}\n不影响读取，只报告不修改。', {
+            file: r.plan.file,
+            fields: countsToText(s.extra),
+            known: (r.plan.kind === 'history' ? POMODORO_HISTORY_FIELDS : r.plan.file.endsWith('favorites.json') ? FAVORITES_ITEM_FIELDS : MEMO_ITEM_FIELDS).join('、'),
+          }),
         });
       }
       if (Object.keys(s.missing).length) {
         hasDrift = true;
         issues.push({
           severity: 'info',
-          title: `${r.plan.label}：部分条目缺少常见字段（读取时自动补默认值）`,
-          detail: `文件：${r.plan.file}\n${countsToText(s.missing)}\n旧数据常态，无需处理。`,
+          title: t('{label}：部分条目缺少常见字段（读取时自动补默认值）', { label: t(r.plan.label) }),
+          detail: t('文件：{file}\n{fields}\n旧数据常态，无需处理。', { file: r.plan.file, fields: countsToText(s.missing) }),
         });
       }
     }
@@ -222,38 +228,40 @@ export function driftIssuesOf(
         hasDrift = true;
         issues.push({
           severity: 'info',
-          title: `${r.plan.label}：文件还是旧的纯数组形态（读取时自动包裹迁移）`,
-          detail: `文件：${r.plan.file}\n域读取层会把旧数组自动包裹成对象形态，无需处理。`,
+          title: t('{label}：文件还是旧的纯数组形态（读取时自动包裹迁移）', { label: t(r.plan.label) }),
+          detail: t('文件：{file}\n域读取层会把旧数组自动包裹成对象形态，无需处理。', { file: r.plan.file }),
         });
       } else if (s.isObject) {
         if (s.extra.length) {
           hasDrift = true;
           issues.push({
             severity: 'warn',
-            title: `${r.plan.label}：出现约定外数据段（${s.extra.join('、')}）`,
-            detail: `文件：${r.plan.file}\n约定段：${SEGMENT_FIELDS[r.plan.file.split('/').pop() || '']?.join('、') || ''}\n不影响读取，只报告不修改（可能是旧版本残留或外部写入）。`,
+            title: t('{label}：出现约定外数据段（{extra}）', { label: t(r.plan.label), extra: s.extra.join('、') }),
+            detail: t('文件：{file}\n约定段：{fields}\n不影响读取，只报告不修改（可能是旧版本残留或外部写入）。', { file: r.plan.file, fields: SEGMENT_FIELDS[r.plan.file.split('/').pop() || '']?.join('、') || '' }),
           });
         }
         if (s.missing.length) {
           hasDrift = true;
           issues.push({
             severity: 'info',
-            title: `${r.plan.label}：缺少数据段（${s.missing.join('、')}），读取时补默认值`,
-            detail: `文件：${r.plan.file}`,
+            title: t('{label}：缺少数据段（{missing}），读取时补默认值', { label: t(r.plan.label), missing: s.missing.join('、') }),
+            detail: t('文件：{file}', { file: r.plan.file }),
           });
         }
       } else {
         hasDrift = true;
         issues.push({
           severity: 'warn',
-          title: `${r.plan.label}：根不是对象形态（既非对象也非数组）`,
-          detail: `文件：${r.plan.file}`,
+          title: t('{label}：根不是对象形态（既非对象也非数组）', { label: t(r.plan.label) }),
+          detail: t('文件：{file}', { file: r.plan.file }),
         });
       }
     }
     if (hasDrift) drifted += 1;
   }
-  const summary = drifted ? `${scannedDomains} 个数据文件中 ${drifted} 个存在字段漂移` : `${scannedDomains} 个数据文件字段形态与约定一致`;
+  const summary = drifted
+    ? t('{n} 个数据文件中 {drifted} 个存在字段漂移', { n: scannedDomains, drifted })
+    : t('{n} 个数据文件字段形态与约定一致', { n: scannedDomains });
   return { summary, issues };
 }
 
@@ -281,7 +289,7 @@ export async function checkFieldDrift(app: App, opts: CheckOpts = {}): Promise<C
     } else {
       results.push({ plan, parsed });
     }
-    await opts.tick?.(plan.label, { done: i + 1, total: plans.length });
+    await opts.tick?.(t(plan.label), { done: i + 1, total: plans.length });
   }
   const { summary, issues } = driftIssuesOf(results);
   return { id: 'drift', name: '字段漂移', summary, issues, scanned: results.filter((r) => r.parsed).length };

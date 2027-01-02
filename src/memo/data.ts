@@ -10,6 +10,7 @@ import { getApp } from '../core/app';
 import { generateId, extractUrlAndDisplay, isUnderFolder } from '../core/utils';
 import { backupOriginal, enqueueFileTask, storageFile } from '../core/storage';
 import { notify } from '../core/notice';
+import { t } from '../i18n/strings';
 import { parseSceneStyles, pruneSceneStyles, type SceneStyle } from './scene-style';
 import type { MemoItem } from './types';
 
@@ -129,8 +130,8 @@ export const MemoData = {
         try {
           notify(
             backup
-              ? `备忘录数据文件损坏（内容不是列表），原内容已留档到 ${backup}，已重建空清单继续使用`
-            : '备忘录数据文件损坏（内容不是列表），已重建空清单继续使用',
+              ? t('备忘录数据文件损坏（内容不是列表），原内容已留档到 {backup}，已重建空清单继续使用', { backup })
+            : t('备忘录数据文件损坏（内容不是列表），已重建空清单继续使用'),
             { type: 'warning', dedupeKey: 'memo-loaditems-corrupt' }
           );
         } catch (e) {

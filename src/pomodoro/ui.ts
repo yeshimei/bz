@@ -76,6 +76,7 @@ import { isFocusingPhase } from '../core/pomodoro-phase';
 import { pad2 } from '../core/utils';
 import { emitDomainEvent } from '../core/domain-bus';
 import { broadcastExternalChange } from '../core/external-change';
+import { t } from '../i18n/strings';
 
 let dataManager: PomodoroDataManager | null = null;
 let state: PomodoroState = createInitialState();
@@ -157,15 +158,15 @@ function options(): PomodoroOptions {
 
 /** 弹窗阶段短文案（专注不带 N/M——循环位置由圆点行表达；空闲配 lucide timer 图标，不用 emoji） */
 function phaseLabel(phase: Phase): string {
-  if (phase === 'focus') return '专注';
-  if (phase === 'short-break') return '短休息';
-  if (phase === 'long-break') return '长休息';
-  return '番茄钟';
+  if (phase === 'focus') return t('专注');
+  if (phase === 'short-break') return t('短休息');
+  if (phase === 'long-break') return t('长休息');
+  return t('番茄钟');
 }
 
 /** 通知/恢复用阶段文案（带循环位置，如「专注 2/4」） */
 function phaseText(phase: Phase, count: number, d: Durations): string {
-  if (phase === 'focus') return `专注 ${count + 1}/${d.longBreakInterval}`;
+  if (phase === 'focus') return t('专注 {n}/{total}', { n: count + 1, total: d.longBreakInterval });
   return phaseLabel(phase);
 }
 
@@ -192,11 +193,11 @@ function playCeremonySound(): void {
 function notifyPhaseStarted(phase: Phase): void {
   const d = durations();
   if (phase === 'focus') {
-    notice('专注开始', 'success');
+    notice(t('专注开始'), 'success');
   } else if (phase === 'long-break') {
-    notice(`长休息开始：${d.longBreakMin} 分钟`, 'success');
+    notice(t('长休息开始：{minutes} 分钟', { minutes: d.longBreakMin }), 'success');
   } else {
-    notice(`休息开始：${d.shortBreakMin} 分钟`, 'success');
+    notice(t('休息开始：{minutes} 分钟', { minutes: d.shortBreakMin }), 'success');
   }
   playPhaseSound(phase);
 }
@@ -204,14 +205,14 @@ function notifyPhaseStarted(phase: Phase): void {
 /** 暂停（手动）：toast + 提示音（深审 PF3：按阶段取文案——暂停的是休息就说休息，不停留「专注」错相；
  *  状态栏保持通用「已暂停」口径不动，见 statusbar.ts） */
 function notifyPaused(): void {
-  notice(state.phase === 'focus' ? '已暂停专注' : '已暂停休息', 'pause');
+  notice(state.phase === 'focus' ? t('已暂停专注') : t('已暂停休息'), 'pause');
   const s = tryGetSettings();
   if (s.pomodoroSound !== false) playSound('pause', pomodoroVolume());
 }
 
 /** 休息阶段标签（专注完成通知里预告下一阶段） */
 function breakLabel(phase: Phase, d: Durations): string {
-  return phase === 'long-break' ? `长休息 ${d.longBreakMin} 分钟` : `休息 ${d.shortBreakMin} 分钟`;
+  return phase === 'long-break' ? t('长休息 {minutes} 分钟', { minutes: d.longBreakMin }) : t('休息 {minutes} 分钟', { minutes: d.shortBreakMin });
 }
 
 /**
@@ -219,7 +220,7 @@ function breakLabel(phase: Phase, d: Durations): string {
  * startFocusForTask 手动暂停）措辞对齐，出口统一指向「番茄钟面板」；paused 变体保留「暂停中」前缀。
  */
 function forceFocusHint(paused = false): string {
-  return paused ? '强制专注模式暂停中，请先在番茄钟面板操作' : '强制专注模式中，请先在番茄钟面板操作';
+  return paused ? t('强制专注模式暂停中，请先在番茄钟面板操作') : t('强制专注模式中，请先在番茄钟面板操作');
 }
 
 /**
@@ -236,24 +237,24 @@ function notifyPhaseComplete(e: Extract<PomodoroEvent, { type: 'phase-completed'
   // 自动流转（autoCycle/autoSkipBreak）：下一阶段已在计时，toast 只报完成事实
   if (e.autoStarted) {
     if (e.completedPhase === 'focus') {
-      notice(e.nextPhase === 'focus' ? '专注完成：开始下一轮专注' : `专注完成：${breakLabel(e.nextPhase, d)}`, 'success');
+      notice(e.nextPhase === 'focus' ? t('专注完成：开始下一轮专注') : t('专注完成：{breakLabel}', { breakLabel: breakLabel(e.nextPhase, d) }), 'success');
     } else {
-      notice('休息结束：开始专注', 'success');
+      notice(t('休息结束：开始专注'), 'success');
     }
     return;
   }
   // 手动流转：动作按钮直达开始（6s 停留给足反应窗口；错过也可在弹窗/状态栏手动开始）
   if (e.completedPhase === 'focus') {
-    notify(`专注完成：${breakLabel(e.nextPhase, d)}`, {
+    notify(t('专注完成：{breakLabel}', { breakLabel: breakLabel(e.nextPhase, d) }), {
       type: 'success',
       duration: 6000,
-      action: { label: '开始休息', onClick: () => applyAction('start') },
+      action: { label: t('开始休息'), onClick: () => applyAction('start') },
     });
   } else {
-    notify('休息结束', {
+    notify(t('休息结束'), {
       type: 'success',
       duration: 6000,
-      action: { label: '开始专注', onClick: () => applyAction('start') },
+      action: { label: t('开始专注'), onClick: () => applyAction('start') },
     });
   }
 }
@@ -336,7 +337,7 @@ function renderStats(): void {
   const now = Date.now();
   const todayEl = document.getElementById('pomodoro-today');
   if (todayEl) {
-    const todayText = `今日 ${todayCount(history, now)} 个 · ${todayMinutes(history, now)} 分钟`;
+    const todayText = t('今日 {count} 个 · {minutes} 分钟', { count: todayCount(history, now), minutes: todayMinutes(history, now) });
     if (todayEl.textContent !== todayText) {
       todayEl.textContent = todayText; // 深审 PE1：同值不重写
       motionTodayBlip(todayEl, todayText); // 动效层：计数变化落墨一记
@@ -358,8 +359,8 @@ function renderStats(): void {
     buildStatBars(
       monthsEl,
       months.map((m) => ({
-        label: `${parseInt(m.month.slice(5, 7), 10)}月`,
-        title: `${m.month}：${m.count} 个 · ${m.minutes} 分钟`,
+        label: t('{m}月', { m: parseInt(m.month.slice(5, 7), 10) }),
+        title: t('{month}：{count} 个 · {minutes} 分钟', { month: m.month, count: m.count, minutes: m.minutes }),
         count: m.count,
         minutes: m.minutes,
       })),
@@ -379,7 +380,7 @@ function renderStats(): void {
     weekEl,
     days.map((d) => ({
       label: d.date.slice(8), // DD（完整日期在 title；窄面板不折行）
-      title: `${d.date}：${d.count} 个 · ${d.minutes} 分钟`,
+      title: t('{date}：{count} 个 · {minutes} 分钟', { date: d.date, count: d.count, minutes: d.minutes }),
       count: d.count,
     }))
   );
@@ -557,7 +558,7 @@ function updateButtons(): void {
   const startBtn = document.getElementById('pomodoro-btn-start') as HTMLButtonElement | null;
   if (!startBtn) return;
   const running = state.endTime !== null;
-  const wantStart = running ? '暂停' : state.paused ? '继续' : '开始';
+  const wantStart = running ? t('暂停') : state.paused ? t('继续') : t('开始');
   if (startBtn.textContent !== wantStart) startBtn.textContent = wantStart; // 深审 PE1：运行中恒「暂停」，同值不重写
   const locked = options().forceFocus && state.phase === 'focus' && (running || state.paused);
   // 遗留数据兼容：pausedBy='autopause' 是旧版「后台自动暂停」（2026-09-23 退役）写入的冻结来源标记。
@@ -571,20 +572,20 @@ function updateButtons(): void {
     resetBtn.disabled = locked;
     // 二次确认态：按钮自己变成确认条（警示色 + 「再点一次·重置」），三秒不点自动退回
     const armed = armedBtn === 'reset';
-    const want = armed ? ARM_LABEL : '重置';
+    const want = armed ? t('确认') : t('重置');
     if (resetBtn.textContent !== want) resetBtn.textContent = want;
     resetBtn.classList.toggle('pomodoro-btn-armed', armed);
-    resetBtn.title = armed ? '再点一次即重置本阶段（进度作废）' : '重置本阶段';
+    resetBtn.title = armed ? t('再点一次即重置本阶段（进度作废）') : t('重置本阶段');
   }
   // 深审 PE3：空闲态没有可跳过的阶段（跳的是当前阶段）——禁用，防一键落「短休息待开始」
   // 意外态且 phase-completed 事件静默落盘（重启后仍是意外态）；命令链 skipBreak 的 warning 口径不变
   if (skipBtn) {
     skipBtn.disabled = locked || state.phase === 'idle';
     const armed = armedBtn === 'skip';
-    const want = armed ? ARM_LABEL : '跳过';
+    const want = armed ? t('确认') : t('跳过');
     if (skipBtn.textContent !== want) skipBtn.textContent = want;
     skipBtn.classList.toggle('pomodoro-btn-armed', armed);
-    skipBtn.title = armed ? '再点一次即跳过本阶段（不计入历史）' : '跳过本阶段';
+    skipBtn.title = armed ? t('再点一次即跳过本阶段（不计入历史）') : t('跳过本阶段');
   }
 }
 
@@ -652,22 +653,22 @@ async function save(): Promise<void> {
   // 审查修复批（issue 357）：先落盘成功再改内存态——失败不裁不归档（内存保留全量明细，
   // 下次 save 自动重试归档），消除「内存已裁盘上未裁 → 重载重复入账」窗口；catch 消化
   // 落盘失败，void save() 调用链不再挂 unhandled rejection。
-  const t = trimWithArchive(history, archived, Date.now());
+  const trimmed = trimWithArchive(history, archived, Date.now());
   try {
-    if (dataManager) await dataManager.save({ version: 1, state, history: t.history, ...(t.archived.length ? { archived: t.archived } : {}) });
+    if (dataManager) await dataManager.save({ version: 1, state, history: trimmed.history, ...(trimmed.archived.length ? { archived: trimmed.archived } : {}) });
   } catch (e: unknown) {
     console.error('番茄钟数据保存失败:', e);
     // 保存失败提示收编 core 单源（review-deep 一致#3）；深审 PF5 顺带（效率线）：挂「重试」出口
     // （notifyActionError onRetry 范式）——「下次保存会自动补写」承诺由先落盘后改内存态的顺序兑现，
     // 失败不裁不归档，重试/下次 save 自动重试归档
-    notifyActionError(e, '保存番茄钟数据', { onRetry: () => void save() });
+    notifyActionError(e, t('保存番茄钟数据'), { onRetry: () => void save() });
     return;
   }
   // 深审 PA-3：unload 落在写盘 await 期间（disposed 已置位）→ 后半段不再写回内存态
   //（此时 history/archived 已被 unload 重置，写回即脏值；出口本封闭，这里掐断源头）
   if (disposed) return;
-  history = t.history;
-  archived = t.archived;
+  history = trimmed.history;
+  archived = trimmed.archived;
 }
 
 /** 首次打开：load + 主倒计时超时恢复（静默；ticket 62 不补算——超时即回空闲） */
@@ -677,9 +678,9 @@ async function initData(): Promise<void> {
   const r = recover(data.state, data.history, Date.now(), durations(), options());
   state = r.state;
   // F13：装载即裁剪；issue 357 被裁明细按周归档进内存（旧文件无 archived 段照常工作，首周起算）
-  const t = trimWithArchive(r.history, data.archived, Date.now());
-  history = t.history;
-  archived = t.archived;
+  const trimmed = trimWithArchive(r.history, data.archived, Date.now());
+  history = trimmed.history;
+  archived = trimmed.archived;
   // 主番茄钟超时回空闲（endTime 从有到无）→ 落盘
   const mainChanged = data.state.endTime !== null && r.state.endTime === null;
   // issue 357：归档有增量也立即固化——防「内存已裁剪归档、盘上未裁」的窗口期里二次装载重复入账
@@ -693,11 +694,11 @@ async function initData(): Promise<void> {
 function skinThemeOptions() {
   return skinPackOptions(
     'pomodoro',
-    POMODORO_SKIN_THEMES.filter((t) => t.value === DEFAULT_POMODORO_SKIN_THEME).map((t) => ({
-      value: t.value,
-      label: t.label,
+    POMODORO_SKIN_THEMES.filter((th) => th.value === DEFAULT_POMODORO_SKIN_THEME).map((th) => ({
+      value: th.value,
+      label: t(th.label),
       layout: 'default',
-      prevClass: `bz-sp-prev-pomo-${t.value}`,
+      prevClass: `bz-sp-prev-pomo-${th.value}`,
     })),
   );
 }
@@ -729,11 +730,11 @@ export function pomodoroSettingsSchema(): SettingsSchema {
       {
         // 外观组（issue 246 占位单卡）：布局/主题各一档，域 UI 消费待皮肤设计时接入
         icon: 'palette',
-        name: '外观',
+        name: t('外观'),
         rows: [
           {
-            type: 'choiceCards', name: '面板布局', binding: { key: 'pomodoroSkin' },
-            options: [{ value: 'default', label: '计时盘', prevClass: 'bz-sp-prev-panel' }],
+            type: 'choiceCards', name: t('面板布局'), binding: { key: 'pomodoroSkin' },
+            options: [{ value: 'default', label: t('计时盘'), prevClass: 'bz-sp-prev-panel' }],
             // 配套回落（issue 246 a2 口径：不建 layoutPairMap）：换布局后若当前主题不属于
             // 新布局的配套（layout 不符）→ 回落第一个适配主题（无适配主题则兜底第一项），
             // 防「布局换了主题还挂旧皮」
@@ -752,31 +753,31 @@ export function pomodoroSettingsSchema(): SettingsSchema {
           // 面板主题：内置首套「番茄」+ 远端九套（就绪表见 core/skin-pack，ADR-0199；
           // 每套亮/暗两版，CSS 侧同名落皮）；onChange 驱动 render() 重挂皮肤类——
           // 设置面板关着弹窗换肤也要即时生效（评审 c1）
-          { type: 'choiceCards', name: '面板主题', binding: { key: 'pomodoroSkinTheme' }, layoutKey: 'pomodoroSkin', options: skinThemeOptions(), onChange: () => render() },
+          { type: 'choiceCards', name: t('面板主题'), binding: { key: 'pomodoroSkinTheme' }, layoutKey: 'pomodoroSkin', options: skinThemeOptions(), onChange: () => render() },
         ],
       },
       {
         icon: 'timer',
-        name: '时间方案',
+        name: t('时间方案'),
         rows: [
           {
             type: 'select',
-            name: '预设方案',
-            desc: '选择现成的工作与休息时长组合',
+            name: t('预设方案'),
+            desc: t('选择现成的工作与休息时长组合'),
             binding: { key: 'pomodoroPreset' },
             options: [
               ...Object.entries(PRESETS).map(([id, p]) => ({
                 value: id,
-                label: `${p.label}（${p.workMin}/${p.shortBreakMin}/${p.longBreakMin}）`,
+                label: t('{label}（{work}/{short}/{long}）', { label: t(p.label), work: p.workMin, short: p.shortBreakMin, long: p.longBreakMin }),
               })),
-              { value: CUSTOM_PRESET_ID, label: '自定义' },
+              { value: CUSTOM_PRESET_ID, label: t('自定义') },
             ],
             onChange: () => render(),
           },
           {
             type: 'number',
-            name: '工作时长',
-            desc: '自定义方案的工作阶段分钟数',
+            name: t('工作时长'),
+            desc: t('自定义方案的工作阶段分钟数'),
             binding: numStrBinding('pomodoroWorkMin', 25),
             min: 1,
             max: 120,
@@ -786,8 +787,8 @@ export function pomodoroSettingsSchema(): SettingsSchema {
           },
           {
             type: 'number',
-            name: '短休息时长',
-            desc: '自定义方案的短休息分钟数',
+            name: t('短休息时长'),
+            desc: t('自定义方案的短休息分钟数'),
             binding: numStrBinding('pomodoroShortBreakMin', 5),
             min: 1,
             max: 60,
@@ -797,8 +798,8 @@ export function pomodoroSettingsSchema(): SettingsSchema {
           },
           {
             type: 'number',
-            name: '长休息时长',
-            desc: '自定义方案的长休息分钟数',
+            name: t('长休息时长'),
+            desc: t('自定义方案的长休息分钟数'),
             binding: numStrBinding('pomodoroLongBreakMin', 15),
             min: 1,
             max: 60,
@@ -806,38 +807,38 @@ export function pomodoroSettingsSchema(): SettingsSchema {
             visibleWhen: (s) => s.pomodoroPreset === CUSTOM_PRESET_ID,
             onChange: () => render(),
           },
-          { type: 'number', name: '长休息间隔', desc: '每隔几个专注进入一次长休息', binding: numStrBinding('pomodoroLongBreakInterval', 4), min: 1, max: 20, step: 1, onChange: () => render() },
+          { type: 'number', name: t('长休息间隔'), desc: t('每隔几个专注进入一次长休息'), binding: numStrBinding('pomodoroLongBreakInterval', 4), min: 1, max: 20, step: 1, onChange: () => render() },
         ],
       },
       {
         icon: 'sliders-horizontal',
-        name: '行为',
+        name: t('行为'),
         rows: [
-          { type: 'toggle', name: '强制专注模式', desc: '专注进行中无法暂停跳过或重置',
+          { type: 'toggle', name: t('强制专注模式'), desc: t('专注进行中无法暂停跳过或重置'),
             help:
-              '专注进行中 pause、重置、跳过三个动作被状态机直接拦下，按钮与命令面板里的同名操作同挡；未开始时可正常启动，不阻止开始。' +
+              t('专注进行中 pause、重置、跳过三个动作被状态机直接拦下，按钮与命令面板里的同名操作同挡；未开始时可正常启动，不阻止开始。') +
               '',
             binding: { key: 'pomodoroForceFocus' }, onChange: () => render() },
-          { type: 'toggle', name: '自动循环', desc: '阶段结束后自动开始下一阶段', binding: { key: 'pomodoroAutoCycle' }, onChange: () => render() },
-          { type: 'toggle', name: '自动跳过休息', desc: '专注结束后直接进入下一个专注', binding: { key: 'pomodoroAutoSkipBreak' }, onChange: () => render() },
-          { type: 'toggle', name: '声音提醒', desc: '阶段切换时播放提示音', binding: soundToggle, onChange: () => render() },
-          { type: 'toggle', name: '倒数滴答', desc: '倒计时最后十秒的轻响', binding: tickToggle, onChange: () => render() },
+          { type: 'toggle', name: t('自动循环'), desc: t('阶段结束后自动开始下一阶段'), binding: { key: 'pomodoroAutoCycle' }, onChange: () => render() },
+          { type: 'toggle', name: t('自动跳过休息'), desc: t('专注结束后直接进入下一个专注'), binding: { key: 'pomodoroAutoSkipBreak' }, onChange: () => render() },
+          { type: 'toggle', name: t('声音提醒'), desc: t('阶段切换时播放提示音'), binding: soundToggle, onChange: () => render() },
+          { type: 'toggle', name: t('倒数滴答'), desc: t('倒计时最后十秒的轻响'), binding: tickToggle, onChange: () => render() },
           // 提示音音量 + 「试听」：行内附加按钮（actions，渲染器统一实现——custom 插槽已退役）
-          { type: 'slider', name: '提示音音量', desc: '提示音的音量大小',
+          { type: 'slider', name: t('提示音音量'), desc: t('提示音的音量大小'),
             binding: { get: () => (tryGetSettings() as any).pomodoroVolume ?? 100, set: (v) => { (getSettings() as any).pomodoroVolume = v; }, save: () => saveSettings() },
             min: 0, max: 100, step: 5,
-            actions: [{ text: '试听', onClick: () => playSound('focus-start', (tryGetSettings() as any).pomodoroVolume ?? 100) }] },
+            actions: [{ text: t('试听'), onClick: () => playSound('focus-start', (tryGetSettings() as any).pomodoroVolume ?? 100) }] },
           {
             type: 'select',
-            name: '打开时恢复方式',
-            desc: '启动遇倒计时的处理方式',
+            name: t('打开时恢复方式'),
+            desc: t('启动遇倒计时的处理方式'),
             help:
-              '插件启动时遇到未走完的倒计时：background＝后台继续（默认），静默接着走；popup＝自动弹出计时盘。' +
+              t('插件启动时遇到未走完的倒计时：background＝后台继续（默认），静默接着走；popup＝自动弹出计时盘。') +
               '',
             binding: { key: 'pomodoroRestoreMode' },
             options: [
-              { value: 'background', label: '后台继续' },
-              { value: 'popup', label: '自动弹窗' },
+              { value: 'background', label: t('后台继续') },
+              { value: 'popup', label: t('自动弹窗') },
             ],
           },
         ],
@@ -866,16 +867,16 @@ function bindEvents(): void {
   // 深审 PE2：点内容区（环形图/时间等无 tabindex 子元素）焦点落 body → Space 静默失效；
   // 点击即把焦点收回面板。按钮自身点击不抢焦点（保留按钮聚焦的原生键盘激活语义，防 Space 双触发口径被绕开）
   popup.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
-    if (t.closest('button, input, textarea, select, [contenteditable]')) return;
+    const tg = e.target as HTMLElement;
+    if (tg.closest('button, input, textarea, select, [contenteditable]')) return;
     popup.focus();
   });
   // Space 键切换开始/暂停（面板聚焦时；按钮聚焦走原生 Space 激活避免双触发，输入类控件跳过）
   popup.addEventListener('keydown', (e) => {
     if (e.key !== ' ') return;
-    const t = e.target as HTMLElement;
-    const tag = t.tagName;
-    if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable) return;
+    const tg = e.target as HTMLElement;
+    const tag = tg.tagName;
+    if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tg.isContentEditable) return;
     e.preventDefault(); // 防页面滚动（Space 默认行为）
     applyAction(state.paused ? 'resume' : state.endTime !== null ? 'pause' : 'start');
   });
@@ -894,8 +895,6 @@ function bindEvents(): void {
 let armedBtn: 'reset' | 'skip' | null = null;
 /** armed 期间的「点别处即解除」监听（捕获阶段；句柄留存便于精确摘除） */
 let armedOutside: ((e: MouseEvent) => void) | null = null;
-/** 确认态文案：短疑问句 + 警示色（用户 2026-09-24 拍板：不要倒计时自毁） */
-const ARM_LABEL = '确认';
 
 function disarmConfirm(): void {
   if (armedOutside) { document.removeEventListener('click', armedOutside, true); armedOutside = null; }
@@ -911,8 +910,8 @@ function confirmOrRun(kind: 'reset' | 'skip', run: () => void): void {
   updateButtons();
   const btn = document.getElementById(kind === 'reset' ? 'pomodoro-btn-reset' : 'pomodoro-btn-skip');
   armedOutside = (e: MouseEvent) => {
-    const t = e.target as Node | null;
-    if (btn && t && btn.contains(t)) return; // 点自己 = 执行（由按钮自身的 click 处理）
+    const tg = e.target as Node | null;
+    if (btn && tg && btn.contains(tg)) return; // 点自己 = 执行（由按钮自身的 click 处理）
     disarmConfirm(); // 点别处 = 撤销待确认
   };
   document.addEventListener('click', armedOutside, true);
@@ -985,7 +984,7 @@ export async function openPomodoro(app: App): Promise<void> {
       // 深审 PF5：load 失败不再裸抛（main.ts 命令回调 / statusbar .then 均无 catch——原样挂
       // unhandled rejection 且零提示）；错误 toast 挂「重试」出口，弹窗保持未建（maskEl 为 null）
       console.error('番茄钟打开失败:', e);
-      notifyActionError(e, '打开番茄钟', { onRetry: () => void openPomodoro(app) });
+      notifyActionError(e, t('打开番茄钟'), { onRetry: () => void openPomodoro(app) });
       return;
     } finally {
       openInflight = null;
@@ -1008,7 +1007,7 @@ export async function ensurePomodoro(app: App): Promise<void> {
       // 深审 PF5：load 失败吞错记日志（不再挂 unhandled rejection）；命令链调用方经下方
       // `if (!loaded)` 守卫早退——不在空内存态上继续（防误开新会话 save 覆盖盘上数据）
       console.error('番茄钟数据加载失败:', e);
-      notifyActionError(e, '加载番茄钟数据', { onRetry: () => void ensurePomodoro(app) });
+      notifyActionError(e, t('加载番茄钟数据'), { onRetry: () => void ensurePomodoro(app) });
       return;
     }
     if (disposed) return; // 深审 UI P3-2：卸载竞态——在途链不再做恢复副作用
@@ -1020,7 +1019,7 @@ export async function ensurePomodoro(app: App): Promise<void> {
       render();
       // 恢复继续 → 弹通知（阶段 + 剩余）；暂停态（endTime 为 null）不弹
       const remainSec = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
-      notice(`番茄钟继续：${phaseText(state.phase, state.cycleFocusCount, durations())}，还剩 ${fmt(remainSec)}`);
+      notice(t('番茄钟继续：{phase}，还剩 {remain}', { phase: phaseText(state.phase, state.cycleFocusCount, durations()), remain: fmt(remainSec) }));
       const s = tryGetSettings();
       if (s.pomodoroRestoreMode === 'popup') void openPomodoro(app);
     }
@@ -1072,14 +1071,14 @@ export async function startFocusForTask(app: App, taskTitle: string): Promise<vo
     render();
   }
   if (state.endTime !== null) {
-    notice('已有专注计时中，本次不重复开始', 'warning');
+    notice(t('已有专注计时中，本次不重复开始'), 'warning');
     return;
   }
   // 深审 PF4：暂停中的专注同样视为「已有会话」，提示后返回；forceFocus 手动暂停沿用同域拦截文案
   // （forceFocusHint 单源，出口指向番茄钟面板）。pausedBy 判据同 updateButtons：旧版后台冻结的遗留态
   // 不算「手动暂停」，不套 forceFocus 拦截文案（否则它指向的「去面板继续」在旧数据下被锁死）。
   if (state.paused) {
-    notice(o.forceFocus && state.pausedBy !== 'autopause' ? forceFocusHint(true) : '已有专注暂停中，本次不重复开始', 'warning');
+    notice(o.forceFocus && state.pausedBy !== 'autopause' ? forceFocusHint(true) : t('已有专注暂停中，本次不重复开始'), 'warning');
     return;
   }
   state = { ...state, task: taskTitle };
@@ -1162,7 +1161,7 @@ export async function toggleFocus(app: App): Promise<void> {
     const before = state;
     applyAction('reset');
     if (state === before) notice(forceFocusHint(), 'warning'); // 深审 PC3：文案收敛 forceFocusHint 单源
-    else notice('专注已停止');
+    else notice(t('专注已停止'));
     return;
   }
   if (state.phase === 'short-break' || state.phase === 'long-break') {
@@ -1198,7 +1197,7 @@ export async function skipBreak(app: App): Promise<void> {
   await ensurePomodoro(app);
   if (!loaded) return; // 深审 PF5：加载失败（ensurePomodoro 已报错）→ 不在空内存态上继续
   if (state.phase !== 'short-break' && state.phase !== 'long-break') {
-    notice('当前不在休息阶段', 'warning');
+    notice(t('当前不在休息阶段'), 'warning');
     return;
   }
   state = transition(state, 'skip', Date.now(), durations(), options()).state;
@@ -1216,7 +1215,7 @@ export async function togglePause(app: App): Promise<void> {
   await ensurePomodoro(app);
   if (!loaded) return; // 深审 PF5：加载失败（ensurePomodoro 已报错）→ 不在空内存态上继续
   if (state.endTime === null && !state.paused) {
-    notice('当前没有进行中的计时', 'warning');
+    notice(t('当前没有进行中的计时'), 'warning');
     return;
   }
   // 深审 PF2：forceFocus 拦下 pause 时 transition 返回同一引用 + none 事件——不再静默哑动作

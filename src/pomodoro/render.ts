@@ -7,6 +7,7 @@
  *     skins.html 的皮肤列表三处同表）；色值本身在 styles.css 的 :root 变量表（见文件内注释）。
  * 纯度（纯度现为约定）：禁 obsidian/moment/core 服务，本文件零依赖。
  */
+import { t } from '../i18n/strings';
 
 /** 面板主题（皮肤）取值——与 CSS 的 `pomodoro-skin-<value>` 一一对应，改名须留兼容 */
 export type PomodoroSkinTheme =
@@ -51,7 +52,7 @@ export const DEFAULT_POMODORO_SKIN_THEME: PomodoroSkinTheme = 'tomato';
  *  远端皮肤是否已同步到本地由调用方（ui.ts）叠加判定，本文件不引 core 依赖。 */
 export function normalizeSkinTheme(v: unknown): PomodoroSkinTheme {
   const cur = String(v ?? '');
-  return POMODORO_SKIN_THEMES.some((t) => t.value === cur) ? (cur as PomodoroSkinTheme) : DEFAULT_POMODORO_SKIN_THEME;
+  return POMODORO_SKIN_THEMES.some((tg) => tg.value === cur) ? (cur as PomodoroSkinTheme) : DEFAULT_POMODORO_SKIN_THEME;
 }
 
 /** 主题 → 皮肤类名（挂在 #pomodoro-popup 上） */
@@ -82,15 +83,15 @@ export function panelShellHtml(): string {
         <div class="pomodoro-time-reel" aria-hidden="true"></div>
       </div>
       <div class="pomodoro-controls">
-        <button id="pomodoro-btn-start" class="pomodoro-btn pomodoro-btn-primary bz-touch-target--sm">开始</button>
-        <button id="pomodoro-btn-reset" class="pomodoro-btn bz-touch-target--sm">重置</button>
-        <button id="pomodoro-btn-skip" class="pomodoro-btn bz-touch-target--sm">跳过</button>
+        <button id="pomodoro-btn-start" class="pomodoro-btn pomodoro-btn-primary bz-touch-target--sm">${t('开始')}</button>
+        <button id="pomodoro-btn-reset" class="pomodoro-btn bz-touch-target--sm">${t('重置')}</button>
+        <button id="pomodoro-btn-skip" class="pomodoro-btn bz-touch-target--sm">${t('跳过')}</button>
       </div>
       <div class="pomodoro-stats">
         <div id="pomodoro-today"></div>
         <div class="pomodoro-stat-tabs">
-          <button id="pomodoro-stat-tab-week" class="pomodoro-stat-tab" type="button">近 7 天</button>
-          <button id="pomodoro-stat-tab-month" class="pomodoro-stat-tab" type="button">近 6 月</button>
+          <button id="pomodoro-stat-tab-week" class="pomodoro-stat-tab" type="button">${t('近 7 天')}</button>
+          <button id="pomodoro-stat-tab-month" class="pomodoro-stat-tab" type="button">${t('近 6 月')}</button>
         </div>
         <div id="pomodoro-week" class="pomodoro-week"></div>
         <div id="pomodoro-months" class="pomodoro-week" hidden></div>

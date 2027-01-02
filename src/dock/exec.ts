@@ -19,6 +19,7 @@ import {
   type ExternalToolHandle,
   type ExternalToolSpec,
 } from '../core/external-tool';
+import { t } from '../i18n/strings';
 import { buildArgs, findByRunId, makeRunId, secretEnvOf } from './parse';
 import { dirOf, pathOf } from './files';
 import {
@@ -137,8 +138,8 @@ export function judgeRun(input: JudgeInput, records: readonly DockRunRecord[]): 
     kind,
     recordMissing:
       input.code === null
-        ? '进程没能启动（命令或工作目录配错了）'
-        : '工具没写这次运行的记录，多半没跑到写记录那一步',
+        ? t('进程没能启动（命令或工作目录配错了）')
+        : t('工具没写这次运行的记录，多半没跑到写记录那一步'),
   };
 }
 
@@ -147,34 +148,34 @@ export function hintOf(kind: DockErrorKind, recordMissing?: string): string {
   if (recordMissing) return recordMissing;
   switch (kind) {
     case 'auth':
-      return '登录态失效了，去重新填一次凭据';
+      return t('登录态失效了，去重新填一次凭据');
     case 'network':
-      return '网络不通，检查代理或稍后重试';
+      return t('网络不通，检查代理或稍后重试');
     case 'config':
-      return '命令或参数配错了，检查启动命令与工作目录';
+      return t('命令或参数配错了，检查启动命令与工作目录');
     case 'timeout':
-      return '跑超时了，可能是网络慢或任务量变大';
+      return t('跑超时了，可能是网络慢或任务量变大');
     case 'aborted':
-      return '被手动中止';
+      return t('被手动中止');
     default:
-      return '打开运行记录看 stderr 尾部';
+      return t('打开运行记录看 stderr 尾部');
   }
 }
 
 export function statusText(status: DockRunStatus): string {
   switch (status) {
     case 'ok':
-      return '成功';
+      return t('成功');
     case 'failed':
-      return '失败';
+      return t('失败');
     case 'timeout':
-      return '超时';
+      return t('超时');
     case 'stopped':
-      return '已中止';
+      return t('已中止');
     case 'abandoned':
-      return '没收尾';
+      return t('没收尾');
     case 'running':
-      return '运行中';
+      return t('运行中');
   }
 }
 

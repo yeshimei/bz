@@ -15,6 +15,7 @@ import type { App } from 'obsidian';
 import type { CheckIssue, CheckOpts, CheckResult, CheckSection } from './types';
 import { readRawJson, jsonScanTargets } from './files';
 import { normalizeItem } from '../memo/data';
+import { t } from '../i18n/strings';
 
 /**
  * memo 视角归一（memo/data.ts DataManager.loadItems 的映射快照——只取归一、不带其补 id 写回副作用）。
@@ -109,12 +110,12 @@ export function analyzeMemoConsistency(raw: unknown): MemoConsistencyStats {
     // 双视角各自归一：先按旧口径计数（兼容展示），再逐键 Object.is 核对（func P2-5）——
     // normalizeItem 任何字段语义漂移都会在这里现形
     const m = memoNormalize(it);
-    const t = normalizeItem(it) as unknown as Record<string, unknown>;
+    const raw = normalizeItem(it) as unknown as Record<string, unknown>;
     if (m.completed !== null) stats.storeView.done += 1;
-    if (t.completed) stats.rawView.done += 1;
+    if (raw.completed) stats.rawView.done += 1;
     stats.storeView.total += 1;
     stats.rawView.total += 1;
-    for (const k of divergedKeysOf(m, t)) {
+    for (const k of divergedKeysOf(m, raw)) {
       stats.divergedKeys[k] = (stats.divergedKeys[k] || 0) + 1;
     }
   }
@@ -126,12 +127,12 @@ export function consistencyIssuesOf(stats: MemoConsistencyStats): { summary: str
   const issues: CheckIssue[] = [];
   if (stats.total < 0) {
     return {
-      summary: '文件不是条目数组形态',
+      summary: t('文件不是条目数组形态'),
       issues: [
         {
           severity: 'error',
-          title: 'memo.json 不是条目数组形态（两条读取链都无法读取）',
-          detail: '两条读取链都期望「条目数组」；当前文件是其他形态，请从 CONFIG/.CORRUPT/ 留档或备份恢复。',
+          title: t('memo.json 不是条目数组形态（两条读取链都无法读取）'),
+          detail: t('两条读取链都期望「条目数组」；当前文件是其他形态，请从 CONFIG/.CORRUPT/ 留档或备份恢复。'),
         },
       ],
     };
@@ -140,8 +141,13 @@ export function consistencyIssuesOf(stats: MemoConsistencyStats): { summary: str
   if (stats.storeView.total !== stats.rawView.total || stats.storeView.done !== stats.rawView.done) {
     issues.push({
       severity: 'error',
-      title: `双链计数不一致：单例读 ${stats.storeView.total} 条/完成 ${stats.storeView.done}，直读 ${stats.rawView.total} 条/完成 ${stats.rawView.done}`,
-      detail: '同一份 memo.json，两条读取链的统计口径出现分叉，说明字段归一链路有 bug，请反馈修复。',
+      title: t('双链计数不一致：单例读 {storeTotal} 条/完成 {storeDone}，直读 {rawTotal} 条/完成 {rawDone}', {
+        storeTotal: stats.storeView.total,
+        storeDone: stats.storeView.done,
+        rawTotal: stats.rawView.total,
+        rawDone: stats.rawView.done,
+      }),
+      detail: t('同一份 memo.json，两条读取链的统计口径出现分叉，说明字段归一链路有 bug，请反馈修复。'),
     });
   }
   // 字段级归一分叉（func P2-5）：快照与 normalizeItem 逐键 Object.is 核对——
@@ -152,44 +158,44 @@ export function consistencyIssuesOf(stats: MemoConsistencyStats): { summary: str
   if (diverged.length) {
     issues.push({
       severity: 'error',
-      title: `双链归一分叉：${diverged.map((k) => `${k} ×${stats.divergedKeys[k]}`).join('、')}`,
-      detail: '同一份 memo.json，「归一口径快照」与 normalizeItem 实际归一对上述字段产出不同结果，说明字段归一链路有 bug，请反馈修复。',
+      title: t('双链归一分叉：{keys}', { keys: diverged.map((k) => `${k} ×${stats.divergedKeys[k]}`).join('、') }),
+      detail: t('同一份 memo.json，「归一口径快照」与 normalizeItem 实际归一对上述字段产出不同结果，说明字段归一链路有 bug，请反馈修复。'),
     });
   }
   if (stats.nonObject > 0) {
     issues.push({
       severity: 'error',
-      title: `${stats.nonObject} 条非对象条目（两条读取链都会在这里中断）`,
-      detail: '数组里混入了非对象内容（字符串/数字等），两条链加载都会失败，请从留档或备份修复。',
+      title: t('{n} 条非对象条目（两条读取链都会在这里中断）', { n: stats.nonObject }),
+      detail: t('数组里混入了非对象内容（字符串/数字等），两条链加载都会失败，请从留档或备份修复。'),
     });
   }
   if (stats.duplicateId > 0) {
     issues.push({
       severity: 'warn',
-      title: `${stats.duplicateId} 条重复 id（完成/删除会同 id 联动误伤）`,
-      detail: '同 id 条目在两条读取链中都会被当成同一条处理：勾选完成一条，另一条也显示完成。',
+      title: t('{n} 条重复 id（完成/删除会同 id 联动误伤）', { n: stats.duplicateId }),
+      detail: t('同 id 条目在两条读取链中都会被当成同一条处理：勾选完成一条，另一条也显示完成。'),
     });
   }
   if (stats.missingTitle > 0) {
     issues.push({
       severity: 'warn',
-      title: `${stats.missingTitle} 条缺少标题（列表显示为空行）`,
-      detail: '标题是两条读取链共用的展示字段；缺失多为外部写入导致。',
+      title: t('{n} 条缺少标题（列表显示为空行）', { n: stats.missingTitle }),
+      detail: t('标题是两条读取链共用的展示字段；缺失多为外部写入导致。'),
     });
   }
   if (stats.missingId > 0) {
     issues.push({
       severity: 'info',
-      title: `${stats.missingId} 条缺少 id（下次读取时自动补）`,
-      detail: '加载链会自动生成 id 写回，无需处理。',
+      title: t('{n} 条缺少 id（下次读取时自动补）', { n: stats.missingId }),
+      detail: t('加载链会自动生成 id 写回，无需处理。'),
     });
   }
   const bad = stats.nonObject + stats.duplicateId + stats.missingTitle;
   const summary = issues.some((i) => i.severity === 'error')
-    ? '发现结构异常'
+    ? t('发现结构异常')
     : bad > 0
-      ? `条数 ${stats.total} · 完成 ${stats.storeView.done}，双链口径一致，另有 ${bad} 处小问题`
-      : `条数 ${stats.total} · 完成 ${stats.storeView.done}，双链口径一致`;
+      ? t('条数 {total} · 完成 {done}，双链口径一致，另有 {bad} 处小问题', { total: stats.total, done: stats.storeView.done, bad })
+      : t('条数 {total} · 完成 {done}，双链口径一致', { total: stats.total, done: stats.storeView.done });
   return { summary, issues };
 }
 
@@ -199,13 +205,13 @@ export async function checkSameSourceConsistency(app: App, opts: CheckOpts = {})
   const file = jsonScanTargets(app).find((t) => t.file.endsWith('/memo.json'))?.file || 'CONFIG/STORAGE/memo.json';
   const parsed = await readRawJson(app, file);
   if (parsed === null) {
-    return { id: 'consistency', name: '同源一致性（备忘录）', summary: 'memo.json 不存在（还没写过数据），跳过', issues: [], scanned: 0 };
+    return { id: 'consistency', name: '同源一致性（备忘录）', summary: t('memo.json 不存在（还没写过数据），跳过'), issues: [], scanned: 0 };
   }
   if (!parsed.ok) {
     // 坏 json 已由检查一报告，这里不重复报
-    return { id: 'consistency', name: '同源一致性（备忘录）', summary: 'memo.json 无法解析（见「数据文件可解析」项），跳过', issues: [], scanned: 0 };
+    return { id: 'consistency', name: '同源一致性（备忘录）', summary: t('memo.json 无法解析（见「数据文件可解析」项），跳过'), issues: [], scanned: 0 };
   }
-  await opts.tick?.('备忘录');
+  await opts.tick?.(t('备忘录'));
   const stats = analyzeMemoConsistency(parsed.data);
   const { summary, issues } = consistencyIssuesOf(stats);
   return { id: 'consistency', name: '同源一致性（备忘录）', summary, issues, scanned: stats.total };

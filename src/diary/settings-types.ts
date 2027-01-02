@@ -27,6 +27,7 @@ import {
   type DiaryTypeConfig,
 } from './config';
 import { parseLegacyDayFile } from './legacy';
+import { t } from '../i18n/strings';
 
 /** 常用 emoji（点图标时弹出；也支持手动粘贴一个） */
 const EMOJI_CHOICES = [
@@ -91,7 +92,7 @@ function openEmojiPicker(anchor: HTMLElement, onPick: (emoji: string) => void): 
     `<div class="bz-diary-type-emoji-grid">` +
     EMOJI_CHOICES.map((e) => `<button type="button" class="bz-diary-type-emoji-cell" data-e="${e}">${e}</button>`).join('') +
     `</div>` +
-    `<div class="bz-diary-type-emoji-custom"><input type="text" maxlength="8" placeholder="或粘贴一个 emoji" aria-label="自定义 emoji"><button type="button" class="bz-btn bz-btn--sm" data-ok>用这个</button></div>`;
+    `<div class="bz-diary-type-emoji-custom"><input type="text" maxlength="8" placeholder="${t('或粘贴一个 emoji')}" aria-label="${t('自定义 emoji')}"><button type="button" class="bz-btn bz-btn--sm" data-ok>${t('用这个')}</button></div>`;
   document.body.appendChild(pop);
   topifyZ(pop);
 
@@ -144,7 +145,7 @@ export function mountDiaryTypeEditor(body: HTMLElement): void {
     const s = getSettings();
     s.diaryTypes = serializedDiaryTypes(types);
     applyDiaryTypes(s.diaryTypes);
-    void saveSettings().catch((e) => notifySaveError(e, '日记分类'));
+    void saveSettings().catch((e) => notifySaveError(e, t('日记分类')));
   }
 
   /** 输入名字时防抖落盘（不重绘列表，避免丢焦点） */
@@ -156,25 +157,25 @@ export function mountDiaryTypeEditor(body: HTMLElement): void {
     }, 600);
   }
 
-  function metaText(t: DiaryTypeConfig): string {
-    if (!usageReady) return '统计中…';
-    const n = usage.get(t.tag) ?? 0;
-    return n > 0 ? `${n} 篇在用` : '还没有日记用';
+  function metaText(cfg: DiaryTypeConfig): string {
+    if (!usageReady) return t('统计中…');
+    const n = usage.get(cfg.tag) ?? 0;
+    return n > 0 ? t('{n} 篇在用', { n }) : t('还没有日记用');
   }
 
-  function rowHtml(t: DiaryTypeConfig, i: number): string {
+  function rowHtml(cfg: DiaryTypeConfig, i: number): string {
     return (
       `<div class="bz-diary-type-row" data-idx="${i}">` +
-      `<span class="bz-diary-type-grip" role="button" tabindex="0" draggable="true" data-grip="${i}" aria-label="调整顺序（拖动或上/下方向键）">${iconSpan('grip-vertical')}</span>` +
-      `<button type="button" class="bz-diary-type-emoji" data-act="emoji" title="换图标" aria-label="换图标">${esc(t.emoji)}</button>` +
+      `<span class="bz-diary-type-grip" role="button" tabindex="0" draggable="true" data-grip="${i}" aria-label="${t('调整顺序（拖动或上/下方向键）')}">${iconSpan('grip-vertical')}</span>` +
+      `<button type="button" class="bz-diary-type-emoji" data-act="emoji" title="${t('换图标')}" aria-label="${t('换图标')}">${esc(cfg.emoji)}</button>` +
       `<div class="bz-diary-type-main">` +
-      `<input class="bz-diary-type-name" data-act="name" value="${esc(t.tag)}" spellcheck="false" aria-label="分类名">` +
-      `<div class="bz-diary-type-meta" data-meta-idx="${i}">${esc(metaText(t))}</div>` +
+      `<input class="bz-diary-type-name" data-act="name" value="${esc(cfg.tag)}" spellcheck="false" aria-label="${t('分类名')}">` +
+      `<div class="bz-diary-type-meta" data-meta-idx="${i}">${esc(metaText(cfg))}</div>` +
       `</div>` +
       `<div class="bz-diary-type-actions">` +
-      `<button type="button" class="bz-diary-type-ibtn" data-act="up" title="上移" aria-label="上移" ${i === 0 ? 'disabled' : ''}>${iconSpan('arrow-up')}</button>` +
-      `<button type="button" class="bz-diary-type-ibtn" data-act="down" title="下移" aria-label="下移" ${i === types.length - 1 ? 'disabled' : ''}>${iconSpan('arrow-down')}</button>` +
-      `<button type="button" class="bz-diary-type-ibtn is-danger" data-act="del" title="删除" aria-label="删除">${iconSpan('x')}</button>` +
+      `<button type="button" class="bz-diary-type-ibtn" data-act="up" title="${t('上移')}" aria-label="${t('上移')}" ${i === 0 ? 'disabled' : ''}>${iconSpan('arrow-up')}</button>` +
+      `<button type="button" class="bz-diary-type-ibtn" data-act="down" title="${t('下移')}" aria-label="${t('下移')}" ${i === types.length - 1 ? 'disabled' : ''}>${iconSpan('arrow-down')}</button>` +
+      `<button type="button" class="bz-diary-type-ibtn is-danger" data-act="del" title="${t('删除')}" aria-label="${t('删除')}">${iconSpan('x')}</button>` +
       `</div>` +
       `</div>`
     );
@@ -183,13 +184,13 @@ export function mountDiaryTypeEditor(body: HTMLElement): void {
   function render(): void {
     root.innerHTML =
       `<div class="bz-diary-type-list" data-list>` +
-      types.map((t, i) => rowHtml(t, i)).join('') +
+      types.map((cfg, i) => rowHtml(cfg, i)).join('') +
       `</div>` +
-      `<button type="button" class="bz-diary-type-add" data-act="add">${iconSpan('plus')}<span>添加分类</span></button>` +
-      `<div class="bz-diary-type-preview"><span class="bz-diary-type-preview-label">分类</span>` +
+      `<button type="button" class="bz-diary-type-add" data-act="add">${iconSpan('plus')}<span>${t('添加分类')}</span></button>` +
+      `<div class="bz-diary-type-preview"><span class="bz-diary-type-preview-label">${t('分类')}</span>` +
       (types.length > 0
-        ? types.map((t) => `<span class="bz-diary-type-pchip">${esc(t.emoji)} ${esc(t.tag)}</span>`).join('')
-        : `<span class="bz-diary-type-empty">还没有分类</span>`) +
+        ? types.map((cfg) => `<span class="bz-diary-type-pchip">${esc(cfg.emoji)} ${esc(cfg.tag)}</span>`).join('')
+        : `<span class="bz-diary-type-empty">${t('还没有分类')}</span>`) +
       `</div>`;
     mountIcons(root);
   }
@@ -198,8 +199,8 @@ export function mountDiaryTypeEditor(body: HTMLElement): void {
   function refreshMeta(): void {
     root.querySelectorAll<HTMLElement>('[data-meta-idx]').forEach((el) => {
       const i = Number(el.getAttribute('data-meta-idx'));
-      const t = types[i];
-      if (t) el.textContent = metaText(t);
+      const cfg = types[i];
+      if (cfg) el.textContent = metaText(cfg);
     });
   }
 
@@ -207,10 +208,10 @@ export function mountDiaryTypeEditor(body: HTMLElement): void {
     const preview = root.querySelector<HTMLElement>('.bz-diary-type-preview');
     if (!preview) return;
     preview.innerHTML =
-      `<span class="bz-diary-type-preview-label">分类</span>` +
+      `<span class="bz-diary-type-preview-label">${t('分类')}</span>` +
       (types.length > 0
-        ? types.map((t) => `<span class="bz-diary-type-pchip">${esc(t.emoji)} ${esc(t.tag)}</span>`).join('')
-        : `<span class="bz-diary-type-empty">还没有分类</span>`);
+        ? types.map((cfg) => `<span class="bz-diary-type-pchip">${esc(cfg.emoji)} ${esc(cfg.tag)}</span>`).join('')
+        : `<span class="bz-diary-type-empty">${t('还没有分类')}</span>`);
   }
 
   function reorder(from: number, to: number): void {
@@ -230,39 +231,39 @@ export function mountDiaryTypeEditor(body: HTMLElement): void {
   }
 
   function addType(): void {
-    const t: DiaryTypeConfig = { tag: '新分类', emoji: '📝' };
-    types.push(t);
+    const cfg: DiaryTypeConfig = { tag: t('新分类'), emoji: '📝' };
+    types.push(cfg);
     commit();
     render();
     focusName(types.length - 1);
   }
 
   function askDelete(index: number): void {
-    const t = types[index];
-    if (!t) return;
+    const cfg = types[index];
+    if (!cfg) return;
     if (types.length <= 1) {
-      notify('至少留一个分类', { type: 'warning' });
+      notify(t('至少留一个分类'), { type: 'warning' });
       return;
     }
-    const n = usage.get(t.tag) ?? 0;
+    const n = usage.get(cfg.tag) ?? 0;
     const message =
       n > 0
-        ? `还有 ${n} 篇日记在用「${t.tag}」这个分类。删除后，这些日记里的 type 不会变，但筛选栏、写日记弹窗里不再出现它。已有日记一个字都不会改。`
-        : `还没有日记在用「${t.tag}」，删掉不影响任何笔记。`;
+        ? t('还有 {n} 篇日记在用「{tag}」这个分类。删除后，这些日记里的 type 不会变，但筛选栏、写日记弹窗里不再出现它。已有日记一个字都不会改。', { n, tag: cfg.tag })
+        : t('还没有日记在用「{tag}」，删掉不影响任何笔记。', { tag: cfg.tag });
     void openFlowDialog({
-      title: `删除「${t.tag}」？`,
+      title: t('删除「{tag}」？', { tag: cfg.tag }),
       message,
       className: 'bz-sp-skin bz-diary-type-dialog',
       actions: [
-        { label: '取消', value: 'cancel' },
-        { label: '删除分类', value: 'ok', danger: true },
+        { label: t('取消'), value: 'cancel' },
+        { label: t('删除分类'), value: 'ok', danger: true },
       ],
     }).then((value) => {
       if (value !== 'ok') return;
       types.splice(index, 1);
       commit();
       render();
-      notify(`已删除「${t.tag}」`, { type: 'success' });
+      notify(t('已删除「{tag}」', { tag: cfg.tag }), { type: 'success' });
     });
   }
 
@@ -320,8 +321,8 @@ export function mountDiaryTypeEditor(body: HTMLElement): void {
     const index = row ? Number(row.getAttribute('data-idx')) : -1;
     if (index < 0 || !types[index]) return;
     if (!input.value.trim()) {
-      input.value = '未命名';
-      types[index].tag = '未命名';
+      input.value = t('未命名');
+      types[index].tag = t('未命名');
     }
     commit();
     render();

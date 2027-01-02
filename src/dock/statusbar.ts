@@ -10,6 +10,7 @@
  */
 
 import { liveAll, onLiveChanged } from './exec';
+import { t } from '../i18n/strings';
 
 let el: HTMLElement | null = null;
 let off: (() => void) | null = null;
@@ -43,11 +44,11 @@ function render(): void {
   el.textContent = '';
   if (!runs.length) {
     el.classList.remove('is-active');
-    el.setAttribute('aria-label', '工具坞');
-    el.textContent = '工具坞';
+    el.setAttribute('aria-label', t('工具坞'));
+    el.textContent = t('工具坞');
     return;
   }
   el.classList.add('is-active');
-  el.setAttribute('aria-label', `${runs.length} 个工具在跑`);
-  el.textContent = `${runs.length} 个在跑`;
+  el.setAttribute('aria-label', t('{n} 个工具在跑', { n: runs.length }));
+  el.textContent = t('{n} 个在跑', { n: runs.length });
 }

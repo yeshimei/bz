@@ -16,6 +16,7 @@ import { ensureMemoReminders as remindersEnsure, unloadMemoReminders as reminder
 import { MemoData } from './data';
 import { tryGetSettings } from '../core/settings-provider';
 import { notice } from '../core/notice';
+import { t } from '../i18n/strings';
 import { getCurrentNoteInfo, getCurrentCursorPosition } from '../core/utils';
 
 export { ensureFileSync, unloadFileSync } from './file-sync';
@@ -45,7 +46,7 @@ export function addMemoForActiveNote(app: App): void {
   ensureMemo(app);
   const info = getCurrentNoteInfo();
   if (!info) {
-    notice('当前没有打开的笔记，未绑定', 'warning');
+    notice(t('当前没有打开的笔记，未绑定'), 'warning');
     addMemo(app);
     return;
   }

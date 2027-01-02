@@ -6,6 +6,7 @@
  */
 
 import { Platform, type App } from 'obsidian';
+import { t } from '../i18n/strings';
 import { notify } from '../core/notice';
 import { displayNameOf, loadToolView } from './view';
 import { readRegistry, readTrust } from './registry';
@@ -23,13 +24,13 @@ export interface GateResult {
 
 /** 能不能手动跑一次（面板按钮与直达命令共用） */
 export function judgeRunGate(view: DockToolView | undefined, canRun: boolean): GateResult {
-  if (!view) return { ok: false, reason: 'no-tool', text: '这个工具没登记' };
-  if (!canRun) return { ok: false, reason: 'mobile', text: '手机上只能看，不能跑' };
-  if (!view.entry) return { ok: false, reason: 'no-entry', text: '声明里没有启动命令（entry）' };
-  if (!view.trusted) return { ok: false, reason: 'untrusted', text: '这条命令还没授权，先在面板里确认' };
-  if (liveOf(view.id)) return { ok: false, reason: 'running', text: '它正在跑' };
+  if (!view) return { ok: false, reason: 'no-tool', text: t('这个工具没登记') };
+  if (!canRun) return { ok: false, reason: 'mobile', text: t('手机上只能看，不能跑') };
+  if (!view.entry) return { ok: false, reason: 'no-entry', text: t('声明里没有启动命令（entry）') };
+  if (!view.trusted) return { ok: false, reason: 'untrusted', text: t('这条命令还没授权，先在面板里确认') };
+  if (liveOf(view.id)) return { ok: false, reason: 'running', text: t('它正在跑') };
   const missing = missingParams(view);
-  if (missing.length) return { ok: false, reason: 'params', text: `还有必填参数没填：${missing.join('、')}` };
+  if (missing.length) return { ok: false, reason: 'params', text: t('还有必填参数没填：{missing}', { missing: missing.join('、') }) };
   return { ok: true };
 }
 
@@ -53,7 +54,7 @@ export async function runToolDirect(app: App, id: string): Promise<void> {
   // 手机上「看得到、跑不了」—— 这个事实要在这里说，不能写死 `true` 让命令面板去撞
   const gate = judgeRunGate(view, !Platform.isMobile);
   if (!gate.ok || !view) {
-    notify(gate.text ?? '跑不了', { type: 'warning' });
+    notify(gate.text ?? t('跑不了'), { type: 'warning' });
     return;
   }
   const { runToolManually } = await import('./host');

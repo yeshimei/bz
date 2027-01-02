@@ -12,6 +12,7 @@
 import { emptyRegistry, parseRegistry } from './parse';
 import type { DockRegistry, DockRegistryEntry } from './types';
 import { readTextOf, writeAtomic, type DockFs } from './files';
+import { t } from '../i18n/strings';
 
 export interface RegistryRead {
   registry: DockRegistry;
@@ -27,7 +28,7 @@ export function readRegistryAt(path: string, fs: DockFs | null): RegistryRead {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { registry: emptyRegistry(), error: '登记表不是合法 JSON，已按空处理' };
+    return { registry: emptyRegistry(), error: t('登记表不是合法 JSON，已按空处理') };
   }
   const parsed = parseRegistry(raw);
   return { registry: parsed.registry, error: parsed.errors[0] };

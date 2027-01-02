@@ -13,6 +13,7 @@
  */
 
 import type { DockAction, DockRule, DockTrigger, DockTriggerKind } from './types';
+import { t } from '../i18n/strings';
 
 // ==================== 上下文 ====================
 
@@ -144,42 +145,42 @@ export function clockText(at: string): string {
 }
 
 export function durationText(min: number): string {
-  if (min >= 60 && min % 60 === 0) return `${min / 60} 小时`;
-  return `${min} 分钟`;
+  if (min >= 60 && min % 60 === 0) return t('{n} 小时', { n: min / 60 });
+  return t('{n} 分钟', { n: min });
 }
 
-export function triggerText(t: DockTrigger, nameOf?: (id: string) => string): string {
+export function triggerText(tr: DockTrigger, nameOf?: (id: string) => string): string {
   const name = (id: string): string => (nameOf ? nameOf(id) : id);
-  switch (t.kind) {
+  switch (tr.kind) {
     case 'daily':
-      return `每天 ${clockText(t.at)}`;
+      return t('每天 {at}', { at: clockText(tr.at) });
     case 'interval':
-      return `每 ${durationText(t.everyMin)}`;
+      return t('每 {duration}', { duration: durationText(tr.everyMin) });
     case 'on-launch':
-      return `启动后 ${durationText(t.delayMin)}`;
+      return t('启动后 {duration}', { duration: durationText(tr.delayMin) });
     case 'panel-open':
-      return '打开工具坞时';
+      return t('打开工具坞时');
     case 'obsidian-exit':
-      return '关闭 Obsidian 后';
+      return t('关闭 Obsidian 后');
     case 'tool-ok':
-      return `${name(t.toolId)} 成功后`;
+      return t('{name} 成功后', { name: name(tr.toolId) });
     case 'tool-fail':
-      return `${name(t.toolId)} 失败后`;
+      return t('{name} 失败后', { name: name(tr.toolId) });
     case 'domain-event':
-      return `事件 ${t.channel}`;
+      return t('事件 {channel}', { channel: tr.channel });
     case 'file-change':
-      return `${t.target} 有变动`;
+      return t('{target} 有变动', { target: tr.target });
     case 'value-threshold':
-      return `${t.path} 的 ${t.key} ${t.op} ${t.value}`;
+      return t('{path} 的 {key} {op} {value}', { path: tr.path, key: tr.key, op: tr.op, value: tr.value });
   }
 }
 
 export function actionText(a: DockAction): string {
-  return a.kind === 'remind' ? '只提醒' : '运行';
+  return a.kind === 'remind' ? t('只提醒') : t('运行');
 }
 
 export function ruleName(rule: DockRule, index: number): string {
-  return rule.name?.trim() || `规则 ${index + 1}`;
+  return rule.name?.trim() || t('规则 {n}', { n: index + 1 });
 }
 
 /** 面板新建一条规则时的初值 */

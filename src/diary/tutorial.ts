@@ -20,6 +20,7 @@ import { saveSettings, tryGetSettings } from '../core/settings-provider';
 import { uiBtn } from '../core/ui/button';
 import { uiModal } from '../core/ui/modal';
 import { openExternalUrl } from '../core/utils';
+import { t } from '../i18n';
 
 /**
  * 日记本视频教程地址（作者本人的操作演示，B 站）。
@@ -87,7 +88,7 @@ export function shouldShowFirstOpenTutorial(opts: {
 /** 打开教程视频：有地址走 core 外链单源；占位期只给一句人话（空态入口 / 弹窗按钮共用） */
 export function openTutorialVideo(): void {
   if (!DIARY_TUTORIAL_URL) {
-    notice('教程视频还没发');
+    notice(t('教程视频还没发'));
     return;
   }
   openExternalUrl(getApp(), DIARY_TUTORIAL_URL);
@@ -108,7 +109,7 @@ export function showDiaryTutorial(opts: { url?: string } = {}): { close: () => v
 
   /** 弹窗内的「看视频教程」：有地址开外链；占位期一句人话；两种都收壳 */
   const watch = (): void => {
-    if (!url) notice('教程视频还没发');
+    if (!url) notice(t('教程视频还没发'));
     else openExternalUrl(getApp(), url);
     active?.close();
   };
@@ -117,7 +118,7 @@ export function showDiaryTutorial(opts: { url?: string } = {}): { close: () => v
   const cover = document.createElement('button');
   cover.type = 'button';
   cover.className = 'bz-diary-tut-cover';
-  cover.setAttribute('aria-label', url ? '去 B 站看日记本视频教程' : '日记本视频教程还没发布');
+  cover.setAttribute('aria-label', url ? t('去 B 站看日记本视频教程') : t('日记本视频教程还没发布'));
   cover.addEventListener('click', watch);
 
   const play = document.createElement('span');
@@ -128,22 +129,22 @@ export function showDiaryTutorial(opts: { url?: string } = {}): { close: () => v
   text.className = 'bz-diary-tut-cover-text';
   const kicker = document.createElement('span');
   kicker.className = 'bz-diary-tut-kicker';
-  kicker.textContent = url ? 'B 站 · 视频教程' : 'B 站 · 即将上线';
+  kicker.textContent = url ? t('B 站 · 视频教程') : t('B 站 · 即将上线');
   const name = document.createElement('span');
   name.className = 'bz-diary-tut-name';
-  name.textContent = '三分钟上手';
+  name.textContent = t('三分钟上手');
   text.append(kicker, name);
   cover.append(play, text);
 
   const foot = document.createElement('div');
   foot.className = 'bz-diary-tut-foot';
   const dismiss = uiBtn({
-    label: '先翻翻',
+    label: t('先翻翻'),
     className: 'bz-diary-tut-dismiss',
     onClick: () => active?.close(),
   });
   const go = uiBtn({
-    label: '看视频教程',
+    label: t('看视频教程'),
     tone: 'primary',
     className: 'bz-diary-tut-go',
     onClick: watch,
@@ -156,7 +157,7 @@ export function showDiaryTutorial(opts: { url?: string } = {}): { close: () => v
     content,
     maxWidth: 400,
     // 无标题头（字少）：title 只落成 aria-label，读屏仍知道这个框是什么
-    title: '视频教程',
+    title: t('视频教程'),
     className: TUTORIAL_CLASS,
     onClose: () => {
       active = null;

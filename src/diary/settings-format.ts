@@ -23,6 +23,7 @@ import { diaryMetaFromEntryPath } from '../core/diary-format';
 import { applyDirectories, DIARY_DIRECTORY, diaryDayDateOf, diaryDayStampOf, type DiaryEntryFormat } from './config';
 import { convertDiaryFormat, type ConvertProgress } from './convert';
 import { parseDayFileForRead } from './legacy';
+import { t } from '../i18n/strings';
 
 /** 格式名：卡片、确认框标题共用一套，避免叫法漂移 */
 const FORMAT_LABEL: Record<DiaryEntryFormat, string> = {
@@ -128,7 +129,7 @@ function buildSwitchBody(next: DiaryEntryFormat, count: number, native = 0): HTM
   sample.className = 'bz-diary-fmt-dialog-sample';
   const cap = document.createElement('span');
   cap.className = 'bz-diary-fmt-dialog-cap';
-  cap.textContent = FORMAT_CAP[next];
+  cap.textContent = t(FORMAT_CAP[next]);
   const file = document.createElement('span');
   file.className = 'bz-diary-fmt-dialog-file';
   file.textContent = formatSample(next);
@@ -137,14 +138,14 @@ function buildSwitchBody(next: DiaryEntryFormat, count: number, native = 0): HTM
   const facts = document.createElement('div');
   facts.className = 'bz-diary-fmt-dialog-facts';
   const existing = document.createElement('span');
-  existing.textContent = count > 0 ? `已有 ${count} 个文件保持原样` : '还没有已存的日记文件';
+  existing.textContent = count > 0 ? t('已有 {count} 个文件保持原样', { count }) : t('还没有已存的日记文件');
   const note = document.createElement('span');
   note.className = 'bz-diary-fmt-dialog-note';
-  note.textContent = '转换的话，原文件进回收站，可恢复';
+  note.textContent = t('转换的话，原文件进回收站，可恢复');
   // 加密日记不在 md 里（在保险库），切换格式不会碰它们——用户容易以为「整本一起转」
   const enc = document.createElement('span');
   enc.className = 'bz-diary-fmt-dialog-note';
-  enc.textContent = '保险库里的加密日记不受影响';
+  enc.textContent = t('保险库里的加密日记不受影响');
   facts.append(existing, note, enc);
 
   /*
@@ -154,9 +155,10 @@ function buildSwitchBody(next: DiaryEntryFormat, count: number, native = 0): HTM
   if (next === 'entry' && native > 0) {
     const nativeNote = document.createElement('span');
     nativeNote.className = 'bz-diary-fmt-dialog-note bz-diary-fmt-dialog-native';
-    nativeNote.textContent =
-      `其中 ${native} 篇是 Obsidian 原生日记（一整篇，没有分段时间）：转换后每篇算一条，` +
-      '时间按文件创建时间补；文件创建时间不在这天的，记 00:00';
+    nativeNote.textContent = t(
+      '其中 {native} 篇是 Obsidian 原生日记（一整篇，没有分段时间）：转换后每篇算一条，时间按文件创建时间补；文件创建时间不在这天的，记 00:00',
+      { native }
+    );
     facts.append(nativeNote);
   }
 
@@ -175,23 +177,23 @@ export function mountDiaryFormatEditor(body: HTMLElement): void {
 
   function render(): void {
     root.innerHTML =
-      `<div class="bz-diary-fmt-title">日记的存法</div>` +
+      `<div class="bz-diary-fmt-title">${t('日记的存法')}</div>` +
       `<div class="bz-diary-fmt-cards" role="radiogroup">` +
       cardHtml(
         'entry',
         format === 'entry',
         busy,
-        ['2606131223.md', '2606132359.md', '<span class="seg">一条日记一个文件</span>'],
-        '一篇一个文件',
-        '每条独立成篇，属性里带日期与分类'
+        ['2606131223.md', '2606132359.md', `<span class="seg">${t('一条日记一个文件')}</span>`],
+        t('一篇一个文件'),
+        t('每条独立成篇，属性里带日期与分类')
       ) +
       cardHtml(
         'day',
         format === 'day',
         busy,
         [formatSample('day'), '<span class="seg"># 📖 12:23</span>', '<span class="seg"># ✍️ 22:10</span>'],
-        '一天一个文件',
-        'Obsidian 日记原生格式，当天的日记分段'
+        t('一天一个文件'),
+        t('Obsidian 日记原生格式，当天的日记分段')
       ) +
       `</div>`;
   }
@@ -208,7 +210,7 @@ export function mountDiaryFormatEditor(body: HTMLElement): void {
     box.className = 'bz-diary-fmt-progress';
     box.setAttribute('role', 'status');
     box.innerHTML =
-      `<div class="bz-diary-fmt-progress-meta"><span data-role="label">正在转换…</span><span data-role="pct">0%</span></div>` +
+      `<div class="bz-diary-fmt-progress-meta"><span data-role="label">${t('正在转换…')}</span><span data-role="pct">0%</span></div>` +
       `<div class="bz-diary-fmt-track"><div class="bz-diary-fmt-fill" data-role="fill"></div></div>`;
     root.appendChild(box);
     return box;
@@ -220,7 +222,7 @@ export function mountDiaryFormatEditor(body: HTMLElement): void {
     const pct = box.querySelector<HTMLElement>('[data-role="pct"]');
     const fill = box.querySelector<HTMLElement>('[data-role="fill"]');
     const percent = p && p.total > 0 ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
-    if (label) label.textContent = p?.current ? `正在转换：${p.current.split('/').pop()}` : '正在转换…';
+    if (label) label.textContent = p?.current ? t('正在转换：{file}', { file: p.current.split('/').pop() || p.current }) : t('正在转换…');
     if (pct) pct.textContent = `${percent}%`;
     if (fill) fill.style.width = `${percent}%`;
   }
@@ -237,13 +239,13 @@ export function mountDiaryFormatEditor(body: HTMLElement): void {
     try {
       await saveSettings();
     } catch (e) {
-      notifySaveError(e, '日记格式');
+      notifySaveError(e, t('日记格式'));
       return;
     }
     applyDirectories(s);
     format = next;
     render();
-    notify('已切换；之后的日记按新格式写，已有日记没动', { type: 'info' });
+    notify(t('已切换；之后的日记按新格式写，已有日记没动'), { type: 'info' });
   }
 
   /** 切换并转换：先转换，整批都转成了才写设置 */
@@ -262,11 +264,11 @@ export function mountDiaryFormatEditor(body: HTMLElement): void {
        */
       const blocked = [...report.errors, ...report.skipped];
       if (blocked.length > 0) {
-        const reason = blocked[0]?.reason || '未知错误';
+        const reason = blocked[0]?.reason || t('未知错误');
         notify(
           report.converted === 0
-            ? `有 ${blocked.length} 个文件没法转换，格式没有切换：${reason}`
-            : `转换中断：已转 ${report.converted} 个，还有 ${blocked.length} 个没转，格式没有切换：${reason}`,
+            ? t('有 {n} 个文件没法转换，格式没有切换：{reason}', { n: blocked.length, reason })
+            : t('转换中断：已转 {done} 个，还有 {n} 个没转，格式没有切换：{reason}', { done: report.converted, n: blocked.length, reason }),
           { type: 'error', dedupeKey: 'diary-format-convert-blocked' },
         );
         return;
@@ -277,14 +279,14 @@ export function mountDiaryFormatEditor(body: HTMLElement): void {
       applyDirectories(s);
       format = next;
       const parts = [
-        report.converted > 0 ? `已转换 ${report.converted} 个文件` : '已有日记都已是目标格式',
+        report.converted > 0 ? t('已转换 {n} 个文件', { n: report.converted }) : t('已有日记都已是目标格式'),
       ];
-      if (report.inferred.length > 0) parts.push(`其中 ${report.inferred.length} 篇按文件创建时间补了时分`);
+      if (report.inferred.length > 0) parts.push(t('其中 {n} 篇按文件创建时间补了时分', { n: report.inferred.length }));
       const leftovers = report.leftovers ?? [];
-      if (leftovers.length > 0) parts.push(`${leftovers.length} 天的原文件没进回收站，可手动清理`);
+      if (leftovers.length > 0) parts.push(t('{n} 天的原文件没进回收站，可手动清理', { n: leftovers.length }));
       notify(parts.join('，'), { type: leftovers.length > 0 ? 'warning' : 'success' });
     } catch (e) {
-      notify(`转换失败：${e instanceof Error ? e.message : String(e)}`, { type: 'error' });
+      notify(t('转换失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }), { type: 'error' });
     } finally {
       busy = false;
       hideProgress();
@@ -298,27 +300,27 @@ export function mountDiaryFormatEditor(body: HTMLElement): void {
     // 只有转成「一篇一个文件」才要补时间；切回一天一个文件不涉及
     const native = next === 'entry' ? await countNativeDayFiles() : 0;
     const sample = formatSample(next);
-    const existing = count > 0 ? `已有 ${count} 个文件保持原样` : '还没有已存的日记文件';
-    const note = '转换的话，原文件进回收站，可恢复';
+    const existing = count > 0 ? t('已有 {count} 个文件保持原样', { count }) : t('还没有已存的日记文件');
+    const note = t('转换的话，原文件进回收站，可恢复');
     // 纯文本兜底（读屏 / 弹窗没建成时仍可读）：与富正文同句，不重复当前格式与分段规则
     const message = [
-      `${FORMAT_CAP[next]}：${sample}`,
+      `${t(FORMAT_CAP[next])}：${sample}`,
       existing,
       note,
       ...(native > 0
-        ? [`其中 ${native} 篇是 Obsidian 原生日记，转换后每篇算一条，时间按文件创建时间补`]
+        ? [t('其中 {native} 篇是 Obsidian 原生日记，转换后每篇算一条，时间按文件创建时间补', { native })]
         : []),
     ].join('\n');
 
     const value = await openFlowDialog({
-      title: `切换到「${FORMAT_LABEL[next]}」？`,
+      title: t('切换到「{label}」？', { label: t(FORMAT_LABEL[next]) }),
       message,
       body: buildSwitchBody(next, count, native),
       className: 'bz-sp-skin bz-diary-fmt-dialog',
       actions: [
-        { label: '取消', value: 'cancel' },
-        { label: '只切换格式', value: 'switch' },
-        { label: '切换并转换', value: 'convert', cta: true },
+        { label: t('取消'), value: 'cancel' },
+        { label: t('只切换格式'), value: 'switch' },
+        { label: t('切换并转换'), value: 'convert', cta: true },
       ],
     });
     if (value === 'switch') await switchOnly(next);

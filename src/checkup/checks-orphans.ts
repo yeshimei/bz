@@ -28,6 +28,7 @@ import { resolveCinemaFolderPath } from '../cinema/state';
 import { resolveGameshelfFolderPath } from '../gameshelf/state';
 import { GS_FM } from '../gameshelf/constants';
 import { parseMovieFile } from '../cinema/data';
+import { t } from '../i18n/strings';
 
 /** 本地 vault 路径判定：非空且非远端地址（http/https/data 开头视为远端，本地缺失不适用） */
 function isLocalPath(v: unknown): v is string {
@@ -52,11 +53,11 @@ export async function checkOrphans(app: App, opts: CheckOpts = {}): Promise<Chec
       if (poster && !fileExists(app, poster)) {
         issues.push({
           severity: 'warn',
-          title: `影视《${item.name}》的海报文件不存在`,
-          detail: `笔记：${files[i].path}\n海报路径：${poster}\n详情页会显示占位图；请补回文件或清空笔记的「海报」字段。`,
+          title: t('影视《{name}》的海报文件不存在', { name: item.name }),
+          detail: t('笔记：{path}\n海报路径：{poster}\n详情页会显示占位图；请补回文件或清空笔记的「海报」字段。', { path: files[i].path, poster }),
         });
       }
-      await opts.tick?.(`影院 · ${item.name}`, { done: i + 1, total: files.length });
+      await opts.tick?.(t('影院 · {name}', { name: item.name }), { done: i + 1, total: files.length });
     }
   }
 
@@ -85,17 +86,22 @@ export async function checkOrphans(app: App, opts: CheckOpts = {}): Promise<Chec
         const name = (f as any).basename || f.path;
         issues.push({
           severity: 'warn',
-          title: `游戏《${name}》的封面/截图文件不存在`,
-          detail: `笔记：${f.path}\n缺失路径：\n${missing.map((m) => `- ${m}`).join('\n')}\n详情页对应位置会显示占位图；请补回文件或清空笔记的「${GS_FM.cover}」/「${GS_FM.shots}」字段。`,
+          title: t('游戏《{name}》的封面/截图文件不存在', { name }),
+          detail: t('笔记：{path}\n缺失路径：\n{missing}\n详情页对应位置会显示占位图；请补回文件或清空笔记的「{cover}」/「{shots}」字段。', {
+            path: f.path,
+            missing: missing.map((m) => `- ${m}`).join('\n'),
+            cover: GS_FM.cover,
+            shots: GS_FM.shots,
+          }),
         });
       }
-      await opts.tick?.(`游戏库 · ${(f as any).basename || f.path}`, { done: i + 1, total: files.length });
+      await opts.tick?.(t('游戏库 · {name}', { name: (f as any).basename || f.path }), { done: i + 1, total: files.length });
     }
   }
 
   // 3) 剪藏本：侧写指向缺失（可修复）——savedArchive 残留 / 划词标注 marks / 待回写来源 pendingSource
   {
-    const sidecarFile = jsonScanTargets(app).find((t) => t.file.endsWith('/clipbook.json'))?.file || 'CONFIG/STORAGE/clipbook.json';
+    const sidecarFile = jsonScanTargets(app).find((tg) => tg.file.endsWith('/clipbook.json'))?.file || 'CONFIG/STORAGE/clipbook.json';
     const parsed = await readRawJson(app, sidecarFile);
     const data = parsed && parsed.ok && parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data) ? (parsed.data as any) : null;
     if (data) {
@@ -115,14 +121,14 @@ export async function checkOrphans(app: App, opts: CheckOpts = {}): Promise<Chec
           if (url && !urls.has(url)) {
             issues.push({
               severity: 'warn',
-              title: `剪藏残留《${String((entry as any).title || url)}》对应的剪藏笔记不存在`,
-              detail: `侧写文件：${sidecarFile}\n链接：${url}\n剪藏目录（${clipDir()}）里已没有该链接的笔记，这条「已保存」残留失去意义，可清除。`,
+              title: t('剪藏残留《{title}》对应的剪藏笔记不存在', { title: String((entry as any).title || url) }),
+              detail: t('侧写文件：{file}\n链接：{url}\n剪藏目录（{dir}）里已没有该链接的笔记，这条「已保存」残留失去意义，可清除。', { file: sidecarFile, url, dir: clipDir() }),
               fixGroup: 'clipbook',
               fixKey: url,
               fixLabel: '清除残留',
             });
           }
-          await opts.tick?.(`剪藏残留 ${i + 1}/${savedArchive.length}`, { done: i + 1, total: savedArchive.length });
+          await opts.tick?.(t('剪藏残留 {done}/{total}', { done: i + 1, total: savedArchive.length }), { done: i + 1, total: savedArchive.length });
         }
       }
 
@@ -145,14 +151,14 @@ export async function checkOrphans(app: App, opts: CheckOpts = {}): Promise<Chec
             const find = String((mk as any).find || '');
             issues.push({
               severity: 'warn',
-              title: `剪藏标注指向的笔记不存在（${notePath.split('/').pop() || notePath}）`,
-              detail: `侧写文件：${sidecarFile}\n条目：${articleKey}\n标注原文：${find}\n笔记路径：${notePath}\n这条标注的目标笔记已删除，保存物化时会被跳过，可清除该标注记录。`,
+              title: t('剪藏标注指向的笔记不存在（{name}）', { name: notePath.split('/').pop() || notePath }),
+              detail: t('侧写文件：{file}\n条目：{key}\n标注原文：{find}\n笔记路径：{notePath}\n这条标注的目标笔记已删除，保存物化时会被跳过，可清除该标注记录。', { file: sidecarFile, key: articleKey, find, notePath }),
               fixGroup: 'clipbook-marks',
               fixKey: JSON.stringify([articleKey, find, notePath]),
               fixLabel: '清除标注',
             });
           }
-          await opts.tick?.(`剪藏标注 ${markDone}/${markTotal}`, { done: markDone, total: markTotal });
+          await opts.tick?.(t('剪藏标注 {done}/{total}', { done: markDone, total: markTotal }), { done: markDone, total: markTotal });
         }
       }
 
@@ -176,14 +182,14 @@ export async function checkOrphans(app: App, opts: CheckOpts = {}): Promise<Chec
           if (notePath && !fileExists(app, notePath)) {
             issues.push({
               severity: 'warn',
-              title: `剪藏待回写来源指向的笔记不存在（${notePath.split('/').pop() || notePath}）`,
-              detail: `侧写文件：${sidecarFile}\n条目：${articleKey}\n笔记路径：${notePath}\n保存物化时这条来源回写会因目标缺失被跳过，可清除该待回写记录。`,
+              title: t('剪藏待回写来源指向的笔记不存在（{name}）', { name: notePath.split('/').pop() || notePath }),
+              detail: t('侧写文件：{file}\n条目：{key}\n笔记路径：{notePath}\n保存物化时这条来源回写会因目标缺失被跳过，可清除该待回写记录。', { file: sidecarFile, key: articleKey, notePath }),
               fixGroup: 'clipbook-source',
               fixKey: JSON.stringify([articleKey, notePath]),
               fixLabel: '清除待回写来源',
             });
           }
-          await opts.tick?.(`剪藏待回写来源 ${pendingDone}/${pendingTotal}`, { done: pendingDone, total: pendingTotal });
+          await opts.tick?.(t('剪藏待回写来源 {done}/{total}', { done: pendingDone, total: pendingTotal }), { done: pendingDone, total: pendingTotal });
         }
       }
     }
@@ -191,7 +197,7 @@ export async function checkOrphans(app: App, opts: CheckOpts = {}): Promise<Chec
 
   // 4) 收藏本：关联笔记不存在（可修复 = 清空关联字段，条目本体保留）
   {
-    const favFile = jsonScanTargets(app).find((t) => t.file.endsWith('/favorites.json'))?.file || 'CONFIG/STORAGE/favorites.json';
+    const favFile = jsonScanTargets(app).find((tg) => tg.file.endsWith('/favorites.json'))?.file || 'CONFIG/STORAGE/favorites.json';
     const parsed = await readRawJson(app, favFile);
     if (parsed && parsed.ok && Array.isArray(parsed.data)) {
       const list = parsed.data as unknown[];
@@ -204,21 +210,21 @@ export async function checkOrphans(app: App, opts: CheckOpts = {}): Promise<Chec
         if (note && !fileExists(app, note)) {
           issues.push({
             severity: 'warn',
-            title: `收藏「${String((it as any).title || (it as any).url || '(无标题)')}」的关联笔记不存在`,
-            detail: `数据文件：${favFile}\n关联路径：${note}\n「跳转笔记」会提示文件不存在；可清除该关联（收藏条目本体保留）。`,
+            title: t('收藏「{title}」的关联笔记不存在', { title: String((it as any).title || (it as any).url || t('(无标题)')) }),
+            detail: t('数据文件：{file}\n关联路径：{note}\n「跳转笔记」会提示文件不存在；可清除该关联（收藏条目本体保留）。', { file: favFile, note }),
             fixGroup: 'favorites',
             fixKey: String((it as any).id || ''),
             fixLabel: '清除关联',
           });
         }
-        await opts.tick?.('收藏本 · 关联笔记', { done: i + 1, total: list.length });
+        await opts.tick?.(t('收藏本 · 关联笔记'), { done: i + 1, total: list.length });
       }
     }
   }
 
   // 5) 知识盒：任务的文献笔记 / 视频文件指向缺失（issue 339 扩展；可修复 = 清字段，任务本体保留）
   {
-    const kbFile = jsonScanTargets(app).find((t) => t.file.endsWith('/knowledge.json'))?.file || 'CONFIG/STORAGE/knowledge.json';
+    const kbFile = jsonScanTargets(app).find((tg) => tg.file.endsWith('/knowledge.json'))?.file || 'CONFIG/STORAGE/knowledge.json';
     const parsed = await readRawJson(app, kbFile);
     if (parsed && parsed.ok && Array.isArray(parsed.data)) {
       const list = parsed.data as unknown[];
@@ -230,12 +236,12 @@ export async function checkOrphans(app: App, opts: CheckOpts = {}): Promise<Chec
         const id = String((it as any).id || '');
         const note = String((it as any).notePath || '').trim();
         const video = String((it as any).videoPath || '').trim();
-        const title = String((it as any).title || (it as any).url || '(无标题)');
+        const title = String((it as any).title || (it as any).url || t('(无标题)'));
         if (note && !fileExists(app, note)) {
           issues.push({
             severity: 'warn',
-            title: `知识盒任务「${title}」的文献笔记不存在`,
-            detail: `数据文件：${kbFile}\n笔记路径：${note}\n任务卡「打开文献笔记」会失败；可清除该引用（任务本体保留）。`,
+            title: t('知识盒任务「{title}」的文献笔记不存在', { title }),
+            detail: t('数据文件：{file}\n笔记路径：{note}\n任务卡「打开文献笔记」会失败；可清除该引用（任务本体保留）。', { file: kbFile, note }),
             fixGroup: 'knowledge',
             fixKey: id ? `${id}|note` : '',
             fixLabel: '清除笔记引用',
@@ -244,19 +250,19 @@ export async function checkOrphans(app: App, opts: CheckOpts = {}): Promise<Chec
         if (video && !fileExists(app, video)) {
           issues.push({
             severity: 'warn',
-            title: `知识盒任务「${title}」的视频文件不存在`,
-            detail: `数据文件：${kbFile}\n视频路径：${video}\n任务卡「复制视频路径」指向的文件已缺失；可清除该路径（任务本体保留）。`,
+            title: t('知识盒任务「{title}」的视频文件不存在', { title }),
+            detail: t('数据文件：{file}\n视频路径：{video}\n任务卡「复制视频路径」指向的文件已缺失；可清除该路径（任务本体保留）。', { file: kbFile, video }),
             fixGroup: 'knowledge',
             fixKey: id ? `${id}|video` : '',
             fixLabel: '清除视频路径',
           });
         }
-        await opts.tick?.('知识盒 · 任务引用', { done: i + 1, total: list.length });
+        await opts.tick?.(t('知识盒 · 任务引用'), { done: i + 1, total: list.length });
       }
     }
   }
 
-  const summary = issues.length ? `扫描 ${scanned} 个条目，发现 ${issues.length} 处指向缺失` : `扫描 ${scanned} 个条目，未发现指向缺失`;
+  const summary = issues.length ? t('扫描 {scanned} 个条目，发现 {n} 处指向缺失', { scanned, n: issues.length }) : t('扫描 {scanned} 个条目，未发现指向缺失', { scanned });
   const section: CheckSection = { id: 'orphan', name: '孤儿条目', summary, issues, scanned };
   return section;
 }

@@ -8,6 +8,7 @@
  */
 
 import { latestRun } from './parse';
+import { t } from '../i18n/strings';
 import {
   dirOf,
   pathOf,
@@ -52,16 +53,16 @@ export interface LoadOpts {
 
 function readManifestFile(path: string, fs: DockFs | null): { manifest: DockManifest | null; error?: string } {
   const text = readTextOf(path, fs);
-  if (text === null) return { manifest: null, error: '读不到 manifest.json' };
+  if (text === null) return { manifest: null, error: t('读不到 manifest.json') };
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    return { manifest: null, error: 'manifest.json 不是合法 JSON' };
+    return { manifest: null, error: t('manifest.json 不是合法 JSON') };
   }
   const manifest = parseManifest(raw);
   if (!manifest) {
-    return { manifest: null, error: 'manifest.json 校验不过（需要 v:2、合法 id、非空 name）' };
+    return { manifest: null, error: t('manifest.json 校验不过（需要 v:2、合法 id、非空 name）') };
   }
   return { manifest };
 }
@@ -104,7 +105,7 @@ export function loadToolView(entry: DockRegistryEntry, opts: LoadOpts = {}): Doc
     declaredPath: entry.path,
     dir: dirOf(declPath),
     manifest,
-    error: error ?? (manifest && manifest.id !== entry.id ? `声明的 id 是 ${manifest.id}，登记的是 ${entry.id}` : undefined),
+    error: error ?? (manifest && manifest.id !== entry.id ? t('声明的 id 是 {declared}，登记的是 {registered}', { declared: manifest.id, registered: entry.id }) : undefined),
     entry: manifest?.entry ?? null,
     params: manifest?.params ?? [],
     values,

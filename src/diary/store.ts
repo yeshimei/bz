@@ -47,6 +47,7 @@ import {
   type LegacyDayFile,
 } from './legacy';
 import type { DiaryEntry } from './types';
+import { t } from '../i18n/strings';
 
 /**
  * 文件路径 → 条目数组 的写模型映射（最近一次操作该文件时的内存快照；
@@ -79,7 +80,7 @@ function refuseHeadlessDay(day: LegacyDayFile | null, filePath: string): void {
   if (!day || day.blocks.length > 0 || day.unparsed === 0) return;
   const name = filePath.split('/').pop() || filePath;
   warnUnparsed(
-    `「${name}」是 Obsidian 原生日记（一整篇，没有分段时间），bz 不会改写它。要在这里写，先把日记格式切成「一篇一个文件」。`,
+    t('「{name}」是 Obsidian 原生日记（一整篇，没有分段时间），bz 不会改写它。要在这里写，先把日记格式切成「一篇一个文件」。', { name }),
     `diary-write-refused-headless-${filePath}`
   );
   throw new UnparsedLineError(name, day.unparsed);
@@ -259,7 +260,7 @@ async function readLegacyCtxInQueue(filePath: string, opts?: { readOnly?: boolea
     content = await getApp().vault.read(file);
   } catch (e) {
     warnReadFailed(
-      `「${filePath.split('/').pop()}」日记读取失败，本次修改没有执行（直接写会覆盖整篇日记）。请稍后重试。`,
+      t('「{name}」日记读取失败，本次修改没有执行（直接写会覆盖整篇日记）。请稍后重试。', { name: filePath.split('/').pop() || filePath }),
       `diary-read-failed-${filePath}`
     );
     throw new DiaryFileReadError(filePath, e);
@@ -270,7 +271,7 @@ async function readLegacyCtxInQueue(filePath: string, opts?: { readOnly?: boolea
     : parseLegacyDayFile(content, filePath, date ?? undefined);
   if (!day) {
     warnUnparsed(
-      `「${filePath.split('/').pop()}」不是日记日期文件，本次修改没有执行。`,
+      t('「{name}」不是日记日期文件，本次修改没有执行。', { name: filePath.split('/').pop() || filePath }),
       `diary-write-refused-${filePath}`
     );
     throw new UnparsedLineError(filePath.split('/').pop() || filePath, 1);
@@ -318,7 +319,7 @@ async function readEntryCtxInQueue(filePath: string): Promise<EntryFileCtx> {
       content = await getApp().vault.read(file);
     } catch (e) {
       warnReadFailed(
-        `「${filePath.split('/').pop()}」日记读取失败，本次修改没有执行（直接写会覆盖整篇日记）。请稍后重试。`,
+        t('「{name}」日记读取失败，本次修改没有执行（直接写会覆盖整篇日记）。请稍后重试。', { name: filePath.split('/').pop() || filePath }),
         `diary-read-failed-${filePath}`
       );
       throw new DiaryFileReadError(filePath, e);
@@ -327,8 +328,7 @@ async function readEntryCtxInQueue(filePath: string): Promise<EntryFileCtx> {
   const entry = file ? parseEntryFile(content, filePath) : null;
   if (file && !entry) {
     warnUnparsed(
-      `「${filePath.split('/').pop()}」无法解析为日记条目（文件名非条目形状或日期非法），本次修改没有执行。` +
-        `请检查该文件的文件名与正文里的日期。`,
+      t('「{name}」无法解析为日记条目（文件名非条目形状或日期非法），本次修改没有执行。请检查该文件的文件名与正文里的日期。', { name: filePath.split('/').pop() || filePath }),
       `diary-write-refused-${filePath}`
     );
     throw new UnparsedLineError(filePath.split('/').pop() || filePath, 1);
@@ -486,7 +486,7 @@ async function addLegacyEntry(
         before = await getApp().vault.read(file);
       } catch (e) {
         warnReadFailed(
-          `「${filePath.split('/').pop()}」日记读取失败，本次落笔没有执行。请稍后重试。`,
+          t('「{name}」日记读取失败，本次落笔没有执行。请稍后重试。', { name: filePath.split('/').pop() || filePath }),
           `diary-read-failed-${filePath}`
         );
         throw new DiaryFileReadError(filePath, e);
@@ -641,8 +641,7 @@ export async function updateDiaryTags(
             // N4：属性与题目双轨不一致（体检 name-mismatch 口径）拒写，人工裁决后再改
             if (lintEntryFile(p, content) === 'name-mismatch') {
               warnUnparsed(
-                `「${p.split('/').pop()}」属性时间与文件名不一致（需人工裁决），本次改标签没有执行。` +
-                  `请先修正该文件的文件名或属性时间后再试。`,
+                t('「{name}」属性时间与文件名不一致（需人工裁决），本次改标签没有执行。请先修正该文件的文件名或属性时间后再试。', { name: p.split('/').pop() || p }),
                 `diary-name-mismatch-${p}`
               );
               return null;
@@ -752,8 +751,7 @@ export async function updateDiaryContent(
             // N4：属性与题目双轨不一致（体检 name-mismatch）拒写，人工裁决后再改
             if (lintEntryFile(p, content) === 'name-mismatch') {
               warnUnparsed(
-                `「${p.split('/').pop()}」属性时间与文件名不一致（需人工裁决），本次改字没有执行。` +
-                  `请先修正该文件的文件名或属性时间后再试。`,
+                t('「{name}」属性时间与文件名不一致（需人工裁决），本次改字没有执行。请先修正该文件的文件名或属性时间后再试。', { name: p.split('/').pop() || p }),
                 `diary-name-mismatch-${p}`
               );
               return null;

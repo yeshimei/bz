@@ -26,6 +26,7 @@ import { getApp } from '../../core/app';
 import { diaryDateFromEntryPath } from '../../core/diary-format';
 import { DIARY_DIRECTORY } from '../config';
 import { parseFlexibleDateTime } from '../parser';
+import { t } from '../../i18n';
 
 /** 年份动态范围提供方（写日记宿主注册；null = 未注入回落默认范围） */
 let yearRangeProvider: (() => { min: number; max: number }) | null = null;
@@ -382,7 +383,7 @@ export function showDateTimePicker(initialMoment: any, onConfirm: (m: any) => vo
     tempMoment: initialMoment.clone(),
     fields: [
       {
-        name: '年',
+        name: t('年'),
         unit: 'year',
         // UX-34：动态范围——min 数据最早年份（下限放宽至 1900）、max 当前年份+1
         min: () => getYearRange().min,
@@ -391,7 +392,7 @@ export function showDateTimePicker(initialMoment: any, onConfirm: (m: any) => vo
         set: (m, v) => m.year(v),
       },
       {
-        name: '月',
+        name: t('月'),
         unit: 'month',
         min: 1,
         max: 12,
@@ -399,7 +400,7 @@ export function showDateTimePicker(initialMoment: any, onConfirm: (m: any) => vo
         set: (m, v) => m.month(v - 1),
       },
       {
-        name: '日',
+        name: t('日'),
         unit: 'day',
         min: 1,
         max: () => picker.tempMoment.daysInMonth(),
@@ -407,7 +408,7 @@ export function showDateTimePicker(initialMoment: any, onConfirm: (m: any) => vo
         set: (m, v) => m.date(v),
       },
       {
-        name: '时',
+        name: t('时'),
         unit: 'hour',
         min: 0,
         max: 23,
@@ -415,7 +416,7 @@ export function showDateTimePicker(initialMoment: any, onConfirm: (m: any) => vo
         set: (m, v) => m.hour(v),
       },
       {
-        name: '分',
+        name: t('分'),
         unit: 'minute',
         min: 0,
         max: 59,
@@ -453,10 +454,10 @@ export function showDateTimePicker(initialMoment: any, onConfirm: (m: any) => vo
   // （--dw-shadow-lg，token 作用域在域 styles.css 同列声明）；补 role=dialog 语义
   popup.setAttribute('role', 'dialog');
   popup.setAttribute('aria-modal', 'true');
-  popup.setAttribute('aria-label', '选择日期时间');
+  popup.setAttribute('aria-label', t('选择日期时间'));
 
   const title = document.createElement('h4');
-  title.textContent = '选择日期时间';
+  title.textContent = t('选择日期时间');
   title.style.cssText = `
     margin:0 0 20px 0;
     font-size:18px;
@@ -508,7 +509,7 @@ export function showDateTimePicker(initialMoment: any, onConfirm: (m: any) => vo
 
   const todayBtn = document.createElement('button');
   todayBtn.type = 'button';
-  todayBtn.textContent = '此刻';
+  todayBtn.textContent = t('此刻');
   todayBtn.style.cssText = neutralBtnCss;
   todayBtn.onclick = () => {
     picker.tempMoment = moment();
@@ -522,7 +523,7 @@ export function showDateTimePicker(initialMoment: any, onConfirm: (m: any) => vo
   if (onManual) {
     const manualBtn = document.createElement('button');
     manualBtn.type = 'button';
-    manualBtn.textContent = '手输';
+    manualBtn.textContent = t('手输');
     manualBtn.style.cssText = neutralBtnCss;
     manualBtn.onclick = () => {
       mask.remove();
@@ -533,7 +534,7 @@ export function showDateTimePicker(initialMoment: any, onConfirm: (m: any) => vo
 
   const okBtn = document.createElement('button');
   okBtn.type = 'button';
-  okBtn.textContent = '确定';
+  okBtn.textContent = t('确定');
   okBtn.style.cssText = `
     padding: 10px 20px;
     border-radius: 8px;
@@ -603,7 +604,7 @@ export function createDateTimeControl() {
   container.classList.add('datetime-picker-container');
 
   const label = document.createElement('label');
-  label.textContent = '日期';
+  label.textContent = t('日期');
   label.style.cssText = 'display:block;margin-bottom:6px;font-size:14px;color:var(--text-muted);font-weight:500;';
   container.appendChild(label);
 
@@ -624,7 +625,7 @@ export function createDateTimeControl() {
   // D-UI10：显示区键盘可达（Tab 进序，Enter/Space 开滚轮）
   displayArea.tabIndex = 0;
   displayArea.setAttribute('role', 'button');
-  displayArea.setAttribute('aria-label', '日期时间：回车或空格打开滚轮选择，滚轮内可切手输');
+  displayArea.setAttribute('aria-label', t('日期时间：回车或空格打开滚轮选择，滚轮内可切手输'));
 
   const yearSpan = document.createElement('span');
   yearSpan.className = 'dt-part';
@@ -678,7 +679,7 @@ export function createDateTimeControl() {
 
   const manualInput = document.createElement('input');
   manualInput.type = 'text';
-  manualInput.placeholder = 'YYYY-MM-DD HH:mm 或 1 分钟前';
+  manualInput.placeholder = t('YYYY-MM-DD HH:mm 或 1 分钟前');
   manualInput.style.cssText = `
     width: 100%;
     border: 1px solid var(--background-modifier-border);
@@ -762,7 +763,7 @@ export function createDateTimeControl() {
       updateDisplay(currentMoment);
     } else {
       manualInput.value = hiddenInput.value;
-      notice('日期时间格式无效，已恢复');
+      notice(t('日期时间格式无效，已恢复'));
     }
     exitManualMode();
   }

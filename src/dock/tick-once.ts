@@ -30,6 +30,7 @@ import {
   type DockToolView,
 } from './types';
 import type { RuleEvent } from './rules';
+import { t } from '../i18n/strings';
 
 /** 长任务续期：锁的存活线是 90 秒，20 秒续一次足够稳 */
 export const KEEP_ALIVE_MS = 20_000;
@@ -245,7 +246,7 @@ async function executeOne(
       startedAt: at,
       finishedAt: at,
       durationMs: 0,
-      recordMissing: '声明里没有 entry，跑不起来',
+      recordMissing: t('声明里没有 entry，跑不起来'),
     };
   }
 

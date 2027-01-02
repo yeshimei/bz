@@ -31,6 +31,7 @@ import { checkFieldDrift } from './checks-drift';
 import { checkOrphans } from './checks-orphans';
 import { checkSameSourceConsistency } from './checks-consistency';
 import { emptySidecar } from '../clipbook/data';
+import { t } from '../i18n/strings';
 
 /** 检查注册表单源（id/label/runner 同源；顺序即执行顺序） */
 interface CheckRegistration {
@@ -66,7 +67,7 @@ export async function runCheckup(app: App, opts: RunCheckupOpts = {}): Promise<C
   const sections: CheckSection[] = [];
   for (let i = 0; i < CHECKS.length; i++) {
     if (opts.isCancelled?.()) return null;
-    opts.onProgress?.({ index: i, total, label: CHECKS[i].label });
+    opts.onProgress?.({ index: i, total, label: t(CHECKS[i].label) });
     try {
       const section = await CHECKS[i].runner(app, {
         tick: async (label, sub) => {
@@ -82,9 +83,9 @@ export async function runCheckup(app: App, opts: RunCheckupOpts = {}): Promise<C
       // 单检查失败不拖垮整页：降级为该项红色问题（id/label 与注册表同源，不再手抄）
       sections.push({
         id: CHECKS[i].id,
-        name: CHECKS[i].label,
-        summary: '检查未能完成',
-        issues: [{ severity: 'error', title: `${CHECKS[i].label}检查出错`, detail: e instanceof Error ? e.message : String(e) }],
+        name: t(CHECKS[i].label),
+        summary: t('检查未能完成'),
+        issues: [{ severity: 'error', title: t('{label}检查出错', { label: CHECKS[i].label }), detail: e instanceof Error ? e.message : String(e) }],
         scanned: 0,
       });
     }
@@ -106,10 +107,10 @@ let lastFingerprints: Record<string, number> | null = null;
  *  缓存新鲜度永远判「可能已变化」。 */
 export async function collectFingerprints(app: App): Promise<Record<string, number>> {
   const fp: Record<string, number> = {};
-  for (const t of jsonScanTargets(app)) {
+  for (const tg of jsonScanTargets(app)) {
     try {
-      const st = await diskPathStat(app, t.file);
-      if (st && typeof st.mtime === 'number') fp[t.file] = st.mtime;
+      const st = await diskPathStat(app, tg.file);
+      if (st && typeof st.mtime === 'number') fp[tg.file] = st.mtime;
     } catch {
       /* 指纹是缓存可信度的辅助口径，采集不到不作为失败点 */
     }
@@ -198,7 +199,7 @@ async function fixFavorites(app: App, file: string, ids: string[]): Promise<FixO
   return {
     group: '收藏关联',
     fixed,
-    label: fixed ? `已清除 ${fixed} 条失效的收藏关联（条目保留）` : '没有需要清除的关联（数据已变化）',
+    label: fixed ? t('已清除 {n} 条失效的收藏关联（条目保留）', { n: fixed }) : t('没有需要清除的关联（数据已变化）'),
     undo: async () => {
       if (!restored.size) return;
       await enqueueFileTask(file, async () => {
@@ -364,7 +365,7 @@ async function fixClipbookBatch(app: App, file: string, urls: string[], markKeys
     outcomes.push({
       group: '剪藏残留',
       fixed: counts.saved,
-      label: counts.saved ? `已清除 ${counts.saved} 条剪藏「已保存」残留` : '没有需要清除的残留（数据已变化）',
+      label: counts.saved ? t('已清除 {n} 条剪藏「已保存」残留', { n: counts.saved }) : t('没有需要清除的残留（数据已变化）'),
       undo: makeSavedUndo(),
     });
   }
@@ -372,7 +373,7 @@ async function fixClipbookBatch(app: App, file: string, urls: string[], markKeys
     outcomes.push({
       group: '剪藏标注',
       fixed: counts.marks,
-      label: counts.marks ? `已清除 ${counts.marks} 条失效的剪藏标注` : '没有需要清除的标注（数据已变化）',
+      label: counts.marks ? t('已清除 {n} 条失效的剪藏标注', { n: counts.marks }) : t('没有需要清除的标注（数据已变化）'),
       undo: makeMarksUndo(),
     });
   }
@@ -380,7 +381,7 @@ async function fixClipbookBatch(app: App, file: string, urls: string[], markKeys
     outcomes.push({
       group: '剪藏待回写来源',
       fixed: counts.src,
-      label: counts.src ? `已清除 ${counts.src} 条失效的剪藏待回写来源` : '没有需要清除的待回写来源（数据已变化）',
+      label: counts.src ? t('已清除 {n} 条失效的剪藏待回写来源', { n: counts.src }) : t('没有需要清除的待回写来源（数据已变化）'),
       undo: makeSrcUndo(),
     });
   }
@@ -419,7 +420,7 @@ async function fixKnowledge(app: App, file: string, keys: string[]): Promise<Fix
   return {
     group: '知识盒引用',
     fixed,
-    label: fixed ? `已清除 ${fixed} 处知识盒任务的失效引用（任务保留）` : '没有需要清除的引用（数据已变化）',
+    label: fixed ? t('已清除 {n} 处知识盒任务的失效引用（任务保留）', { n: fixed }) : t('没有需要清除的引用（数据已变化）'),
     undo: async () => {
       if (!restored.size) return;
       await enqueueFileTask(file, async () => {
@@ -457,7 +458,7 @@ export async function fixOrphanIssues(app: App, issues: CheckIssue[]): Promise<F
   const targets = jsonScanTargets(app);
   // fileOf 兜底走 core storageFile（跟随 storagePath 设置；深审 ARCH-3：原硬编码
   // 'CONFIG/STORAGE/' 无视自定义存储路径，现清单恒含各文件、兜底实际不可达）
-  const fileOf = (suffix: string): string => targets.find((t) => t.file.endsWith('/' + suffix))?.file || storageFile(suffix);
+  const fileOf = (suffix: string): string => targets.find((tg) => tg.file.endsWith('/' + suffix))?.file || storageFile(suffix);
 
   const favIds = fixKeysOf(issues, 'favorites');
   if (favIds.length) {

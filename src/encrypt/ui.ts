@@ -11,6 +11,7 @@
  */
 import { MarkdownRenderer, Component } from 'obsidian';
 import { notice, notify, notifyActionError } from '../core/notice';
+import { t } from '../i18n';
 import { bindMaskDismiss } from '../core/mask-dismiss';
 import type { NoticeHandle } from '../core/notice';
 import { getApp } from '../core/app';
@@ -127,7 +128,7 @@ const LOCK_KIND_META: Record<
  * 内联保证无样式时也不破版）。有词才显示（hidden 同步见 bindSearchInput）。
  */
 function searchClearHtml(): string {
-  return `<button type="button" class="bz-search-clear" data-search-clear title="清除搜索" aria-label="清除搜索" hidden>${vIc('x', 12)}</button>`;
+  return `<button type="button" class="bz-search-clear" data-search-clear title="${t('清除搜索')}" aria-label="${t('清除搜索')}" hidden>${vIc('x', 12)}</button>`;
 }
 
 export interface EncryptUIConfig {
@@ -382,8 +383,8 @@ export function collectMediaSlots(md: string, attachments: SafeAttachment[]): {
 
 /** 按路径（basename 或全路径后缀）匹配附件 */
 function findAttachment(target: string, attachments: SafeAttachment[]): SafeAttachment | undefined {
-  const t = safeDecode(target).trim();
-  return attachments.find((a) => a.path === t || a.path.endsWith('/' + t));
+  const key = safeDecode(target).trim();
+  return attachments.find((a) => a.path === key || a.path.endsWith('/' + key));
 }
 
 /**
@@ -395,14 +396,14 @@ function mediaHtml(a: SafeAttachment | null | undefined, dataUrl: string | null 
   if (!a) return '';
   const alt = escapeHtml(a.path || '');
   const key = encodeURIComponent(a.path);
-  const kindLabel = a.kind === 'video' ? '视频' : '图';
+  const kindLabel = a.kind === 'video' ? t('视频') : t('图');
   let inner: string;
   if (dataUrl) {
     inner = `<img class="bz-encrypt-preview-media" src="${dataUrl}" alt="${alt}" loading="lazy">`;
   } else {
     inner = `<div class="bz-encrypt-preview-missing" title="${alt}">
       <span class="bz-encrypt-preview-missing-name">${alt}</span>
-      <span>${a.kind === 'video' ? '视频抽帧预览不可用' : '无压缩预览'}，点击加载原${kindLabel}</span>
+      <span>${a.kind === 'video' ? t('视频抽帧预览不可用') : t('无压缩预览')}，${t('点击加载原{kind}', { kind: kindLabel })}</span>
     </div>`;
   }
   return `<span class="bz-encrypt-preview-slot" data-attach="${key}" data-kind="${a.kind}">${inner}<span class="bz-encrypt-preview-spinner"></span></span>`;
@@ -432,8 +433,8 @@ export function truncateName(current: string, maxLen = 20): string {
 /** 更新进度通知：左「已处理 N/总数」右「当前文件名（截断）」 */
 function updateProgress(h: NoticeHandle | null, done: number, total: number, current: string) {
   if (!h) return;
-  const base = `已处理 ${done}/${total}`;
-  h.setMessage(`${base} · 当前：${truncateName(current)}`);
+  const base = t('已处理 {done}/{total}', { done, total });
+  h.setMessage(t('{base} · 当前：{name}', { base, name: truncateName(current) }));
   const pct = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0;
   h.setProgress(pct);
 }
@@ -441,7 +442,7 @@ function updateProgress(h: NoticeHandle | null, done: number, total: number, cur
 /** 完成进度通知：转成功态并收起 */
 function finishProgress(h: NoticeHandle | null, done: number, msg: string) {
   if (!h) return;
-  h.setMessage(`${msg}（${done} 个文件）`);
+  h.setMessage(t('{msg}（{n} 个文件）', { msg, n: done }));
   h.setType('success');
 }
 
@@ -458,24 +459,24 @@ export function encryptSettingsSchema(): SettingsSchema {
       {
         // 外观组（issue 246 占位单卡）：布局/主题各一档，域 UI 消费待皮肤设计时接入
         icon: 'palette',
-        name: '外观',
+        name: t('外观'),
         rows: [
-          { type: 'choiceCards', name: '面板布局', binding: { key: 'encryptSkin' }, options: [{ value: 'default', label: '三栏', prevClass: 'bz-sp-prev-panel' }] },
-          { type: 'choiceCards', name: '面板主题', binding: { key: 'encryptSkinTheme' }, layoutKey: 'encryptSkin', options: [{ value: 'steel', label: '钢灰', layout: 'default', prevClass: 'bz-sp-prev-steel' }] },
+          { type: 'choiceCards', name: t('面板布局'), binding: { key: 'encryptSkin' }, options: [{ value: 'default', label: t('三栏'), prevClass: 'bz-sp-prev-panel' }] },
+          { type: 'choiceCards', name: t('面板主题'), binding: { key: 'encryptSkinTheme' }, layoutKey: 'encryptSkin', options: [{ value: 'steel', label: t('钢灰'), layout: 'default', prevClass: 'bz-sp-prev-steel' }] },
         ],
       },
       // 2026-09-26「目录」组整组退役：密文根目录固定 = <数据存储路径>/.ENCRYPT（core/storage 的
       // encryptDir 单源），不再给用户单独配——面板少一行需要解释「为什么不跟着数据目录走」的设置。
       {
         icon: 'shield',
-        name: '安全',
+        name: t('安全'),
         rows: [
           // 统一「安全模式」：密码(securityMode)与加密(encryptSecurityMode)历史双键 OR 读取、
           // 同步双写（键位冻结兼容老用户任一键开启状态；ADR-0085 统一行为=关闭保险库立即自动上锁）
           {
             type: 'toggle',
-            name: '安全模式',
-            desc: '关闭保险库窗口立即自动上锁',
+            name: t('安全模式'),
+            desc: t('关闭保险库窗口立即自动上锁'),
             binding: {
               get: () => !!(tryGetSettings() as any).securityMode || !!(tryGetSettings() as any).encryptSecurityMode,
               set: (v: boolean) => {
@@ -491,19 +492,15 @@ export function encryptSettingsSchema(): SettingsSchema {
       },
       {
         icon: 'image',
-        name: '预览',
+        name: t('预览'),
         rows: [
-          { type: 'toggle', name: '生成压缩预览', desc: '加密时生成图片视频的压缩预览',
-            help:
-              '加密图片与视频时同时生成压缩预览层，之后不解密即可看缩略图。' +
-              '下面「预览长边」「预览质量」两行是它的子项，开关关闭时一并隐藏。',
+          { type: 'toggle', name: t('生成压缩预览'), desc: t('加密时生成图片视频的压缩预览'),
+            help: t('加密图片与视频时同时生成压缩预览层，之后不解密即可看缩略图。下面「预览长边」「预览质量」两行是它的子项，开关关闭时一并隐藏。'),
             binding: { key: 'encryptPreviewEnabled' }, onChange: warnReload },
-          { type: 'number', name: '预览长边', desc: '预览图目标长边像素', binding: numStrBinding('encryptPreviewSize', 384), min: 64, max: 1024, step: 16, onCommit: warnReload, isChild: true },
-          { type: 'number', name: '预览质量', desc: 'JPEG 图像压缩质量', binding: numStrBinding('encryptPreviewQuality', 0.5), min: 0.1, max: 1, step: 0.1, onCommit: warnReload, isChild: true },
-          { type: 'toggle', name: '预览自动加载原图', desc: '打开预览自动解密原图',
-            help:
-              '默认关。' +
-              '开启后打开预览即自动解密全部原图替换缩略图，因此明显变慢；明文以 Blob URL 形式短暂驻留内存，关闭预览时统一 revokeObjectURL 回收。',
+          { type: 'number', name: t('预览长边'), desc: t('预览图目标长边像素'), binding: numStrBinding('encryptPreviewSize', 384), min: 64, max: 1024, step: 16, onCommit: warnReload, isChild: true },
+          { type: 'number', name: t('预览质量'), desc: t('JPEG 图像压缩质量'), binding: numStrBinding('encryptPreviewQuality', 0.5), min: 0.1, max: 1, step: 0.1, onCommit: warnReload, isChild: true },
+          { type: 'toggle', name: t('预览自动加载原图'), desc: t('打开预览自动解密原图'),
+            help: t('默认关。开启后打开预览即自动解密全部原图替换缩略图，因此明显变慢；明文以 Blob URL 形式短暂驻留内存，关闭预览时统一 revokeObjectURL 回收。'),
             binding: { key: 'encryptAutoLoadOriginal' }, onChange: warnReload, isChild: true },
         ],
       },
@@ -577,19 +574,19 @@ export class UIManager {
     // 信封迁移进度（ADR-0211，issue 508）：v1→v2 升级走顶部进度通知（同加密/还原语汇），
     // 收场三态——成功转成功态、上锁中止/失败转警示文案；空库瞬时完成不出通知（0 进度不回调）
     dataManager.onMigrationProgress = (done, total) => {
-      if (!this._migNotify) this._migNotify = progressNotify('加密结构升级');
-      updateProgress(this._migNotify, done, total, '重加密密文镜像');
+      if (!this._migNotify) this._migNotify = progressNotify(t('加密结构升级'));
+      updateProgress(this._migNotify, done, total, t('重加密密文镜像'));
     };
     dataManager.onMigrationEnd = (ok, reason) => {
       if (!this._migNotify) return;
       if (ok) {
-        this._migNotify.setMessage('加密结构升级完成，修改主密码已可用');
+        this._migNotify.setMessage(t('加密结构升级完成，修改主密码已可用'));
         this._migNotify.setType('success');
       } else if (reason === 'locked') {
-        this._migNotify.setMessage('加密结构升级已中止（保险库上锁）：下次解锁自动继续');
+        this._migNotify.setMessage(t('加密结构升级已中止（保险库上锁）：下次解锁自动继续'));
         this._migNotify.setType('warning');
       } else {
-        this._migNotify.setMessage('加密结构升级失败：数据未受影响，下次解锁自动重试');
+        this._migNotify.setMessage(t('加密结构升级失败：数据未受影响，下次解锁自动重试'));
         this._migNotify.setType('error');
       }
       this._migNotify = null;
@@ -649,24 +646,24 @@ export class UIManager {
         <div class="bz-vault-nav">
           <div class="bz-vault-brand">
             <div class="seal">${vIc('lock', 19)}</div>
-            <div class="nm">保险库<small>VAULT</small></div>
+            <div class="nm">${t('保险库')}<small>VAULT</small></div>
           </div>
-          <div class="bz-vault-item on" role="button" tabindex="0" data-asset="overview">${vIc('layout-grid', 16)}概览<span class="cnt" data-cnt="overview"></span></div>
-          <div class="bz-vault-sec">资产档案</div>
-          <div class="bz-vault-item k-note" role="button" tabindex="0" data-asset="note">${vIc('file-lock', 16)}笔记<span class="cnt" data-cnt="note"></span></div>
-          <div class="bz-vault-item k-diary" role="button" tabindex="0" data-asset="diary">${vIc('book-lock', 16)}加密日记<span class="cnt" data-cnt="diary"></span></div>
+          <div class="bz-vault-item on" role="button" tabindex="0" data-asset="overview">${vIc('layout-grid', 16)}${t('概览')}<span class="cnt" data-cnt="overview"></span></div>
+          <div class="bz-vault-sec">${t('资产档案')}</div>
+          <div class="bz-vault-item k-note" role="button" tabindex="0" data-asset="note">${vIc('file-lock', 16)}${t('笔记')}<span class="cnt" data-cnt="note"></span></div>
+          <div class="bz-vault-item k-diary" role="button" tabindex="0" data-asset="diary">${vIc('book-lock', 16)}${t('加密日记')}<span class="cnt" data-cnt="diary"></span></div>
           <div class="grow"></div>
-          <div class="bz-vault-health" role="button" tabindex="0" data-act="health-card" title="打开保险库体检">
-            <div class="ht"><span class="okdot"></span><span data-health-t>保险库健康</span></div>
-            <div class="hd" data-health-d>未体检</div>
+          <div class="bz-vault-health" role="button" tabindex="0" data-act="health-card" title="${t('打开保险库体检')}">
+            <div class="ht"><span class="okdot"></span><span data-health-t>${t('保险库健康')}</span></div>
+            <div class="hd" data-health-d>${t('未体检')}</div>
           </div>
-          <div class="bz-vault-lockbtn" role="button" tabindex="0" data-act="lock"><span class="lbl">${vIc('lock', 14)} 立即上锁</span><span class="dur" data-unlock-dur></span><span class="dot"></span></div>
+          <div class="bz-vault-lockbtn" role="button" tabindex="0" data-act="lock"><span class="lbl">${vIc('lock', 14)} ${t('立即上锁')}</span><span class="dur" data-unlock-dur></span><span class="dot"></span></div>
         </div>
         <div class="bz-vault-main">
           <!-- 顶栏只留标题：右侧三按钮（存入笔记/体检/关闭）按评审去掉——关闭走 Esc 或点遮罩，
                体检走左栏健康卡，存入笔记走命令「加密当前笔记」，三条入口都不丢 -->
           <div class="bz-vault-bar">
-            <h1 data-vault-title>保险库</h1>
+            <h1 data-vault-title>${t('保险库')}</h1>
           </div>
           <div class="bz-vault-pane">
             <div class="bz-vault-listcol" data-vault-list></div>
@@ -677,15 +674,15 @@ export class UIManager {
       <div class="bz-vault-mob">
         <div class="bz-vault-mbar">
           <div class="seal">${vIc('lock', 15)}</div>
-          <div class="t">保险库</div>
-          <span class="st" data-mob-unlock>已解锁</span>
-          <button class="bz-vault-mobclose bz-touch-target--xl" data-act="mob-close" aria-label="关闭">${vIc('x', 15)}</button>
+          <div class="t">${t('保险库')}</div>
+          <span class="st" data-mob-unlock>${t('已解锁')}</span>
+          <button class="bz-vault-mobclose bz-touch-target--xl" data-act="mob-close" aria-label="${t('关闭')}">${vIc('x', 15)}</button>
         </div>
-        <div class="bz-search bz-vault-msearch"><i data-lucide="search" class="bz-ic"></i><input class="bz-input" placeholder="搜索全部资产…" data-mob-search>${searchClearHtml()}</div>
+        <div class="bz-search bz-vault-msearch"><i data-lucide="search" class="bz-ic"></i><input class="bz-input" placeholder="${t('搜索全部资产…')}" data-mob-search>${searchClearHtml()}</div>
         <div class="bz-vault-mseg" data-mob-seg>
-          <span class="sg on" role="button" tabindex="0" data-masset="overview">概览</span>
-          <span class="sg" role="button" tabindex="0" data-masset="note">笔记</span>
-          <span class="sg" role="button" tabindex="0" data-masset="diary">日记</span>
+          <span class="sg on" role="button" tabindex="0" data-masset="overview">${t('概览')}</span>
+          <span class="sg" role="button" tabindex="0" data-masset="note">${t('笔记')}</span>
+          <span class="sg" role="button" tabindex="0" data-masset="diary">${t('日记')}</span>
         </div>
         <div class="bz-vault-mbody" data-mob-body></div>
       </div>`;
@@ -753,9 +750,9 @@ export class UIManager {
     // 设置入口：顶栏按钮已按原型去掉，改为面板空白处右键菜单。
     // 行/卡（自带条目抽屉）、菜单本体、表单控件不冒泡开面板菜单——否则两级菜单互顶
     this.popup!.addEventListener('contextmenu', (e) => {
-      const t = e.target;
-      if (!(t instanceof HTMLElement)) return;
-      if (t.closest('.bz-vault-row, .bz-pwv-plrow, .bz-pwv-acctcard, .bz-pwv-mobcard, .bz-item-menu, input, textarea, button')) return;
+      const el = e.target;
+      if (!(el instanceof HTMLElement)) return;
+      if (el.closest('.bz-vault-row, .bz-pwv-plrow, .bz-pwv-acctcard, .bz-pwv-mobcard, .bz-item-menu, input, textarea, button')) return;
       e.preventDefault();
       this.openPanelMenu(e.clientX, e.clientY);
     });
@@ -768,8 +765,8 @@ export class UIManager {
     this.popup!.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       if (e.isComposing || e.defaultPrevented) return;
-      const t = e.target as HTMLElement | null;
-      const btn = t?.closest?.('[role="button"]') as HTMLElement | null;
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest?.('[role="button"]') as HTMLElement | null;
       if (!btn || !this.popup!.contains(btn)) return;
       e.preventDefault();
       btn.click();
@@ -980,7 +977,7 @@ export class UIManager {
     const ss = String(s % 60).padStart(2, '0');
     const h = Math.floor(s / 3600);
     el.textContent = h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-    (el as HTMLElement).title = '已解锁时长';
+    (el as HTMLElement).title = t('已解锁时长');
   }
 
   /** 安全模式：15 分钟无面板交互自动上锁（交互即重置；非安全模式/未解锁不布防） */
@@ -993,7 +990,7 @@ export class UIManager {
     this.idleLockTimer = setTimeout(() => {
       this.idleLockTimer = null;
       if (!this.isSecurityMode() || !this.dataManager.unlocked || !this.rootVisible()) return;
-      notice('安全模式：15 分钟无操作，已自动上锁');
+      notice(t('安全模式：15 分钟无操作，已自动上锁'));
       this.lockNow(true); // E11：安静上锁，通知由本处发一次（hide 不再补发「已自动上锁」）
     }, UIManager.IDLE_LOCK_MS);
   }
@@ -1006,7 +1003,7 @@ export class UIManager {
   }
 
   private noticeAutoLock(): void {
-    notice('安全模式：已自动上锁');
+    notice(t('安全模式：已自动上锁'));
   }
 
   // ---------- 体检弹窗 ----------
@@ -1041,7 +1038,7 @@ export class UIManager {
     const head = document.createElement('div');
     head.className = 'bz-encrypt-health-head';
     const title = document.createElement('h4');
-    title.textContent = '保险库体检';
+    title.textContent = t('保险库体检');
     // 无右上角关闭按钮（用户拍板）：关闭走遮罩点击 / ESC（escManager 层级）
     head.appendChild(title);
     popup.appendChild(head);
@@ -1054,12 +1051,12 @@ export class UIManager {
     const cleanBtn = document.createElement('button');
     cleanBtn.id = 'bz-encrypt-health-clean';
     cleanBtn.className = 'bz-encrypt-dialog-btn bz-encrypt-dialog-btn--primary';
-    cleanBtn.textContent = '清理勾选项 (0)';
+    cleanBtn.textContent = t('清理勾选项 ({n})', { n: 0 });
     cleanBtn.onclick = () => void this.confirmHealthCleanup();
     const rescanBtn = document.createElement('button');
     rescanBtn.className = 'bz-encrypt-dialog-btn';
     rescanBtn.id = 'bz-encrypt-health-rescan'; // 体检重入守卫/锁定态禁用按 id 取用
-    rescanBtn.textContent = '重新体检';
+    rescanBtn.textContent = t('重新体检');
     rescanBtn.onclick = () => void this.runHealthScan();
     // 无底部关闭按钮（用户拍板）：关闭走遮罩点击 / ESC
     foot.appendChild(cleanBtn);
@@ -1103,7 +1100,7 @@ export class UIManager {
         body.innerHTML = '';
         const locked = document.createElement('div');
         locked.className = 'bz-encrypt-health-summary';
-        locked.textContent = '保险库已上锁，无法体检';
+        locked.textContent = t('保险库已上锁，无法体检');
         body.appendChild(locked);
         this.setHealthButtonsDisabled(true);
         return;
@@ -1113,7 +1110,7 @@ export class UIManager {
       // 骨架：进度区（文本 + 条，宽度为功能性动态计算）+ 实时发现区
       const progress = document.createElement('div');
       progress.className = 'bz-encrypt-health-progress';
-      progress.textContent = '体检中…';
+      progress.textContent = t('体检中…');
       const bar = uiProgress({ value: 0 });
       bar.el.classList.add('bz-encrypt-health-bar'); // 域内仅保留 8px 下距（styles.css），条形基线走样式库 .bz-progress
       body.appendChild(progress);
@@ -1122,13 +1119,13 @@ export class UIManager {
       live.className = 'bz-encrypt-health-live';
       const liveTitle = document.createElement('div');
       liveTitle.className = 'bz-encrypt-health-section-title';
-      liveTitle.textContent = '发现的异常';
+      liveTitle.textContent = t('发现的异常');
       live.appendChild(liveTitle);
       body.appendChild(live);
       motionScanStart(this.healthPopup); // 动效层：巡逻扫描线开（句柄入池，finally 必收）
       try {
         const report = await this.dataManager.scanHealth((p) => {
-          progress.textContent = `检查中 ${p.done}/${p.total} · ${truncateName(p.current)}`;
+          progress.textContent = t('检查中 {done}/{total} · {name}', { done: p.done, total: p.total, name: truncateName(p.current) });
           bar.setValue(Math.round((p.done / p.total) * 100));
           for (const item of p.found) {
             const row = document.createElement('div');
@@ -1154,7 +1151,7 @@ export class UIManager {
       } catch (e: any) {
         body.innerHTML = '';
         const err = document.createElement('div');
-        err.textContent = '体检失败：' + e.message;
+        err.textContent = t('体检失败：{msg}', { msg: e.message });
         body.appendChild(err);
       }
       // 扫描收场（成功/失败两路）：恢复按钮可用（锁定态分支已在上方提前返回保持禁用）
@@ -1182,21 +1179,21 @@ export class UIManager {
     const missing = report.items.filter((i) => i.cat === 'missing-attachment');
     const summary = document.createElement('div');
     summary.className = 'bz-encrypt-health-summary';
-    summary.textContent = '体检完成：' + report.items.length + ' 个问题';
+    summary.textContent = t('体检完成：{n} 个问题', { n: report.items.length });
     body.appendChild(summary);
     this.appendCleanableSection(body, cleanable);
     if (bad.length) {
       const sec = document.createElement('div');
       sec.className = 'bz-encrypt-health-section bz-encrypt-health-section--bad';
-      const t = document.createElement('div');
-      t.className = 'bz-encrypt-health-section-title';
-      t.textContent = '损坏镜像（' + bad.length + '）——不可清理，请从备份恢复后重试还原';
-      sec.appendChild(t);
+      const secTitle = document.createElement('div');
+      secTitle.className = 'bz-encrypt-health-section-title';
+      secTitle.textContent = t('损坏镜像（{n}）——不可清理，请从备份恢复后重试还原', { n: bad.length });
+      sec.appendChild(secTitle);
       for (const item of bad) {
         const row = document.createElement('div');
         row.className = 'bz-encrypt-health-item bz-encrypt-health-item--bad';
         row.textContent = item.label;
-        row.title = '损坏的密文镜像，删除即丢失数据';
+        row.title = t('损坏的密文镜像，删除即丢失数据');
         sec.appendChild(row);
       }
       body.appendChild(sec);
@@ -1204,10 +1201,10 @@ export class UIManager {
     if (missing.length) {
       const sec = document.createElement('div');
       sec.className = 'bz-encrypt-health-section';
-      const t = document.createElement('div');
-      t.className = 'bz-encrypt-health-section-title';
-      t.textContent = '附件镜像缺失（' + missing.length + '）——还原时该附件将不可用';
-      sec.appendChild(t);
+      const secTitle = document.createElement('div');
+      secTitle.className = 'bz-encrypt-health-section-title';
+      secTitle.textContent = t('附件镜像缺失（{n}）——还原时该附件将不可用', { n: missing.length });
+      sec.appendChild(secTitle);
       for (const item of missing) {
         const row = document.createElement('div');
         row.className = 'bz-encrypt-health-item bz-encrypt-health-item--warn';
@@ -1219,7 +1216,7 @@ export class UIManager {
     if (!bad.length && !missing.length) {
       const ok = document.createElement('div');
       ok.className = 'bz-encrypt-health-hint';
-      ok.textContent = '全部镜像完整（解密+指纹校验通过）';
+      ok.textContent = t('全部镜像完整（解密+指纹校验通过）');
       body.appendChild(ok);
     }
     this.updateHealthCleanCount();
@@ -1229,14 +1226,14 @@ export class UIManager {
   private appendCleanableSection(body: HTMLElement, items: HealthItem[]) {
     const sec = document.createElement('div');
     sec.className = 'bz-encrypt-health-section bz-encrypt-health-section--clean';
-    const t = document.createElement('div');
-    t.className = 'bz-encrypt-health-section-title';
+    const secTitle = document.createElement('div');
+    secTitle.className = 'bz-encrypt-health-section-title';
     const dead = items.filter((i) => i.cat === 'dead-entry').length;
     const orphan = items.filter((i) => i.cat === 'orphan-file').length;
-    t.textContent = items.length
-      ? '可清理（' + items.length + '）：' + dead + ' 个失效条目、' + orphan + ' 个孤儿密文'
-      : '可清理：无';
-    sec.appendChild(t);
+    secTitle.textContent = items.length
+      ? t('可清理（{n}）：{dead} 个失效条目、{orphan} 个孤儿密文', { n: items.length, dead, orphan })
+      : t('可清理：无');
+    sec.appendChild(secTitle);
     for (const item of items) {
       const row = document.createElement('label');
       row.className = 'bz-encrypt-health-item';
@@ -1256,7 +1253,7 @@ export class UIManager {
   private updateHealthCleanCount() {
     const btn = document.getElementById('bz-encrypt-health-clean') as HTMLButtonElement | null;
     if (!btn) return;
-    btn.textContent = '清理勾选项 (' + this.collectCheckedKeys().length + ')';
+    btn.textContent = t('清理勾选项 ({n})', { n: this.collectCheckedKeys().length });
   }
 
   private collectCheckedKeys(): string[] {
@@ -1273,22 +1270,22 @@ export class UIManager {
   private async confirmHealthCleanup() {
     const keys = this.collectCheckedKeys();
     if (!keys.length) {
-      notice('未勾选任何可清理项');
+      notice(t('未勾选任何可清理项'));
       return;
     }
     // 勾选 key 按类别计数（契约见 data.ts HealthItem：dead-entry=`entry:<id>`、orphan-file=`file:<文件名>`）
     const dead = keys.filter((k) => k.startsWith('entry:')).length;
     const orphan = keys.filter((k) => k.startsWith('file:')).length;
     const parts: string[] = [];
-    if (dead > 0) parts.push(dead + ' 条失效条目（含残余附件镜像）');
-    if (orphan > 0) parts.push(orphan + ' 个孤儿密文');
+    if (dead > 0) parts.push(t('{n} 条失效条目（含残余附件镜像）', { n: dead }));
+    if (orphan > 0) parts.push(t('{n} 个孤儿密文', { n: orphan }));
     void openFlowDialog({
-      title: '清理确认',
-      message: parts.join('、') + '将永久删除，不可恢复',
+      title: t('清理确认'),
+      message: t('{parts}将永久删除，不可恢复', { parts: parts.join('、') }),
       actions: [
-        { label: '取消', value: 'cancel' },
+        { label: t('取消'), value: 'cancel' },
         // danger（issue 291 评审补）：永久删除密文/失效条目，主按钮不得高亮（手册 §9/§10）
-        { label: '永久删除', value: 'ok', cta: true, danger: true },
+        { label: t('永久删除'), value: 'ok', cta: true, danger: true },
       ],
     }).then((v) => {
       if (v === 'ok') void this.executeHealthCleanup(keys);
@@ -1300,13 +1297,13 @@ export class UIManager {
     try {
       const { notes, files } = await this.dataManager.resolveHealth(keys);
       const parts: string[] = [];
-      if (notes > 0) parts.push(notes + ' 个失效条目');
-      if (files > 0) parts.push(files + ' 个孤儿密文');
-      notice(parts.length ? '已清理：' + parts.join('、') : '已清理所选项', 'success');
+      if (notes > 0) parts.push(t('{n} 个失效条目', { n: notes }));
+      if (files > 0) parts.push(t('{n} 个孤儿密文', { n: files }));
+      notice(parts.length ? t('已清理：{parts}', { parts: parts.join('、') }) : t('已清理所选项'), 'success');
       void this.renderList();
       void this.runHealthScan(); // 清理后重新体检，报告收敛
     } catch (e: any) {
-      notifyActionError(e, '清理');
+      notifyActionError(e, t('清理'));
     }
   }
 
@@ -1324,10 +1321,10 @@ export class UIManager {
   /** 面板空白处右键菜单：设置入口（顶栏按原型去掉了设置按钮，收在这里） */
   private openPanelMenu(x: number, y: number): void {
     const actions: ItemAction[] = [
-      { icon: 'settings', label: '保险库设置', onClick: () => this.openSettings() },
-      { icon: 'stethoscope', label: '保险库体检', onClick: () => void this.openHealthDialog() },
+      { icon: 'settings', label: t('保险库设置'), onClick: () => this.openSettings() },
+      { icon: 'stethoscope', label: t('保险库体检'), onClick: () => void this.openHealthDialog() },
       // 修改主密码（ADR-0211）：未解锁不进（菜单本身只在解锁态面板内可达）；迁移中数据层拒绝并提示
-      { icon: 'key-round', label: '修改主密码', onClick: () => this.openChangePassword() },
+      { icon: 'key-round', label: t('修改主密码'), onClick: () => this.openChangePassword() },
     ];
     openItemMenu(x, y, actions, true, 'bz-vault-menu');
   }
@@ -1373,15 +1370,15 @@ export class UIManager {
   ): Promise<boolean> {
     let done: (ok: boolean) => void = () => {};
     const su = uiSetupScreen({
-      title: '设置主密码',
-      action: '设置并解锁',
+      title: t('设置主密码'),
+      action: t('设置并解锁'),
       onSubmit: async (pw) => {
         const ok = await this.dataManager.unlock(pw);
         // 首设场景清单原本不存在，unlock 返回 false 只可能是写盘失败——抛给面板亮错误行，
         // 让人清完磁盘原地重试（而不是关屏 + 一条通知，逼他重新走一遍）
-        if (!ok) throw new Error('设置失败：无法写入清单，请检查磁盘空间后重试');
+        if (!ok) throw new Error(t('设置失败：无法写入清单，请检查磁盘空间后重试'));
         done(true);
-        notice('密码已设置，数据已加密', 'success');
+        notice(t('密码已设置，数据已加密'), 'success');
       },
       onCancel: () => done(false),
     });
@@ -1416,19 +1413,20 @@ export class UIManager {
     // 风险块在「还没有任何数据」时全是噪音，故整条换掉，不进下面的解锁屏。
     if (!exists) return this.openFirstSetupScreen(promise, resolveFn);
     // 统计项：会话快照优先，冷启动回落 lock-stats.json 上次快照（ADR-0124 决策 4 修订），都没有才「—」
-    const stats =
+    const statsRaw =
       this.lockStatsCache[kind] || (await readLockStats(kind)) || meta.stats.map((s) => ({ ...s, num: '—' }));
+    const stats = statsRaw.map((s) => ({ ...s, label: t(s.label) }));
     const ls = uiLockScreen({
       kind,
       icon: meta.icon,
-      title: meta.title,
-      sub: meta.sub,
+      title: t(meta.title),
+      sub: t(meta.sub),
       stats,
-      action: meta.action,
-      secText: '主密码不会存储 · 遗忘将无法恢复密文',
+      action: t(meta.action),
+      secText: t('主密码不会存储 · 遗忘将无法恢复密文'),
       secTone: 'warn',
       // 脸谱封面给一颗看得见的退出口（issue 506）：取消 = 不开面板 / 不展示任何数据（ADR-0194 决策 3）
-      cancel: kind === 'people' ? '取消' : undefined,
+      cancel: kind === 'people' ? t('取消') : undefined,
     });
     topifyZ(ls.el); // ADR-0067：一次性弹窗，创建即显示即发号
     document.body.appendChild(ls.el);
@@ -1460,10 +1458,10 @@ export class UIManager {
 
     ls.actionBtn.onclick = async () => {
       const pw = ls.input.value;
-      if (!pw) { this.rejectInput('请输入密码', setErr); return; }
+      if (!pw) { this.rejectInput(t('请输入密码'), setErr); return; }
       // 冷却期内（P2 节流）：拒绝本次尝试并提示剩余等待
       const remainMs = this.unlockCooldownUntil - Date.now();
-      if (remainMs > 0) { this.rejectInput(`尝试过于频繁，请再等 ${Math.ceil(remainMs / 1000)} 秒`, setErr, 'warning'); return; }
+      if (remainMs > 0) { this.rejectInput(t('尝试过于频繁，请再等 {n} 秒', { n: Math.ceil(remainMs / 1000) }), setErr, 'warning'); return; }
       // T7 busy 防重：派生密钥窗口内回车/连点不再并发 unlock
       ls.setBusy(true);
       try {
@@ -1475,23 +1473,22 @@ export class UIManager {
           // 下次解锁屏都有真实数字，不再依赖「经历一次上锁或走控制器卸载」
           this.captureLockStats();
           done(true);
-          const healMsg = this.dataManager.selfHealRolledBack > 0 ? '；上次未完成的加密已自动回滚，原文未动' : '';
-          notice('解锁成功' + healMsg, 'success');
+          const healMsg = this.dataManager.selfHealRolledBack > 0 ? t('；上次未完成的加密已自动回滚，原文未动') : '';
+          notice(t('解锁成功{msg}', { msg: healMsg }), 'success');
         } else {
           // 区分「清单损坏」与「密码错误」：损坏必须显式确认后才能重设，绝不静默
           const issue = this.dataManager.manifestIssue;
           if (issue === 'empty' || issue === 'corrupt') {
             ls.setBusy(false); // 损坏确认是独立弹窗：解锁屏复位可输入态，取消后可继续重试
             void openFlowDialog({
-              title: '清单疑似损坏',
+              title: t('清单疑似损坏'),
               message:
-                '保险库清单文件为空或无法解析（可能因写入中断/同步冲突损坏）。' +
-                '重设主密码将生成全新空清单，旧加密数据将永久无法恢复。确定重设吗？',
+                t('保险库清单文件为空或无法解析（可能因写入中断/同步冲突损坏）。重设主密码将生成全新空清单，旧加密数据将永久无法恢复。确定重设吗？'),
               actions: [
-                { label: '暂不重设', value: 'cancel' },
+                { label: t('暂不重设'), value: 'cancel' },
                 // danger（issue 291 评审补）：与 password-vault 同名同义的另一份实现——重设会生成
                 // 全新空清单、旧加密数据永久无法恢复，破坏性主动作不得高亮（手册 §9/§10）。
-                { label: '仍要重设', value: 'ok', cta: true, danger: true },
+                { label: t('仍要重设'), value: 'ok', cta: true, danger: true },
               ],
             }).then((v) => {
               if (v === 'ok') {
@@ -1500,13 +1497,13 @@ export class UIManager {
                     this.resetUnlockThrottle();
                     motionUnlockBurst(ls.el.querySelector<HTMLElement>('[data-ls="seal"]')); // 动效层：验讫余韵
                     done(true);
-                    notice('已重设主密码（旧数据不可恢复）', 'warning');
+                    notice(t('已重设主密码（旧数据不可恢复）'), 'warning');
                   } else {
-                    this.rejectInput('重设失败：无法写入清单', setErr, 'error');
+                    this.rejectInput(t('重设失败：无法写入清单'), setErr, 'error');
                   }
                 });
               } else {
-                notice('未重设：请先检查或备份数据文件', 'warning');
+                notice(t('未重设：请先检查或备份数据文件'), 'warning');
               }
             });
           } else {
@@ -1514,7 +1511,7 @@ export class UIManager {
             // T11 密码错误单通知（效率新-8）：行内报错与冷却提示合并为一条，不再两连发互顶
             const delaySec = this.registerUnlockFailure();
             motionRejectShake(ls.el); // 动效层：拒盖三摇（固定节拍，不泄露任何输入信息）
-            this.rejectInput(`密码错误，${delaySec} 秒后可重试`, setErr, 'error');
+            this.rejectInput(t('密码错误，{n} 秒后可重试', { n: delaySec }), setErr, 'error');
             ls.input.value = '';
             ls.focus();
           }
@@ -1522,7 +1519,7 @@ export class UIManager {
       } catch (e: any) {
         // unlock 抛错（读盘失败等）：复位 busy，弹窗保留可重试，如实报错不静默
         ls.setBusy(false);
-        notifyActionError(e, '解锁');
+        notifyActionError(e, t('解锁'));
       }
     };
     // （输入框回车提交已由 uiLockScreen 内置：Enter → 主按钮，效率整改 13；busy 期按钮 disabled 天然防重）
@@ -1580,13 +1577,13 @@ export class UIManager {
     const ls = uiLockScreen({
       kind: 'vault',
       icon: 'key-round',
-      title: '修改主密码',
-      sub: '请先验证当前主密码',
-      action: '验证',
-      placeholder: '当前主密码',
-      secText: '修改只重加密清单 · 数据文件保持不变',
+      title: t('修改主密码'),
+      sub: t('请先验证当前主密码'),
+      action: t('验证'),
+      placeholder: t('当前主密码'),
+      secText: t('修改只重加密清单 · 数据文件保持不变'),
       secTone: 'ok',
-      cancel: '取消',
+      cancel: t('取消'),
     });
     const done = this.mountChangePwScreen(ls);
     const setErr = (m: string) => {
@@ -1595,7 +1592,7 @@ export class UIManager {
     };
     ls.actionBtn.onclick = async () => {
       const pw = ls.input.value;
-      if (!pw) { this.rejectInput('请输入当前主密码', setErr); return; }
+      if (!pw) { this.rejectInput(t('请输入当前主密码'), setErr); return; }
       ls.setBusy(true); // T7 busy 防重（同解锁屏先例）：PBKDF2 窗口内 Enter/连点不并发提交
       try {
         if (await this.dataManager.verifyPassword(pw)) {
@@ -1606,14 +1603,14 @@ export class UIManager {
         } else {
           if (!ls.el.isConnected) return;
           ls.setBusy(false);
-          this.rejectInput('当前主密码不正确', setErr, 'error');
+          this.rejectInput(t('当前主密码不正确'), setErr, 'error');
           ls.input.value = '';
           ls.focus();
         }
       } catch (e: any) {
         if (!ls.el.isConnected) return;
         ls.setBusy(false);
-        notifyActionError(e, '验证主密码');
+        notifyActionError(e, t('验证主密码'));
       }
     };
   }
@@ -1623,17 +1620,17 @@ export class UIManager {
     const ls = uiLockScreen({
       kind: 'vault',
       icon: 'key-round',
-      title: '设置新主密码',
-      sub: '新主密码加密整库清单；各文件密钥随清单保存，数据文件不动',
-      action: '修改密码',
+      title: t('设置新主密码'),
+      sub: t('新主密码加密整库清单；各文件密钥随清单保存，数据文件不动'),
+      action: t('修改密码'),
       firstSetup: true,
-      placeholder: '新主密码',
+      placeholder: t('新主密码'),
       warningHtml:
-        `${vIc('triangle-alert', 14)} <strong>重要提醒</strong><br>• 新主密码 <b>不会存储</b>，也无法找回，请务必牢记！<br>• 若遗忘新密码，保险库将无法解锁。`,
-      ackText: '我已牢记新主密码：遗忘将无法解锁保险库',
-      secText: '只重加密清单 · 亚秒级完成 · 数据文件不变',
+        `${vIc('triangle-alert', 14)} ${t('<strong>重要提醒</strong><br>• 新主密码 <b>不会存储</b>，也无法找回，请务必牢记！<br>• 若遗忘新密码，保险库将无法解锁。')}`,
+      ackText: t('我已牢记新主密码：遗忘将无法解锁保险库'),
+      secText: t('只重加密清单 · 亚秒级完成 · 数据文件不变'),
       secTone: 'ok',
-      cancel: '取消',
+      cancel: t('取消'),
     });
     const done = this.mountChangePwScreen(ls);
     const setErr = (m: string) => {
@@ -1642,11 +1639,11 @@ export class UIManager {
     };
     ls.actionBtn.onclick = async () => {
       const pw = ls.input.value;
-      if (!pw) { this.rejectInput('请输入新主密码', setErr); return; }
-      if (pw !== ls.input2.value) { this.rejectInput('两次密码不一致', setErr); return; }
+      if (!pw) { this.rejectInput(t('请输入新主密码'), setErr); return; }
+      if (pw !== ls.input2.value) { this.rejectInput(t('两次密码不一致'), setErr); return; }
       // 不设长度下限（与首设同规则）：密码强度由用户自己把握，插件只校验非空与两遍一致
-      if (pw === currentPw) { this.rejectInput('新密码不能与当前密码相同', setErr); return; }
-      if (!ls.ackBox?.checked) { this.rejectInput('请先勾选确认', setErr); return; }
+      if (pw === currentPw) { this.rejectInput(t('新密码不能与当前密码相同'), setErr); return; }
+      if (!ls.ackBox?.checked) { this.rejectInput(t('请先勾选确认'), setErr); return; }
       ls.setBusy(true);
       try {
         const ok = await this.dataManager.changePassword(currentPw, pw);
@@ -1655,10 +1652,10 @@ export class UIManager {
         if (ok) {
           motionUnlockBurst(ls.el.querySelector<HTMLElement>('[data-ls="seal"]')); // 动效层：验讫余韵
           done();
-          notice('主密码已修改，数据文件未变动', 'success');
+          notice(t('主密码已修改，数据文件未变动'), 'success');
         } else {
           ls.setBusy(false);
-          this.rejectInput('当前主密码不正确，未修改', setErr, 'error');
+          this.rejectInput(t('当前主密码不正确，未修改'), setErr, 'error');
           ls.input.value = '';
           ls.focus();
         }
@@ -1666,7 +1663,7 @@ export class UIManager {
         // 迁移中/未就绪等数据层拒绝：如实透传文案，弹窗保留可重试
         if (!ls.el.isConnected) return;
         ls.setBusy(false);
-        notifyActionError(e, '修改主密码');
+        notifyActionError(e, t('修改主密码'));
       }
     };
   }
@@ -1815,11 +1812,11 @@ export class UIManager {
     const ht = this.popup!.querySelector('[data-health-t]');
     const hd = this.popup!.querySelector('[data-health-d]');
     const dot = this.popup!.querySelector<HTMLElement>('.bz-vault-health .okdot');
-    if (ht) ht.textContent = c.note + c.diary ? '保险库健康' : '保险库为空';
+    if (ht) ht.textContent = c.note + c.diary ? t('保险库健康') : t('保险库为空');
     if (hd) {
-      if (!this.lastHealth) hd.textContent = '未体检 · 点此体检';
-      else if (this.lastHealth.issues === 0) hd.textContent = `体检通过 · ${this.lastHealth.lastChecked}`;
-      else hd.textContent = `${this.lastHealth.issues} 个待处理 · 点此查看`;
+      if (!this.lastHealth) hd.textContent = t('未体检 · 点此体检');
+      else if (this.lastHealth.issues === 0) hd.textContent = t('体检通过 · {at}', { at: this.lastHealth.lastChecked });
+      else hd.textContent = t('{n} 个待处理 · 点此查看', { n: this.lastHealth.issues });
     }
     if (dot) {
       // 状态不只靠颜色（WCAG 1.4.1）：文案已随状态变化，色点仅作辅助佐证
@@ -1855,7 +1852,7 @@ export class UIManager {
         kind,
         id: n.id, // 笔记/日记均可定位：点击流水直落对应资产列表并选中该条目
         title: n.title,
-        sub: `${n.attachments.length} 个附件 · ${n.path}`,
+        sub: t('{n} 个附件 · {path}', { n: n.attachments.length, path: n.path }),
         time: formatRelativeTime(n.createdAt),
         ts,
       });
@@ -1900,7 +1897,7 @@ export class UIManager {
   /** 桌面概览：hero 计数 + 统计卡 + 最近 + 体检摘要（点击跳资产/动作） */
   private renderDeskOverview() {
     const stats = this.overviewStats();
-    this.setVaultHead('保险库');
+    this.setVaultHead(t('保险库'));
     const detail = this.desk.detail;
     const area = document.createElement('div');
     area.className = 'bz-vault-area';
@@ -1951,7 +1948,7 @@ export class UIManager {
       .filter((n) => (kind === 'diary' ? n.kind === 'diary-entry' : n.kind !== 'diary-entry' && n.kind !== 'password-vault' && n.kind !== 'people'))
       .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     // 顶栏只留标题；列表头按评审再去掉「全部加密笔记 · N 项」，只留搜索框（仅笔记资产）
-    this.setVaultHead(kind === 'note' ? '笔记' : '加密日记');
+    this.setVaultHead(kind === 'note' ? t('笔记') : t('加密日记'));
     if (kw) {
       const lower = kw.toLowerCase();
       notes = notes.filter((n) => (n.title || '').toLowerCase().includes(lower) || (n.path || '').toLowerCase().includes(lower));
@@ -1967,7 +1964,7 @@ export class UIManager {
       if (kind === 'note') {
         const head = document.createElement('div');
         head.className = 'bz-vault-lc-head';
-        head.innerHTML = `<div class="bz-search"><i data-lucide="search" class="bz-ic"></i><input class="bz-input" placeholder="搜索笔记…" data-vault-search>${searchClearHtml()}</div>`;
+        head.innerHTML = `<div class="bz-search"><i data-lucide="search" class="bz-ic"></i><input class="bz-input" placeholder="${t('搜索笔记…')}" data-vault-search>${searchClearHtml()}</div>`;
         list.appendChild(head);
         // 呈报#59/E5：壳内搜索图标占位兑现（bindSearchInput 绑 input 引用，不受 mountIcons 替换影响）
         mountIcons(head);
@@ -1989,8 +1986,8 @@ export class UIManager {
       listBody.replaceChildren(
         uiEmpty(
           kind === 'note'
-            ? { title: '还没有笔记', desc: '用「加密当前笔记」把整篇笔记移入保险库' }
-            : { title: '还没有加密日记', desc: '在日记本里右键点「加密」，这条日记就会收进这里' }
+            ? { title: t('还没有笔记'), desc: t('用「加密当前笔记」把整篇笔记移入保险库') }
+            : { title: t('还没有加密日记'), desc: t('在日记本里右键点「加密」，这条日记就会收进这里') }
         )
       );
       return;
@@ -2036,11 +2033,11 @@ export class UIManager {
       if (!this._diaryPlain[note.id]) {
         void this.dataManager
           .decryptNoteBody(note)
-          .then((t) => {
+          .then((plain) => {
             // E3：解密耗时窗口内用户可能已切走资产——除条目 id 外还须验当前资产，
             // 否则切到「密码」后半秒详情区被日记卡盖掉（导航高亮停在密码）
-            if (t !== null && this.asset === 'diary' && this._selNoteId === note.id) {
-              this._diaryPlain[note.id] = t;
+            if (plain !== null && this.asset === 'diary' && this._selNoteId === note.id) {
+              this._diaryPlain[note.id] = plain;
               this.renderNoteDetail(detail, note, kind);
               // 动效层：日记正文解密落定——正文预览块显影（异步解密窗口的收束一拍）
               const pre = detail.querySelector<HTMLElement>('.note.pre');
@@ -2156,7 +2153,7 @@ export class UIManager {
     const actions: ItemAction[] = [];
     actions.push({
       icon: 'eye',
-      label: isDiary ? '预览正文' : '预览',
+      label: isDiary ? t('预览正文') : t('预览'),
       keepOpen: true,
       onClick: () => {
         if (this.previewMask) registerSheetCompanion(this.previewMask);
@@ -2166,25 +2163,25 @@ export class UIManager {
     if (isDiary) {
       actions.push({
         icon: 'download',
-        label: '还原回日记',
+        label: t('还原回日记'),
         onClick: () => this.confirmRestoreDiary(note),
       });
       actions.push({
         icon: 'trash-2',
-        label: '彻底销毁',
+        label: t('彻底销毁'),
         kind: 'danger',
         onClick: () => this.confirmDestroyDiary(note),
       });
     } else {
       actions.push({
         icon: 'undo-2',
-        label: '还原',
+        label: t('还原'),
         kind: 'danger',
         onClick: () => this.confirmRestore(note),
       });
       actions.push({
         icon: 'trash-2',
-        label: '删除',
+        label: t('删除'),
         kind: 'danger',
         onClick: () => this.confirmDeleteNote(note),
       });
@@ -2212,13 +2209,13 @@ export class UIManager {
     body.appendChild(emoji);
     const info = document.createElement('div');
     info.style.cssText = 'flex:1; min-width:0;';
-    const t = document.createElement('div');
-    t.className = 'bz-item-sheet-title';
-    t.textContent = note.title;
-    info.appendChild(t);
+    const titleEl = document.createElement('div');
+    titleEl.className = 'bz-item-sheet-title';
+    titleEl.textContent = note.title;
+    info.appendChild(titleEl);
     const s = document.createElement('div');
     s.className = 'bz-item-sheet-sub';
-    s.textContent = `${formatRelativeTime(note.createdAt)} · ${note.attachments.length} 个附件`;
+    s.textContent = t('{time} · {n} 个附件', { time: formatRelativeTime(note.createdAt), n: note.attachments.length });
     info.appendChild(s);
     body.appendChild(info);
     head.appendChild(body);
@@ -2266,7 +2263,7 @@ export class UIManager {
       title,
       message,
       actions: [
-        { label: '取消', value: 'cancel' },
+        { label: t('取消'), value: 'cancel' },
         { label: okLabel, value: 'ok', cta: true, danger },
       ],
     }).then((v) => {
@@ -2374,7 +2371,7 @@ export class UIManager {
   notifyUnlockUi(): void {
     if (!this.popup || !this._initialized) return;
     const st = this.popup.querySelector('[data-mob-unlock]');
-    if (st) st.textContent = this.dataManager.unlocked ? '已解锁' : '已锁定';
+    if (st) st.textContent = this.dataManager.unlocked ? t('已解锁') : t('已锁定');
     // 解锁会话起点（供左栏「已解锁时长」计时；上锁清零）
     if (this.dataManager.unlocked) {
       if (this.unlockedAt === null) this.unlockedAt = Date.now();
@@ -2412,8 +2409,8 @@ export class UIManager {
       body.replaceChildren(
         uiEmpty(
           kind === 'diary'
-            ? { title: '还没有加密日记', desc: '在日记本里右键点「加密」，这条日记就会收进这里' }
-            : { title: '还没有笔记', desc: '用「加密当前笔记」把整篇笔记移入保险库' }
+            ? { title: t('还没有加密日记'), desc: t('在日记本里右键点「加密」，这条日记就会收进这里') }
+            : { title: t('还没有笔记'), desc: t('用「加密当前笔记」把整篇笔记移入保险库') }
         )
       );
       return;
@@ -2443,7 +2440,7 @@ export class UIManager {
 
   private openNoteMobPage(note: SafeNote, kind: 'note' | 'diary') {
     // 移动端详情 = 全屏二级页（复用桌面详情 HTML，顶部带返回）
-    const { page, body } = this.createMobPage(kind === 'note' ? '笔记' : '加密日记');
+    const { page, body } = this.createMobPage(kind === 'note' ? t('笔记') : t('加密日记'));
     body.innerHTML = noteDetailHTML(note, kind);
     // 呈报#59/E5：详情卡图标占位兑现（createMobPage 只兑现了页头，正文体此处另挂）
     mountIcons(body);
@@ -2462,14 +2459,14 @@ export class UIManager {
       void this.fillDiaryMedia(body, note);
       void this.dataManager
         .decryptNoteBody(note)
-        .then((t) => {
-          if (t === null || !body.isConnected) return;
-          body.innerHTML = noteDetailHTML(note, kind, t);
+        .then((plain) => {
+          if (plain === null || !body.isConnected) return;
+          body.innerHTML = noteDetailHTML(note, kind, plain);
           mountIcons(body);
           this.bindNoteDetail(body, note, kind);
           const pre = body.querySelector<HTMLElement>('.note.pre');
           if (pre) motionRevealBody(pre); // 动效层：正文解密落定显影
-          void this.fillDiaryMedia(body, note, t);
+          void this.fillDiaryMedia(body, note, plain);
         })
         .catch(() => {});
     }
@@ -2498,9 +2495,9 @@ export class UIManager {
       title: opts.title,
       sub: opts.sub,
       stats: [],
-      placeholder: '重输主密码确认',
+      placeholder: t('重输主密码确认'),
       action: opts.action,
-      secText: '销毁后密文不可恢复',
+      secText: t('销毁后密文不可恢复'),
       secTone: 'bad',
     });
     topifyZ(ls.el); // ADR-0067：一次性弹窗，创建即显示即发号
@@ -2522,7 +2519,7 @@ export class UIManager {
     };
     const submit = async () => {
       const pw = ls.input.value;
-      if (!pw) { this.rejectInput('请输入主密码确认', setErr); return; }
+      if (!pw) { this.rejectInput(t('请输入主密码确认'), setErr); return; }
       ls.setBusy(true);
       try {
         if (await this.dataManager.verifyPassword(pw)) {
@@ -2531,13 +2528,13 @@ export class UIManager {
         } else {
           ls.setBusy(false);
           motionRejectShake(ls.el); // 动效层：拒盖三摇
-          this.rejectInput('主密码错误，未销毁', setErr, 'error');
+          this.rejectInput(t('主密码错误，未销毁'), setErr, 'error');
           ls.input.value = '';
           ls.focus();
         }
       } catch (e: any) {
         ls.setBusy(false);
-        this.rejectInput('校验失败：' + (e?.message || '请重试'), setErr, 'error');
+        this.rejectInput(t('校验失败：{msg}', { msg: e?.message || t('请重试') }), setErr, 'error');
       }
     };
     ls.actionBtn.addEventListener('click', () => void submit());
@@ -2551,18 +2548,18 @@ export class UIManager {
   /** 销毁加密笔记：重输主密码二次确认（高危操作防误触），通过后执行移除。 */
   confirmDeleteNote(note: SafeNote) {
     this.confirmDestroyWithPassword({
-      title: '销毁确认',
-      sub: `将永久销毁「${note.title}」的正文与全部附件密文，销毁后不可恢复`,
-      action: '确认销毁',
+      title: t('销毁确认'),
+      sub: t('将永久销毁「{name}」的正文与全部附件密文，销毁后不可恢复', { name: note.title }),
+      action: t('确认销毁'),
       onConfirmed: () => {
         void this.dataManager
           .removeNote(note.id)
           .then(() => {
             if (this._selNoteId === note.id) this._selNoteId = null;
             this.renderList();
-            this.toast(`已销毁笔记「${note.title}」`);
+            this.toast(t('已销毁笔记「{name}」', { name: note.title }));
           })
-          .catch((e: any) => notifyActionError(e, '销毁')); // T14：错误文案收口 notifyActionError 单源
+          .catch((e: any) => notifyActionError(e, t('销毁'))); // T14：错误文案收口 notifyActionError 单源
       },
     });
   }
@@ -2570,12 +2567,12 @@ export class UIManager {
   /** 日记还原回日记（复用 diary reclassifyEntry 语义：还原块 merge 回原日期 md） */
   confirmRestoreDiary(note: SafeNote) {
     this.askConfirm(
-      '还原回日记',
-      `将「${note.title}」的正文与附件还原到日记本（按当前的日记格式与目录落位）？`,
-      '还原',
+      t('还原回日记'),
+      t('将「{name}」的正文与附件还原到日记本（按当前的日记格式与目录落位）？', { name: note.title }),
+      t('还原'),
       false, // 还原是取出动作，非破坏 → 保持普通高亮主动作
       () => {
-        const h = progressNotify('还原日记 ' + note.title);
+        const h = progressNotify(t('还原日记 {name}', { name: note.title }));
         void this.restoreDiaryEntry(note, h);
       }
     );
@@ -2587,7 +2584,7 @@ export class UIManager {
       const plain = await this.dataManager.decryptNoteBody(note);
       if (plain === null) {
         if (h) h.hide();
-        this.toast('正文解密失败，无法还原', true);
+        this.toast(t('正文解密失败，无法还原'), true);
         return;
       }
       // 目录真源=diary 域 DIARY_DIRECTORY 快照（applyDirectories 维护）：函数级动态 import
@@ -2604,37 +2601,37 @@ export class UIManager {
         this.dropDiaryCaches(note.id);
         if (this._selNoteId === note.id) this._selNoteId = null;
         this.renderList();
-        this.toast('已还原回日记');
+        this.toast(t('已还原回日记'));
       } else {
-        this.toast('还原失败：附件冲突、目标那天是 Obsidian 原生日记（需先切换日记格式）或写回失败', true);
+        this.toast(t('还原失败：附件冲突、目标那天是 Obsidian 原生日记（需先切换日记格式）或写回失败'), true);
       }
     } catch (e: any) {
       if (h) h.hide();
-      notifyActionError(e, '还原日记'); // T14：错误文案收口 notifyActionError 单源（不再手拼 toast）
+      notifyActionError(e, t('还原日记')); // T14：错误文案收口 notifyActionError 单源（不再手拼 toast）
     }
   }
 
   copyDiaryText(note: SafeNote) {
     void this.dataManager
       .decryptNoteBody(note)
-      .then((t) => {
-        if (t === null) {
-          this.toast('正文解密失败', true);
+      .then((plain) => {
+        if (plain === null) {
+          this.toast(t('正文解密失败'), true);
           return;
         }
         /* 块头 `# 标签/标签 HH:mm` 是存储用的，复制给人读的正文时剥掉 */
-        const bodyText = t.replace(/^#\s+.+\s+\d{2}:\d{2}\s*\r?\n?/, '');
-        void copySensitiveWithFallback(bodyText).then((ok) => this.toast(ok ? '正文已复制（60 秒后自动清空）' : '复制失败', !ok));
+        const bodyText = plain.replace(/^#\s+.+\s+\d{2}:\d{2}\s*\r?\n?/, '');
+        void copySensitiveWithFallback(bodyText).then((ok) => this.toast(ok ? t('正文已复制（60 秒后自动清空）') : t('复制失败'), !ok));
       })
-      .catch(() => this.toast('正文解密失败', true));
+      .catch(() => this.toast(t('正文解密失败'), true));
   }
 
   confirmDestroyDiary(note: SafeNote) {
     // T4 防护对齐（原仅普通确认框）：日记彻底销毁同为不可逆密文销毁 → 升级重输主密码 + verifyPassword
     this.confirmDestroyWithPassword({
-      title: '彻底销毁日记',
-      sub: `将永久销毁「${note.title}」的密文（含附件），销毁后不可恢复`,
-      action: '永久销毁',
+      title: t('彻底销毁日记'),
+      sub: t('将永久销毁「{name}」的密文（含附件），销毁后不可恢复', { name: note.title }),
+      action: t('永久销毁'),
       onConfirmed: () => {
         void this.dataManager
           .removeNote(note.id)
@@ -2642,45 +2639,46 @@ export class UIManager {
             this.dropDiaryCaches(note.id);
             if (this._selNoteId === note.id) this._selNoteId = null;
             this.renderList();
-            this.toast(`已销毁「${note.title}」`);
+            this.toast(t('已销毁「{name}」', { name: note.title }));
           })
-          .catch((e: any) => notifyActionError(e, '销毁')); // T14：错误文案收口 notifyActionError 单源
+          .catch((e: any) => notifyActionError(e, t('销毁'))); // T14：错误文案收口 notifyActionError 单源
       },
     });
   }
 
   confirmRestore(note: SafeNote) {
+    const att = note.attachments.length ? t('与 {n} 个原质量附件', { n: note.attachments.length }) : '';
     this.askConfirm(
-      '还原',
-      `将「${note.title}」的原文${note.attachments.length ? '与 ' + note.attachments.length + ' 个原质量附件' : ''}还原到原路径？`,
-      '还原',
+      t('还原'),
+      t('将「{name}」的原文{att}还原到原路径？', { name: note.title, att }),
+      t('还原'),
       false, // 还原是取出动作，非破坏
       () => {
-        const h = progressNotify('还原 ' + note.title);
+        const h = progressNotify(t('还原 {name}', { name: note.title }));
         void this.dataManager
           .restoreNote(note.id, (p) => updateProgress(h, p.done, p.total, p.current))
           .then(({ conflicts, removed, manifestSaveFailed }) => {
             const total = note.attachments.length + 1;
             if (removed) {
               // 取出即删：进度通知内直接显示完成；随后跳转笔记并关闭面板
-              finishProgress(h, total, '还原完成');
+              finishProgress(h, total, t('还原完成'));
               this.hide();
               this.openRestoredNote(note);
             } else if (manifestSaveFailed) {
               // 文件已还原、仅清单落盘失败（磁盘异常）：如实告知，重试可幂等收敛
-              finishProgress(h, total, '文件已还原（清单保存失败）');
+              finishProgress(h, total, t('文件已还原（清单保存失败）'));
               notice(
-                '笔记与附件已还原到原位置，但保险库清单保存失败（磁盘异常）；下次解锁后重试还原将自动完成清理',
+                t('笔记与附件已还原到原位置，但保险库清单保存失败（磁盘异常）；下次解锁后重试还原将自动完成清理'),
                 'warning'
               );
             } else {
               // 原子还原（优化五）：任一冲突/失败 → 整体未写回，条目保留在保险库
-              finishProgress(h, total, '还原未完成（' + conflicts.length + ' 个目标有冲突）');
+              finishProgress(h, total, t('还原未完成（{n} 个目标有冲突）', { n: conflicts.length }));
               // 列出具体冲突路径（保留目录信息让用户知道是哪个目标被占用；超长截断防通知栏过高）
               const cap = (p: string) => (p.length > 48 ? p.slice(0, 48) + '…' : p);
               const paths = conflicts.map(cap).join('、');
               notice(
-                `还原中止：${conflicts.length} 个目标被占用或不可用（${paths}），未写入任何文件，条目保留在保险库`,
+                t('还原中止：{n} 个目标被占用或不可用（{paths}），未写入任何文件，条目保留在保险库', { n: conflicts.length, paths }),
                 'warning'
               );
             }
@@ -2689,7 +2687,7 @@ export class UIManager {
           .catch((e: any) => {
             // 失败分支收尾进度通知（ticket 5）：收起常驻转圈，不残留幽灵进度条
             if (h) h.hide();
-            notifyActionError(e, '还原');
+            notifyActionError(e, t('还原'));
           });
       }
     );
@@ -2718,7 +2716,7 @@ export class UIManager {
     if (!this.previewPopup) this.ensureElements();
     if (!this.dataManager.unlocked || !this.dataManager.password) {
       // N10：锁定态早退不再静默——给出原因，避免「点了没反应」
-      notice('保险库已上锁，请先解锁再预览', 'warning');
+      notice(t('保险库已上锁，请先解锁再预览'), 'warning');
       return;
     }
     // 连开多篇预览不关窗：先释放上一批 Blob URL（防内存泄漏）
@@ -2736,7 +2734,7 @@ export class UIManager {
     body.className = 'bz-encrypt-preview-body';
     const loadHint = document.createElement('div');
     loadHint.className = 'bz-encrypt-preview-loading';
-    loadHint.textContent = '解密中…';
+    loadHint.textContent = t('解密中…');
     body.appendChild(loadHint);
     popup.appendChild(body);
     // 先显示弹窗（同步），内容异步填充，保证单击必然弹出
@@ -2774,7 +2772,7 @@ export class UIManager {
         // 新-7：null=解密失败/镜像缺失（data.ts 合同）——显式占位（与 throw 分支同文案），
         // 不再静默空白；附件仍走底部画廊兜底
         const err = document.createElement('div');
-        err.textContent = '正文解密失败';
+        err.textContent = t('正文解密失败');
         bodyEl = err;
       } else {
         /* 加密日记的块头 `# 标签/标签 HH:mm` 是存储用的，预览里剥掉，别渲染成一级标题 */
@@ -2825,7 +2823,7 @@ export class UIManager {
     } catch (e) {
       body.innerHTML = '';
       const err = document.createElement('div');
-      err.textContent = '正文解密失败';
+      err.textContent = t('正文解密失败');
       body.appendChild(err);
     }
   }
@@ -2929,8 +2927,8 @@ export class UIManager {
       // 失败：恢复缩略图，title 提示可重试（不弹通知）
       const img = slot.querySelector<HTMLImageElement>('img.bz-encrypt-preview-media');
       const missing = slot.querySelector<HTMLElement>('.bz-encrypt-preview-missing');
-      if (img) img.title = '加载失败，点击重试';
-      if (missing) missing.title = '加载失败，点击重试';
+      if (img) img.title = t('加载失败，点击重试');
+      if (missing) missing.title = t('加载失败，点击重试');
     } finally {
       delete slot.dataset.loading;
       slot.classList.remove('bz-encrypt-preview-slot--loading');
@@ -2979,7 +2977,7 @@ export class UIManager {
   openSettings() {
     // 以下配置项均为启动快照（控制器构造时读取），改动需重载插件后生效——warnReload 一次性提示
     // 收敛为渲染器 onCommit（text/path 行）/ onChange 一次性闭包（toggle），文案逐字保留（ticket 131）
-    openSettingsModal({ title: '保险库设置', maxWidth: 560, schema: encryptSettingsSchema() });
+    openSettingsModal({ title: t('保险库设置'), maxWidth: 560, schema: encryptSettingsSchema() });
   }
 
   registerEscape() {
@@ -3078,16 +3076,17 @@ export class EncryptAppController {
   /** 二次确认：正文与附件将移入保险库（原路径消失），点确认才开始；共享附件原件保留（issue 338） */
   private async confirmLockProceed(file: { basename: string }, attCount: number, sharedCount = 0): Promise<boolean> {
     // 共享附件提示（仅他引存在时追加，非共享路径文案逐字不变）：这些附件不随加密移出
-    const sharedNote = sharedCount > 0 ? `其中 ${sharedCount} 个附件被其他笔记共用，原件将保留在原位置。` : '';
+    const sharedNote = sharedCount > 0 ? t('其中 {n} 个附件被其他笔记共用，原件将保留在原位置。', { n: sharedCount }) : '';
+    const att = attCount ? t('与 {n} 个附件', { n: attCount }) : '';
     return (
       (await openFlowDialog({
-        title: '加密到保险库',
-        message: `把「${file.basename}」的正文${attCount ? '与 ' + attCount + ' 个附件' : ''}加密移入保险库？加密后原笔记与附件将从原路径移出（保险库内为密文）。${sharedNote}`,
+        title: t('加密到保险库'),
+        message: t('把「{name}」的正文{att}加密移入保险库？加密后原笔记与附件将从原路径移出（保险库内为密文）。{sharedNote}', { name: file.basename, att, sharedNote }),
         actions: [
-          { label: '取消', value: 'cancel' },
+          { label: t('取消'), value: 'cancel' },
           // 刻意不标 danger（issue 291 评审）：加密是「搬进保险库」而非销毁——原路径消失但正文/附件
           // 完整保留在库内（可解密取回），不构成不可逆数据破坏。
-          { label: '加密', value: 'ok', cta: true },
+          { label: t('加密'), value: 'ok', cta: true },
         ],
       })) === 'ok'
     );
@@ -3123,7 +3122,7 @@ export class EncryptAppController {
         }
         attachments.push({ path: p, kind: kindOf(p), data, previewData });
       } catch (e: any) {
-        notice('加密失败：附件读取失败（' + p + '）', 'error');
+        notice(t('加密失败：附件读取失败（{path}）', { path: p }), 'error');
         return null;
       }
     }
@@ -3133,7 +3132,7 @@ export class EncryptAppController {
   /** 加锁当前打开笔记（正文 + 双链图片/视频附件；执行前弹确认）。重入保护：处理中拒绝再次触发 */
   async lockCurrentNote() {
     if (this._locking) {
-      notice('正在加密当前笔记，请稍候');
+      notice(t('正在加密当前笔记，请稍候'));
       return;
     }
     this._locking = true;
@@ -3141,14 +3140,14 @@ export class EncryptAppController {
       const app = getApp();
       const file = app.workspace.getActiveFile();
       if (!file) {
-        notice('请先打开要加密的笔记');
+        notice(t('请先打开要加密的笔记'));
         return;
       }
       // 锁定状态点「加密当前笔记」：先弹解锁，成功后继续原操作（不再只提示让用户自己绕路）
       if (!this.dataManager.unlocked || !this.dataManager.password) {
         const ok = await this.uiManager.showPasswordDialog();
         if (!ok) {
-          notice('未解锁，已取消加密');
+          notice(t('未解锁，已取消加密'));
           return;
         }
       }
@@ -3164,7 +3163,7 @@ export class EncryptAppController {
       for (const a of attachments) {
         if (sharedSet.has(a.path)) a.keptShared = true;
       }
-      const h = progressNotify('加密 ' + file.basename);
+      const h = progressNotify(t('加密 {name}', { name: file.basename }));
       try {
         await this.dataManager.lockNote(
           {
@@ -3177,13 +3176,13 @@ export class EncryptAppController {
           (failed) => {
             // Q4-A：删原文件失败仅提示、不回滚（冗余原文件可见、可手动删除）
             if (failed.length) {
-              notice(failed.length + ' 个原文件删除失败（已保留在原位置，可手动删除）', 'warning');
+              notice(t('{n} 个原文件删除失败（已保留在原位置，可手动删除）', { n: failed.length }), 'warning');
             }
           },
           (stale) => {
             // E14：加密期间笔记又被编辑——原文件保留（增量在里面），密文是加密时旧内容
             if (stale.length) {
-              notice('加密期间笔记有新的修改，原文件已保留；保险库内为加密时的内容，可删除后重新加密', 'warning');
+              notice(t('加密期间笔记有新的修改，原文件已保留；保险库内为加密时的内容，可删除后重新加密'), 'warning');
             }
           }
         );
@@ -3192,18 +3191,18 @@ export class EncryptAppController {
         finishProgress(
           h,
           attachments.length + 1,
-          sharedSet.size ? `加密完成（${sharedSet.size} 个附件被其他笔记共用，原件保留）` : '加密完成'
+          sharedSet.size ? t('加密完成（{n} 个附件被其他笔记共用，原件保留）', { n: sharedSet.size }) : t('加密完成')
         );
         this.uiManager.show();
       } catch (e: any) {
         // 失败分支收尾进度通知（ticket 5）：收起常驻转圈，不残留幽灵进度条；错误另由 error toast 明示
         if (h) h.hide();
-        notifyActionError(e, '加密');
+        notifyActionError(e, t('加密'));
       }
     } catch (e: any) {
       // T1 整链兜底：收集/读盘/确认等前置步骤的异常不再静默 reject——
       // 此前附件名含孤立 % 触发 URIError 时「加密当前笔记」无声失败（P1）
-      notifyActionError(e, '加密当前笔记');
+      notifyActionError(e, t('加密当前笔记'));
     } finally {
       this._locking = false;
     }
