@@ -32,6 +32,7 @@ import { bindMaskDismiss } from './mask-dismiss';
 import { escapeHtml } from './utils';
 import { allocZ } from './z-order';
 import { trapFocus } from './ui/focus-trap';
+import { t } from '../i18n/strings';
 
 export interface FlowDialogAction {
   /** 按钮文案（纯文本语义，渲染前 escapeHtml） */
@@ -120,7 +121,7 @@ export function buildFlowDialogParts(
     if (safeIdx >= 0) focusIdx = safeIdx;
   }
   const html =
-    '<h4>' + escapeHtml(title || '确认') + '</h4>' +
+    '<h4>' + escapeHtml(title || t('确认')) + '</h4>' +
     // 效率审查#4：转义后再把 \n 换 <br>——多段确认文案（后果说明）分行显示，无注入面
     '<p>' + escapeHtml(message).replace(/\n/g, '<br>') + '</p>' +
     '<div class="confirm-actions">' +
@@ -239,12 +240,12 @@ export function cancelActiveFlowDialog(): void {
  */
 export function confirmDiscard(proceed: () => void, message?: string, className?: string): void {
   void openFlowDialog({
-    title: '放弃未保存的内容？',
-    message: message || '弹窗内有未保存的输入，关闭后将丢失',
+    title: t('放弃未保存的内容？'),
+    message: message || t('弹窗内有未保存的输入，关闭后将丢失'),
     className,
     actions: [
-      { label: '放弃', value: 'ok' },
-      { label: '继续编辑', value: 'cancel' },
+      { label: t('放弃'), value: 'ok' },
+      { label: t('继续编辑'), value: 'cancel' },
     ],
   }).then((v) => {
     if (v === 'ok') proceed();

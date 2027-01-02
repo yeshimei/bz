@@ -26,6 +26,7 @@
  */
 import { allocZ } from './z-order';
 import { tryGetSettings } from './settings-provider';
+import { t } from '../i18n/strings';
 
 export type NoticeType =
   | 'info'
@@ -146,7 +147,7 @@ export function notifyUndo(
   return notify(msg, {
     type: (opts && opts.type) || 'delete',
     duration: opts && opts.duration !== undefined ? opts.duration : UNDO_DURATION_MS,
-    action: { label: '撤销', onClick: onUndo },
+    action: { label: t('撤销'), onClick: onUndo },
   });
 }
 
@@ -156,7 +157,7 @@ export function notifyUndo(
  */
 export function notifySaveError(err: unknown, what?: string): void {
   const msg = err instanceof Error ? err.message : String(err);
-  notify(what ? `保存失败（${what}）：${msg}` : `保存失败：${msg}`, { type: 'error' });
+  notify(what ? t('保存失败（{what}）：{msg}', { what, msg }) : t('保存失败：{msg}', { msg }), { type: 'error' });
 }
 
 /**
@@ -171,9 +172,9 @@ export function notifyActionError(
   opts?: { onRetry?: () => void }
 ): void {
   const msg = err instanceof Error ? err.message : String(err);
-  notify(`${action}失败：${msg}，请重试`, {
+  notify(t('{action}失败：{msg}，请重试', { action, msg }), {
     type: 'error',
-    action: opts?.onRetry ? { label: '重试', onClick: opts.onRetry } : undefined,
+    action: opts?.onRetry ? { label: t('重试'), onClick: opts.onRetry } : undefined,
   });
 }
 

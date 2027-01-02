@@ -10,6 +10,7 @@
 import { uiIcon } from './icon';
 import { escManager } from '../esc-manager';
 import { bindMaskDismiss } from '../mask-dismiss';
+import { t } from '../../i18n/strings';
 import { allocZ } from '../z-order';
 
 /** 多图模式的一张（单图模式即长度 1 的特例） */
@@ -81,7 +82,7 @@ export function openLightbox(opts: BzLightboxOpts): { close: () => void } {
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'bz-lightbox-close';
-  closeBtn.setAttribute('aria-label', '关闭');
+  closeBtn.setAttribute('aria-label', t('关闭'));
   closeBtn.appendChild(uiIcon('x'));
   head.appendChild(title);
   head.appendChild(closeBtn);
@@ -140,12 +141,12 @@ export function openLightbox(opts: BzLightboxOpts): { close: () => void } {
     prevBtn = document.createElement('button');
     prevBtn.type = 'button';
     prevBtn.className = 'bz-lightbox-nav bz-lightbox-prev';
-    prevBtn.setAttribute('aria-label', '上一张');
+    prevBtn.setAttribute('aria-label', t('上一张'));
     prevBtn.appendChild(uiIcon('chevron-left'));
     nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.className = 'bz-lightbox-nav bz-lightbox-next';
-    nextBtn.setAttribute('aria-label', '下一张');
+    nextBtn.setAttribute('aria-label', t('下一张'));
     nextBtn.appendChild(uiIcon('chevron-right'));
     prevBtn.addEventListener('click', () => show(idx - 1));
     nextBtn.addEventListener('click', () => show(idx + 1));

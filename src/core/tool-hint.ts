@@ -13,12 +13,13 @@
  *
  * 文案口径（ADR-0264 / ADR-0268）：**指向用户真能点的地方**，不是一条终端命令。
  * ============================================================ */
+import { t } from '../i18n/strings';
 
 /** 外部工具在设置面板里的位置（引导语的唯一出处）。
  *  2026-10-28 起工具单独成组：「在线资源」只放文档与皮肤，三个目录包住在「外部工具」里。 */
 export const TOOL_SETTINGS_HINT = '「设置 → 通用 → 外部工具」';
 
 /** 「未找到 X：到 … 里下载它，下载完即可用」——label 传工具名，或不传（通用版） */
-export function toolMissingHint(label = '外部工具'): string {
-  return `未找到${label}：到${TOOL_SETTINGS_HINT}里下载它，下载完即可用`;
+export function toolMissingHint(label = t('外部工具')): string {
+  return t('未找到{label}：到{hint}里下载它，下载完即可用', { label, hint: t(TOOL_SETTINGS_HINT) });
 }

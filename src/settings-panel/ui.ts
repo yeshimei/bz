@@ -27,6 +27,7 @@ import { uiIconBtn, uiBtn, uiEmpty, mountIcons, uiResizable } from '../core/ui';
 import { firstFocusable, trapFocus } from '../core/ui/focus-trap';
 import { debounce } from '../core/utils';
 import { DOC_VISIBILITY } from '../core/doc-visibility';
+import { t } from '../i18n/strings';
 // markup 单源（ADR-0104/0105）：面板壳/导航/页头结构串全出自渲染纯层；
 // 行为单源（ADR-0106，issue 245 范式）：本文件即唯一真理，原型壳为双 iframe 旧评审壳（已退役）
 import * as R from './render';
@@ -82,10 +83,10 @@ const schemaLoaders: Record<string, () => Promise<SettingsSchema>> = {
     const storageGroup = schema.groups.find((g) => g.name === '数据存储路径') ?? schema.groups[schema.groups.length - 1];
     storageGroup.rows.push({
       type: 'button',
-      name: '数据体检',
-      buttonText: '打开体检',
+      name: t('数据体检'),
+      buttonText: t('打开体检'),
       cta: true,
-      desc: '各域数据文件的只读体检',
+      desc: t('各域数据文件的只读体检'),
       onClick: () => void openDataCheckup(getApp()),
     });
     // 「插件」组在「外部工具」之上（2026-11-05 用户要求）：bz reader 是另一个独立插件，
@@ -134,13 +135,13 @@ const schemaLoaders: Record<string, () => Promise<SettingsSchema>> = {
         try {
           const safe = await getPeopleSafeStore();
           if (!safe.unlocked) {
-            notice('保险库未解锁，先解锁再清空', 'warning');
+            notice(t('保险库未解锁，先解锁再清空'), 'warning');
             return;
           }
           await safe.clearStores();
-          notice('聊天数据已清空', 'delete');
+          notice(t('聊天数据已清空'), 'delete');
         } catch (e) {
-          notifyActionError(e, '清空聊天数据');
+          notifyActionError(e, t('清空聊天数据'));
         }
       },
     });
@@ -513,8 +514,9 @@ export class SettingsPanelUI {
       // 搜索命中：域名/描述 + 已加载域的设置项行名（只匹配行名——desc 常含跨域引用词会误命中；
       // UI-7：大小写不敏感归一）
       const matches = (d: DomainDef) =>
-        !query || spMatch(d.name, query) || spMatch(d.desc, query) ||
-        (schemaRowCache.get(d.id) || []).some((r) => spMatch(r.name, query));
+        !query || spMatch(d.name, query) || spMatch(t(d.name), query) ||
+        spMatch(d.desc, query) || spMatch(t(d.desc), query) ||
+        (schemaRowCache.get(d.id) || []).some((r) => spMatch(r.name, query) || spMatch(t(r.name), query));
       // 拍板原型：导航按语义分四组（基础/记录/媒体与知识/工具）；不在表内的域归「其他」尾组
       const secs = groupDomains(visible, matches);
       for (const sec of secs) {
@@ -523,15 +525,15 @@ export class SettingsPanelUI {
         let itemsHtml = '';
         sec.domains.forEach((d) => {
           itemsHtml += R.navItemHtml({
-            id: d.id, icon: d.icon, name: d.name, count: badgeOf(d),
+            id: d.id, icon: d.icon, name: t(d.name), count: badgeOf(d),
             on: d.id === this.activeDomainId && !query,
           });
         });
-        nav.insertAdjacentHTML('beforeend', R.navSecHtml(sec.title, itemsHtml));
+        nav.insertAdjacentHTML('beforeend', R.navSecHtml(t(sec.title), itemsHtml));
       }
       // 文档组挂导航末尾（2026-09-26 用户拍板：手册/日志不再常驻底缘）——
       // 搜索时同样按词过滤，命中「手册/日志/文档」才出，否则搜「番茄」也挂着两条是噪音
-      if (!query || docEntryNames().some((n) => spMatch(n, query))) {
+      if (!query || docEntryNames().some((n) => spMatch(n, query) || spMatch(t(n), query))) {
         nav.insertAdjacentHTML('beforeend', R.navDocSecHtml());
       }
       mountIcons(nav); // 导航图标占位物化（mock setIcon 记 data-icon）
@@ -630,7 +632,7 @@ export class SettingsPanelUI {
         },
       );
     } catch (e) {
-      notice((e as Error)?.message || '手册下载失败', 'error');
+      notice((e as Error)?.message || t('手册下载失败'), 'error');
     } finally {
       btn.classList.remove('is-loading');
       if (ic) setIcon(ic, 'book-open');
@@ -768,7 +770,7 @@ export class SettingsPanelUI {
     let pageHead: HTMLElement | null = null;
     if (opts.withHead !== false) {
       const headHolder = document.createElement('div');
-      headHolder.innerHTML = R.pageHeadHtml(domain.name, domain.desc, '', true);
+      headHolder.innerHTML = R.pageHeadHtml(t(domain.name), t(domain.desc), '', true);
       pageHead = headHolder.firstElementChild as HTMLElement;
       // 「重置本域」（2026-09-12 补）：本域 schema 里带字符串键的行恢复 DEFAULT 值
       pageHead.querySelector('.bz-sp-page-reset')?.addEventListener('click', () => {
@@ -781,8 +783,8 @@ export class SettingsPanelUI {
     if (domain.noSettings || !domain.schemaLoader) {
       pane.appendChild(this.emptyEl(
         'settings',
-        `${domain.name} · 暂无设置项`,
-        '该域没有可在此配置的设置（设置就近在对应功能面板）'
+        t('{name} · 暂无设置项', { name: t(domain.name) }),
+        t('该域没有可在此配置的设置（设置就近在对应功能面板）')
       ));
       pane.dataset.spActive = domain.id;
       scroller.scrollTop = 0;
@@ -824,14 +826,14 @@ export class SettingsPanelUI {
       this.refreshNavBadges();
       // 页头徽标回填（项数/组数；组数含被门控隐藏的组——与渲染出的分组卡一致）
       if (pageHead) {
-        (pageHead.querySelector('.bz-sp-page-tag') as HTMLElement).textContent = `${count} 项 · ${schema.groups.length} 组`;
+        (pageHead.querySelector('.bz-sp-page-tag') as HTMLElement).textContent = t('{count} 项 · {groups} 组', { count, groups: schema.groups.length });
       }
       // 全部组被门控隐藏（如归物本仅移动端组，桌面无可配置项）→ 空态引导
       if (visibleGroups === 0 && groupEls.length > 0) {
         body.appendChild(this.emptyEl(
           'smartphone',
-          `${domain.name} · 暂无设置项`,
-          '该域的设置项仅移动端可见（如移动端默认全屏），桌面端无需配置'
+          t('{name} · 暂无设置项', { name: t(domain.name) }),
+          t('该域的设置项仅移动端可见（如移动端默认全屏），桌面端无需配置')
         ));
       }
       // 切域/重渲后按当前搜索词复刷命中高亮与过滤（H：状态跨域保持）
@@ -855,11 +857,11 @@ export class SettingsPanelUI {
       const retry = () => void this.renderDomain(pane, domain);
       const actions = document.createElement('div');
       actions.className = 'bz-sp-load-retry';
-      actions.appendChild(uiBtn({ label: '重试', tone: 'primary', onClick: retry }));
-      const empty = this.emptyEl('alert-circle', '加载失败', e instanceof Error ? e.message : String(e));
+      actions.appendChild(uiBtn({ label: t('重试'), tone: 'primary', onClick: retry }));
+      const empty = this.emptyEl('alert-circle', t('加载失败'), e instanceof Error ? e.message : String(e));
       empty.appendChild(actions);
       body.appendChild(empty);
-      notifyActionError(e, `加载「${domain.name}」设置`, { onRetry: retry });
+      notifyActionError(e, t('加载「{name}」设置', { name: t(domain.name) }), { onRetry: retry });
     }
   }
 
@@ -963,8 +965,8 @@ export class SettingsPanelUI {
    */
   private onNavKey(e: KeyboardEvent, pane: HTMLElement): void {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    const t = e.target as HTMLElement | null;
-    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'INPUT')) return;
+    const el = e.target as HTMLElement | null;
+    if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.tagName === 'INPUT')) return;
     const ordered = this.matchedDomains(this.searchQuery);
     if (!ordered.length) return;
     const idx = ordered.findIndex((d) => d.id === this.activeDomainId);
@@ -1006,7 +1008,7 @@ export class SettingsPanelUI {
       schema = await loadSchemaCached(domain);
     } catch (e) {
       // C-4：收编 notifyActionError+onRetry（非 Error 抛出物不再显示 "undefined"，带重试出口）
-      notifyActionError(e, `读取「${domain.name}」设置`, { onRetry: () => void this.resetDomain(domain, pane) });
+      notifyActionError(e, t('读取「{name}」设置', { name: t(domain.name) }), { onRetry: () => void this.resetDomain(domain, pane) });
       return;
     }
     const keys = new Set<string>();
@@ -1017,19 +1019,19 @@ export class SettingsPanelUI {
       }
     }
     if (!keys.size) {
-      notice(`「${domain.name}」没有可重置的设置项`, 'info');
+      notice(t('「{name}」没有可重置的设置项', { name: t(domain.name) }), 'info');
       return;
     }
     const ans = await openFlowDialog({
-      title: '重置本域设置',
-      message: `把「${domain.name}」的设置项恢复为默认值（未改动的项不受影响）。确定继续吗？`,
+      title: t('重置本域设置'),
+      message: t('把「{name}」的设置项恢复为默认值（未改动的项不受影响）。确定继续吗？', { name: t(domain.name) }),
       // 面板体系皮肤（2026-09-25）：流程框挂 .bz-sp-skin 才拿得到 --sp-*（否则回落到组件库中性冷色，
       // 亮皮下弹窗是纯白、按钮同色看不见）——与路径选择器/各管理弹窗同一口径
       className: 'bz-sp-skin',
       actions: [
-        { label: '取消', value: 'cancel' },
+        { label: t('取消'), value: 'cancel' },
         // E-2：破坏性动作 danger 反焦（全仓惯例）——主按钮不默认持焦，防 Enter 一击即重置
-        { label: '重置', value: 'ok', cta: true, danger: true },
+        { label: t('重置'), value: 'ok', cta: true, danger: true },
       ],
     });
     if (ans !== 'ok') return;
@@ -1047,11 +1049,11 @@ export class SettingsPanelUI {
       await saveSettings();
     } catch (e) {
       // F-5：批写落盘失败不再假成功——内存已重置（所见即所得），人话提示 + 重渲，成功提示跳过
-      notifySaveError(e, `重置「${domain.name}」`);
+      notifySaveError(e, t('重置「{name}」', { name: t(domain.name) }));
       void this.renderDomain(pane, domain);
       return;
     }
-    notice(`「${domain.name}」已重置 ${n} 项`, 'success');
+    notice(t('「{name}」已重置 {n} 项', { name: t(domain.name), n }), 'success');
     void this.renderDomain(pane, domain);
   }
 
@@ -1067,9 +1069,9 @@ export class SettingsPanelUI {
     // 域页已有一枚返回钮弹回首页，再叠一枚关闭会与它并排、误触率高；关面板走首页那枚）。
     // UI-4：32px 主导航钮挂 bz-touch-target（-6px 外扩触屏达 44px 档）
     const homeTools = popup.querySelector('[data-sp-mob-tools="home"]') as HTMLElement;
-    homeTools.appendChild(uiIconBtn({ icon: 'x', lg: true, title: '关闭', className: 'bz-sp-mob-close bz-touch-target', onClick: () => this.hide() }));
+    homeTools.appendChild(uiIconBtn({ icon: 'x', lg: true, title: t('关闭'), className: 'bz-sp-mob-close bz-touch-target', onClick: () => this.hide() }));
     const back = popup.querySelector('[data-sp-mob-back]') as HTMLElement;
-    back.appendChild(uiIconBtn({ icon: 'arrow-left', lg: true, title: '返回', className: 'bz-sp-mob-back-btn bz-touch-target', onClick: () => this.popDomain() }));
+    back.appendChild(uiIconBtn({ icon: 'arrow-left', lg: true, title: t('返回'), className: 'bz-sp-mob-back-btn bz-touch-target', onClick: () => this.popDomain() }));
     mountIcons(popup); // 壳内图标占位物化（搜索/返回/关闭）
 
     const list = popup.querySelector('.bz-sp-mob-list') as HTMLElement;
@@ -1085,9 +1087,9 @@ export class SettingsPanelUI {
           if (!sec.domains.length) continue;
           const secEl = document.createElement('div');
           secEl.className = 'bz-sp-mob-sec';
-          secEl.textContent = sec.title;
+          secEl.textContent = t(sec.title);
           list.appendChild(secEl);
-          sec.domains.forEach((d) => list.insertAdjacentHTML('beforeend', R.mobItemHtml({ id: d.id, icon: d.icon, name: d.name, desc: d.desc })));
+          sec.domains.forEach((d) => list.insertAdjacentHTML('beforeend', R.mobItemHtml({ id: d.id, icon: d.icon, name: t(d.name), desc: t(d.desc) })));
         }
         // 文档组挂列表末尾（与桌面导航同口径；2026-09-26 用户拍板撤掉常驻底栏）
         list.insertAdjacentHTML('beforeend', R.mobDocSecHtml());
@@ -1104,16 +1106,16 @@ export class SettingsPanelUI {
         });
         let html = '';
         if (doms.length) {
-          html += `<div class="bz-sp-mob-sec">域（${doms.length}）</div>`;
-          doms.forEach((d) => { html += R.mobItemHtml({ id: d.id, icon: d.icon, name: d.name, desc: d.desc }); });
+          html += `<div class="bz-sp-mob-sec">${t('域（{n}）', { n: doms.length })}</div>`;
+          doms.forEach((d) => { html += R.mobItemHtml({ id: d.id, icon: d.icon, name: t(d.name), desc: t(d.desc) }); });
         }
         if (docEntryNames().some((n) => spMatch(n, query))) html += R.mobDocSecHtml();
         if (rows.length) {
-          html += `<div class="bz-sp-mob-sec">设置项（${rows.length}）</div>`;
+          html += `<div class="bz-sp-mob-sec">${t('设置项（{n}）', { n: rows.length })}</div>`;
           // row = 行名（data-sp-row）：推入该域后据此滚动定位并高亮（2026-09-12 补）
-          rows.forEach((r) => { html += R.mobItemHtml({ id: r.domain.id, icon: r.domain.icon, name: r.name, desc: `${r.domain.name} · ${r.desc}`, kind: '设置', row: r.name }); });
+          rows.forEach((r) => { html += R.mobItemHtml({ id: r.domain.id, icon: r.domain.icon, name: r.name, desc: t('{name} · {desc}', { name: t(r.domain.name), desc: r.desc }), kind: t('设置'), row: r.name }); });
         }
-        if (!doms.length && !rows.length) html = `<div class="bz-sp-mob-empty">没有匹配「${R.esc(query)}」的设置或域</div>`;
+        if (!doms.length && !rows.length) html = `<div class="bz-sp-mob-empty">${t('没有匹配「{q}」的设置或域', { q: R.esc(query) })}</div>`;
         list.innerHTML = html;
       }
       list.querySelectorAll<HTMLElement>('.bz-sp-mob-item').forEach((b) => {
@@ -1182,12 +1184,12 @@ export class SettingsPanelUI {
   private async pushDomain(domain: DomainDef, focusRow?: string): Promise<void> {
     const popup = this.popup!;
     this.mobPushed = true;
-    (popup.querySelector('.bz-sp-mob-title') as HTMLElement).textContent = domain.name;
+    (popup.querySelector('.bz-sp-mob-title') as HTMLElement).textContent = t(domain.name);
     popup.classList.add('bz-sp-mob-pushed');
     const tools = popup.querySelector('[data-sp-mob-tools="domain"]') as HTMLElement;
     tools.replaceChildren();
     tools.appendChild(uiIconBtn({
-      icon: 'rotate-ccw', lg: true, title: '重置本域', className: 'bz-touch-target',
+      icon: 'rotate-ccw', lg: true, title: t('重置本域'), className: 'bz-touch-target',
       onClick: () => void this.resetDomain(domain, popup.querySelector('.bz-sp-mob-page-body') as HTMLElement),
     }));
     const body = popup.querySelector('.bz-sp-mob-page-body') as HTMLElement;

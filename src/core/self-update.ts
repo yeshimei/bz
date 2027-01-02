@@ -46,6 +46,7 @@ import {
 } from './remote-base';
 import { MANIFEST_FILE as DOWNLOAD_MANIFEST_FILE } from './download-manifest';
 import { noteReleaseTag } from './remote-asset';
+import { t } from '../i18n/strings';
 
 /**
  * 启动后延迟巡检（躲开 Obsidian 启动高峰）。
@@ -135,7 +136,7 @@ function pluginFile(app: unknown, name: string): string {
 /** 给 promise 套一道硬时限（底层请求无法真正取消，但调用方不再无限等） */
 function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`连接超时：${label}`)), ms);
+    const timer = setTimeout(() => reject(new Error(t('连接超时：{label}', { label }))), ms);
     p.then(
       (v) => {
         clearTimeout(timer);
@@ -182,7 +183,7 @@ async function fetchFirst(
       lastErr = (errs && errs[0]) || e;
     }
   }
-  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr || '没有可用的下载源'));
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr || t('没有可用的下载源')));
 }
 
 /** 语义化版本比较：返回 true 表示 a 更新；非数字段按 0 处理（1.0.0-beta 与 1.0.0 视作相等偏低） */
@@ -198,8 +199,8 @@ export function versionGt(a: string, b: string): boolean {
 
 /** main.js 宽校验：非空且不是 HTML 错误页（CDN 被墙时可能回错误页） */
 function looksLikeBundle(text: string): boolean {
-  const t = String(text || '');
-  return t.length > 1000 && !/^\s*<(!DOCTYPE|html)/i.test(t);
+  const raw = String(text || '');
+  return raw.length > 1000 && !/^\s*<(!DOCTYPE|html)/i.test(raw);
 }
 
 /** localStorage 读 JSON（不可用/坏形 → null；极端环境 localStorage 会抛） */
@@ -301,7 +302,7 @@ function firstOk<T>(tasks: Array<() => Promise<T>>): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     let pending = tasks.length;
     if (!pending) {
-      reject(new Error('没有可用的下载源'));
+      reject(new Error(t('没有可用的下载源')));
       return;
     }
     for (const run of tasks) {
@@ -336,20 +337,20 @@ async function fetchGiteePointer(): Promise<{ version: string; tag: string }> {
   } catch {
     tag = '';
   }
-  if (!isValidTag(tag)) throw new Error('码云 latest 里没有可用的 tag');
+  if (!isValidTag(tag)) throw new Error(t('码云 latest 里没有可用的 tag'));
   const url = giteeReleaseUrl(tag, 'manifest.json');
   const text = await fetchText(url, FETCH_TIMEOUT_MS);
   let mf: { id?: unknown; version?: unknown };
   try {
     mf = JSON.parse(text) as { id?: unknown; version?: unknown };
   } catch {
-    throw new Error(`${url}：不是 JSON`);
+    throw new Error(t('{url}：不是 JSON', { url }));
   }
   const version = String(mf?.version || '').trim();
-  if (mf?.id !== 'bz' || !version) throw new Error(`${url}：不是 bz 的 manifest`);
+  if (mf?.id !== 'bz' || !version) throw new Error(t('{url}：不是 bz 的 manifest', { url }));
   // tag 与 manifest 必须对得上（发布脚本炸了/手工传错时会不一致，那种版本不能装）
   if (tag.replace(/^v/i, '') !== version) {
-    throw new Error(`码云 ${tag} 的 manifest 写的是 ${version}，对不上`);
+    throw new Error(t('码云 {tag} 的 manifest 写的是 {version}，对不上', { tag, version }));
   }
   return { version, tag };
 }
@@ -380,7 +381,7 @@ async function fetchPointer(): Promise<{ version: string; tag: string }> {
     try {
       pointer = await firstOk(rest);
     } catch (e) {
-      throw new Error(`拿不到发布指针：${(headErr as Error)?.message || headErr}；${(e as Error)?.message || e}`);
+      throw new Error(t('拿不到发布指针：{head}；{e}', { head: (headErr as Error)?.message || headErr, e: (e as Error)?.message || e }));
     }
   }
   // 回填 Release 通道的 tag 记忆（remote-asset 的下载链据此把 Release 资产排到最前）
@@ -392,7 +393,7 @@ async function fetchPointer(): Promise<{ version: string; tag: string }> {
 async function attemptPointer(url: string): Promise<{ version: string; tag: string }> {
   const text = await fetchText(url, FETCH_TIMEOUT_MS);
   const p = tryParsePointer(text);
-  if (!p) throw new Error(`${url}：内容不是发布指针`);
+  if (!p) throw new Error(t('{url}：内容不是发布指针', { url }));
   return p;
 }
 
@@ -482,7 +483,7 @@ function preflightSpace(fs: NodeFsLike | null, dir: string, needBytes: number): 
     const free = Number(st?.bavail || 0) * Number(st?.bsize || 0);
     if (free > 0 && free < needBytes) {
       throw new Error(
-        `磁盘空间不足（剩 ${Math.round(free / 1048576)} MB，本次更新约需 ${Math.round(needBytes / 1048576)} MB）`,
+        t('磁盘空间不足（剩 {free} MB，本次更新约需 {need} MB）', { free: Math.round(free / 1048576), need: Math.round(needBytes / 1048576) }),
       );
     }
   } catch (e) {
@@ -514,31 +515,31 @@ async function writePluginFileAtomic(app: unknown, name: string, text: string): 
     try {
       fs.writeFileSync(tmp, text, 'utf8');
     } catch (e) {
-      throw new Error(`${name} 写入失败（磁盘满 / 只读 / 被安全软件锁住）：${(e as Error)?.message || e}`);
+      throw new Error(t('{name} 写入失败（磁盘满 / 只读 / 被安全软件锁住）：{msg}', { name, msg: (e as Error)?.message || e }));
     }
     let back = '';
     try {
       back = String(fs.readFileSync(tmp, 'utf8') ?? '');
     } catch (e) {
       safeUnlink(fs, tmp);
-      throw new Error(`${name} 落盘后读回失败（已放弃覆盖）：${(e as Error)?.message || e}`);
+      throw new Error(t('{name} 落盘后读回失败（已放弃覆盖）：{msg}', { name, msg: (e as Error)?.message || e }));
     }
     if (back !== text) {
       safeUnlink(fs, tmp);
-      throw new Error(`${name} 落盘校验不一致（写入的与读回的不同），已放弃覆盖`);
+      throw new Error(t('{name} 落盘校验不一致（写入的与读回的不同），已放弃覆盖', { name }));
     }
     try {
       fs.renameSync(tmp, abs);
     } catch (e) {
       safeUnlink(fs, tmp);
-      throw new Error(`${name} 替换失败（正本未动）：${(e as Error)?.message || e}`);
+      throw new Error(t('{name} 替换失败（正本未动）：{msg}', { name, msg: (e as Error)?.message || e }));
     }
     return;
   }
   // 拿不到 Node fs（非桌面端 / 异常运行时）：退回 adapter 直写——没有原子性，但那是改动前的
   // 既有行为，不是新引入的风险；备份与下面的失败回滚仍然有效。
   const adapter = adapterOf(app);
-  if (!adapter?.write) throw new Error('当前环境无法写入插件文件（需要在桌面端操作）');
+  if (!adapter?.write) throw new Error(t('当前环境无法写入插件文件（需要在桌面端操作）'));
   await adapter.write(pluginFile(app, name), text);
 }
 
@@ -554,7 +555,7 @@ async function restoreFromBackup(app: unknown, version: string): Promise<boolean
   for (const name of PLUGIN_FILES) {
     try {
       const text = await adapter.read(`${dir}/${name}`);
-      if (!text) throw new Error('备份里没有这个文件');
+      if (!text) throw new Error(t('备份里没有这个文件'));
       await writePluginFileAtomic(app, name, text);
     } catch (e) {
       ok = false;
@@ -588,7 +589,7 @@ export async function checkSelfUpdate(app: unknown, opts: SelfUpdateOptions = {}
   const adapter = (app as { vault?: { adapter?: { read?: (p: string) => Promise<string>; write?: (p: string, d: string) => Promise<void> } } }).vault?.adapter;
   // 没有可写适配器 = 这台机器上根本装不了（移动端/异常环境）。此前返回 'current'，
   // 面板会显示「已是最新」——把「做不到」说成「不需要」，比报错更糟。
-  if (!adapter?.read || !adapter?.write) throw new Error('当前环境无法读写插件文件（需要在桌面端操作）');
+  if (!adapter?.read || !adapter?.write) throw new Error(t('当前环境无法读写插件文件（需要在桌面端操作）'));
 
   const local = await readDiskManifest(app);
   const localVer = local?.version || runningVersion(app);
@@ -635,7 +636,7 @@ export async function checkSelfUpdate(app: unknown, opts: SelfUpdateOptions = {}
   const js = await fetchFirst(bundleUrl('main.js'), FETCH_ASSET_TIMEOUT_MS);
   const css = await fetchFirst(bundleUrl('styles.css'), FETCH_ASSET_TIMEOUT_MS);
   const mf = await fetchFirst(bundleUrl('manifest.json'), FETCH_ASSET_TIMEOUT_MS);
-  if (!looksLikeBundle(js.text)) throw new Error('远端 main.js 内容异常，放弃覆盖');
+  if (!looksLikeBundle(js.text)) throw new Error(t('远端 main.js 内容异常，放弃覆盖'));
   // manifest.json 只有几百字节，不能拿 looksLikeBundle 的「>1000 字节」去卡它——
   // 那份校验是为 main.js 设的（防 CDN 回 HTML 错误页）。清单的可信判据是「能解析且 id 对得上」。
   let mfOk = false;
@@ -645,7 +646,7 @@ export async function checkSelfUpdate(app: unknown, opts: SelfUpdateOptions = {}
   } catch {
     mfOk = false;
   }
-  if (!mfOk) throw new Error('远端 manifest.json 内容异常，放弃覆盖');
+  if (!mfOk) throw new Error(t('远端 manifest.json 内容异常，放弃覆盖'));
 
   // 空间预检 + 备份，然后逐个**原子替换**。manifest.json 放最后：它决定版本号，
   // 写早了会出现「版本已是新版、代码还是旧的」这种自欺状态（比报错难查）。
@@ -666,10 +667,10 @@ export async function checkSelfUpdate(app: unknown, opts: SelfUpdateOptions = {}
     // 半装比没装更糟：一件失败就把已经换上去的按备份退回去（回滚本身也走原子写）。
     // replaced === 0 说明正本一个都没动（临时件写失败就退出了），不必回滚。
     const msg = (e as Error)?.message || String(e);
-    if (!replaced) throw new Error(`${msg}（没有改动任何文件，插件仍是 v${localVer}）`);
+    if (!replaced) throw new Error(t('{msg}（没有改动任何文件，插件仍是 v{ver}）', { msg, ver: localVer }));
     const rolled = await restoreFromBackup(app, localVer);
     throw new Error(
-      `${msg}${rolled ? `（已自动回滚到 v${localVer}）` : `（回滚失败，备份在 ${BACKUP_DIR}/${localVer}）`}`,
+      t('{msg}{suffix}', { msg, suffix: rolled ? t('（已自动回滚到 v{ver}）', { ver: localVer }) : t('（回滚失败，备份在 {dir}）', { dir: `${BACKUP_DIR}/${localVer}` }) }),
     );
   }
   writeStore(PENDING_KEY, { version: pointer.version });
@@ -689,6 +690,6 @@ export async function checkSelfUpdate(app: unknown, opts: SelfUpdateOptions = {}
       /* 静默：日志没跟上不算更新失败 */
     }
   })();
-  if (!opts.silent) notice(`bz 已更新到 v${pointer.version}：重载插件（或重启 Obsidian）后生效`, 'success');
+  if (!opts.silent) notice(t('bz 已更新到 v{version}：重载插件（或重启 Obsidian）后生效', { version: pointer.version }), 'success');
   return 'installed';
 }

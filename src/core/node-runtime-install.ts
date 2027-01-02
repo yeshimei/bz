@@ -24,6 +24,7 @@ import { extractZipEntry, findZipEntry, readZipEntries } from './zip';
 import { untar } from './tar';
 import { readOfflineBytes } from './offline-source';
 import { fetchBytesWithProgress } from './net-progress';
+import { t } from '../i18n/strings';
 import type { TarFile } from './tar';
 
 /** 便携运行时的版本（LTS 线；升级时改这一个常量，双源的目录名都跟着变） */
@@ -129,7 +130,7 @@ async function defaultFetchBytes(url: string, onProgress?: (r: number, t: number
   if (streamed && streamed.byteLength) return streamed;
   const res = await requestUrl({ url, method: 'GET', throw: true });
   const ab = (res as { arrayBuffer?: ArrayBuffer }).arrayBuffer;
-  if (!ab) throw new Error('响应没有二进制体');
+  if (!ab) throw new Error(t('响应没有二进制体'));
   return new Uint8Array(ab);
 }
 
@@ -203,9 +204,9 @@ async function dropCachedArchive(app: unknown, plan: NodeArchivePlan): Promise<v
 function defaultGunzip(bytes: Uint8Array): Uint8Array {
   const w = typeof window !== 'undefined' ? (window as any) : null;
   const zlib = w?.require?.('zlib');
-  if (!zlib?.gunzipSync) throw new Error('当前环境不支持解压（便携 Node 需要桌面端）');
+  if (!zlib?.gunzipSync) throw new Error(t('当前环境不支持解压（便携 Node 需要桌面端）'));
   const Buf: any = typeof Buffer !== 'undefined' ? Buffer : w?.require?.('buffer')?.Buffer;
-  if (!Buf) throw new Error('当前环境不支持解压（缺少 Buffer）');
+  if (!Buf) throw new Error(t('当前环境不支持解压（缺少 Buffer）'));
   const out = zlib.gunzipSync(Buf.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
   return new Uint8Array(out.buffer, out.byteOffset, out.byteLength);
 }
@@ -215,7 +216,7 @@ function extractMember(archive: Uint8Array, plan: NodeArchivePlan, deps: NodeIns
   if (plan.kind === 'zip') {
     const entries = readZipEntries(archive);
     const entry = findZipEntry(entries, plan.member);
-    if (!entry) throw new Error(`${plan.file} 里没有 ${plan.member}`);
+    if (!entry) throw new Error(t('{file} 里没有 {member}', { file: plan.file, member: plan.member }));
     return extractZipEntry(archive, entry, { inflateRaw: deps.inflateRaw });
   }
   // 官方 tar.gz 展开后含 include/node 头文件与 npm，整体 150MB 上下——远超 core/tar 的
@@ -227,7 +228,7 @@ function extractMember(archive: Uint8Array, plan: NodeArchivePlan, deps: NodeIns
   });
   const want = `/${plan.member}`;
   const hit = files.find((f) => f.path === plan.member || f.path.endsWith(want));
-  if (!hit) throw new Error(`${plan.file} 里没有 ${plan.member}`);
+  if (!hit) throw new Error(t('{file} 里没有 {member}', { file: plan.file, member: plan.member }));
   return hit.data;
 }
 
@@ -268,7 +269,7 @@ export async function installPortableNode(app: unknown, deps: NodeInstallDeps = 
   const arch = deps.arch ?? currentArch();
   const plans = nodeArchivePlans(platform, arch);
   if (!plans.length) {
-    throw new Error(`本平台没有官方 Node 产物（${platform}/${arch}）：请自行安装 Node.js 后重试`);
+    throw new Error(t('本平台没有官方 Node 产物（{platform}/{arch}）：请自行安装 Node.js 后重试', { platform, arch }));
   }
   const fetchBytes = deps.fetchBytes;
   const member = bundledNodeFile(platform);
@@ -279,12 +280,12 @@ export async function installPortableNode(app: unknown, deps: NodeInstallDeps = 
     const cached = await readCachedArchive(app, plan);
     if (cached) {
       try {
-        deps.onStage?.('用上次下载的归档重装（不联网）');
+        deps.onStage?.(t('用上次下载的归档重装（不联网）'));
         const r = await installFromArchive(app, cached, plan, deps);
         return r;
       } catch (e) {
         // 缓存坏了（下了一半 / 版本错位）：删掉，继续往下走
-        lastErr = `缓存归档不可用：${(e as Error)?.message || String(e)}`;
+        lastErr = t('缓存归档不可用：{msg}', { msg: (e as Error)?.message || String(e) });
         await dropCachedArchive(app, plan);
       }
     }
@@ -293,7 +294,7 @@ export async function installPortableNode(app: unknown, deps: NodeInstallDeps = 
     try {
       const offline = await readOfflineBytes(app, `node/${plan.file}`);
       if (offline && offline.byteLength > 0) {
-        deps.onStage?.('用离线包安装 Node 运行时');
+        deps.onStage?.(t('用离线包安装 Node 运行时'));
         const r = await installFromArchive(app, offline, plan, deps);
         await writeCachedArchive(app, plan, offline); // 下次重装连解压前的读盘都省
         return r;
@@ -305,27 +306,27 @@ export async function installPortableNode(app: unknown, deps: NodeInstallDeps = 
     // ③ 双源下载
     for (const url of plan.urls) {
       try {
-        deps.onStage?.(`正在下载 Node 运行时（约 36 MB）`);
+        deps.onStage?.(t('正在下载 Node 运行时（约 36 MB）'));
         const archive = fetchBytes
           ? await fetchBytes(url)
           : await defaultFetchBytes(url, (got, total) => deps.onProgress?.(got, total));
         if (!archive.byteLength) {
-          lastErr = `${url} 返回空内容`;
+          lastErr = t('{url} 返回空内容', { url });
           continue;
         }
         if (archive.byteLength > MAX_ARCHIVE_BYTES) {
-          lastErr = `${url} 体积异常（${archive.byteLength} 字节），拒收`;
+          lastErr = t('{url} 体积异常（{size} 字节），拒收', { url, size: archive.byteLength });
           continue;
         }
         const r = await installFromArchive(app, archive, plan, deps);
         await writeCachedArchive(app, plan, archive);
         return r;
       } catch (e) {
-        lastErr = `${url} → ${(e as Error)?.message || String(e)}`;
+        lastErr = t('{url} → {msg}', { url, msg: (e as Error)?.message || String(e) });
       }
     }
   }
-  throw new Error(`Node 运行时安装失败：${lastErr}`);
+  throw new Error(t('Node 运行时安装失败：{lastErr}', { lastErr }));
 }
 
 /**
@@ -343,16 +344,16 @@ async function installFromArchive(
   const member = bundledNodeFile(platform);
 
   if (archive.byteLength > MAX_ARCHIVE_BYTES) {
-    throw new Error(`归档体积异常（${archive.byteLength} 字节）`);
+    throw new Error(t('归档体积异常（{size} 字节）', { size: archive.byteLength }));
   }
 
-  deps.onStage?.('正在解压');
+  deps.onStage?.(t('正在解压'));
   const bin = extractMember(archive, plan, deps);
   if (bin.byteLength < MIN_NODE_BYTES) {
-    throw new Error(`解出的 ${member} 太小（${bin.byteLength} 字节），不像运行时`);
+    throw new Error(t('解出的 {member} 太小（{size} 字节），不像运行时', { member, size: bin.byteLength }));
   }
 
-  deps.onStage?.('正在写入插件目录');
+  deps.onStage?.(t('正在写入插件目录'));
   // 注意：这里是 **downloads 相对**路径——ensureDir / downloadsVaultPath 都会自己加
   // `downloads/` 前缀。早前用 NODE_RUNTIME_DIR（已含该前缀）会写成
   // `downloads/downloads/tools/...`：文件确实写成功了，但探测永远找不到它。
@@ -361,7 +362,7 @@ async function installFromArchive(
   const ab = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength) as ArrayBuffer;
   const adapter = (app as { vault?: { adapter?: { writeBinary?: (p: string, d: ArrayBuffer) => Promise<void> } } }).vault
     ?.adapter;
-  if (!adapter?.writeBinary) throw new Error('当前环境无法写入二进制文件（便携 Node 需要桌面端）');
+  if (!adapter?.writeBinary) throw new Error(t('当前环境无法写入二进制文件（便携 Node 需要桌面端）'));
   await adapter.writeBinary(downloadsVaultPath(app, rel), ab);
 
   // POSIX 需要可执行位（adapter 不管这个，只能走真实文件系统）
@@ -374,12 +375,12 @@ async function installFromArchive(
     }
   }
 
-  deps.onStage?.('正在验证');
+  deps.onStage?.(t('正在验证'));
   // 验证用的是**插件目录相对**路径（含 downloads/），别拿写盘那条 downloads 相对路径
   const version = runNodeVersion(`${pluginDirOf(app)}/${portableNodeRelPath(platform)}`);
   if (!version) {
     await removeQuietly(app, rel);
-    throw new Error('下载的 Node 无法运行（可能是网络中断或文件被拦截）');
+    throw new Error(t('下载的 Node 无法运行（可能是网络中断或文件被拦截）'));
   }
   return { version, path: `${pluginDirOf(app)}/${rel}`, bytes: bin.byteLength };
 }

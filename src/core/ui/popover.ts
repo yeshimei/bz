@@ -10,6 +10,7 @@
 import type { BzPopoverOpts } from './types';
 import { uiIcon } from './icon';
 import { escManager } from '../esc-manager';
+import { t } from '../../i18n/strings';
 
 type PopoverOption = BzPopoverOpts['options'][number];
 
@@ -43,7 +44,7 @@ export function uiPopover(opts: BzPopoverOpts): {
     if (!items.length) {
       const empty = document.createElement('div');
       empty.className = 'bz-popover-empty';
-      empty.textContent = opts.emptyText || '无匹配项';
+      empty.textContent = opts.emptyText || t('无匹配项');
       m.appendChild(empty);
     } else {
       items.forEach((o) => {

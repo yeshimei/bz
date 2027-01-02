@@ -14,6 +14,7 @@ import { notice } from '../notice';
 import { openExternalUrl } from '../utils';
 import { uiBtn } from './button';
 import { uiModal } from './modal';
+import { t } from '../../i18n/strings';
 
 export interface TutorialModalOpts {
   /** 域皮肤类（在域 styles.css 里定义 `.bz-overlay-popup.<类>` 的材质） */
@@ -46,7 +47,7 @@ export function showTutorialModal(opts: TutorialModalOpts): TutorialModalHandle 
   /** 去 B 站；未发布只提示不关窗——用户还能点「先自己转转」 */
   const watch = (): void => {
     if (!url) {
-      notice('教程视频还没发');
+      notice(t('教程视频还没发'));
       return;
     }
     openExternalUrl(getApp(), url);
@@ -57,7 +58,7 @@ export function showTutorialModal(opts: TutorialModalOpts): TutorialModalHandle 
   const cover = document.createElement('button');
   cover.type = 'button';
   cover.className = 'bz-tut-cover';
-  cover.setAttribute('aria-label', url ? `去 B 站看${opts.title}` : '教程视频还没发布');
+  cover.setAttribute('aria-label', url ? t('去 B 站看{title}', { title: opts.title }) : t('教程视频还没发布'));
   cover.addEventListener('click', watch);
 
   const play = document.createElement('span');
@@ -68,7 +69,7 @@ export function showTutorialModal(opts: TutorialModalOpts): TutorialModalHandle 
   text.className = 'bz-tut-cover-text';
   const kicker = document.createElement('span');
   kicker.className = 'bz-tut-kicker';
-  kicker.textContent = url ? 'B 站 · 视频教程' : 'B 站 · 即将上线';
+  kicker.textContent = url ? t('B 站 · 视频教程') : t('B 站 · 即将上线');
   const name = document.createElement('span');
   name.className = 'bz-tut-name';
   name.textContent = opts.title;
@@ -82,12 +83,12 @@ export function showTutorialModal(opts: TutorialModalOpts): TutorialModalHandle 
   const foot = document.createElement('div');
   foot.className = 'bz-tut-foot';
   const dismiss = uiBtn({
-    label: opts.dismiss || '先自己转转',
+    label: opts.dismiss || t('先自己转转'),
     className: 'bz-tut-dismiss',
     onClick: () => ui.close(),
   });
   const go = uiBtn({
-    label: opts.cta || '看视频教程',
+    label: opts.cta || t('看视频教程'),
     tone: 'primary',
     className: 'bz-tut-go',
     onClick: watch,
@@ -100,7 +101,7 @@ export function showTutorialModal(opts: TutorialModalOpts): TutorialModalHandle 
     content,
     maxWidth: 360,
     // 无标题头（字少）：title 只落成 aria-label，读屏仍知道这个框是什么
-    title: '视频教程',
+    title: t('视频教程'),
     className: opts.className,
     onClose: () => opts.onClose?.(),
   });

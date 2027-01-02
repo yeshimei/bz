@@ -14,6 +14,7 @@ import { bindMaskDismiss } from '../mask-dismiss';
 import { escManager } from '../esc-manager';
 import { uiIcon } from './icon';
 import type { BzIconName } from './types';
+import { t } from '../../i18n/strings';
 
 export interface SetupScreenOpts {
   /** 标题（缺省「设置主密码」） */
@@ -52,8 +53,8 @@ export interface SetupScreenHandle {
  * 副题：这里是唯一一处告诉用户「一把密码管三处」的地方——
  * 从日记或密码本触发时，用户并不知道自己正在设的是全局主密码。
  */
-const DEFAULT_SUB = '只设这一次。<b>保险库</b>、<b>加密日记</b>、<b>密码本</b>、<b>脸谱</b>共用这一把密码。';
-const WARN_TEXT = '密码<b>不会保存</b>，也无法找回。忘记它，加密的笔记、日记、口令与脸谱将永久打不开。';
+
+
 let SEQ = 0;
 
 export function uiSetupScreen(opts: SetupScreenOpts): SetupScreenHandle {
@@ -78,12 +79,12 @@ export function uiSetupScreen(opts: SetupScreenOpts): SetupScreenHandle {
   const title = document.createElement('h4');
   title.className = 'bz-su-title';
   title.dataset.su = 'title';
-  title.textContent = opts.title || '设置主密码';
+  title.textContent = opts.title || t('设置主密码');
   const sub = document.createElement('p');
   sub.className = 'bz-su-sub';
   sub.dataset.su = 'sub';
   if (opts.sub) sub.textContent = opts.sub;
-  else sub.innerHTML = DEFAULT_SUB;
+  else sub.innerHTML = t('只设这一次。<b>保险库</b>、<b>加密日记</b>、<b>密码本</b>、<b>脸谱</b>共用这一把密码。');
   headText.appendChild(title);
   headText.appendChild(sub);
   head.appendChild(headText);
@@ -109,10 +110,10 @@ export function uiSetupScreen(opts: SetupScreenOpts): SetupScreenHandle {
   field1.className = 'bz-su-field';
   const label1 = document.createElement('label');
   label1.className = 'bz-su-label';
-  label1.textContent = '主密码';
+  label1.textContent = t('主密码');
   // id 逐实例唯一：密码本桌面/移动两份内联屏同存时，重名会让 label 的 htmlFor 指到先建的那份
   const uid = 'bz-su-' + ++SEQ + '-';
-  const input = makeInput('p1', '输入要设置的主密码');
+  const input = makeInput('p1', t('输入要设置的主密码'));
   label1.htmlFor = input.id = uid + 'p1';
   field1.appendChild(label1);
   field1.appendChild(input);
@@ -122,10 +123,10 @@ export function uiSetupScreen(opts: SetupScreenOpts): SetupScreenHandle {
   field2.className = 'bz-su-field';
   const label2 = document.createElement('label');
   label2.className = 'bz-su-label';
-  label2.textContent = '再输一遍';
+  label2.textContent = t('再输一遍');
   const wrap2 = document.createElement('div');
   wrap2.className = 'bz-su-control';
-  const input2 = makeInput('p2', '重复输入，确认没有打错');
+  const input2 = makeInput('p2', t('重复输入，确认没有打错'));
   label2.htmlFor = input2.id = uid + 'p2';
   const mark = document.createElement('span');
   mark.className = 'bz-su-mark';
@@ -142,7 +143,7 @@ export function uiSetupScreen(opts: SetupScreenOpts): SetupScreenHandle {
   warn.dataset.su = 'warn';
   warn.appendChild(uiIcon('triangle-alert', 'bz-su-warn-ic'));
   const warnText = document.createElement('p');
-  warnText.innerHTML = WARN_TEXT;
+  warnText.innerHTML = t('密码<b>不会保存</b>，也无法找回。忘记它，加密的笔记、日记、口令与脸谱将永久打不开。');
   warn.appendChild(warnText);
   box.appendChild(warn);
 
@@ -153,7 +154,7 @@ export function uiSetupScreen(opts: SetupScreenOpts): SetupScreenHandle {
   const ackBox = document.createElement('input');
   ackBox.type = 'checkbox';
   const ackText = document.createElement('span');
-  ackText.textContent = '我已牢记这个密码';
+  ackText.textContent = t('我已牢记这个密码');
   ack.appendChild(ackBox);
   ack.appendChild(ackText);
   box.appendChild(ack);
@@ -169,14 +170,14 @@ export function uiSetupScreen(opts: SetupScreenOpts): SetupScreenHandle {
   actionBtn.className = 'bz-su-go';
   actionBtn.dataset.su = 'go';
   actionBtn.type = 'button';
-  actionBtn.textContent = opts.action || '设置并解锁';
+  actionBtn.textContent = opts.action || t('设置并解锁');
   box.appendChild(actionBtn);
 
   const cancelBtn = document.createElement('button');
   cancelBtn.className = 'bz-su-later';
   cancelBtn.dataset.su = 'cancel';
   cancelBtn.type = 'button';
-  cancelBtn.textContent = opts.cancel || '暂不设置';
+  cancelBtn.textContent = opts.cancel || t('暂不设置');
   box.appendChild(cancelBtn);
 
   el.appendChild(box);
@@ -196,9 +197,9 @@ export function uiSetupScreen(opts: SetupScreenOpts): SetupScreenHandle {
     wrap2.classList.remove('is-bad');
     if (state === 'none') return;
     mark.appendChild(uiIcon(state === 'ok' ? 'check' : 'x', 'bz-su-mark-ic'));
-    const t = document.createElement('span');
-    t.textContent = state === 'ok' ? '一致' : '不一致';
-    mark.appendChild(t);
+    const markText = document.createElement('span');
+    markText.textContent = state === 'ok' ? t('一致') : t('不一致');
+    mark.appendChild(markText);
     mark.classList.add('is-shown', state === 'ok' ? 'bz-su-mark--ok' : 'bz-su-mark--bad');
     if (state === 'bad') wrap2.classList.add('is-bad');
   };
@@ -219,7 +220,7 @@ export function uiSetupScreen(opts: SetupScreenOpts): SetupScreenHandle {
     input2.disabled = !!b;
     ackBox.disabled = !!b;
     cancelBtn.disabled = !!b; // 提交窗口内不给退出（同主按钮）
-    actionBtn.textContent = b ? '处理中…' : (opts.action || '设置并解锁');
+    actionBtn.textContent = b ? t('处理中…') : (opts.action || t('设置并解锁'));
   };
 
   const focus = () => {
@@ -250,9 +251,9 @@ export function uiSetupScreen(opts: SetupScreenOpts): SetupScreenHandle {
     if (busy) return;
     const v1 = input.value;
     const v2 = input2.value;
-    if (!v1) { setErr('请输入主密码'); focus(); return; }
-    if (v1 !== v2) { setErr('两次输入不一致'); input2.focus(); return; }
-    if (!ackBox.checked) { setErr('请先勾选确认'); return; }
+    if (!v1) { setErr(t('请输入主密码')); focus(); return; }
+    if (v1 !== v2) { setErr(t('两次输入不一致')); input2.focus(); return; }
+    if (!ackBox.checked) { setErr(t('请先勾选确认')); return; }
     setErr('');
     setBusy(true);
     try {
@@ -261,7 +262,7 @@ export function uiSetupScreen(opts: SetupScreenOpts): SetupScreenHandle {
       // 域在 await 之后才关屏时，按钮若提前活过来，用户能再点一次重复设密。
     } catch (e: any) {
       setBusy(false);
-      setErr(e?.message || '设置失败');
+      setErr(e?.message || t('设置失败'));
     }
   };
 

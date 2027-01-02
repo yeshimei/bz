@@ -18,6 +18,7 @@
 import { downloadsVaultPath, ensureAssetReady, refreshAsset } from './remote-asset';
 import { cachedSha256For } from './download-manifest';
 import { normalizeVersion } from './version';
+import { t } from '../i18n/strings';
 
 /** 更新日志文件名（写入插件目录时用；ASCII，避免转义麻烦） */
 export const CHANGELOG_FILENAME = 'bz-changelog.html';
@@ -29,8 +30,8 @@ export function changelogVaultPath(app: unknown): string {
 
 /** 内容是否像更新日志页（HTML 文档头 + 版本数据锚点，防 CDN 错误页/半截文件） */
 function looksLikeChangelog(text: string): boolean {
-  const t = String(text || '');
-  return (/<!DOCTYPE/i.test(t) || /<html/i.test(t)) && t.includes('const DATA =');
+  const raw = String(text || '');
+  return (/<!DOCTYPE/i.test(raw) || /<html/i.test(raw)) && raw.includes('const DATA =');
 }
 
 /**
@@ -39,7 +40,7 @@ function looksLikeChangelog(text: string): boolean {
  * 失败抛人话 Error（含远端 URL 与失败明细），调用方弹通知且不打开弹窗。
  */
 export function ensureChangelogReady(app: unknown): Promise<string> {
-  return ensureAssetReady(app, CHANGELOG_FILENAME, looksLikeChangelog, '更新日志');
+  return ensureAssetReady(app, CHANGELOG_FILENAME, looksLikeChangelog, t('更新日志'));
 }
 
 /**
@@ -51,7 +52,7 @@ export function ensureChangelogReady(app: unknown): Promise<string> {
  * 直接跳过远端拉取；清单缺席回落全量核对。
  */
 export async function refreshChangelog(app: unknown): Promise<string | null> {
-  return refreshAsset(app, CHANGELOG_FILENAME, looksLikeChangelog, '更新日志', await cachedSha256For(app, CHANGELOG_FILENAME));
+  return refreshAsset(app, CHANGELOG_FILENAME, looksLikeChangelog, t('更新日志'), await cachedSha256For(app, CHANGELOG_FILENAME));
 }
 
 export { normalizeVersion, compareVersions } from './version';

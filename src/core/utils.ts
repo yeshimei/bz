@@ -7,6 +7,7 @@ import { getApp } from './app';
 import { httpGetText, requestUrlAsFetch } from './http';
 import { pad2, relTime as baseRelTime, stripMdExt, localDayKey, stripTitleMarks } from './ui/str';
 import { notice } from './notice';
+import { t } from '../i18n/strings';
 
 // ==================== YAML 标量转义单源（AS1/C27/一致#1 三域收编） ====================
 
@@ -113,7 +114,7 @@ export function formatFileSize(bytes: number | null | undefined): string | null 
  */
 export function formatRelativeTime(date: Date | string | number, now: Date = new Date()): string {
   const target = moment(date as any);
-  if (!target.isValid()) return '无效日期';
+  if (!target.isValid()) return t('无效日期');
 
   // 判断原始输入是否包含时间部分（仅当传入字符串时）
   let hasExplicitTime = true; // 默认有时间
@@ -136,7 +137,7 @@ export function formatRelativeTime(date: Date | string | number, now: Date = new
   }
 
   // 1分钟内
-  if (diffSeconds < 60) return '刚刚';
+  if (diffSeconds < 60) return t('刚刚');
 
   // 今天内（N 分钟前 / N 小时前）：转发 core/ui/str relTime 基础档（跨域单源说法）；
   // 传 now 时刻保证测试/回放注入的时钟不旁路
@@ -150,10 +151,10 @@ export function formatRelativeTime(date: Date | string | number, now: Date = new
   const yesterdayStart = moment(now).subtract(1, 'days').startOf('day');
   const beforeYesterdayStart = moment(now).subtract(2, 'days').startOf('day');
   if (target.isSame(yesterdayStart, 'day')) {
-    return shouldShowTime() ? `昨天 ${target.format('HH:mm')}` : '昨天';
+    return shouldShowTime() ? t('昨天 {time}', { time: target.format('HH:mm') }) : t('昨天');
   }
   if (target.isSame(beforeYesterdayStart, 'day')) {
-    return shouldShowTime() ? `前天 ${target.format('HH:mm')}` : '前天';
+    return shouldShowTime() ? t('前天 {time}', { time: target.format('HH:mm') }) : t('前天');
   }
 
   // 本周内
@@ -174,13 +175,13 @@ export function formatRelativeTime(date: Date | string | number, now: Date = new
 
 /** DEFAULT_PLATFORM_MAP：默认平台映射（7 项） */
 export const DEFAULT_PLATFORM_MAP: { host: string; name: string }[] = [
-  { host: 'daily.zhihu.com', name: '知乎日报' },
-  { host: 'zhuanlan.zhihu.com', name: '知乎专栏' },
-  { host: 'zhihu.com', name: '知乎' },
-  { host: 'guokrapp.guokr.com', name: '果壳' },
-  { host: 'xiaoheihe.cn', name: '小黑盒' },
-  { host: 'douban.com', name: '豆瓣' },
-  { host: 'mp.weixin.qq.com', name: '微信公众号' },
+  { host: 'daily.zhihu.com', get name() { return t('知乎日报'); } },
+  { host: 'zhuanlan.zhihu.com', get name() { return t('知乎专栏'); } },
+  { host: 'zhihu.com', get name() { return t('知乎'); } },
+  { host: 'guokrapp.guokr.com', get name() { return t('果壳'); } },
+  { host: 'xiaoheihe.cn', get name() { return t('小黑盒'); } },
+  { host: 'douban.com', get name() { return t('豆瓣'); } },
+  { host: 'mp.weixin.qq.com', get name() { return t('微信公众号'); } },
 ];
 
 /** getPlatformName(url, customMap)：按 host 匹配平台名，支持 host 后缀与 keyword */
@@ -442,5 +443,5 @@ function openViaWindow(url: string): void {
     const w = window.open(url, '_blank');
     if (w) return;
   } catch (e) { /* 环境不支持（jsdom 等）落提示 */ }
-  notice('无法打开链接，请复制到浏览器打开', 'error');
+  notice(t('无法打开链接，请复制到浏览器打开'), 'error');
 }

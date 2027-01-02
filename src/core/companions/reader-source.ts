@@ -31,6 +31,7 @@
  */
 import type { App } from 'obsidian';
 import { notice } from '../notice';
+import { t } from '../../i18n/strings';
 
 /** 插件 id（manifest.json 的 id，不随插件显示名/目录名变化） */
 export const READER_PLUGIN_ID = 'bz-reader';
@@ -299,7 +300,7 @@ export async function readReaderAggregates(
     console.warn('bz-reader.json 读取/解析失败，bz 阅读条目降级为空:', res.filePath);
     if (!readerCorruptWarned && !opts?.silent) {
       readerCorruptWarned = true;
-      notice('bz 阅读数据文件损坏，书库 EPUB 条目暂时无法显示', 'warning');
+      notice(t('bz 阅读数据文件损坏，书库 EPUB 条目暂时无法显示'), 'warning');
     }
     return [];
   }

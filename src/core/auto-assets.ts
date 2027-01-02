@@ -30,6 +30,7 @@ import { ensureAssetWithHash } from './remote-asset';
 import { CHANGELOG_FILENAME } from './changelog';
 import { docListedInResources } from './doc-visibility';
 import { downloadSkinUpdates, isInVersionRange, readPluginVersion, skinStatus } from './skin-pack';
+import { t } from '../i18n/strings';
 
 /** 自动更新结果（面板/测试读它；生产只用来决定要不要发通知） */
 export interface AutoAssetResult {
@@ -137,7 +138,7 @@ async function runAutoUpdateAssets(
         const r = await downloadSkinUpdates(app, mf);
         if (r.failed > 0) {
           failed++;
-          warn('皮肤', new Error(`${r.failed} 套下载失败`));
+          warn('皮肤', new Error(t('{n} 套下载失败', { n: r.failed })));
         } else {
           done++;
         }
@@ -149,6 +150,6 @@ async function runAutoUpdateAssets(
   }
 
   // 说一句（只在真装了东西时说；失败留给下次启动）
-  if (done > 0) notice(`已自动更新 ${done} 项资源，相关功能即刻可用`, 'success');
+  if (done > 0) notice(t('已自动更新 {done} 项资源，相关功能即刻可用', { done }), 'success');
   return { skipped: false, done, failed, pending };
 }

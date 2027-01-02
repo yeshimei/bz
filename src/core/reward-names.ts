@@ -31,9 +31,16 @@ export interface RewardName {
   message?: string;
 }
 
-/** `2026-10-21` → `10 月 21 日`（解析不了就原样返回，不猜） */
+import { isChineseUI } from '../i18n/strings';
+
+/** 英文短月份（日期格式化兜底，不走系统 locale） */
+const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** `2026-10-21` → `10 月 21 日`（中文）/ `Oct 21`（英文）；解析不了就原样返回，不猜 */
 export function formatRewardDate(iso: string): string {
   const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(iso || '').trim());
   if (!m) return iso;
-  return `${Number(m[2])} 月 ${Number(m[3])} 日`;
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  return isChineseUI() ? `${month} 月 ${day} 日` : `${EN_MONTHS[month - 1]} ${day}`;
 }

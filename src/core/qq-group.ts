@@ -25,6 +25,7 @@ import { openExternalUrl } from './utils';
 import { notice } from './notice';
 import { isMobileEnv } from './mobile';
 import { currentQqGroupNumber } from './bzr-data';
+import { t } from '../i18n/strings';
 
 /** 内置群号：线上 la 不到 / 没配时用它；对外一律走 currentQqGroupNumber() */
 export const QQ_GROUP_NUMBER = '1130883117';
@@ -76,7 +77,7 @@ export async function copyQqNumber(explicitId?: string): Promise<boolean> {
   const id = (explicitId && explicitId.trim()) || currentQqGroupNumber();
   const ok = await writeClipboard(id);
   notice(
-    ok ? `群号 ${id} 已复制` : `复制失败，群号 ${id}`,
+    ok ? t('群号 {id} 已复制', { id }) : t('复制失败，群号 {id}', { id }),
     ok ? 'success' : 'error'
   );
   return ok;
@@ -118,8 +119,8 @@ async function copyQqNumberForManualJoin(): Promise<void> {
   const ok = await writeClipboard(id);
   notice(
     ok
-      ? `群号 ${id} 已复制 · 到 QQ 里搜群号加入`
-      : `复制失败，请在 QQ 里搜索群号 ${id}`,
+      ? t('群号 {id} 已复制 · 到 QQ 里搜群号加入', { id })
+      : t('复制失败，请在 QQ 里搜索群号 {id}', { id }),
     ok ? 'success' : 'error'
   );
 }

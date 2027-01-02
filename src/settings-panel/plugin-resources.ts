@@ -20,6 +20,7 @@
 import { getApp } from '../core/app';
 import { notice } from '../core/notice';
 import { openExternalUrl } from '../core/utils';
+import { t } from '../i18n/strings';
 import type { GroupDecl, InfoRow, SettingsRow, SettingsRowContext } from '../core/settings-schema';
 import { setRowBtnState } from '../core/settings-btn-state';
 import {
@@ -116,10 +117,16 @@ export function pluginDescOf(
 ): string {
   // bz home 是 bz 的必需配套插件（2026-12-31 作者定）：卸载/禁用都会被 bz 自动装回、启回
   const required = spec?.id === BZ_HOME_SPEC.id;
-  if (!isPluginHealthy(state)) return required ? '未安装 · 必需插件（稍后自动安装）' : '未安装';
-  const head = required ? `已安装 ${state.version || '版本未知'} · 必需插件` : `已安装 ${state.version || '版本未知'}`;
-  if (pluginActionOf(state, latest) === 'update') return `${head} · 新版 ${latest}`;
-  return head;
+  if (!isPluginHealthy(state)) return required ? t('未安装 · 必需插件（稍后自动安装）') : t('未安装');
+  const version = state.version || t('版本未知');
+  const base = required ? t('已安装 {version} · 必需插件', { version }) : t('已安装 {version}', { version });
+  if (pluginActionOf(state, latest) === 'update') {
+    const latestVer = String(latest ?? '');
+    return required
+      ? t('已安装 {version} · 必需插件 · 新版 {latest}', { version, latest: latestVer })
+      : t('已安装 {version} · 新版 {latest}', { version, latest: latestVer });
+  }
+  return base;
 }
 
 /**
@@ -140,7 +147,7 @@ function actionVisible(entry: EntryState, state: PluginInstallState): boolean {
  * （见 actionVisible）——不拿文案去表达「什么都不用做」。
  */
 function actionTextOf(entry: EntryState, state: PluginInstallState): string {
-  return pluginActionOf(state, confirmedLatest(entry)) === 'install' ? '安装' : '更新';
+  return pluginActionOf(state, confirmedLatest(entry)) === 'install' ? t('安装') : t('更新');
 }
 
 /** 有没有待办：未装 / 半装 / 有新版。最新版未知时按「可点」处理（点下去现查） */
@@ -190,9 +197,9 @@ function buildAllRow(): BtnRow {
   });
   return {
     type: 'button',
-    name: '全部更新',
-    desc: `把已安装的插件更新到最新版（上次自动检查：${autoUpdateAgoText()}）`,
-    buttonText: '全部更新',
+    name: t('全部更新'),
+    desc: t('把已安装的插件更新到最新版（上次自动检查：{ago}）', { ago: autoUpdateAgoText() }),
+    buttonText: t('全部更新'),
     disabled: !work,
     onClick: (ctx) => void runUpdateAll(ctx),
   };
@@ -332,7 +339,7 @@ function patchRenderedGroup(): void {
       // [0] = GitHub、[1] = 安装/更新
       const updateBtn = btns[1];
       if (updateBtn && !updateBtn.classList.contains('bz-rowbtn--busy')) {
-        updateBtn.textContent = entry.row.actions?.[1]?.text || '更新';
+        updateBtn.textContent = entry.row.actions?.[1]?.text || t('更新');
         // 已装且无新版（或最新版没查到）→ 连钮都不留，行里只剩 GitHub；有新版才露出来
         updateBtn.style.display = entry.row.actions?.[1]?.hidden ? 'none' : '';
       }
@@ -355,16 +362,16 @@ async function updateOnce(spec: PluginSpec): Promise<void> {
   entry.failed = false;
   markAutoUpdateChecked();
   if (r.alreadyLatest) {
-    notice(`${spec.name} 已是最新版本（${r.version}）`);
+    notice(t('{name} 已是最新版本（{version}）', { name: spec.name, version: r.version }));
     return;
   }
   const wasInstalled = isPluginHealthy(before);
   notice(
     wasInstalled
-      ? `${spec.name} 已更新到 ${r.version}，重启 Obsidian 后生效`
+      ? t('{name} 已更新到 {version}，重启 Obsidian 后生效', { name: spec.name, version: r.version })
       : r.enabled
-        ? `${spec.name} 已安装并启用（${r.version}）`
-        : `${spec.name} 已安装（${r.version}），到「设置 → 第三方插件」里启用`,
+        ? t('{name} 已安装并启用（{version}）', { name: spec.name, version: r.version })
+        : t('{name} 已安装（{version}），到「设置 → 第三方插件」里启用', { name: spec.name, version: r.version }),
     r.enabled ? 'success' : 'warning',
   );
 }
@@ -376,11 +383,11 @@ async function runUpdateRow(ctx: SettingsRowContext, spec: PluginSpec): Promise<
   const entry = entryOf(spec);
   const btns = ctx.rowEl.querySelectorAll<HTMLButtonElement>('.bz-sp-btn');
   const updateBtn = btns[1];
-  setRowBtnState(updateBtn, 'busy', updateBtn?.textContent || '更新');
+  setRowBtnState(updateBtn, 'busy', updateBtn?.textContent || t('更新'));
   try {
     await updateOnce(spec);
   } catch (e) {
-    notice(`${spec.name} 更新失败：${String((e as Error)?.message || e)}`, 'error');
+    notice(t('{name} 更新失败：{msg}', { name: spec.name, msg: String((e as Error)?.message || e) }), 'error');
   } finally {
     busy = false;
   }
@@ -400,7 +407,7 @@ async function runUpdateAll(ctx: SettingsRowContext): Promise<void> {
   if (busy) return;
   busy = true;
   const btn = ctx.rowEl.querySelector<HTMLButtonElement>('.bz-sp-btn') ?? undefined;
-  setRowBtnState(btn, 'busy', '全部更新');
+  setRowBtnState(btn, 'busy', t('全部更新'));
   const app = getApp();
   try {
     for (const spec of COMPANION_SPECS) {
@@ -409,14 +416,14 @@ async function runUpdateAll(ctx: SettingsRowContext): Promise<void> {
         if (!isPluginHealthy(state)) continue;
         await updateOnce(spec);
       } catch (e) {
-        notice(`${spec.name} 更新失败：${String((e as Error)?.message || e)}`, 'error');
+        notice(t('{name} 更新失败：{msg}', { name: spec.name, msg: String((e as Error)?.message || e) }), 'error');
       }
     }
   } finally {
     busy = false;
   }
   await syncRows();
-  setRowBtnState(btn, 'idle', '全部更新');
+  setRowBtnState(btn, 'idle', t('全部更新'));
   if (btn && currentAllRow) btn.disabled = currentAllRow.disabled === true;
   patchRenderedGroup();
 }

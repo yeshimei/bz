@@ -21,6 +21,7 @@ import { openExternalUrl } from '../core/utils';
 import { REPO_URL } from '../core/about-group';
 import { QQ_GROUP_ICON, currentQqGroupNumber, openQqGroup, qqJoinOneClick } from '../core/qq-group';
 import { currentPatrons, onPatronsChange } from '../core/patron-list';
+import { t } from '../i18n/strings';
 
 /** 视频教程第 1P（与「关于」组同一集）。分集链接按 about-group 的口径不共享常量：
  *  三处入口各指一集，抽公共常量反而要再加一层「这是自己那集」的注释。 */
@@ -59,7 +60,7 @@ export function changelogLinksHtml(): string {
   // 桌面端点下去只复制群号（NT QQ 不认 mqqapi 群卡片，见 core/qq-group 文件头），
   // 悬停提示得跟着说实话——不然用户还以为是「加入」。
   const qqHint =
-    `QQ 交流群 ${currentQqGroupNumber()}` + (qqJoinOneClick() ? '' : ' · 点击复制群号');
+    t('QQ 交流群 {num}', { num: currentQqGroupNumber() }) + (qqJoinOneClick() ? '' : t(' · 点击复制群号'));
   // 支持者角标：+人数。0 位时不画（别留一个孤零零的「+0」）。
   // 名单是在线拉的（2026-11-11）：先按缓存画，拉到后 bindChangelogLinks 里的
   // 订阅会原地补数字，不重开弹窗。
@@ -68,16 +69,16 @@ export function changelogLinksHtml(): string {
     ? `<span class="bz-chg-count" aria-hidden="true">${count > 99 ? '99+' : `+${count}`}</span>`
     : '';
   // 读屏与悬停读得懂「+1」是人数，不是未读：连着按钮一起念。
-  const donateLabel = count > 0 ? `支持作者（已有 ${count} 位）` : '支持作者';
+  const donateLabel = count > 0 ? t('支持作者（已有 {count} 位）', { count }) : t('支持作者');
   return (
     '<button class="bz-chg-link" type="button" data-bz-act="repo" ' +
-    `title="GitHub 仓库" aria-label="GitHub 仓库">${ICON_GITHUB}</button>` +
+    `title="${t('GitHub 仓库')}" aria-label="${t('GitHub 仓库')}">${ICON_GITHUB}</button>` +
     `<button class="bz-chg-link" type="button" data-bz-act="qq" title="${qqHint}" aria-label="${qqHint}">` +
     `${ICON_QQ}</button>` +
     '<button class="bz-chg-link" type="button" data-bz-act="video" ' +
-    `title="B 站视频教程" aria-label="B 站视频教程">${ICON_BILI}</button>` +
+    `title="${t('B 站视频教程')}" aria-label="${t('B 站视频教程')}">${ICON_BILI}</button>` +
     '<button class="bz-chg-link donate" type="button" data-bz-act="donate" ' +
-    `title="${donateLabel}" aria-label="${donateLabel}">${ICON_HEART}<span>支持作者</span>${badge}</button>`
+    `title="${donateLabel}" aria-label="${donateLabel}">${ICON_HEART}<span>${t('支持作者')}</span>${badge}</button>`
   );
 }
 
@@ -104,7 +105,7 @@ export function bindChangelogLinks(root: HTMLElement): () => void {
 
   const sync = (): void => {
     const count = currentPatrons().length;
-    const label = count > 0 ? `支持作者（已有 ${count} 位）` : '支持作者';
+    const label = count > 0 ? t('支持作者（已有 {count} 位）', { count }) : t('支持作者');
     root.querySelectorAll<HTMLElement>('[data-bz-act="donate"]').forEach((btn) => {
       btn.title = label;
       btn.setAttribute('aria-label', label);

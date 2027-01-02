@@ -4,6 +4,8 @@
  * 失败原因的简短描述；不弹窗、不显详情——状态长在按钮本体上，两个渲染器（core 原生
  * Setting 钮 / settings-panel 的 bz-sp-btn）同调本助手，原型壳同源生效。
  */
+import { t } from '../i18n/strings';
+
 export const ROW_BTN_RESET_MS = 2000;
 
 export type RowBtnState = 'busy' | 'ok' | 'fail' | 'idle';
@@ -55,10 +57,10 @@ export function setRowBtnState(
     clearResetTimer(el);
   } else if (state === 'ok') {
     el.classList.add('bz-rowbtn--ok');
-    el.textContent = okText || ROW_BTN_OK_TEXT;
+    el.textContent = t(okText || ROW_BTN_OK_TEXT);
   } else if (state === 'fail') {
     el.classList.add('bz-rowbtn--fail');
-    el.textContent = (failText || '失败').slice(0, 6);
+    el.textContent = t(failText || '失败').slice(0, 6);
   } else {
     el.textContent = label;
   }
@@ -69,10 +71,10 @@ export function armRowBtnReset(el: HTMLElement | undefined, label: string): void
   if (!el) return;
   const prev = resetTimers.get(el);
   if (prev !== undefined) clearTimeout(prev);
-  const t = setTimeout(() => {
+  const timer = setTimeout(() => {
     resetTimers.delete(el);
     setRowBtnState(el, 'idle', label);
     (el as HTMLButtonElement).disabled = false;
   }, ROW_BTN_RESET_MS);
-  resetTimers.set(el, t);
+  resetTimers.set(el, timer);
 }

@@ -25,6 +25,7 @@ import { releaseEntryCount, type ChangelogEntry, type ChangelogRelease } from '.
 import { bindChangelogLinks, changelogLinksHtml } from './changelog-links';
 import { refreshPatrons } from '../core/patron-list';
 import { safeFeedbackUrl } from '../core/bzr-data';
+import { t } from '../i18n/strings';
 
 /** bz 主仓地址：条目尾部的 #N 角标指这里 */
 const BZ_REPO_URL = 'https://github.com/yeshimei/bz';
@@ -77,14 +78,14 @@ function statsHtml(): string {
   /* 不再自带 .bzs-chgn-mini 包装：模板里的 [data-stats] 已经是那层容器，
      再包一层会让 grid 下内层被压窄、按钮文字挤成一团（2026-11-19 真机踩到）。 */
   return (
-    `<button class="bzs-chgn-mini-stat reward" type="button" data-stat="reward">${STAT_ICON_HEART}<b>${escapeHtml(String(reward))}</b><span>${U.reward}</span>${chev}</button>` +
-    `<button class="bzs-chgn-mini-stat" type="button" data-stat="pro">${STAT_ICON_STAR}<b>${escapeHtml(String(pro))}</b><span>${U.pro}</span>${chev}</button>` +
-    `<button class="bzs-chgn-mini-stat sponsor" type="button" data-stat="patrons">${STAT_ICON_SHIELD}<b>${escapeHtml(String(patrons))}</b><span>${U.patrons}</span>${chev}</button>`
+    `<button class="bzs-chgn-mini-stat reward" type="button" data-stat="reward">${STAT_ICON_HEART}<b>${escapeHtml(String(reward))}</b><span>${t(U.reward)}</span>${chev}</button>` +
+    `<button class="bzs-chgn-mini-stat" type="button" data-stat="pro">${STAT_ICON_STAR}<b>${escapeHtml(String(pro))}</b><span>${t(U.pro)}</span>${chev}</button>` +
+    `<button class="bzs-chgn-mini-stat sponsor" type="button" data-stat="patrons">${STAT_ICON_SHIELD}<b>${escapeHtml(String(patrons))}</b><span>${t(U.patrons)}</span>${chev}</button>`
   );
 }
 
 function countText(n: number): string {
-  return `${n} 处改动`;
+  return t('{n} 处改动', { n });
 }
 
 /** 条目尾部的 #N 角标：issue 号来自内置日志定稿；点开新标签跳仓库 issue。
@@ -103,7 +104,7 @@ const QQ_LABELS = ['QQ 频道', 'QQ 交流群', 'QQ 好友', 'B 站私信', 'B �
 function qqLinkHtml(raw?: string, label?: string): string {
   const href = safeFeedbackUrl(raw ?? '');
   if (!href) return '';
-  const text = typeof label === 'string' && QQ_LABELS.includes(label.trim()) ? label.trim() : 'QQ 频道';
+  const text = typeof label === 'string' && QQ_LABELS.includes(label.trim()) ? t(label.trim()) : t('QQ 频道');
   return `<a class="bzs-chgn-qq" href="${escapeHtml(href)}" target="_blank" rel="noopener">${text} ↗</a>`;
 }
 
@@ -132,24 +133,24 @@ function groupsHtml(release: ChangelogRelease): string {
     if (!list.length) return '';
     return (
       '<section class="bz-chgn-grp">' +
-      `<div class="bz-chgn-grp-hd"><i class="${sec.cls}"></i>${sec.label}` +
+      `<div class="bz-chgn-grp-hd"><i class="${sec.cls}"></i>${t(sec.label)}` +
       `<span class="bz-chgn-grp-cnt">${list.length}</span></div>` +
       rowsHtml(list) +
       '</section>'
     );
   }).join('');
-  return out || '<div class="bz-chgn-empty">这一版没有记录。</div>';
+  return out || `<div class="bz-chgn-empty">${t('这一版没有记录。')}</div>`;
 }
 
 /** 右栏头部：眉标 + 版本号 + 统计（选中项变了只换这一块和正文） */
 function headHtml(release: ChangelogRelease, isNewest: boolean): string {
   const total = releaseEntryCount(release);
   const parts = SECTIONS.filter((s) => (release[s.key] || []).length).map(
-    (s) => `${s.label} ${(release[s.key] || []).length}`,
+    (s) => `${t(s.label)} ${(release[s.key] || []).length}`,
   );
-  const meta = [`共 ${total} 处改动`, ...parts].join('<span class="bz-chgn-sep"></span>');
+  const meta = [t('共 {total} 处改动', { total }), ...parts].join('<span class="bz-chgn-sep"></span>');
   return (
-    `<div class="bz-chgn-eyebrow">${isNewest ? '本次更新' : '历史版本'}</div>` +
+    `<div class="bz-chgn-eyebrow">${isNewest ? t('本次更新') : t('历史版本')}</div>` +
     `<h1 class="bz-chgn-ver">v${escapeHtml(release.version)}` +
     `<small>${fmtDate(release.date)}</small></h1>` +
     `<div class="bz-chgn-meta">${meta}</div>`
@@ -164,7 +165,7 @@ function mobBlocksHtml(release: ChangelogRelease): string {
     if (!list.length) return '';
     return (
       '<div class="bz-chgn-mblk">' +
-      `<div class="bz-chgn-mblk-t"><i class="${sec.cls}"></i>${sec.label}` +
+      `<div class="bz-chgn-mblk-t"><i class="${sec.cls}"></i>${t(sec.label)}` +
       `<span class="bz-chgn-mcnt">${list.length}</span></div>` +
       list
         .map(
@@ -187,7 +188,7 @@ function mobPageHtml(list: readonly ChangelogRelease[]): string {
         '<section class="bz-chgn-mrel">' +
         '<div class="bz-chgn-mrel-hd">' +
         `<span class="bz-chgn-mver">v${escapeHtml(r.version)}</span>` +
-        (i === 0 ? '<span class="bz-chgn-mcur">当前</span>' : '') +
+        (i === 0 ? `<span class="bz-chgn-mcur">${t('当前')}</span>` : '') +
         `<span class="bz-chgn-mdate">${fmtDate(r.date)}</span>` +
         '</div>' +
         mobBlocksHtml(r) +
@@ -211,8 +212,8 @@ function railHtml(list: readonly ChangelogRelease[], active: number): string {
     )
     .join('');
   return (
-    '<div class="bz-chgn-rail-hd"><b>版本历史</b>' +
-    `<span>${list.length} 版</span></div>` +
+    `<div class="bz-chgn-rail-hd"><b>${t('版本历史')}</b>` +
+    `<span>${t('{n} 版', { n: list.length })}</span></div>` +
     `<div class="bz-chgn-rail-list">${items}</div>`
   );
 }
@@ -267,12 +268,12 @@ export function openChangelogNote(
     '</div>' +
     '</main>' +
     `<footer class="bz-chgn-ft"><span class="bz-chgn-grow"></span>${links}</footer>` +
-    `<button class="bz-chgn-close" type="button" aria-label="关闭更新日志" title="关闭">${CLOSE_SVG}</button>` +
+    `<button class="bz-chgn-close" type="button" aria-label="${t('关闭更新日志')}" title="${t('关闭')}">${CLOSE_SVG}</button>` +
     '</div>' +
     // 移动端：底部抽屉里的整篇文档流（同一份数据再排一遍，body.is-mobile 由 CSS 切过来）
     '<div class="bz-chgn-m bzs-chgn-m">' +
-    `<div class="bz-chgn-mbar"><div class="bz-chgn-mtitle">${CLOCK_SVG}更新日志</div>` +
-    `<button class="bz-chgn-close" type="button" aria-label="关闭更新日志" title="关闭">${CLOSE_SVG}</button>` +
+    `<div class="bz-chgn-mbar"><div class="bz-chgn-mtitle">${CLOCK_SVG}${t('更新日志')}</div>` +
+    `<button class="bz-chgn-close" type="button" aria-label="${t('关闭更新日志')}" title="${t('关闭')}">${CLOSE_SVG}</button>` +
     '</div>' +
     '<div class="bzs-chgn-mtop" data-topbar><div class="bzs-chgn-toolbar">' +
     `<div class="bzs-chgn-mini" data-stats>${statsHtml()}</div>` +
@@ -291,7 +292,7 @@ export function openChangelogNote(
   const modal = uiModal({
     content,
     className: 'bz-chg-note bz-sp-skin',
-    title: '更新日志',
+    title: t('更新日志'),
     onClose: () => window.removeEventListener('resize', syncFade),
     requestClose: () => closeNote(),
   });

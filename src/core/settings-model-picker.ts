@@ -7,6 +7,7 @@
 import { createOverlay } from './dom';
 import { escManager } from './esc-manager';
 import type { ModelOption } from './ai-models';
+import { t } from '../i18n/strings';
 
 export interface ModelPickerOptions {
   /** 服务商 label（弹窗标题/来源展示） */
@@ -48,7 +49,7 @@ export function openModelPicker(opts: ModelPickerOptions): void {
   header.className = 'bz-settings-header';
   const title = document.createElement('h3');
   title.className = 'bz-settings-title';
-  title.textContent = `选择模型（${opts.providerLabel}）`;
+  title.textContent = t('选择模型（{providerLabel}）', { providerLabel: opts.providerLabel });
   header.appendChild(title);
 
   const content = document.createElement('div');
@@ -59,10 +60,10 @@ export function openModelPicker(opts: ModelPickerOptions): void {
   currentInfo.className = 'setting-item';
   const curName = document.createElement('div');
   curName.className = 'setting-item-name';
-  curName.textContent = '当前模型';
+  curName.textContent = t('当前模型');
   const curDesc = document.createElement('div');
   curDesc.className = 'setting-item-description';
-  curDesc.textContent = opts.current || '未设置（使用服务商默认）';
+  curDesc.textContent = opts.current || t('未设置（使用服务商默认）');
   currentInfo.append(curName, curDesc);
   content.appendChild(currentInfo);
 
@@ -73,7 +74,7 @@ export function openModelPicker(opts: ModelPickerOptions): void {
   if (opts.models.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'bz-settings-empty';
-    empty.textContent = '该服务商未返回可用模型';
+    empty.textContent = t('该服务商未返回可用模型');
     listWrap.appendChild(empty);
   } else {
     // 当前生效值置顶展示，其余按服务商返回顺序

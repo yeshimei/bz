@@ -4,6 +4,7 @@
  * ============================================================ */
 import type { BzButtonOpts, BzIconBtnOpts } from './types';
 import { uiIcon } from './icon';
+import { t } from '../../i18n/strings';
 
 /** 通用按钮（.bz-btn），样式库规格由 components.css 提供 */
 export function uiBtn(opts: BzButtonOpts): HTMLButtonElement {
@@ -76,7 +77,7 @@ export function uiDialogActions(opts: {
   onCancel?: () => void;
   onOk: () => void;
 }): { row: HTMLDivElement; cancelBtn: HTMLButtonElement; okBtn: HTMLButtonElement } {
-  const cancel = uiBtn({ label: opts.cancelText || '取消', onClick: opts.onCancel });
+  const cancel = uiBtn({ label: opts.cancelText || t('取消'), onClick: opts.onCancel });
   const ok = uiBtn({ label: opts.okText, tone: opts.okTone || 'primary', onClick: opts.onOk });
   const row = uiBtnRow([cancel, ok]);
   return { row, cancelBtn: cancel, okBtn: ok };

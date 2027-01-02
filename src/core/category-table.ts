@@ -25,6 +25,7 @@
  * ============================================================ */
 import { ensureAssetWithHash, readAsset } from './remote-asset';
 import { cachedManifest, refreshManifest } from './download-manifest';
+import { t } from '../i18n/strings';
 
 /** 数据本体文件名（相对 `downloads/`；本地落盘为插件目录内同路径） */
 export const CATEGORY_TABLE_FILE = 'belongings-categories.json';
@@ -171,20 +172,20 @@ export async function loadCategoryTable(app: unknown): Promise<CategoryTable | n
 export async function downloadCategoryTable(app: unknown): Promise<CategoryTable> {
   const entry = await manifestEntry(app);
   if (!entry) {
-    throw new Error('归物分类表尚未登记到下载清单（可能网络不通，或插件版本过旧）');
+    throw new Error(t('归物分类表尚未登记到下载清单（可能网络不通，或插件版本过旧）'));
   }
 
   // ensureAssetWithHash：本地已匹配 sha 则复用，否则双源下载并校验 sha256 后落盘
-  const dataText = await ensureAssetWithHash(app, entry.file, entry.sha256, '归物分类表');
-  if (dataText === null) throw new Error('归物分类表数据拉取失败');
+  const dataText = await ensureAssetWithHash(app, entry.file, entry.sha256, t('归物分类表'));
+  if (dataText === null) throw new Error(t('归物分类表数据拉取失败'));
   let parsed: unknown;
   try {
     parsed = JSON.parse(dataText);
   } catch (e) {
-    throw new Error('归物分类表数据解析失败：' + ((e as Error)?.message || String(e)));
+    throw new Error(t('归物分类表数据解析失败：') + ((e as Error)?.message || String(e)));
   }
   const table = validateCategoryTable(parsed);
-  if (!table) throw new Error('归物分类表数据校验失败（结构或 id/name 不唯一）');
+  if (!table) throw new Error(t('归物分类表数据校验失败（结构或 id/name 不唯一）'));
   memCache = table;
   return table;
 }

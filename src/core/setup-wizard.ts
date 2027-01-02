@@ -42,6 +42,7 @@ import { getApp } from './app';
 import { docListedInResources } from './doc-visibility';
 import { getSettings, saveSettings, tryGetSettings } from './settings-provider';
 import { AI_PROVIDER_REGISTRY, DEFAULT_AI_PROVIDER, getProviderDescriptor, testAIConnectivity } from './ai';
+import { t } from '../i18n/strings';
 import {
   fetchLatestPluginRelease,
   fetchLatestReaderRelease,
@@ -125,8 +126,8 @@ export function buildSetupTasks(
       mk({
         id: 'node',
         kind: 'node',
-        label: 'Node 运行时',
-        desc: `便携版 ${PORTABLE_NODE_VERSION}`,
+        label: t('Node 运行时'),
+        desc: t('便携版 {version}', { version: PORTABLE_NODE_VERSION }),
         size: NODE_SIZE_HINT,
         run: async (report) => {
           // 36MB 是这一轮最久的一项：没有进度的话用户会以为卡死，然后去点第二次
@@ -153,11 +154,11 @@ export function buildSetupTasks(
         id: 'reader',
         kind: 'reader',
         label: 'bz reader',
-        desc: '书库 · EPUB',
+        desc: t('书库 · EPUB'),
         size: 820 * 1024,
         run: async (report) => {
           const r = await installReaderPlugin(app, { onStage: (stage) => report?.(stage) });
-          if (!r.enabled) throw new Error('已装好，但没能自动启用：到「设置 → 第三方插件」里启用');
+          if (!r.enabled) throw new Error(t('已装好，但没能自动启用：到「设置 → 第三方插件」里启用'));
         },
       }),
     );
@@ -171,11 +172,11 @@ export function buildSetupTasks(
         id: 'review',
         kind: 'review',
         label: 'bz review',
-        desc: '复习卡 · 间隔重复',
+        desc: t('复习卡 · 间隔重复'),
         size: 900 * 1024,
         run: async (report) => {
           const r = await installReviewPlugin(app, { onStage: (stage) => report?.(stage) });
-          if (!r.enabled) throw new Error('已装好，但没能自动启用：到「设置 → 第三方插件」里启用');
+          if (!r.enabled) throw new Error(t('已装好，但没能自动启用：到「设置 → 第三方插件」里启用'));
         },
       }),
     );
@@ -191,11 +192,11 @@ export function buildSetupTasks(
         id: 'bill',
         kind: 'bill',
         label: 'bz bill',
-        desc: '记账本 · AI 分类',
+        desc: t('记账本 · AI 分类'),
         size: 1024 * 1024,
         run: async (report) => {
           const r = await installPlugin(app, BILL_SPEC, { onStage: (stage) => report?.(stage) });
-          if (!r.enabled) throw new Error('已装好，但没能自动启用：到「设置 → 第三方插件」里启用');
+          if (!r.enabled) throw new Error(t('已装好，但没能自动启用：到「设置 → 第三方插件」里启用'));
         },
       }),
     );
@@ -209,11 +210,11 @@ export function buildSetupTasks(
         id: 'home',
         kind: 'home',
         label: 'bz home',
-        desc: '超级首页 · 工作台',
+        desc: t('超级首页 · 工作台'),
         size: 1280 * 1024,
         run: async (report) => {
           const r = await installPlugin(app, BZ_HOME_SPEC, { onStage: (stage) => report?.(stage) });
-          if (!r.enabled) throw new Error('已装好，但没能自动启用：到「设置 → 第三方插件」里启用');
+          if (!r.enabled) throw new Error(t('已装好，但没能自动启用：到「设置 → 第三方插件」里启用'));
         },
       }),
     );
@@ -238,12 +239,12 @@ export function buildSetupTasks(
       mk({
         id: 'skins',
         kind: 'skins',
-        label: '主题皮肤',
-        desc: `${manifest.skins.length} 套`,
+        label: t('主题皮肤'),
+        desc: t('{n} 套', { n: manifest.skins.length }),
         size: skinBytes || null,
         run: async () => {
           const r = await downloadSkinUpdates(app, manifest);
-          if (r.failed > 0) throw new Error(`${r.failed} 套皮肤下载失败`);
+          if (r.failed > 0) throw new Error(t('{n} 套皮肤下载失败', { n: r.failed }));
         },
       }),
     );
@@ -529,8 +530,8 @@ function mountPluginRow(
 ): ReaderRowHandle {
   const row = rowEl('bz-setup-row bz-setup-row--reader');
   const mark = markEl('idle');
-  const val = valEl('检查中…');
-  const btn = button('bz-setup-link', '安装');
+  const val = valEl(t('检查中…'));
+  const btn = button('bz-setup-link', t('安装'));
   btn.classList.add('is-hidden');
   row.append(mark, keyEl(spec.name), val, btn);
   card.appendChild(row);
@@ -548,7 +549,7 @@ function mountPluginRow(
     const action = pluginActionOf(state, latest);
     btn.classList.toggle('is-hidden', busy || action === 'none');
     btn.disabled = busy;
-    btn.textContent = action === 'install' ? '安装' : '更新';
+    btn.textContent = action === 'install' ? t('安装') : t('更新');
   };
 
   const refresh = async (): Promise<void> => {
@@ -559,7 +560,7 @@ function mountPluginRow(
     if (busy) return;
     busy = true;
     btn.disabled = true;
-    btn.textContent = '安装中…';
+    btn.textContent = t('安装中…');
     try {
       const r = await installPlugin(ctx.app, spec, {
         onStage: (text) => {
@@ -571,20 +572,20 @@ function mountPluginRow(
       await refresh();
       notice(
         r.enabled
-          ? `${spec.name} 已安装并启用（${r.version}）`
-          : `${spec.name} 已安装（${r.version}），到「设置 → 第三方插件」里启用`,
+          ? t('{name} 已安装并启用（{version}）', { name: spec.name, version: r.version })
+          : t('{name} 已安装（{version}），到「设置 → 第三方插件」里启用', { name: spec.name, version: r.version }),
         r.enabled ? 'success' : 'warning',
       );
     } catch (e) {
       busy = false;
       const msg = String((e as Error)?.message || e);
-      val.textContent = `安装失败：${msg}`;
+      val.textContent = t('安装失败：{msg}', { msg });
       mark.className = 'bz-setup-mark bz-setup-mark--bad';
       row.classList.add('is-bad');
       btn.classList.remove('is-hidden');
       btn.disabled = false;
-      btn.textContent = '重试';
-      notice(`${spec.name} 安装失败：${msg}`, 'error');
+      btn.textContent = t('重试');
+      notice(t('{name} 安装失败：{msg}', { name: spec.name, msg }), 'error');
     }
   };
 
@@ -625,12 +626,11 @@ function confirmLeaveWizard(onLeave: () => void): void {
     // 皮肤类：默认流程框是 400px 窄卡 + 居中正文 + 灰底胶囊按钮，放在 720px 宽的引导页里
     // 像另一个插件弹出的框。挂上 bz-setup-flow 让它在 components.css 里对齐引导页那套形制。
     className: 'bz-setup-flow',
-    title: '引导还没走完，先关掉？',
-    message:
-      '下载和环境设置都还没完成。关掉后这次启动不会再自动弹出——\n要接着弄，去「设置 → 关于 → 环境自检」重新打开。',
+    title: t('引导还没走完，先关掉？'),
+    message: t('下载和环境设置都还没完成。关掉后这次启动不会再自动弹出——') + '\n' + t('要接着弄，去「设置 → 关于 → 环境自检」重新打开。'),
     actions: [
-      { label: '继续准备', value: 'stay' },
-      { label: '关掉', value: 'leave', danger: true },
+      { label: t('继续准备'), value: 'stay' },
+      { label: t('关掉'), value: 'leave', danger: true },
     ],
   }).then((v) => {
     if (v === 'leave') onLeave();
@@ -649,14 +649,14 @@ function confirmLeaveWizard(onLeave: () => void): void {
  * 现在每次进来先吃缓存（st.net / st.rows / st.manifest），要重探得点「重新检测」。
  */
 async function stageProbe(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void> {
-  setSub(ui, ctx.firstRun ? '先看看这台机器缺什么。不会改动笔记。' : '检查运行环境。');
+  setSub(ui, ctx.firstRun ? t('先看看这台机器缺什么。不会改动笔记。') : t('检查运行环境。'));
   ui.body.innerHTML = '';
   ui.foot.innerHTML = '';
 
   const addRow = (key: string, into: HTMLElement): { row: HTMLElement; val: HTMLElement; mark: HTMLElement } => {
     const row = rowEl();
     const mark = markEl('busy');
-    const val = valEl('检查中');
+    const val = valEl(t('检查中'));
     row.append(mark, keyEl(key), val);
     into.appendChild(row);
     return { row, val, mark };
@@ -668,16 +668,16 @@ async function stageProbe(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void
     setValue(t.row, t.val, text);
   };
 
-  const net = setupGroup('网络');
+  const net = setupGroup(t('网络'));
   ui.body.appendChild(net.group);
-  const netRow = addRow('GitHub 主通道', net.card);
-  const cdnRow = addRow('备用通道 · 码云', net.card);
+  const netRow = addRow(t('GitHub 主通道'), net.card);
+  const cdnRow = addRow(t('备用通道 · 码云'), net.card);
   const probe = st.net ?? (await probeNetwork().catch(() => null));
   st.net = probe;
   // 不可达时把**原因**带上（2026-10-28：只说「不可达」时，网页能开 GitHub 的人根本无从判断
   // 是墙、是代理还是 DNS——GitHub 与码云是两回事）
-  paint(netRow, probe?.github === true, probe?.github ? `可达 · ${probe.githubMs} ms` : `不可达 · ${probe?.githubError || '未知原因'}`);
-  paint(cdnRow, probe?.gitee ? true : null, probe?.gitee ? `可达 · ${probe.giteeMs} ms` : `不可达 · ${probe?.giteeError || '未知原因'}`);
+  paint(netRow, probe?.github === true, probe?.github ? t('可达 · {ms} ms', { ms: probe.githubMs }) : t('不可达 · {error}', { error: probe?.githubError || t('未知原因') }));
+  paint(cdnRow, probe?.gitee ? true : null, probe?.gitee ? t('可达 · {ms} ms', { ms: probe.giteeMs }) : t('不可达 · {error}', { error: probe?.giteeError || t('未知原因') }));
 
   // 分组而不是一段平铺（2026-10-28 用户截图报障）：
   //  ① 本机环境，② **外部工具**（三个目录包，此前在「在线资源」里又重复列过一遍），
@@ -688,13 +688,13 @@ async function stageProbe(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void
   // （environmentCheck 给的是纯文本行，留给完成屏；这里按 id 摘掉，免得同一件事在一屏里出现两次）。
   const { env: envRows, tools: toolRows } = splitProbeRows(excludeCompanionRows(rows));
 
-  const env = setupGroup('本机');
+  const env = setupGroup(t('本机'));
   ui.body.appendChild(env.group);
   for (const r of envRows) paint(addRow(r.key, env.card), r.ok, r.value);
 
   // bz reader / bz review / bz bill / bz home：本机状态立刻显示，最新版异步查（GitHub 主 → 码云备），不阻塞这一屏。
   // 两条通道都不通时静默——按钮照常可点，点安装时再把具体原因给人看。
-  const readerGroup = setupGroup('Obsidian 插件');
+  const readerGroup = setupGroup(t('Obsidian 插件'));
   ui.body.appendChild(readerGroup.group);
   const readerHandle = mountPluginRow(ctx, readerGroup.card, READER_SPEC);
   const reviewHandle = mountPluginRow(ctx, readerGroup.card, REVIEW_SPEC);
@@ -717,7 +717,7 @@ async function stageProbe(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void
   }
 
   if (toolRows.length) {
-    const tools = setupGroup('外部工具');
+    const tools = setupGroup(t('外部工具'));
     ui.body.appendChild(tools.group);
     for (const r of toolRows) paint(addRow(r.key, tools.card), r.ok, r.value);
   }
@@ -730,7 +730,7 @@ async function stageProbe(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void
   }
   const manifest = st.manifest;
   if (manifest) {
-    const onlineRes = setupGroup('在线资源');
+    const onlineRes = setupGroup(t('在线资源'));
     ui.body.appendChild(onlineRes.group);
     for (const e of resourceDocsOf(manifest)) {
       // 判据必须与 ③ 屏的 isReady 完全一致——按 kind 分派。
@@ -738,12 +738,12 @@ async function stageProbe(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void
       // 下载前的 .tar.gz，跟解包后的目录是两回事。结果就是同一项在 ① 说「已下载」、
       // 在 ③ 又说要下（2026-11-01 用户报障）。目录包该问 bundleStatus（看解包标记）。
       const state = e.kind === 'bundle' ? await bundleStatus(ctx.app, e) : await docStatus(ctx.app, e);
-      const text = state === 'ready' ? '已下载' : state === 'updated' ? '有更新' : '未下载';
+      const text = state === 'ready' ? t('已下载') : state === 'updated' ? t('有更新') : t('未下载');
       paint(addRow(e.name, onlineRes.card), state === 'ready' ? true : state === 'updated' ? null : false, text);
     }
     const skin = await skinStatus(ctx.app, manifest);
-    const text = `${skin.ready}/${manifest.skins.length} 已下载`;
-    paint(addRow('主题皮肤', onlineRes.card), skin.missing === 0 && skin.updated === 0 ? true : null, text);
+    const text = t('{ready}/{total} 已下载', { ready: skin.ready, total: manifest.skins.length });
+    paint(addRow(t('主题皮肤'), onlineRes.card), skin.missing === 0 && skin.updated === 0 ? true : null, text);
   }
 
   const rescan = (): void => {
@@ -759,27 +759,27 @@ async function stageProbe(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void
     // bz-offline/」都不该出现在这里——镜像源行已经下线，而让人手动摆文件路径本身就是错的指引
     // （摆错位置不会报错，只会表现为「下载一直失败」）。真无外网的人自己知道该怎么办。
     // 具体原因不在这里复述：上面两行的值已经写着「不可达 · <原因>」。
-    setSub(ui, '连不上资源站。下载类功能等网络恢复后再用，其余功能不受影响。');
-    const later = button('bz-setup-btn bz-setup-btn--back', '稍后再说');
+    setSub(ui, t('连不上资源站。下载类功能等网络恢复后再用，其余功能不受影响。'));
+    const later = button('bz-setup-btn bz-setup-btn--back', t('稍后再说'));
     later.onclick = () => {
       void markDone(ctx.app);
       closeModal(ui);
       ctx.onFinish?.();
     };
     // 重试钮前面挂一条视频出口：连不上时再点几次也是同样的结果，得先告诉人该去改什么
-    const help = button('bz-setup-link', '连不上？看视频 →');
+    const help = button('bz-setup-link', t('连不上？看视频 →'));
     help.onclick = () => openExternalUrl(ctx.app, NET_HELP_VIDEO);
-    const retry = button('bz-setup-btn bz-setup-btn--cta', '重新检测');
+    const retry = button('bz-setup-btn bz-setup-btn--cta', t('重新检测'));
     retry.onclick = rescan;
     ui.foot.append(later, help, retry);
     return;
   }
 
-  const again = button('bz-setup-btn bz-setup-btn--back', '重新检测');
+  const again = button('bz-setup-btn bz-setup-btn--back', t('重新检测'));
   again.onclick = rescan;
   // 自检模式也走安装（2026-11-05 用户拍板）：检测屏已经把「缺什么」列全了，
   // 点「安装缺失项」直接补齐，装完再看结果——不再点下一步就退到完成屏。
-  const next = button('bz-setup-btn bz-setup-btn--cta', ctx.checkOnly ? '安装缺失项' : '下一步');
+  const next = button('bz-setup-btn bz-setup-btn--cta', ctx.checkOnly ? t('安装缺失项') : t('下一步'));
   next.onclick = () => (ctx.checkOnly ? void beginInstall(ctx, st, ui) : void stageStorage(ctx, st, ui));
   ui.foot.append(again, next);
 }
@@ -805,8 +805,8 @@ async function stageStorage(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<vo
   const row = rowEl('bz-setup-row bz-setup-row--path');
   const val = valEl(current);
   val.classList.add('bz-setup-val--mono');
-  const pick = button('bz-setup-link', '更改');
-  row.append(keyEl('数据目录'), val, pick);
+  const pick = button('bz-setup-link', t('更改'));
+  row.append(keyEl(t('数据目录')), val, pick);
   box.card.appendChild(row);
 
   // 平时不占位：只有「写不进去」才在这里说话
@@ -827,10 +827,10 @@ async function stageStorage(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<vo
 
   pick.onclick = () =>
     openPathPicker({
-      title: '数据存放在哪',
+      title: t('数据存放在哪'),
       mode: 'single',
       selected: [st.storagePath],
-      okText: '用这个',
+      okText: t('用这个'),
       onConfirm: (picked) => {
         const chosen = String(picked[0] || '').replace(/\/+$/, '');
         if (!chosen) return;
@@ -840,12 +840,12 @@ async function stageStorage(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<vo
       },
     });
 
-  const back = button('bz-setup-btn bz-setup-btn--back', '上一步');
+  const back = button('bz-setup-btn bz-setup-btn--back', t('上一步'));
   back.onclick = () => void stageProbe(ctx, st, ui);
-  const next = button('bz-setup-btn bz-setup-btn--cta', '下一步');
+  const next = button('bz-setup-btn bz-setup-btn--cta', t('下一步'));
   next.onclick = async () => {
     if (!(await probeWritableDir(ctx.app, st.storagePath))) {
-      setNote('这个目录写不进去，换一个，或检查是否只读 / 被同步盘占用。', true);
+      setNote(t('这个目录写不进去，换一个，或检查是否只读 / 被同步盘占用。'), true);
       return;
     }
     try {
@@ -869,7 +869,7 @@ async function stageStorage(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<vo
  * 重复看一遍、再勾一遍——引导页不该有选择题。这里按检测结果直接算队列，全下。
  */
 async function beginInstall(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void> {
-  setSub(ui, '正在核对磁盘…');
+  setSub(ui, t('正在核对磁盘…'));
   ui.foot.innerHTML = '';
   if (st.manifest === undefined) {
     // 直接重跑引导（没经过检测屏）时才现拉；正常路径在检测屏已经拉过
@@ -932,12 +932,12 @@ interface ManifestFetch {
 async function fetchManifestWithTimeout(app: unknown): Promise<ManifestFetch> {
   const work = refreshManifest(app)
     .then((r) => ({ manifest: r?.manifest ?? null, error: '' }))
-    .catch((e: unknown) => ({ manifest: null, error: String((e as Error)?.message || e || '未知错误') }));
+    .catch((e: unknown) => ({ manifest: null, error: String((e as Error)?.message || e || t('未知错误')) }));
   return Promise.race([
     work,
     new Promise<ManifestFetch>((resolve) =>
       setTimeout(
-        () => resolve({ manifest: null, error: `超过 ${Math.round(MANIFEST_TIMEOUT_MS / 1000)} 秒没有响应` }),
+        () => resolve({ manifest: null, error: t('超过 {n} 秒没有响应', { n: Math.round(MANIFEST_TIMEOUT_MS / 1000) }) }),
         MANIFEST_TIMEOUT_MS,
       ),
     ),
@@ -967,8 +967,8 @@ async function stageAi(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void> {
   const seg = document.createElement('div');
   seg.className = 'bz-setup-seg';
   const keyRow = rowEl('bz-setup-row bz-setup-row--input');
-  const keyLabel = keyEl('API Key');
-  const test = button('bz-setup-link', '测一下');
+  const keyLabel = keyEl(t('API Key'));
+  const test = button('bz-setup-link', t('测一下'));
   keyRow.append(keyLabel, input, test);
   const testLine = document.createElement('div');
   testLine.className = 'bz-setup-note';
@@ -977,10 +977,10 @@ async function stageAi(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void> {
     const d = getProviderDescriptor(st.provider);
     const local = d.id === 'ollama';
     // 只藏输入框：「测一下」对本地服务同样有用（此前跟着整行一起藏掉了）
-    keyLabel.textContent = local ? '本机服务' : 'API Key';
+    keyLabel.textContent = local ? t('本机服务') : t('API Key');
     input.classList.toggle('is-hidden', local);
-    input.placeholder = d.apiKeyLabel || '粘贴 API Key';
-    testLine.textContent = st.aiTest.state === 'idle' ? '' : st.aiTest.state === 'busy' ? '正在测…' : st.aiTest.text;
+    input.placeholder = d.apiKeyLabel || t('粘贴 API Key');
+    testLine.textContent = st.aiTest.state === 'idle' ? '' : st.aiTest.state === 'busy' ? t('正在测…') : st.aiTest.text;
     testLine.classList.toggle('bz-setup-note--bad', st.aiTest.state === 'fail');
     testLine.classList.toggle('is-hidden', st.aiTest.state === 'idle');
     for (const b of Array.from(seg.querySelectorAll('button'))) {
@@ -1006,9 +1006,9 @@ async function stageAi(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void> {
   ui.body.append(seg, box.group, testLine);
   paint();
 
-  const back = button('bz-setup-btn bz-setup-btn--back', '上一步');
+  const back = button('bz-setup-btn bz-setup-btn--back', t('上一步'));
   back.onclick = () => void stageStorage(ctx, st, ui);
-  const skip = button('bz-setup-btn', '跳过');
+  const skip = button('bz-setup-btn', t('跳过'));
   skip.onclick = () => void beginInstall(ctx, st, ui);
   test.onclick = async () => {
     await saveAi(st);
@@ -1016,13 +1016,13 @@ async function stageAi(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void> {
     paint();
     try {
       const r = await testAIConnectivity(st.provider);
-      st.aiTest = { state: 'ok', text: `通了 · ${r.ms} ms · 回复「${r.reply.slice(0, 12)}」` };
+      st.aiTest = { state: 'ok', text: t('通了 · {ms} ms · 回复「{reply}」', { ms: r.ms, reply: r.reply.slice(0, 12) }) };
     } catch (e) {
-      st.aiTest = { state: 'fail', text: `没通：${(e as Error)?.message || String(e)}` };
+      st.aiTest = { state: 'fail', text: t('没通：{msg}', { msg: (e as Error)?.message || String(e) }) };
     }
     paint();
   };
-  const save = button('bz-setup-btn bz-setup-btn--cta', '保存并继续');
+  const save = button('bz-setup-btn bz-setup-btn--cta', t('保存并继续'));
   save.onclick = async () => {
     await saveAi(st);
     void beginInstall(ctx, st, ui);
@@ -1049,7 +1049,7 @@ async function stageInstall(ctx: WizardCtx, st: WizardState, ui: Ui, tasks: Setu
   // 下载屏不给「收起来，后台继续」（2026-10-31 用户拍板）：点了之后弹窗消失、下载在后台跑，
   // 用户看不到进度也等不到「完成」那一屏，回来只发现东西装上了 —— 首次引导等于半途而废。
   // 这里就是让它跑完：跑完自动进 ⑤，还没装齐的会在完成屏列出来，去「在线资源」重试。
-  setSub(ui, '正在下载，跑完自动进入下一步。');
+  setSub(ui, t('正在下载，跑完自动进入下一步。'));
   ui.body.innerHTML = '';
   ui.foot.innerHTML = '';
 
@@ -1059,39 +1059,39 @@ async function stageInstall(ctx: WizardCtx, st: WizardState, ui: Ui, tasks: Setu
   const box = setupGroup();
   ui.body.append(bar, box.group);
 
-  const total = tasks.reduce((n, t) => n + (t.size || 0), 0);
+  const total = tasks.reduce((n, item) => n + (item.size || 0), 0);
   // 余量预检：解压瞬时占用按 1.5 倍估，再留 64MB 给插件自己写
   const free = freeSpaceBytes(ctx.app);
   if (free !== null && free < total * 1.5 + 64 * 1024 * 1024) {
-    setSub(ui, `磁盘余量不足：需要约 ${sizeText(total * 1.5 + 64 * 1024 * 1024)}，当前只剩 ${sizeText(free)}。`);
+    setSub(ui, t('磁盘余量不足：需要约 {need}，当前只剩 {free}。', { need: sizeText(total * 1.5 + 64 * 1024 * 1024), free: sizeText(free) }));
     // 余量不足：回去改数据目录（换到别的盘），不是回「清单」——清单屏已经没有了
-    const again = button('bz-setup-btn bz-setup-btn--cta', '返回修改位置');
+    const again = button('bz-setup-btn bz-setup-btn--cta', t('返回修改位置'));
     again.onclick = () => void stageStorage(ctx, st, ui);
     ui.foot.appendChild(again);
     return;
   }
   let doneBytes = 0;
-  for (const t of tasks) {
+  for (const item of tasks) {
     const row = rowEl();
     const mark = markEl('busy');
-    const val = valEl('进行中');
-    row.append(mark, keyEl(t.label, t.desc), val);
+    const val = valEl(t('进行中'));
+    row.append(mark, keyEl(item.label, item.desc), val);
     box.card.appendChild(row);
     try {
-      await t.run((text) => {
+      await item.run((text) => {
         // 单项的进度直接写在这一行（Node 那一项会走到 42% · 15 MB / 36 MB）
         val.textContent = text;
       });
-      doneBytes += t.size || 0;
+      doneBytes += item.size || 0;
       mark.className = 'bz-setup-mark bz-setup-mark--ok';
-      val.textContent = '已就绪';
+      val.textContent = t('已就绪');
       row.classList.add('is-ok');
     } catch (e) {
-      st.failed.push(t.label);
+      st.failed.push(item.label);
       mark.className = 'bz-setup-mark bz-setup-mark--bad';
-      val.textContent = '失败';
+      val.textContent = t('失败');
       row.classList.add('is-bad');
-      console.warn(`[bz] 首次准备：${t.label} 失败`, e);
+      console.warn(`[bz] 首次准备：${item.label} 失败`, e);
     }
     const pct = total > 0 ? Math.min(99, Math.round((doneBytes / total) * 100)) : 0;
     (bar.querySelector('i') as HTMLElement).style.width = `${pct}%`;
@@ -1102,7 +1102,7 @@ async function stageInstall(ctx: WizardCtx, st: WizardState, ui: Ui, tasks: Setu
 
   // 值守是唯一「改系统状态」的一步：bundle 装完就在这里问一次（setupAfterInstall 自带确认框）
   if (tasks.some((t) => t.id === 'tool-dock-watch')) {
-    setSub(ui, '工具就位。还有一件事要你点头：值守要不要开机自启。');
+    setSub(ui, t('工具就位。还有一件事要你点头：值守要不要开机自启。'));
     try {
       await setupAfterInstall(ctx.app, 'dock-watch');
     } catch (e) {
@@ -1111,9 +1111,9 @@ async function stageInstall(ctx: WizardCtx, st: WizardState, ui: Ui, tasks: Setu
   }
   await stageDone(ctx, st, ui);
   if (st.failed.length) {
-    notice(`首次准备完成，但有 ${st.failed.length} 项失败：${st.failed.join('、')}。可在「设置 → 通用」的「插件 / 在线资源」里重试`, 'warning');
+    notice(t('首次准备完成，但有 {n} 项失败：{list}。可在「设置 → 通用」的「插件 / 在线资源」里重试', { n: st.failed.length, list: st.failed.join('、') }), 'warning');
   } else {
-    notice('首次准备完成，环境与工具已就绪', 'success');
+    notice(t('首次准备完成，环境与工具已就绪'), 'success');
   }
 }
 
@@ -1125,7 +1125,7 @@ async function stageDone(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void>
   // 这一屏既是「装完了」也是「自检完了」的落点，所以别说一口「都就位了」：
   // 红着的那几行摆在下头，标题却报平安，只会让用户怀疑整张表。
   const bad = rows.filter((r) => r.ok === false);
-  setSub(ui, bad.length ? `还有 ${bad.length} 项没就位，其余已经能用。` : '都就位了。');
+  setSub(ui, bad.length ? t('还有 {n} 项没就位，其余已经能用。', { n: bad.length }) : t('都就位了。'));
   ui.body.innerHTML = '';
   ui.foot.innerHTML = '';
 
@@ -1142,8 +1142,8 @@ async function stageDone(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void>
   // 不是来开始用的。上一版这里是「知道了」，随「在线资源清单」那一屏一起被删掉了；
   // 少了这个分支，自检到最后会拿到一颗「开始使用」，点下去还会走 onFinish 打开首页。
   const enter = ctx.checkOnly
-    ? button('bz-setup-btn bz-setup-btn--cta', '知道了')
-    : button('bz-setup-btn bz-setup-btn--cta', '开始使用');
+    ? button('bz-setup-btn bz-setup-btn--cta', t('知道了'))
+    : button('bz-setup-btn bz-setup-btn--cta', t('开始使用'));
   enter.onclick = () => {
     closeModal(ui);
     if (!ctx.checkOnly) ctx.onFinish?.();
@@ -1152,14 +1152,14 @@ async function stageDone(ctx: WizardCtx, st: WizardState, ui: Ui): Promise<void>
   // ——队列只搬得进插件目录的东西，这些全是系统级运行时。
   // 形制是**次级按钮**，紧贴「开始使用」左边（2026-11-01 用户拍板）：两者是并列的两条下一步，
   // 它不该缩成一条备注式的文字链贴在角落。
-  const depsGuide = button('bz-setup-btn', '安装外部工具');
+  const depsGuide = button('bz-setup-btn', t('安装外部工具'));
   depsGuide.onclick = () => openDepsGuide(ctx.app);
   // 东西齐了，下一步是「怎么用」：把教程摆在这一屏，用户不必先摸到设置面板再找回来。
   // 左边贴一条文字链（与「开始使用」同一行，不抢主行动），点了开浏览器、引导不关。
   // 文案保留「看使用教程 →」（2026-11-01 用户拍板：这一处不改叫「看视频教程」）。
   // 也不再问「去 B 站看？」那一道（同日用户要求）：点教程链接的意图已经明确，
   // 再弹一层确认纯属多一步；引导页本身不会关，用户随时能回来。
-  const tutorial = button('bz-setup-link bz-setup-link--foot', '看使用教程 →');
+  const tutorial = button('bz-setup-link bz-setup-link--foot', t('看使用教程 →'));
   tutorial.onclick = () => openExternalUrl(ctx.app, TUTORIAL_URL);
   ui.foot.append(tutorial, depsGuide, enter);
 }
@@ -1202,7 +1202,7 @@ export function openSetupWizard(
   opts: { firstRun?: boolean; onFinish?: () => void } = {},
 ): boolean {
   if (isMobileEnv()) {
-    notice('bz 的完整功能需要桌面端 Obsidian', 'warning');
+    notice(t('bz 的完整功能需要桌面端 Obsidian'), 'warning');
     return false;
   }
   const firstRun = opts.firstRun === true;
@@ -1212,7 +1212,7 @@ export function openSetupWizard(
   const ui = skeleton(content);
   const modal = uiModal({
     head: true,
-    title: firstRun ? 'bz · 首次准备' : '环境自检',
+    title: firstRun ? t('bz · 首次准备') : t('环境自检'),
     content,
     // 760 而不是 600（2026-10-28 用户：太窄，布局不好看）：清单是「名称——值」两列，
     // 窄窗里右侧那列只能挤成豆腐块；宽一点才读得出一条是一条。

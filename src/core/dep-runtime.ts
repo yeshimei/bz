@@ -33,6 +33,7 @@ import { untar, type TarFile } from './tar';
 import { readOfflineBytes } from './offline-source';
 import { fetchBytesWithProgress } from './net-progress';
 import { getSettings, saveSettings, tryGetSettings } from './settings-provider';
+import { t } from '../i18n/strings';
 
 /** 依赖 id（= 落位目录名 = 引导页那一行的身份） */
 export type DepId = 'python' | 'ffmpeg';
@@ -111,7 +112,7 @@ export const PYTHON_VERSION_RE = /Python\s+3\.\d+/i;
 
 /** 设置键 → 人话（面板与自检共用的行名） */
 export function depSettingLabel(key: DepSettingKey): string {
-  return key === 'pythonPath' ? 'Python 路径' : key === 'ffmpegPath' ? 'ffmpeg 路径' : 'ffprobe 路径';
+  return key === 'pythonPath' ? t('Python 路径') : key === 'ffmpegPath' ? t('ffmpeg 路径') : t('ffprobe 路径');
 }
 
 /* ==================== 规格表 ==================== */
@@ -137,8 +138,8 @@ export function depSpec(id: DepId, platform: string = currentPlatform()): DepSpe
     const rel = entriesOf('python', platform)[0].rel;
     return {
       id: 'python',
-      label: 'Python 运行时',
-      desc: `便携版 ${PYTHON_VERSION}，语音转写与脸谱工具靠它跑`,
+      label: t('Python 运行时'),
+      desc: t('便携版 {ver}，语音转写与脸谱工具靠它跑', { ver: PYTHON_VERSION }),
       dir: 'tools/python',
       entries: entriesOf('python', platform),
       probes: [{ rel, args: ['-V'], test: PYTHON_VERSION_RE }],
@@ -147,8 +148,8 @@ export function depSpec(id: DepId, platform: string = currentPlatform()): DepSpe
   const ent = entriesOf('ffmpeg', platform);
   return {
     id: 'ffmpeg',
-    label: '音视频工具（ffmpeg）',
-    desc: `ffmpeg + ffprobe ${FFMPEG_VERSION}，视频压缩与录音转 wav`,
+    label: t('音视频工具（ffmpeg）'),
+    desc: t('ffmpeg + ffprobe {ver}，视频压缩与录音转 wav', { ver: FFMPEG_VERSION }),
     dir: 'tools/ffmpeg',
     entries: ent,
     // ffprobe 那句输出是 `ffprobe version …`，跟 ffmpeg 的 `ffmpeg version …` 不同，
@@ -374,11 +375,11 @@ function resolveEntry(
     if (looksPath) {
       if (existsOnDisk(raw)) return { path: raw, via: 'settings' };
       // 配了但对不上：记下来，别静默换成别的还装没事
-      return { path: '', via: 'none', stale: `${key} 指向的 ${raw} 不存在` };
+      return { path: '', via: 'none', stale: t('{key} 指向的 {raw} 不存在', { key, raw }) };
     }
     const onPath = findOnPath(raw);
     if (onPath) return { path: onPath, via: 'settings' };
-    return { path: '', via: 'none', stale: `${key} 填的是 ${raw}，但 PATH 上找不到它` };
+    return { path: '', via: 'none', stale: t('{key} 填的是 {raw}，但 PATH 上找不到它', { key, raw }) };
   }
   if (existsOnDisk(bundledAbs)) return { path: bundledAbs, via: 'bundled' };
   const name = rel.replace(/^.*[\\/]/, '').replace(/\.exe$/i, '');
@@ -540,9 +541,9 @@ async function writeCached(app: unknown, file: string, bytes: Uint8Array): Promi
 function defaultGunzip(bytes: Uint8Array): Uint8Array {
   const w = typeof window !== 'undefined' ? (window as any) : null;
   const zlib = w?.require?.('zlib');
-  if (!zlib?.gunzipSync) throw new Error('当前环境不支持解压（本地运行时需要桌面端）');
+  if (!zlib?.gunzipSync) throw new Error(t('当前环境不支持解压（本地运行时需要桌面端）'));
   const Buf: any = typeof Buffer !== 'undefined' ? Buffer : w?.require?.('buffer')?.Buffer;
-  if (!Buf) throw new Error('当前环境不支持解压（缺少 Buffer）');
+  if (!Buf) throw new Error(t('当前环境不支持解压（缺少 Buffer）'));
   const out = zlib.gunzipSync(Buf.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
   return new Uint8Array(out.buffer, out.byteOffset, out.byteLength);
 }
@@ -552,7 +553,7 @@ async function defaultFetch(url: string, onProgress?: (r: number, t: number) => 
   if (streamed && streamed.byteLength) return streamed;
   const res = await requestUrl({ url, method: 'GET', throw: true });
   const ab = (res as { arrayBuffer?: ArrayBuffer }).arrayBuffer;
-  if (!ab) throw new Error('响应没有二进制体');
+  if (!ab) throw new Error(t('响应没有二进制体'));
   return new Uint8Array(ab);
 }
 
@@ -581,7 +582,7 @@ async function downloadWithStallGuard(
     const timer = setInterval(() => {
       if (Date.now() - lastAt >= STALL_MS) {
         clearInterval(timer);
-        reject(new Error(`${Math.round(STALL_MS / 1000)} 秒没有收到数据（这条通道卡住了）`));
+        reject(new Error(t('{sec} 秒没有收到数据（这条通道卡住了）', { sec: Math.round(STALL_MS / 1000) })));
       }
     }, 5000);
     // 下载结束后停表，否则定时器空转到进程结束
@@ -619,10 +620,10 @@ async function installFromArchive(
   const platform = deps.platform ?? currentPlatform();
   const spec = depSpec(id, platform);
   const adapter = adapterOf(app);
-  if (!adapter?.writeBinary) throw new Error('当前环境无法写入二进制文件（本地运行时需要桌面端）');
+  if (!adapter?.writeBinary) throw new Error(t('当前环境无法写入二进制文件（本地运行时需要桌面端）'));
 
   if (archive.byteLength > MAX_ARCHIVE_BYTES) {
-    throw new Error(`归档体积异常（${archive.byteLength} 字节）`);
+    throw new Error(t('归档体积异常（{size} 字节）', { size: archive.byteLength }));
   }
 
   await clearDir(app, spec.dir);
@@ -631,11 +632,11 @@ async function installFromArchive(
 
   if (plan.kind === 'zip') {
     // zip：只抽需要的条目（ffmpeg 那 109MB 里 ffplay.exe 占了三分之一，用不上，不落盘）
-    deps.onStage?.('正在解压');
+    deps.onStage?.(t('正在解压'));
     const entries = readZipEntries(archive);
     for (const m of plan.members) {
       const e = findZipEntry(entries, m.from);
-      if (!e) throw new Error(`${plan.file} 里没有 ${m.from}`);
+      if (!e) throw new Error(t('{file} 里没有 {member}', { file: plan.file, member: m.from }));
       const data = extractZipEntry(archive, e, { inflateRaw: deps.inflateRaw });
       const rel = `${spec.dir}/${m.to}`;
       await ensureDir(app, rel);
@@ -648,7 +649,7 @@ async function installFromArchive(
     }
   } else {
     // tar.gz：整包展开（Python 的标准库、DLLs、Scripts 一个都不能少）
-    deps.onStage?.('正在解压');
+    deps.onStage?.(t('正在解压'));
     const files: TarFile[] = untar((deps.gunzip ?? defaultGunzip)(archive), UNTAR_HARD_LIMITS);
     const strip = plan.stripPrefix || '';
     let lastDir = '';
@@ -669,12 +670,12 @@ async function installFromArchive(
       );
       bytes += f.data.byteLength;
       count += 1;
-      if (++i % 500 === 0) deps.onStage?.(`正在写入 ${i}/${files.length}`);
+      if (++i % 500 === 0) deps.onStage?.(t('正在写入 {i}/{n}', { i, n: files.length }));
     }
   }
-  if (!count) throw new Error(`${plan.file} 里没有可落盘的文件`);
+  if (!count) throw new Error(t('{file} 里没有可落盘的文件', { file: plan.file }));
 
-  deps.onStage?.('正在验证');
+  deps.onStage?.(t('正在验证'));
   const absDir = depDirAbs(app, id);
   let version = '';
   for (const p of spec.probes) {
@@ -683,7 +684,7 @@ async function installFromArchive(
       // 验不过就删干净：留一个跑不起来的目录在盘上，探测会判「已有运行时」，
       // 症状变成「装好了但一用就失败」，比没装更难查（沿用 Node 那条口径）
       await clearDir(app, spec.dir);
-      throw new Error(`下载的 ${spec.label} 无法运行（可能是网络中断或文件被拦截）`);
+      throw new Error(t('下载的 {label} 无法运行（可能是网络中断或文件被拦截）', { label: spec.label }));
     }
     if (!version) version = v;
   }
@@ -715,8 +716,8 @@ export async function installDep(
   if (!plans.length) {
     throw new Error(
       platform === 'win32'
-        ? `本平台架构（${arch}）没有可自动下载的 ${label}`
-        : `${label} 在这台机器上请用系统包管理器安装（macOS：brew install ffmpeg；Linux：apt install ffmpeg），bz 只做探测`,
+        ? t('本平台架构（{arch}）没有可自动下载的 {label}', { arch, label })
+        : t('{label} 在这台机器上请用系统包管理器安装（macOS：brew install ffmpeg；Linux：apt install ffmpeg），bz 只做探测', { label }),
     );
   }
 
@@ -726,10 +727,10 @@ export async function installDep(
     const cached = await readCached(app, plan.file);
     if (cached) {
       try {
-        deps.onStage?.('用上次下载的归档重装（不联网）');
+        deps.onStage?.(t('用上次下载的归档重装（不联网）'));
         return await installFromArchive(app, id, cached, plan, deps);
       } catch (e) {
-        lastErr = `缓存归档不可用：${(e as Error)?.message || String(e)}`;
+        lastErr = t('缓存归档不可用：{msg}', { msg: (e as Error)?.message || String(e) });
         await adapterOf(app)?.remove?.(downloadsVaultPath(app, `${DEP_CACHE_REL}/${plan.file}`));
       }
     }
@@ -738,7 +739,7 @@ export async function installDep(
     try {
       const offline = await readOfflineBytes(app, `dep/${plan.file}`);
       if (offline && offline.byteLength > 0) {
-        deps.onStage?.(`用离线包安装${label}`);
+        deps.onStage?.(t('用离线包安装{label}', { label }));
         const r = await installFromArchive(app, id, offline, plan, deps);
         await writeCached(app, plan.file, offline);
         return r;
@@ -750,23 +751,23 @@ export async function installDep(
     // ③ 逐源下载
     for (const url of plan.urls) {
       try {
-        deps.onStage?.(`正在下载${label}（约 ${Math.round(plan.size / 1024 / 1024)} MB）`);
+        deps.onStage?.(t('正在下载{label}（约 {mb} MB）', { label, mb: Math.round(plan.size / 1024 / 1024) }));
         const archive = deps.fetchBytes
           ? await deps.fetchBytes(url)
           : await downloadWithStallGuard(url, (got, total) => deps.onProgress?.(got, total));
         if (!archive.byteLength) {
-          lastErr = `${url} 返回空内容`;
+          lastErr = t('{url} 返回空内容', { url });
           continue;
         }
         const r = await installFromArchive(app, id, archive, plan, deps);
         await writeCached(app, plan.file, archive);
         return r;
       } catch (e) {
-        lastErr = `${url} → ${(e as Error)?.message || String(e)}`;
+        lastErr = t('{url} → {msg}', { url, msg: (e as Error)?.message || String(e) });
       }
     }
   }
-  throw new Error(`${label}安装失败：${lastErr}`);
+  throw new Error(t('{label}安装失败：{lastErr}', { label, lastErr }));
 }
 
 /** 依赖未就绪时指向的设置位置（唯一出处；别在别处再拼一遍这句话） */
@@ -774,8 +775,12 @@ export const DEP_SETTINGS_HINT = '「设置 → AI → 外部工具」';
 
 /** 「未找到 X：到 … 里填路径，或照「安装外部工具」里的提示词装一份」
  *  bz 自己不装这些了（见 core/deps-plan.ts 的立场），所以这句不能再说「让 bz 装」。 */
-export function depMissingHint(label = '本地运行时'): string {
-  return `未找到${label}：到${DEP_SETTINGS_HINT}里填路径；还没装的话，在「安装外部工具」里复制提示词装一份`;
+export function depMissingHint(label?: string): string {
+  label = label || t('本地运行时');
+  return t('未找到{label}：到{hint}里填路径；还没装的话，在「安装外部工具」里复制提示词装一份', {
+    label,
+    hint: t(DEP_SETTINGS_HINT),
+  });
 }
 
 /** 依赖装完后的占用概览（设置面板与清理入口用） */

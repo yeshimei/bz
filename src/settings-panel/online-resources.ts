@@ -19,6 +19,7 @@
 import { getApp } from '../core/app';
 import { docListedInResources } from '../core/doc-visibility';
 import { notice } from '../core/notice';
+import { t } from '../i18n/strings';
 import { onDomainEvent } from '../core/domain-bus';
 import { DOWNLOADS_CHANGED_EVENT } from '../core/remote-asset';
 import type { GroupDecl, SettingsRow, SettingsRowContext } from '../core/settings-schema';
@@ -66,21 +67,21 @@ const DESC_EXTRAS: Record<string, (app: unknown, entry: ManifestDocEntry) => Pro
     const table = await loadCategoryTable(app);
     if (!table) return null; // 读不出表 → 只说「已是最新版本」，不编规模
     const items = table.groups.reduce((n, g) => n + g.items.length, 0);
-    return `${table.groups.length} 组 ${items} 条`;
+    return t('{groups} 组 {items} 条', { groups: table.groups.length, items });
   },
   // issue 495：RSS 源库就绪描述捎带「N 类 M 源」（只数非空大类，0 条的分类不冒充规模）
   'rss-catalog': async (app) => {
     const catalog = await loadRssCatalog(app);
     if (!catalog) return null;
     const cats = catalogCategoryCounts(catalog).filter((c) => c.count > 0).length;
-    return `${cats} 类 ${catalog.feeds.length} 源`;
+    return t('{cats} 类 {count} 源', { cats, count: catalog.feeds.length });
   },
   // issue 498：豆瓣影视索引就绪描述捎带「N 条 · 各类型条数」（用户点名按类型给量级参考）
   'cinema-douban-index': async (app) => {
     const idx = await loadDoubanNameIndex(app);
     if (!idx) return null;
     const parts = indexKindCounts(idx).map(({ k, count }) => `${k} ${thousand(count)}`);
-    return `${thousand(idx.stats.total)} 条 · ${parts.join(' / ')}`;
+    return t('{total} 条 · {parts}', { total: thousand(idx.stats.total), parts: parts.join(' / ') });
   },
 };
 
@@ -241,12 +242,12 @@ async function computeRowStates(app: unknown): Promise<{ rows: RowState[]; manif
     // 它们是**本机已经装好的东西**，状态只由磁盘决定，与能不能连外网无关
     // （2026-10-28 用户报障：断网时「外部工具」一行都没有，看起来像插件坏了）。
     return {
-      rows: LOCAL_TOOL_ROWS.map((t) => ({
-        id: t.id,
-        name: t.name,
+      rows: LOCAL_TOOL_ROWS.map((tool) => ({
+        id: tool.id,
+        name: tool.name,
         doc: null,
         skin: null,
-        local: toolReadyState(app, t.toolId).ready ? 'ready' : 'missing',
+        local: toolReadyState(app, tool.toolId).ready ? 'ready' : 'missing',
         extra: null,
         size: null,
       })),
@@ -261,7 +262,7 @@ async function computeRowStates(app: unknown): Promise<{ rows: RowState[]; manif
     if (id === SKINS_ROW_ID) {
       rows.push({
         id,
-        name: SKINS_ROW_NAME,
+        name: t(SKINS_ROW_NAME),
         doc: null,
         skin: pluginVersion ? await skinStatus(app, manifest) : null,
         local: null,
@@ -288,44 +289,46 @@ async function computeRowStates(app: unknown): Promise<{ rows: RowState[]; manif
 
 /** 工具包说「已安装」，文档 / 皮肤说「已下载」（2026-11-05 用户要求：工具是装进插件目录的程序） */
 function readyWord(id: string): string {
-  return toolIds.has(id) ? '已安装' : '已下载';
+  return toolIds.has(id) ? t('已安装') : t('已下载');
 }
 
 /** 行状态 → 描述文案（设置项文案规范：一句自然句，无符号花样；就绪态捎带规模与体积） */
 function rowDesc(st: RowState): string {
   const size = st.size !== null ? sizeText(st.size) : '';
   // 本地兜底行：没有清单就没有下载地址，能说的只有「装没装」与「为什么现在下不了」
-  if (st.local === 'ready') return `${readyWord(st.id)}，可以正常使用（清单没拉到，暂时无法检查更新）`;
-  if (st.local === 'missing') return '尚未下载。资源清单没拉到（网络不可用），联网后可下载';
+  if (st.local === 'ready') return t('{word}，可以正常使用（清单没拉到，暂时无法检查更新）', { word: readyWord(st.id) });
+  if (st.local === 'missing') return t('尚未下载。资源清单没拉到（网络不可用），联网后可下载');
   if (st.skin) {
     const { ready, missing, updated } = st.skin;
-    if (updated > 0) return missing > 0 ? `${updated} 套主题有更新，另有 ${missing} 套未下载` : `${updated} 套主题有更新，已就绪 ${ready} 套`;
-    if (missing > 0) return `${missing} 套主题可下载，已就绪 ${ready} 套`;
-    return `全部主题已是最新（已下载 ${ready} 套${size ? `，共 ${size}` : ''}）`;
+    if (updated > 0) return missing > 0
+      ? t('{updated} 套主题有更新，另有 {missing} 套未下载', { updated, missing })
+      : t('{updated} 套主题有更新，已就绪 {ready} 套', { updated, ready });
+    if (missing > 0) return t('{missing} 套主题可下载，已就绪 {ready} 套', { missing, ready });
+    return t('全部主题已是最新（已下载 {ready} 套{extra}）', { ready, extra: size ? `，共 ${size}` : '' });
   }
-  if (st.doc === 'missing') return '尚未下载，下载后即可查看';
-  if (st.doc === 'updated') return '有新版本，可更新到最新';
+  if (st.doc === 'missing') return t('尚未下载，下载后即可查看');
+  if (st.doc === 'updated') return t('有新版本，可更新到最新');
   if (st.doc === 'ready') {
     const inner = [st.extra, size].filter((x) => !!x).join('，');
-    return inner ? `已是最新版本（${inner}）` : '已是最新版本';
+    return inner ? t('已是最新版本（{inner}）', { inner }) : t('已是最新版本');
   }
-  return '等待检查更新';
+  return t('等待检查更新');
 }
 
 /** 行状态 → 按钮文案与禁用态（更新优先于下载；两者并存的差额在描述里说清） */
 function rowButton(st: RowState): { text: string; disabled: boolean } {
   // 本地兜底行恒禁用：没有清单就没有下载地址与 sha256，点下去只能转到 timeout
-  if (st.local) return { text: st.local === 'ready' ? readyWord(st.id) : '下载', disabled: true };
+  if (st.local) return { text: st.local === 'ready' ? readyWord(st.id) : t('下载'), disabled: true };
   if (st.skin) {
     const { missing, updated } = st.skin;
-    if (updated > 0) return { text: `更新 ${updated}`, disabled: false };
-    if (missing > 0) return { text: missing > 1 ? `下载 ${missing}` : '下载', disabled: false };
-    return { text: '已下载', disabled: true };
+    if (updated > 0) return { text: t('更新 {n}', { n: updated }), disabled: false };
+    if (missing > 0) return { text: missing > 1 ? t('下载 {n}', { n: missing }) : t('下载'), disabled: false };
+    return { text: t('已下载'), disabled: true };
   }
-  if (st.doc === 'missing') return { text: '下载', disabled: false };
-  if (st.doc === 'updated') return { text: '更新', disabled: false };
+  if (st.doc === 'missing') return { text: t('下载'), disabled: false };
+  if (st.doc === 'updated') return { text: t('更新'), disabled: false };
   if (st.doc === 'ready') return { text: readyWord(st.id), disabled: true };
-  return { text: '下载', disabled: true };
+  return { text: t('下载'), disabled: true };
 }
 
 /** 该行是否属于这个组（组范围判据单源：两组的「全部更新」都按它取行） */
@@ -359,10 +362,10 @@ function pendingOf(states: RowState[], scope: ResourceScope): { pending: number;
  *  只有未下载 → 全部下载 N。无清单 → 等待检查更新（状态未知，不假装没得做）。
  *  按组范围取数：外部工具那行只说三个目录包的事，不会把文档/皮肤的待办算进来。 */
 function allButton(states: RowState[], hasManifest: boolean, scope: ResourceScope): { text: string; disabled: boolean } {
-  if (!hasManifest) return { text: '等待检查更新', disabled: true };
+  if (!hasManifest) return { text: t('等待检查更新'), disabled: true };
   const { pending, updatable } = pendingOf(states, scope);
-  if (pending === 0) return { text: '全部更新', disabled: true };
-  return { text: updatable > 0 ? `全部更新 ${pending}` : `全部下载 ${pending}`, disabled: false };
+  if (pending === 0) return { text: t('全部更新'), disabled: true };
+  return { text: updatable > 0 ? t('全部更新 {n}', { n: pending }) : t('全部下载 {n}', { n: pending }), disabled: false };
 }
 
 /** 组级动作行（两组各建一枚：行名相同、动手范围不同） */
@@ -370,8 +373,8 @@ function makeAllRow(scope: ResourceScope, states: RowState[], hasManifest: boole
   const ab = allButton(states, hasManifest, scope);
   return {
     type: 'button',
-    name: '全部更新',
-    desc: scope === 'tools' ? '一次处理三个工具包的未下载与更新' : '一次处理全部未下载与有更新的资源',
+    name: t('全部更新'),
+    desc: scope === 'tools' ? t('一次处理三个工具包的未下载与更新') : t('一次处理全部未下载与有更新的资源'),
     buttonText: ab.text,
     disabled: ab.disabled,
     onClick: (ctx) => void runAll(ctx, scope),
@@ -396,14 +399,14 @@ export async function onlineResourcesGroups(): Promise<[GroupDecl, GroupDecl]> {
   // 外部工具的 id 集合（组范围判据）：清单里 kind='bundle' 的条目；
   // 清单没拉到时是本地兜底那三行——它们本来就属于工具组
   toolIds = new Set((manifest?.docs ?? []).filter((d) => d.kind === 'bundle').map((d) => d.id));
-  if (!manifest) for (const t of LOCAL_TOOL_ROWS) toolIds.add(t.id);
+  if (!manifest) for (const tool of LOCAL_TOOL_ROWS) toolIds.add(tool.id);
 
   retryVisible = !hasManifest || checkFailed;
   const checkRow: BtnRow = {
     type: 'button',
-    name: '检查更新',
-    desc: checkFailed ? '检查更新失败，可能是网络不可用' : '尚未检查更新',
-    buttonText: checkFailed ? '重试' : '检查更新',
+    name: t('检查更新'),
+    desc: checkFailed ? t('检查更新失败，可能是网络不可用') : t('尚未检查更新'),
+    buttonText: checkFailed ? t('重试') : t('检查更新'),
     // 显隐真相挂在模块位上：visibleWhen 与 DOM 补丁同读一处，别各存一份
     visibleWhen: () => retryVisible,
     onClick: (ctx) => void retryCheck(ctx),
@@ -494,12 +497,12 @@ async function checkInBackground(): Promise<void> {
 async function retryCheck(ctx: SettingsRowContext): Promise<void> {
   const btn = ctx.rowEl.querySelector<HTMLButtonElement>('.bz-sp-btn') ?? undefined;
   const row = retryRow;
-  setRowBtnState(btn, 'busy', '检查更新');
+  setRowBtnState(btn, 'busy', t('检查更新'));
   if (row) row.disabled = true; // schema 面同步置忙：动作中重开的钮也点不动（busy 类只是 DOM 瞬态）
   await checkInBackground(); // 内部走 syncLogged：显隐/文案此刻已落定
   // 摘转圈 + 补一次补丁：上面那轮补丁把 busy 钮跳过了，摘后按刚落定的行态写回
   if (row) row.disabled = undefined;
-  setRowBtnState(btn, 'idle', row?.buttonText ?? '检查更新');
+  setRowBtnState(btn, 'idle', row?.buttonText ?? t('检查更新'));
   patchRenderedGroup();
   ctx.refreshVisibility();
 }
@@ -536,8 +539,8 @@ async function syncOnce(): Promise<void> {
   const hasManifest = !!manifest;
   retryVisible = !hasManifest || checkFailed;
   if (retryRow) {
-    retryRow.desc = checkFailed ? '检查更新失败，可能是网络不可用' : '尚未检查更新';
-    retryRow.buttonText = checkFailed ? '重试' : '检查更新';
+    retryRow.desc = checkFailed ? t('检查更新失败，可能是网络不可用') : t('尚未检查更新');
+    retryRow.buttonText = checkFailed ? t('重试') : t('检查更新');
   }
 
   // 行集合变了（远端清单增删了条目、或 rowOrder 改了）= DOM 行数与行对象不再对位，硬补必然错位：
@@ -604,7 +607,7 @@ function patchRenderedGroup(): void {
 async function downloadOne(app: unknown, manifest: DownloadManifest, id: string): Promise<void> {
   if (id === SKINS_ROW_ID) {
     const r = await downloadSkinUpdates(app, manifest);
-    if (r.failed > 0) throw new Error(`${r.failed} 套主题下载失败，可稍后重试`);
+    if (r.failed > 0) throw new Error(t('{n} 套主题下载失败，可稍后重试', { n: r.failed }));
     return;
   }
   const entry: ManifestDocEntry | undefined = manifest.docs.find((d) => d.id === id);
@@ -635,7 +638,7 @@ async function runAction(ctx: SettingsRowContext, id: string): Promise<void> {
   busyIds.add(id);
   const btn = ctx.rowEl.querySelector<HTMLButtonElement>('.bz-sp-btn') ?? undefined;
   const row = currentEntries.find((e) => e.id === id)?.row;
-  setRowBtnState(btn, 'busy', btn?.textContent ?? '下载');
+  setRowBtnState(btn, 'busy', btn?.textContent ?? t('下载'));
   if (row) row.disabled = true; // schema 面同步置忙：动作中重开的钮也点不动（busy 类只是 DOM 瞬态）
   try {
     const app = getApp();
@@ -648,7 +651,7 @@ async function runAction(ctx: SettingsRowContext, id: string): Promise<void> {
   busyIds.delete(id); // 撤忙要在同步之前：下面那轮才把本行按磁盘事实写回
   await syncLogged(); // 动作完成（成败皆然）→ 磁盘事实已变，行对象落定真态（补丁此刻跳过 busy 钮）
   // 摘转圈 + 补一次补丁：上面那轮补丁把动作钮跳过了，摘后按刚落定的行态写回（不留「旧文案可点」窗口）
-  setRowBtnState(btn, 'idle', row?.buttonText ?? '下载');
+  setRowBtnState(btn, 'idle', row?.buttonText ?? t('下载'));
   patchRenderedGroup();
 }
 
@@ -665,7 +668,7 @@ async function runAll(ctx: SettingsRowContext, scope: ResourceScope): Promise<vo
   busyIds.add(busy);
   const btn = ctx.rowEl.querySelector<HTMLButtonElement>('.bz-sp-btn') ?? undefined;
   const allRow = currentGroups.find((g) => g.scope === scope)?.allRow;
-  setRowBtnState(btn, 'busy', btn?.textContent ?? '全部更新');
+  setRowBtnState(btn, 'busy', btn?.textContent ?? t('全部更新'));
   if (allRow) allRow.disabled = true;
 
   let failed = 0;
@@ -700,8 +703,8 @@ async function runAll(ctx: SettingsRowContext, scope: ResourceScope): Promise<vo
 
   busyIds.delete(busy);
   await syncLogged();
-  if (failed > 0) notice(`${failed} 项下载失败，可稍后重试`, 'error');
+  if (failed > 0) notice(t('{n} 项下载失败，可稍后重试', { n: failed }), 'error');
   // 摘转圈：补丁刻意绕过 busy 钮（见 patchRenderedGroup），不摘会一直转
-  setRowBtnState(btn, 'idle', allRow?.buttonText ?? '全部更新');
+  setRowBtnState(btn, 'idle', allRow?.buttonText ?? t('全部更新'));
   patchRenderedGroup();
 }

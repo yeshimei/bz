@@ -24,6 +24,7 @@ import { createOverlay } from './dom';
 import { escManager, type EscHandle } from './esc-manager';
 import { notifySaveError, notifyActionError } from './notice';
 import { uiChip } from './ui/chip';
+import { t } from '../i18n/strings';
 
 export interface PathPickerOptions {
   /** 弹窗标题（缺省「选择文件夹」） */
@@ -163,7 +164,7 @@ export function renderPathChips(
   container: HTMLElement,
   selected: string[],
   onChange: (list: string[]) => void,
-  emptyText = '未选择',
+  emptyText = t('未选择'),
   onChipClick?: (path: string) => void
 ): void {
   container.innerHTML = '';
@@ -177,7 +178,7 @@ export function renderPathChips(
     return;
   }
   for (const path of selected) {
-    const label = path === '' ? '（库根目录）' : path;
+    const label = path === '' ? t('（库根目录）') : path;
     const chip = document.createElement('span');
     chip.className = 'bz-path-picker-chip' + (onChipClick ? ' bz-path-picker-chip--click' : '');
     chip.title = label;
@@ -188,7 +189,7 @@ export function renderPathChips(
     const x = document.createElement('button');
     x.className = 'bz-path-picker-chip-x';
     x.textContent = '✕';
-    x.setAttribute('aria-label', `移除 ${label}`);
+    x.setAttribute('aria-label', t('移除 {label}', { label }));
     x.onclick = () => onChange(selected.filter((p) => p !== path));
     chip.appendChild(name);
     chip.appendChild(x);
@@ -293,7 +294,7 @@ export function renderPathSettingRow(opts: PathSettingRowOptions): { refresh: ()
         uiChip({
           label: opts.fallbackChip,
           locked: true,
-          title: '未单独设置时的实际生效目录（点击可改为显式设置）',
+          title: t('未单独设置时的实际生效目录（点击可改为显式设置）'),
           onClick: openPicker,
         })
       );
@@ -303,7 +304,7 @@ export function renderPathSettingRow(opts: PathSettingRowOptions): { refresh: ()
   let btn: HTMLButtonElement | null = null;
   setting.addButton((b) => {
     b
-      .setButtonText(opts.buttonText || (opts.mode === 'multi' ? '添加…' : '选择…'))
+      .setButtonText(opts.buttonText || (opts.mode === 'multi' ? t('添加…') : t('选择…')))
       .onClick(openPicker);
     // ticket 133：紧凑次级按钮（不再 setCta——去掉 Obsidian 原生 accent 大按钮风），样式见 styles.css
     b.buttonEl.classList.add('bz-path-picker-btn--slim');
@@ -411,7 +412,7 @@ export function openPathPicker(opts: PathPickerOptions): void {
   head.className = 'bz-path-picker-head';
   const title = document.createElement('h3');
   title.className = 'bz-path-picker-title';
-  title.textContent = opts.title || '选择文件夹';
+  title.textContent = opts.title || t('选择文件夹');
   head.appendChild(title);
   if (opts.desc) {
     const desc = document.createElement('div');
@@ -424,9 +425,9 @@ export function openPathPicker(opts: PathPickerOptions): void {
   const search = document.createElement('input');
   search.type = 'text';
   search.className = 'bz-path-picker-search';
-  search.placeholder = '搜索目录…';
+  search.placeholder = t('搜索目录…');
   search.spellcheck = false;
-  search.setAttribute('aria-label', '搜索目录');
+  search.setAttribute('aria-label', t('搜索目录'));
 
   // 目录列表（滚动）
   const listEl = document.createElement('div');
@@ -451,7 +452,7 @@ export function openPathPicker(opts: PathPickerOptions): void {
     btns.appendChild(b);
     return b;
   };
-  if (mode === 'multi') mkBtn('清空', false, () => { selected.clear(); renderList(); updateSel(); });
+  if (mode === 'multi') mkBtn(t('清空'), false, () => { selected.clear(); renderList(); updateSel(); });
   // 效率#11：确定提交收口成 submit（搜索框 Enter 单选直提复用）
   const submit = (): void => {
     const list = normalizePicked([...selected]);
@@ -461,7 +462,7 @@ export function openPathPicker(opts: PathPickerOptions): void {
   // 效率#10：新建文件夹——选不到「还不存在的目录」时就地补建（以当前搜索词为名，建在
   // 选中目录/库根下；vault.createFolder 逐级补齐父目录），成功后刷新列表并自动勾选。
   // 搜索词为空时禁用（无名字可建）
-  const newBtn = mkBtn('新建文件夹', false, () => {
+  const newBtn = mkBtn(t('新建文件夹'), false, () => {
     const name = state.q.trim().replace(/^\/+|\/+$/g, '');
     if (!name) return;
     const parent = [...selected][0] ?? '';
@@ -476,10 +477,10 @@ export function openPathPicker(opts: PathPickerOptions): void {
       selected.add(full);
       renderList();
       updateSel();
-    })().catch((e) => notifyActionError(e, `新建文件夹 ${full}`));
+    })().catch((e) => notifyActionError(e, t('新建文件夹 {full}', { full })));
   });
   newBtn.disabled = !state.q.trim();
-  mkBtn(opts.okText || '下一步', true, submit);
+  mkBtn(opts.okText || t('下一步'), true, submit);
 
   // ticket 133 排序：已选置顶（pinnedAtOpen 快照）→ 库根第二梯队 → 其余整体反转（中文在前、英文在后）
   function orderedList(): string[] {
@@ -522,8 +523,8 @@ export function openPathPicker(opts: PathPickerOptions): void {
       box.textContent = on ? '✓' : '';
       const name = document.createElement('span');
       name.className = 'bz-path-picker-name';
-      name.textContent = folder === '' ? '（库根目录）' : folder;
-      name.title = folder === '' ? '（库根目录）' : folder;
+      name.textContent = folder === '' ? t('（库根目录）') : folder;
+      name.title = folder === '' ? t('（库根目录）') : folder;
       row.appendChild(box);
       row.appendChild(name);
       row.onclick = () => {
@@ -558,21 +559,21 @@ export function openPathPicker(opts: PathPickerOptions): void {
     if (!total) {
       const empty = document.createElement('div');
       empty.className = 'bz-path-picker-empty';
-      empty.textContent = '没有匹配的目录';
+      empty.textContent = t('没有匹配的目录');
       listEl.appendChild(empty);
     } else if (total > LIMIT) {
       const more = document.createElement('div');
       more.className = 'bz-path-picker-empty';
-      more.textContent = `已显示前 ${LIMIT} 个（共 ${total} 个匹配目录），请输入关键词缩小范围`;
+      more.textContent = t('已显示前 {limit} 个（共 {total} 个匹配目录），请输入关键词缩小范围', { limit: LIMIT, total });
       listEl.appendChild(more);
     }
   }
   function updateSel(): void {
     if (mode === 'single') {
       const first = [...selected][0];
-      selinfo.textContent = first === undefined ? '未选择' : first === '' ? '已选（库根目录）' : `已选 ${first}`;
+      selinfo.textContent = first === undefined ? t('未选择') : first === '' ? t('已选（库根目录）') : t('已选 {first}', { first });
     } else {
-      selinfo.textContent = `已选 ${selected.size} 项`;
+      selinfo.textContent = t('已选 {n} 项', { n: selected.size });
     }
   }
 
@@ -741,7 +742,7 @@ async function nativePickSystemFolder(): Promise<string | null> {
   const dialog = (remote as { dialog?: { showOpenDialog?: (o: unknown) => Promise<{ canceled?: boolean; filePaths?: string[] }> } } | null)?.dialog;
   if (dialog?.showOpenDialog) {
     const res = await dialog.showOpenDialog({
-      title: '选择文件夹',
+      title: t('选择文件夹'),
       properties: ['openDirectory', 'dontAddToRecent'],
     });
     const picked = res?.filePaths?.[0];
@@ -758,7 +759,7 @@ export async function pickSystemFolder(): Promise<string | null> {
     const dir = await pick();
     return dir ? normalizeSystemPath(dir) : null;
   } catch (e) {
-    notifyActionError(e, '选择文件夹');
+    notifyActionError(e, t('选择文件夹'));
     return null;
   }
 }
@@ -791,7 +792,7 @@ export async function pickSystemFiles(title: string, filters: PickFilesFilter[])
     if (res?.canceled) return [];
     return (res?.filePaths ?? []).map((p) => normalizeSystemPath(p)).filter(Boolean);
   } catch (e) {
-    notifyActionError(e, '选择文件');
+    notifyActionError(e, t('选择文件'));
     return [];
   }
 }

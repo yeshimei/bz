@@ -33,6 +33,7 @@ import { emitDomainEvent } from './domain-bus';
 import { downloadRemotesFor, giteeReleaseUrl, isValidTag, releaseDownloadUrl } from './remote-base';
 import { pluginVaultPath } from './plugin-path';
 import { readOfflineText } from './offline-source';
+import { t, isChineseUI } from '../i18n/strings';
 
 /** 下载资源落盘事件（issue 492）：派发收口在 writeAssetText（所有下载资产唯一落盘口），
  *  消费 = 设置面板在线资源组把已渲染行态同步成磁盘事实（导航入口更新文档后组内按钮翻「已下载」）。 */
@@ -138,11 +139,11 @@ function readCachedReleaseTag(): string {
 
 /** 回填 release tag（self-update 拉到指针后调用；tag 不合法则忽略） */
 export function noteReleaseTag(tag: string): void {
-  const t = String(tag || '');
-  if (!isValidTag(t)) return;
-  releaseTagMemo = t;
+  const tagStr = String(tag || '');
+  if (!isValidTag(tagStr)) return;
+  releaseTagMemo = tagStr;
   try {
-    localStorage.setItem(RELEASE_TAG_KEY, JSON.stringify({ tag: t, at: Date.now() }));
+    localStorage.setItem(RELEASE_TAG_KEY, JSON.stringify({ tag: tagStr, at: Date.now() }));
   } catch {
     /* 隐私模式/配额满：会话内记忆仍有效 */
   }
@@ -197,7 +198,7 @@ async function requestText(url: string, timeoutMs: number = CHANNEL_TIMEOUT_MS):
   try {
     const req = requestUrl({ url, method: 'GET', throw: false });
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`超时（${timeoutMs} ms 内没有响应）`)), timeoutMs);
+      timer = setTimeout(() => reject(new Error(t('超时（{ms} ms 内没有响应）', { ms: timeoutMs }))), timeoutMs);
     });
     const res = await Promise.race([req, timeout]);
     const text = String(res?.text || '');
@@ -215,9 +216,15 @@ async function requestText(url: string, timeoutMs: number = CHANNEL_TIMEOUT_MS):
   }
 }
 
+/** 内容校验失败文案的后缀（中文「页」，英文 " page"） */
+function localizedUnit(unit: string): string {
+  if (unit === '页') return isChineseUI() ? '页' : ' page';
+  return unit;
+}
+
 /** 一条通道的失败说明（主机 + 原因；原因里已经带了 HTTP 码的不重复糊 URL） */
 function describeChannelError(url: string, e: unknown): string {
-  return `${hostOf(url)} ${String((e as Error)?.message || e || '未知错误')}`;
+  return `${hostOf(url)} ${String((e as Error)?.message || e || t('未知错误'))}`;
 }
 
 /**
@@ -240,7 +247,7 @@ function fetchConcurrently(
     for (const url of urls) {
       requestText(url)
         .then((text) => {
-          if (!validate(text)) throw new Error(`返回内容不是${label}${unit}`);
+          if (!validate(text)) throw new Error(t('返回内容不是{label}{unit}', { label, unit: localizedUnit(unit) }));
           if (!settled) {
             settled = true;
             resolve(text);
@@ -248,7 +255,7 @@ function fetchConcurrently(
         })
         .catch((e: unknown) => {
           errors.push(describeChannelError(url, e));
-          if (--left === 0 && !settled) reject(new Error(`${label}下载失败：${errors.join('；')}`));
+          if (--left === 0 && !settled) reject(new Error(t('{label}下载失败：{errors}', { label, errors: errors.join('；') })));
         });
     }
   });
@@ -357,7 +364,7 @@ export async function fetchAssetText(
     try {
       const text = await requestText(url);
       if (!validate(text)) {
-        lastErr = `${hostOf(url)} 返回内容不是${label}${unit}`;
+        lastErr = t('{host} 返回内容不是{label}{unit}', { host: hostOf(url), label, unit: localizedUnit(unit) });
         continue;
       }
       return text;
@@ -365,7 +372,7 @@ export async function fetchAssetText(
       lastErr = describeChannelError(url, e);
     }
   }
-  throw new Error(`${label}下载失败：${lastErr}`);
+  throw new Error(t('{label}下载失败：{lastErr}', { label, lastErr }));
 }
 
 /** 写资产文本（自动建目录；覆盖旧版）；成功落盘后广播事件（消费方自行兜底，fire-and-forget） */
@@ -405,7 +412,7 @@ export async function ensureAssetWithHash(
         await writeAssetText(app, fileName, offline);
         return offline;
       }
-      lastErr = 'bz-offline 里的副本 sha256 对不上（与清单不是同一版）';
+      lastErr = t('bz-offline 里的副本 sha256 对不上（与清单不是同一版）');
     }
   } catch {
     /* 没有离线包：走网络 */
@@ -416,7 +423,7 @@ export async function ensureAssetWithHash(
     try {
       const text = await requestText(url, timeoutMs);
       if (want && textSha256(text) !== want) {
-        lastErr = `${hostOf(url)} 内容 sha256 不匹配（可能被篡改或版本错位）`;
+        lastErr = t('{host} 内容 sha256 不匹配（可能被篡改或版本错位）', { host: hostOf(url) });
         continue;
       }
       await writeAssetText(app, fileName, text);
@@ -425,7 +432,7 @@ export async function ensureAssetWithHash(
       lastErr = describeChannelError(url, e);
     }
   }
-  throw new Error(`${label}下载失败：${lastErr}`);
+  throw new Error(t('{label}下载失败：{lastErr}', { label, lastErr }));
 }
 
 /** 资产是否已经下载到插件目录 */
@@ -481,7 +488,7 @@ export async function ensureAssetReady(
     await downloadAsset(app, fileName, validate, label);
     text = await readAsset(app, fileName);
   }
-  if (!text) throw new Error(`${label}下载后读取失败：插件目录写入异常`);
+  if (!text) throw new Error(t('{label}下载后读取失败：插件目录写入异常', { label }));
   return text;
 }
 

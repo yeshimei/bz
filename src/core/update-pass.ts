@@ -22,6 +22,7 @@
 import { CHECK_DELAY_MS, checkSelfUpdate, type SelfUpdateResult } from './self-update';
 import { autoUpdateCompanionPlugins, type CompanionUpdateResult } from './reader-install';
 import { isAutoUpdateDue, markAutoUpdateChecked } from './update-cache';
+import { t } from '../i18n/strings';
 
 export interface UpdatePassOptions {
   /** true = 手动入口：绕过 24 小时缓存，配套插件也不看 autoUpdate 开关（未安装的仍跳过） */
@@ -72,7 +73,7 @@ export async function runUpdatePass(
 
   let self: SelfUpdateResult = 'current';
   let selfError: string | null = null;
-  opts.onStage?.('检查 bz 本体…');
+  opts.onStage?.(t('检查 bz 本体…'));
   try {
     self = await checkSelfUpdate(app, { apply: opts.applySelf, silent: opts.silentSelf });
   } catch (e) {
@@ -82,7 +83,7 @@ export async function runUpdatePass(
 
   await opts.betweenSelfAndPlugins?.(app);
 
-  opts.onStage?.('更新配套插件…');
+  opts.onStage?.(t('更新配套插件…'));
   const plugins = await autoUpdateCompanionPlugins(app, { force: opts.force });
   const ok = self !== 'failed' && plugins.failed.length === 0;
   if (ok) markAutoUpdateChecked();

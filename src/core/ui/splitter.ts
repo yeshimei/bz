@@ -17,6 +17,7 @@
  *   恢复全屏后不被挤压小值锁死。
  * ============================================================ */
 import { swallowNextClick } from '../dom';
+import { t } from '../../i18n/strings';
 
 /** 尺寸记忆钩子（可选）：load 恢复左栏宽 / save 防抖落盘（键由调用域自定义） */
 export interface BzVSplitterPersist {
@@ -59,7 +60,7 @@ export function uiVSplitter(opts: BzVSplitterOpts): {
   el.className = 'bz-vsplit';
   el.setAttribute('role', 'separator');
   el.setAttribute('aria-orientation', 'vertical');
-  el.title = '拖动调整两侧宽度';
+  el.title = t('拖动调整两侧宽度');
 
   const isCoarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   if (isCoarse) {

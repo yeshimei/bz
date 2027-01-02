@@ -21,6 +21,7 @@ import { openFlowDialog } from './flow-dialog';
 import { notice } from './notice';
 import { probeNodeRuntime, pluginDirOf, TOOL_ENTRIES, vaultBasePathOf, type ToolId } from './tool-runtime';
 import { vaultKeyOf } from './vault-key';
+import { t } from '../i18n/strings';
 
 /** 初始化结局：`skipped` = 无需/用户放弃；`done` = 做完；`failed` = 做了但没成 */
 export type ToolSetupOutcome = 'skipped' | 'done' | 'failed';
@@ -83,7 +84,7 @@ function runPowerShell(args: string[], cwd: string): Promise<PsResult> {
       cp = null;
     }
     if (!cp?.spawn) {
-      resolve({ code: null, out: '当前环境不能起外部进程（需要桌面端）' });
+      resolve({ code: null, out: t('当前环境不能起外部进程（需要桌面端）') });
       return;
     }
     let out = '';
@@ -135,11 +136,11 @@ export async function setupAfterInstall(app: unknown, id: ToolId): Promise<ToolS
   const vault = vaultBasePathOf(app);
   const dir = pluginDirOf(app);
   if (node.kind === 'none') {
-    notice('值守已下载，但本机没有 Node 运行时：装好 Node.js 后再启用值守', 'warning');
+    notice(t('值守已下载，但本机没有 Node 运行时：装好 Node.js 后再启用值守'), 'warning');
     return 'failed';
   }
   if (!vault || !dir) {
-    notice('值守已下载，但取不到 vault 路径：无法为它生成配置', 'warning');
+    notice(t('值守已下载，但取不到 vault 路径：无法为它生成配置'), 'warning');
     return 'failed';
   }
 
@@ -152,18 +153,17 @@ export async function setupAfterInstall(app: unknown, id: ToolId): Promise<ToolS
   const other = activeWatchdogVault();
   const switching = !!other && other !== vault;
   const go = await openFlowDialog({
-    title: switching ? '把值守切到这个库' : '启用工具坞后台值守',
+    title: switching ? t('把值守切到这个库') : t('启用工具坞后台值守'),
     message: switching
-      ? `值守现在服务的是另一个库：\n${other}\n\n` +
-        '一台机器同时只跑一个值守进程，继续会把它切到这个库来 —— 那个库的定时任务之后不再执行' +
-        '（它的配置与日志都留着，在那边再点一次启用就切回去）。\n\n' +
-        '继续吗？'
-      : '值守进程会在后台按你的规则表跑工具，Obsidian 关着也照跑。\n' +
-        '启用后会注册一个登录自启项（计划任务；标准用户自动回退到「启动」文件夹）。\n' +
-        '不想现在启用可以点取消，之后在工具坞面板里随时再开。',
+      ? t('值守现在服务的是另一个库：') + '\n' + other + '\n\n' +
+        t('一台机器同时只跑一个值守进程，继续会把它切到这个库来 —— 那个库的定时任务之后不再执行（它的配置与日志都留着，在那边再点一次启用就切回去）。') + '\n\n' +
+        t('继续吗？')
+      : t('值守进程会在后台按你的规则表跑工具，Obsidian 关着也照跑。') + '\n' +
+        t('启用后会注册一个登录自启项（计划任务；标准用户自动回退到「启动」文件夹）。') + '\n' +
+        t('不想现在启用可以点取消，之后在工具坞面板里随时再开。'),
     actions: [
-      { label: '取消', value: 'cancel' },
-      { label: switching ? '切过来' : '启用', value: 'ok', cta: true },
+      { label: t('取消'), value: 'cancel' },
+      { label: switching ? t('切过来') : t('启用'), value: 'ok', cta: true },
     ],
   });
   if (go !== 'ok') return 'skipped';
@@ -171,18 +171,18 @@ export async function setupAfterInstall(app: unknown, id: ToolId): Promise<ToolS
   const script = `${dir}/downloads/tools/dock-watch/install.ps1`;
   const r = await runPowerShell(['-File', script, '-Vault', vault, '-Node', node.path], `${dir}/downloads/tools/dock-watch`);
   if (r.code === 0) {
-    notice('值守已启用：登录后自动在后台运行', 'success');
+    notice(t('值守已启用：登录后自动在后台运行'), 'success');
     return 'done';
   }
   const tail = r.out.trim().split(/\r?\n/).slice(-3).join(' ').slice(0, 200);
-  notice(`值守启用失败（退出码 ${r.code ?? '—'}）：${tail || '没有输出'}`, 'error');
+  notice(t('值守启用失败（退出码 {code}）：{tail}', { code: r.code ?? '—', tail: tail || t('没有输出') }), 'error');
   return 'failed';
 }
 
 /** 面板上的一句话状态（工具是否就绪、还差什么）——供在线资源行/工具坞面板复用 */
 export function toolSetupBlurb(id: ToolId): string {
-  if (id === 'dock-watch') return '下载后需启用一次（注册登录自启）';
-  if (id === 'obsidian-face') return '下载后另需 Python 环境与 ffmpeg';
+  if (id === 'dock-watch') return t('下载后需启用一次（注册登录自启）');
+  if (id === 'obsidian-face') return t('下载后另需 Python 环境与 ffmpeg');
   return '';
 }
 

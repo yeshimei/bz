@@ -23,6 +23,7 @@
  */
 import { requestUrl } from 'obsidian';
 import { tryGetSettings } from './settings-provider';
+import { t } from '../i18n/strings';
 
 // ---------------- 报文类型（2026-09-21 实测确认，勿凭记忆改） ----------------
 
@@ -118,7 +119,7 @@ export const JEV_PROVIDER_REGISTRY: JevProviderDescriptor[] = [
   },
   {
     id: 'bocha',
-    label: '博查',
+    get label() { return t('博查'); },
     endpoint: 'https://jev.bochaai.com/v1/systemone',
     modelsUrl: 'https://jev.bochaai.com/v1/models',
     defaultModel: 'bocha-jev-v1',
@@ -228,7 +229,7 @@ export async function fetchJevModels(deps: JevModelsFetchDeps = {}): Promise<Jev
   const s = tryGetSettings() as Record<string, unknown>;
   const cfg = resolveJevConfig();
   const desc = getJevProviderDescriptor(String(s?.jevProvider ?? '') || DEFAULT_JEV_PROVIDER);
-  if (!cfg.apiKey) throw new Error(`未配置 ${desc.label} 密钥（插件设置 → AI → JEV）`);
+  if (!cfg.apiKey) throw new Error(t('未配置 {label} 密钥（插件设置 → AI → JEV）', { label: desc.label }));
 
   const requestUrlFn = deps.requestUrlFn || requestUrl;
   const resp: any = await requestUrlFn({
@@ -241,16 +242,16 @@ export async function fetchJevModels(deps: JevModelsFetchDeps = {}): Promise<Jev
   const text = String(resp?.text ?? '');
   if (status < 200 || status >= 300) {
     const brief = text.length > 300 ? `${text.slice(0, 300)}…` : text;
-    throw new Error(`${desc.label} 模型列表请求失败（${status}）：${brief || '无响应正文'}`);
+    throw new Error(t('{label} 模型列表请求失败（{status}）：{brief}', { label: desc.label, status, brief: brief || t('无响应正文') }));
   }
   let data: any;
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error(`${desc.label} 模型列表响应不是合法 JSON（HTTP ${status}）`);
+    throw new Error(t('{label} 模型列表响应不是合法 JSON（HTTP {status}）', { label: desc.label, status }));
   }
   const models = parseJevModels(data, desc.label);
-  if (!models.length) throw new Error(`${desc.label} 未返回可用模型`);
+  if (!models.length) throw new Error(t('{label} 未返回可用模型', { label: desc.label }));
   return models;
 }
 
@@ -265,7 +266,7 @@ function abortError(): Error {
 
 /** 超时异常（TimeoutError 语义：可识别于网络失败，便于调用方分别提示） */
 function timeoutError(ms: number): Error {
-  const e = new Error(`Jev 请求超时（${Math.round(ms / 1000)} 秒无响应）`);
+  const e = new Error(t('Jev 请求超时（{seconds} 秒无响应）', { seconds: Math.round(ms / 1000) }));
   e.name = 'TimeoutError';
   return e;
 }
@@ -294,13 +295,13 @@ function parseJevResponse(text: string, status: number): JevResult {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error(`Jev 响应不是合法 JSON（HTTP ${status}）`);
+    throw new Error(t('Jev 响应不是合法 JSON（HTTP {status}）', { status }));
   }
   const answers = data?.answers;
   if (!answers || typeof answers !== 'object' || Array.isArray(answers)) {
     // 不静默当成「零命中」——那会让一次故障伪装成「这批笔记确实没有关联」（issue 392 §决策 9）
     const detail = data?.detail ? `: ${JSON.stringify(data.detail)}` : '';
-    throw new Error(`Jev 响应缺少 answers 字段（HTTP ${status}）${detail}`);
+    throw new Error(t('Jev 响应缺少 answers 字段（HTTP {status}）{detail}', { status, detail }));
   }
   return {
     model: String(data.model ?? ''),
@@ -327,8 +328,8 @@ export async function askJev(
   const cfg = resolveJevConfig(opts.config);
   const signal = opts.signal;
   if (signal?.aborted) throw abortError();
-  if (!cfg.endpoint) throw new Error('未配置 Jev 端点');
-  if (!cfg.apiKey) throw new Error('未配置 Jev 密钥（插件设置 → AI → JEV）');
+  if (!cfg.endpoint) throw new Error(t('未配置 Jev 端点'));
+  if (!cfg.apiKey) throw new Error(t('未配置 Jev 密钥（插件设置 → AI → JEV）'));
 
   const body = buildJevBody(state, questions, cfg.model);
   const headers: Record<string, string> = {
@@ -370,7 +371,7 @@ export async function askJev(
   if (status < 200 || status >= 300) {
     // 错误正文尽量透出（如 422 的字段级校验说明、503 no healthy upstream），便于定位
     const brief = text.length > 300 ? `${text.slice(0, 300)}…` : text;
-    throw new Error(`Jev API ${status}: ${brief || '无响应正文'}`);
+    throw new Error(t('Jev API {status}: {brief}', { status, brief: brief || t('无响应正文') }));
   }
   return parseJevResponse(text, status);
 }
@@ -404,5 +405,5 @@ export async function testJevConnectivity(opts: JevAskOptions = {}): Promise<Jev
   );
   const answer = result.answers.ping;
   const noul = answer && answer.type === 'noul' && Number.isFinite(answer.noul) ? answer.noul : NaN;
-  return { provider: desc.label, model: result.model || '未知模型', ms: Date.now() - t0, noul };
+  return { provider: desc.label, model: result.model || t('未知模型'), ms: Date.now() - t0, noul };
 }

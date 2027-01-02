@@ -24,6 +24,7 @@ import { cleanDir, resolveAssetDir, domainAssetsDir, type AssetDir } from './att
 // 拖进来，而那些壳的假 obsidian 层没有 Setting / MarkdownRenderer，行为包直接构建失败。
 import { uiEmpty } from './ui/empty';
 import { uiBtn, uiBtnRow } from './ui/button';
+import { t } from '../i18n/strings';
 
 export type FolderDomainId = 'diary' | 'clipbook' | 'cinema' | 'gameshelf' | 'knowledge';
 
@@ -198,7 +199,7 @@ export function openFolderSettings(domain: FolderDomainId, anchorKey?: string, c
   }
   if (!requestSettingsPanel(plan.settingsId, key)) {
     // 没人接管（旧评审壳（已退役）里没有设置面板）：至少说一句，别让按钮点了像坏掉
-    notice('设置面板没能打开，可以从「设置 → 包仔」进入', 'warning');
+    notice(t('设置面板没能打开，可以从「设置 → 包仔」进入'), 'warning');
   }
 }
 
@@ -209,11 +210,11 @@ export function openFolderSettings(domain: FolderDomainId, anchorKey?: string, c
 export function folderSetupEmpty(domain: FolderDomainId, closeBefore?: () => void): HTMLElement {
   const st = folderState(domain);
   const { plan } = st;
-  const desc = plan.desc;
+  const desc = t(plan.desc);
   const acts = uiBtnRow(
     [
       uiBtn({
-        label: '打开设置',
+        label: t('打开设置'),
         icon: 'settings',
         tone: 'primary',
         onClick: () => openFolderSettings(domain, undefined, closeBefore),
@@ -221,22 +222,22 @@ export function folderSetupEmpty(domain: FolderDomainId, closeBefore?: () => voi
     ],
     { center: true }
   );
-  const el = uiEmpty({ icon: plan.icon, title: plan.title, desc, actions: acts });
+  const el = uiEmpty({ icon: plan.icon, title: t(plan.title), desc, actions: acts });
   // 要填什么 + 推荐填什么（`reco` 以前只活在代码里，用户点开设置面对的是空框）
   const need = st.missing
     .filter((f) => !f.field.image)
-    .map((f) => (f.field.reco ? `${f.field.label}（推荐 ${f.field.reco}）` : f.field.label))
+    .map((f) => (f.field.reco ? t('{label}（推荐 {reco}）', { label: t(f.field.label), reco: f.field.reco }) : t(f.field.label)))
     .join('、');
   if (need) {
     const n = document.createElement('div');
     n.className = 'bz-empty-note';
-    n.textContent = `要填：${need}`;
+    n.textContent = t('要填：{need}', { need });
     el.insertBefore(n, acts);
   }
   if (plan.hint) {
     const n = document.createElement('div');
     n.className = 'bz-empty-note';
-    n.textContent = plan.hint;
+    n.textContent = t(plan.hint);
     el.insertBefore(n, acts);
   }
   el.classList.add('bz-folder-setup-empty');

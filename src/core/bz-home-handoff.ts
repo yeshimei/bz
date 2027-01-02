@@ -23,6 +23,7 @@ import {
   isPluginEnabled,
   readPluginInstall,
 } from './reader-install';
+import { t } from '../i18n/strings';
 
 /** bz home 的主面板命令：对方的命令 id 是 `<插件 id>:open` */
 const BZ_HOME_OPEN = `${BZ_HOME_SPEC.id}:open`;
@@ -96,7 +97,7 @@ export function openBzHome(app: App): boolean {
   }
   const commands = (app as unknown as { commands?: CommandsLike }).commands;
   if (!commandReady(app, BZ_HOME_OPEN)) {
-    notice('bz home 还没就绪：稍等一秒再打开', 'warning');
+    notice(t('bz home 还没就绪：稍等一秒再打开'), 'warning');
     return false;
   }
   // 命令自己抛错不该冒到这一跳（入口已经切过去，用户再点一次就重开）；
@@ -105,7 +106,7 @@ export function openBzHome(app: App): boolean {
     void Promise.resolve(commands?.executeCommandById?.(BZ_HOME_OPEN)).catch(() => {});
     return true;
   } catch {
-    notice('打开 bz home 失败：从它自己的侧边栏图标或命令面板进入', 'warning');
+    notice(t('打开 bz home 失败：从它自己的侧边栏图标或命令面板进入'), 'warning');
     return false;
   }
 }
@@ -185,28 +186,28 @@ export function startBzHomeGuard(app: App, isUnloaded: () => boolean = () => fal
 export async function openHomeEntry(app: App): Promise<void> {
   const r = await ensureHomeInstalledAndEnabled(app, (text) => {
     const label = String(text || '').replace(/…$/, '');
-    if (label) notice(`bz home：${label}`, 'info');
+    if (label) notice(t('bz home：{label}', { label }), 'info');
   });
   if (!r.ok) {
     if (r.reason === 'install-failed') {
-      notice(`bz home 安装失败：${String((r.error as Error)?.message || r.error)}`, 'error');
+      notice(t('bz home 安装失败：{msg}', { msg: String((r.error as Error)?.message || r.error) }), 'error');
     } else if (r.reason === 'unhealthy') {
-      notice('bz home 没有装好：到「设置 → 插件」里重新安装', 'warning');
+      notice(t('bz home 没有装好：到「设置 → 插件」里重新安装'), 'warning');
     } else {
-      notice('bz home 已安装，但没能自动启用：到「设置 → 第三方插件」里启用', 'warning');
+      notice(t('bz home 已安装，但没能自动启用：到「设置 → 第三方插件」里启用'), 'warning');
     }
     return;
   }
   if (openBzHome(app)) return;
   const ready = await waitForCommand(app, BZ_HOME_OPEN, COMMAND_WAIT_MS);
   if (!ready) {
-    notice('bz home 已就绪，但面板没能自动打开：从它自己的侧边栏图标或命令面板进入', 'warning');
+    notice(t('bz home 已就绪，但面板没能自动打开：从它自己的侧边栏图标或命令面板进入'), 'warning');
     return;
   }
   try {
     const commands = (app as unknown as { commands?: CommandsLike }).commands;
     await Promise.resolve(commands?.executeCommandById?.(BZ_HOME_OPEN));
   } catch (e) {
-    notice(`打开 bz home 失败：${String((e as Error)?.message || e)}`, 'error');
+    notice(t('打开 bz home 失败：{msg}', { msg: String((e as Error)?.message || e) }), 'error');
   }
 }

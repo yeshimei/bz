@@ -37,6 +37,7 @@
  * （脸谱工具包 bz-face 等）统一走此模块。依赖方向：core 层，不 import 任何 src/<域>/。
  */
 import { toolMissingHint } from './tool-hint';
+import { t } from '../i18n/strings';
 
 /** ---------- 协议行解析（纯函数，独立可测） ---------- */
 
@@ -102,8 +103,8 @@ export function parseAskBody(body: Record<string, unknown>): BzAskRequest | null
     title,
     body: raw,
     bodyHtml: html,
-    confirmText: typeof body.confirmText === 'string' && body.confirmText.trim() ? body.confirmText.trim() : '确认',
-    cancelText: typeof body.cancelText === 'string' && body.cancelText.trim() ? body.cancelText.trim() : '取消',
+    confirmText: typeof body.confirmText === 'string' && body.confirmText.trim() ? body.confirmText.trim() : t('确认'),
+    cancelText: typeof body.cancelText === 'string' && body.cancelText.trim() ? body.cancelText.trim() : t('取消'),
     timeoutSec,
   };
 }
@@ -381,7 +382,7 @@ export function runExternalTool(spec: ExternalToolSpec, cb: ExternalToolCallback
   };
 
   if (!cp) {
-    settle({ ok: false, stopped: false, code: null, stderr: '', error: new Error('仅桌面端可用：外部工具需要 Node.js 子进程') });
+    settle({ ok: false, stopped: false, code: null, stderr: '', error: new Error(t('仅桌面端可用：外部工具需要 Node.js 子进程')) });
     return { stop: () => {}, answer: () => {}, done };
   }
   // 空命令 = 工具没下载（core/tool-runtime 没有 PATH 回落，未就绪时给的就是空串）。
@@ -404,7 +405,7 @@ export function runExternalTool(spec: ExternalToolSpec, cb: ExternalToolCallback
   try {
     child = cp.spawn(spec.cmd, spec.args || [], spawnOpts);
   } catch (e: any) {
-    settle({ ok: false, stopped: false, code: null, stderr: stderrTail.trim(), error: new Error(`外部工具启动失败：${e?.message || String(e)}`) });
+    settle({ ok: false, stopped: false, code: null, stderr: stderrTail.trim(), error: new Error(t('外部工具启动失败：{msg}', { msg: e?.message || String(e) })) });
     return { stop: () => {}, answer: () => {}, done };
   }
 
@@ -415,7 +416,7 @@ export function runExternalTool(spec: ExternalToolSpec, cb: ExternalToolCallback
   child.on('error', (e: Error) => {
     // 已终结（spawn 同步抛错路径）或 error 后再补发 close：一律忽略
     if (settled) return;
-    settle({ ok: false, stopped: false, code: null, stderr: stderrTail.trim(), error: new Error(`外部工具启动失败：${e.message}`) });
+    settle({ ok: false, stopped: false, code: null, stderr: stderrTail.trim(), error: new Error(t('外部工具启动失败：{msg}', { msg: e.message })) });
   });
   child.on('exit', (code: number | null) => {
     // 只记账不结算：终结分流仍归 close（stdio 收尾、残留行冲刷都在那边）
@@ -436,7 +437,7 @@ export function runExternalTool(spec: ExternalToolSpec, cb: ExternalToolCallback
       settle({ ok: true, stopped: false, code: 0, stderr, error: null });
       return;
     }
-    const err = new Error(code === null ? `外部工具异常退出（无退出码）${stderr ? '：' + stderr : ''}` : `外部工具异常退出（退出码 ${code}）${stderr ? '：' + stderr : ''}`);
+    const err = new Error((code === null ? t('外部工具异常退出（无退出码）') : t('外部工具异常退出（退出码 {code}）', { code })) + (stderr ? `：${stderr}` : ''));
     (err as any).stderr = stderr; // 结构化取用：不想拼消息的调用方直接读 stderr 字段
     settle({ ok: false, stopped: false, code, stderr, error: err });
   });

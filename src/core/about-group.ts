@@ -27,6 +27,7 @@ import { runUpdatePass } from './update-pass';
 import { currentQqGroupNumber, copyQqNumber, openQqGroup, qqJoinOneClick } from './qq-group';
 import { openRewardDialog } from './reward-dialog';
 import type { GroupDecl, SettingsRow, SettingsRowContext } from './settings-schema';
+import { t } from '../i18n/strings';
 
 /** 项目主页（GitHub 仓库首页；与下载通道同一 slug，不另立字面量）。
  *  反馈入口 2026-11-02 撤掉独立行（用户拍板：GitHub 那一行本身就是反馈入口，
@@ -42,10 +43,10 @@ const VIDEO_URL = 'https://www.bilibili.com/video/BV1vNsZ6pE7i/';
 
 /** 版本行的描述文案（一句自然句，无符号花样——设置项文案规范） */
 export function versionDesc(st: SelfUpdateState): string {
-  const base = st.running ? `v${st.running}` : '版本未知';
-  if (st.pending) return `${base}，已下载 v${st.pending}，重载后生效`;
-  if (st.available) return `${base}，有新版本 v${st.available.version}`;
-  if (st.error) return `${base}，上次检查更新失败`;
+  const base = st.running ? `v${st.running}` : t('版本未知');
+  if (st.pending) return t('{base}，已下载 v{pending}，重载后生效', { base, pending: st.pending });
+  if (st.available) return t('{base}，有新版本 v{version}', { base, version: st.available.version });
+  if (st.error) return t('{base}，上次检查更新失败', { base });
   return base;
 }
 
@@ -59,23 +60,21 @@ export async function aboutGroup(): Promise<GroupDecl> {
 
   const versionRow: SettingsRow = {
     type: 'info',
-    name: '版本',
+    name: t('版本'),
     desc: versionDesc(st),
     // 右列那枚「版本」小字去掉（2026-10-29 用户要求）：左列已经写着「版本」，
     // 右列再挂一枚同名词只是噪声，还挤窄了「检查并更新」的落位。
     hideBadge: true,
-    help:
-      '「检查并更新」会立刻去仓库取最新发布：有新版本就装下来，重载插件后生效。' +
-      '装之前会把当前版本备份进插件目录的 downloads/.backup 里，' +
-      '写盘是「先写临时文件、核对无误再整体换上」，中途失败会自动退回旧版；' +
-      '磁盘空间不足会在动手前就拦下。',
+    help: t(
+      '「检查并更新」会立刻去仓库取最新发布：有新版本就装下来，重载插件后生效。装之前会把当前版本备份进插件目录的 downloads/.backup 里，写盘是「先写临时文件、核对无误再整体换上」，中途失败会自动退回旧版；磁盘空间不足会在动手前就拦下。'
+    ),
     actions: [
       {
         // 人在场点的，一律按「同意装」处理：与 autoUpdate 开关无关
-        text: '检查并更新',
+        text: t('检查并更新'),
         stateful: true,
         // 成功态文案自己说：这个钮查的是版本，不是连通性（缺省那句「已连通」会读成另一个意思）
-        okText: '已是最新',
+        okText: t('已是最新'),
         onClick: (_v, ctx) => runCheckAndUpdate(ctx),
       },
     ],
@@ -89,7 +88,7 @@ export async function aboutGroup(): Promise<GroupDecl> {
   const repoRow: SettingsRow = {
     type: 'button',
     name: 'GitHub',
-    buttonText: '打开',
+    buttonText: t('打开'),
     onClick: () => openExternalUrl(getApp(), REPO_URL),
   };
 
@@ -102,13 +101,13 @@ export async function aboutGroup(): Promise<GroupDecl> {
   // 按钮文案改成「复制群号」，点下去只复制 + 说清去哪粘；「加入」只留给手机端。
   const qqRow: SettingsRow = {
     type: 'button',
-    name: 'QQ 交流群',
+    name: t('QQ 交流群'),
     nameAddon: {
       text: currentQqGroupNumber(),
-      title: '点击复制群号',
+      title: t('点击复制群号'),
       onClick: () => void copyQqNumber(),
     },
-    buttonText: qqJoinOneClick() ? '加入' : '复制群号',
+    buttonText: qqJoinOneClick() ? t('加入') : t('复制群号'),
     onClick: () => openQqGroup(getApp()),
   };
 
@@ -118,7 +117,7 @@ export async function aboutGroup(): Promise<GroupDecl> {
   const videoRow: SettingsRow = {
     type: 'button',
     name: '视频教程',
-    buttonText: '观看',
+    buttonText: t('观看'),
     onClick: () => openExternalUrl(getApp(), VIDEO_URL),
   };
 
@@ -126,9 +125,9 @@ export async function aboutGroup(): Promise<GroupDecl> {
   // 放在关于组而不是在线资源组：它回答的是「我这台机器能不能用」，与「下什么」是两件事。
   const envRow: SettingsRow = {
     type: 'button',
-    name: '环境自检',
-    desc: '查 Node、工具、数据目录是否就绪',
-    buttonText: '检查',
+    name: t('环境自检'),
+    desc: t('查 Node、工具、数据目录是否就绪'),
+    buttonText: t('检查'),
     onClick: () => void import('./setup-wizard').then((m) => m.openEnvironmentCheck(getApp())),
   };
 
@@ -138,13 +137,13 @@ export async function aboutGroup(): Promise<GroupDecl> {
   // 收款码不塞 main.js 的旧口径据此作废：固定不变的小图走远端要多一条二进制通道，不值。
   const rewardRow: SettingsRow = {
     type: 'button',
-    name: '打赏',
-    buttonText: '支持作者',
+    name: t('打赏'),
+    buttonText: t('支持作者'),
     onClick: () => openRewardDialog(),
   };
 
   return {
-    name: '关于',
+    name: t('关于'),
     icon: 'info',
     rows: [versionRow, envRow, repoRow, qqRow, videoRow, rewardRow],
   };
@@ -162,7 +161,7 @@ export async function aboutGroup(): Promise<GroupDecl> {
 export async function runCheckAndUpdate(ctx?: SettingsRowContext): Promise<void> {
   const app = getApp();
   // 常驻 + 不确定态进度：至少让人看见「在跑」，而不是一个不动的按钮
-  const h = notify('正在检查更新…', { type: 'progress', duration: 0, dedupeKey: 'bz-selfupdate-check' });
+  const h = notify(t('正在检查更新…'), { type: 'progress', duration: 0, dedupeKey: 'bz-selfupdate-check' });
   try {
     // 手动入口：force 绕过 24 小时缓存；本体现查现装，已安装的配套插件跟着同一趟走（未装的不装回）
     const pass = await runUpdatePass(app, {
@@ -173,33 +172,47 @@ export async function runCheckAndUpdate(ctx?: SettingsRowContext): Promise<void>
     });
     const st = await selfUpdateState(app);
     paintVersionDesc(ctx, st);
-    if (pass.self === 'failed') throw new Error(pass.selfError || '检查更新失败');
-    const pluginNote = pass.plugins.updated.length ? `；配套插件已更新 ${pass.plugins.updated.length} 个` : '';
+    if (pass.self === 'failed') throw new Error(pass.selfError || t('检查更新失败'));
+    const pluginNote = pass.plugins.updated.length
+      ? t('；配套插件已更新 {n} 个', { n: pass.plugins.updated.length })
+      : '';
     const pluginFail = pass.plugins.failed.length
-      ? `；${pass.plugins.failed.map((f) => f.name).join('、')} 更新失败`
+      ? t('；{names} 更新失败', { names: pass.plugins.failed.map((f) => f.name).join('、') })
       : '';
     if (pass.self === 'installed') {
       const ver = st.pending || st.onDisk || '';
       h.setType(pluginFail ? 'warning' : 'success');
       h.setMessage(
         ver
-          ? `已更新到 v${ver}：重载插件（或重启 Obsidian）后生效${pluginNote}${pluginFail}`
-          : `已更新：重载插件后生效${pluginNote}${pluginFail}`,
+          ? t('已更新到 v{ver}：重载插件（或重启 Obsidian）后生效{note}{fail}', { ver, note: pluginNote, fail: pluginFail })
+          : t('已更新：重载插件后生效{note}{fail}', { note: pluginNote, fail: pluginFail }),
       );
       return;
     }
     if (pass.self === 'available') {
       // 只有 apply=false 才会走到这里（面板恒 apply=true），留着是为了口径完整
       h.setType('info');
-      h.setMessage(`发现新版本${st.available?.version ? ` v${st.available.version}` : ''}，请点「检查并更新」安装${pluginNote}${pluginFail}`);
+      h.setMessage(
+        t('发现新版本{version}，请点「检查并更新」安装{note}{fail}', {
+          version: st.available?.version ? ` v${st.available.version}` : '',
+          note: pluginNote,
+          fail: pluginFail,
+        }),
+      );
       return;
     }
     h.setType(pluginFail ? 'warning' : 'success');
-    h.setMessage(`${st.running ? `已是最新版本 v${st.running}` : '已是最新版本'}${pluginNote}${pluginFail}`);
+    h.setMessage(
+      t('{running}{note}{fail}', {
+        running: st.running ? t('已是最新版本 v{running}', { running: st.running }) : t('已是最新版本'),
+        note: pluginNote,
+        fail: pluginFail,
+      }),
+    );
   } catch (e) {
     const msg = (e as Error)?.message || String(e);
     h.setType('error');
-    h.setMessage(`检查更新失败：${msg}`);
+    h.setMessage(t('检查更新失败：{msg}', { msg }));
     const st = await selfUpdateState(app).catch(() => null);
     if (st) paintVersionDesc(ctx, st);
     throw e; // 渲染器接住 → 按钮红✕ + 短原因

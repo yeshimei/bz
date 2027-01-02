@@ -14,6 +14,7 @@
  * 禁模块级可变状态；图标一律 `<i data-lucide>` 占位（iconSpan），由各端 mountIcons 物化。
  */
 import { esc, iconSpan } from '../core/ui/str';
+import { t } from '../i18n/strings';
 
 // 再出口（插件 renderer/ui 统一从这里取）
 export { esc, iconSpan };
@@ -77,7 +78,7 @@ export function textareaHtml(value: string, placeholder?: string): string {
 export function secretInputHtml(opts: { value: string; placeholder?: string }): string {
   return `<div class="bz-sp-secret">` +
     `<input class="bz-input bz-sp-secret-input" type="password" value="${esc(opts.value)}" autocomplete="off" spellcheck="false"${opts.placeholder ? ` placeholder="${esc(opts.placeholder)}"` : ''}>` +
-    `<button type="button" class="bz-sp-secret-eye bz-touch-target--lg" aria-label="显示密钥" aria-pressed="false" title="显示 / 隐藏密钥">${iconSpan('eye')}</button>` +
+    `<button type="button" class="bz-sp-secret-eye bz-touch-target--lg" aria-label="${t('显示密钥')}" aria-pressed="false" title="${t('显示 / 隐藏密钥')}">${iconSpan('eye')}</button>` +
     `</div>`;
 }
 
@@ -216,7 +217,7 @@ export function rowHtml(vm: SpRowVm): string {
   // 的 textContent 仍等于行名本身（滚动定位按全等匹配）。
   const name = vm.addonText
     ? `<div class="bz-sp-set-namewrap">${nameEl}` +
-      `<button type="button" class="bz-sp-set-addon" title="${esc(vm.addonTitle || '点击复制')}">${esc(vm.addonText)}</button></div>`
+      `<button type="button" class="bz-sp-set-addon" title="${esc(vm.addonTitle || t('点击复制'))}">${esc(vm.addonText)}</button></div>`
     : nameEl;
   const desc = vm.desc ? `<div class="bz-sp-set-desc">${esc(vm.desc)}</div>` : '';
   if (vm.isCustom) {
@@ -243,13 +244,13 @@ export function pageHeadHtml(name: string, desc: string, tag: string, withReset?
   return `<div class="bz-sp-page-head"><div><div class="bz-sp-page-title">${esc(name)}</div>` +
     `<div class="bz-sp-page-desc">${esc(desc)}</div></div>` +
     `<div class="bz-sp-page-acts">` +
-    (withReset ? `<button type="button" class="bz-sp-page-reset">重置本域</button>` : '') +
+    (withReset ? `<button type="button" class="bz-sp-page-reset">${t('重置本域')}</button>` : '') +
     `<span class="bz-sp-page-tag">${esc(tag)}</span></div></div>`;
 }
 
 /** 加载态（spinner + 文案） */
-export function loadingHtml(text = '加载设置…'): string {
-  return `<div class="bz-sp-loading"><span class="bz-spinner"></span><span>${esc(text)}</span></div>`;
+export function loadingHtml(text?: string): string {
+  return `<div class="bz-sp-loading"><span class="bz-spinner"></span><span>${esc(text ?? t('加载设置…'))}</span></div>`;
 }
 
 

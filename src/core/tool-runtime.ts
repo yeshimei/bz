@@ -26,6 +26,7 @@ import { bundledNodeFile, NODE_RUNTIME_DIR } from './node-runtime-install';
 import { pluginDirOf, vaultBasePathOf } from './plugin-path';
 import { getApp } from './app';
 import { toolMissingHint } from './tool-hint';
+import { t } from '../i18n/strings';
 
 /** 工具 id（= online 资源 id = downloads/tools/ 下的目录名） */
 export type ToolId = 'bili-downloader' | 'obsidian-face' | 'dock-watch';
@@ -42,9 +43,9 @@ export const TOOL_ENTRIES: Record<ToolId, ToolEntry> = {
   // 2026-10-29 用户拍板改名：行名是「给谁干活」而不是「工具本身叫啥」——
   // bili-downloader 只服务知识盒的批量下载，叫「B站下载器」会让人以为它是个通用下载器；
   // dock-watch 也不只是一段值守进程，它带着安装/卸载脚本，是个完整的工具坞配套包。
-  'bili-downloader': { script: 'cli.js', label: '知识盒工具包' },
-  'obsidian-face': { script: 'bin/bz-face.js', label: '脸谱工具包' },
-  'dock-watch': { script: 'cli.js', label: '工具坞工具包' },
+  'bili-downloader': { script: 'cli.js', get label() { return t('知识盒工具包'); } },
+  'obsidian-face': { script: 'bin/bz-face.js', get label() { return t('脸谱工具包'); } },
+  'dock-watch': { script: 'cli.js', get label() { return t('工具坞工具包'); } },
 };
 
 /** 工具 id 的固定顺序（面板行序、诊断行序共用；不随清单来，网络不通时也照样列得出来） */
@@ -315,20 +316,20 @@ export function nodeMissingHint(id: ToolId): string {
   const entry = TOOL_ENTRIES[id];
   // Node 不在在线资源清单里（它没有仓库产物，是运行时现下的），所以指向「环境自检」——
   // 那里有「一键补齐」，也是首次引导走完后的常驻入口。
-  return `${entry.label}已下载，但本机没有可用的 Node 运行时：到「设置 → 通用 → 关于 → 环境自检」一键补齐后重试`;
+  return t('{label}已下载，但本机没有可用的 Node 运行时：到「设置 → 通用 → 关于 → 环境自检」一键补齐后重试', { label: entry.label });
 }
 
 /** 诊断用：把「这台机器上到底探到了什么」摊平成几行（面板/报障截图用） */
 export function runtimeDiagnostics(app: unknown): Array<{ key: string; value: string }> {
   const node = probeNodeRuntime(app);
   const rows: Array<{ key: string; value: string }> = [
-    { key: '插件目录', value: pluginDirOf(app) || '(取不到 vault 路径)' },
+    { key: t('插件目录'), value: pluginDirOf(app) || t('(取不到 vault 路径)') },
     {
-      key: 'Node 运行时',
+      key: t('Node 运行时'),
       value:
         node.kind === 'none'
-          ? '未找到'
-          : `${node.kind === 'bundled' ? '插件内' : '系统'}${node.version ? ` ${node.version}` : ''}（${node.path}）`,
+          ? t('未找到')
+          : `${node.kind === 'bundled' ? t('插件内') : t('系统')}${node.version ? ` ${node.version}` : ''}（${node.path}）`,
     },
   ];
   for (const id of TOOL_IDS) {
@@ -336,7 +337,7 @@ export function runtimeDiagnostics(app: unknown): Array<{ key: string; value: st
     rows.push({
       key: TOOL_ENTRIES[id].label,
       // 只剩两种事实：包在磁盘上 / 包不在。系统 PATH 上有没有同名命令与插件的口径无关
-      value: st.via === 'bundle' ? '已下载' : '未安装',
+      value: st.via === 'bundle' ? t('已下载') : t('未安装'),
     });
   }
   return rows;

@@ -44,6 +44,7 @@ import { withTimeout } from './http';
 import { compareVersions, normalizeVersion } from './version';
 import { tryGetSettings } from './settings-provider';
 import { rememberPluginLatest } from './update-cache';
+import { t } from '../i18n/strings';
 
 /* ==================== 插件描述 ==================== */
 
@@ -387,12 +388,12 @@ export function pluginActionOf(state: PluginInstallState, latest?: string | null
 export function pluginStateText(state: PluginInstallState, latest?: string | null): string {
   // 半装与没装在界面上是同一句话（2026-11-05 用户拍板）：用户只需知道「没装好、点安装」，
   // 「安装不完整（需重装）」这种词只会让人犹豫要不要先卸载。
-  if (!isPluginHealthy(state)) return '未安装';
-  const head = `已安装 ${state.version || '版本未知'}`;
+  if (!isPluginHealthy(state)) return t('未安装');
+  const head = t('已安装 {version}', { version: state.version || t('版本未知') });
   if (pluginActionOf(state, latest) === 'update') {
-    return `${head} · 新版 ${normalizeVersion(String(latest))}`;
+    return t('{head} · 新版 {latest}', { head, latest: normalizeVersion(String(latest)) });
   }
-  return `${head} · ${state.enabled ? '已启用' : '未启用'}`;
+  return t('{head} · {state}', { head, state: state.enabled ? t('已启用') : t('未启用') });
 }
 
 /* ==================== 兼容旧名（reader） ==================== */
@@ -455,12 +456,12 @@ function parseManifest(text: string, channel: string, spec: PluginSpec): { versi
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error(`${channel} 返回的不是 manifest.json（可能被代理或镜像改写）`);
+    throw new Error(t('{channel} 返回的不是 manifest.json（可能被代理或镜像改写）', { channel }));
   }
   const obj = json as { id?: string; version?: string };
-  if (!obj || obj.id !== spec.id) throw new Error(`${channel} 的清单 id 不是 ${spec.id}`);
+  if (!obj || obj.id !== spec.id) throw new Error(t('{channel} 的清单 id 不是 {id}', { channel, id: spec.id }));
   const version = normalizeVersion(String(obj.version || ''));
-  if (!version) throw new Error(`${channel} 的清单没有版本号`);
+  if (!version) throw new Error(t('{channel} 的清单没有版本号', { channel }));
   return { version };
 }
 
@@ -469,7 +470,7 @@ async function fetchLatestFromGithub(spec: PluginSpec): Promise<PluginRelease> {
   const text = await fetchText(
     `${githubLatestOf(spec)}/manifest.json`,
     MANIFEST_TIMEOUT_MS,
-    `${spec.name} 最新版清单`,
+    t('{name} 最新版清单', { name: spec.name }),
   );
   const { version } = parseManifest(text, 'GitHub', spec);
   return { version, manifestText: text, tag: version, via: 'github' };
@@ -482,7 +483,7 @@ async function fetchLatestFromGitee(spec: PluginSpec): Promise<PluginRelease> {
     const raw = await fetchText(
       giteeLatestApiOf(spec),
       MANIFEST_TIMEOUT_MS,
-      `${spec.name} 最新版（码云 API）`,
+      t('{name} 最新版（码云 API）', { name: spec.name }),
     );
     tag = String((JSON.parse(raw) as { tag_name?: string })?.tag_name || '');
   } catch {
@@ -492,18 +493,18 @@ async function fetchLatestFromGitee(spec: PluginSpec): Promise<PluginRelease> {
     const text = await fetchText(
       `${giteeBaseOf(spec)}/releases/download/${encodeURIComponent(tag)}/manifest.json`,
       MANIFEST_TIMEOUT_MS,
-      `${spec.name} 清单（码云 Release）`,
+      t('{name} 清单（码云 Release）', { name: spec.name }),
     );
-    const { version } = parseManifest(text, '码云', spec);
+    const { version } = parseManifest(text, t('码云'), spec);
     // 码云 Release 的 tag 可能与 manifest.version 不同形（例如带 v），下载按 tag 拼
     return { version, manifestText: text, tag, via: 'gitee' };
   }
   const text = await fetchText(
     `${giteeBaseOf(spec)}/raw/master/manifest.json`,
     MANIFEST_TIMEOUT_MS,
-    `${spec.name} 清单（码云 raw）`,
+    t('{name} 清单（码云 raw）', { name: spec.name }),
   );
-  const { version } = parseManifest(text, '码云 raw', spec);
+  const { version } = parseManifest(text, t('码云 raw'), spec);
   return { version, manifestText: text, tag: version, via: 'gitee' };
 }
 
@@ -518,7 +519,7 @@ export async function fetchLatestPluginRelease(spec: PluginSpec): Promise<Plugin
     try {
       return await fetchLatestFromGitee(spec);
     } catch (geErr) {
-      throw new Error(`两条通道都拿不到最新版：GitHub ${messageOf(ghErr)}；码云 ${messageOf(geErr)}`);
+      throw new Error(t('两条通道都拿不到最新版：GitHub {gh}；码云 {ge}', { gh: messageOf(ghErr), ge: messageOf(geErr) }));
     }
   }
 }
@@ -570,16 +571,16 @@ async function downloadAssets(spec: PluginSpec, tag: string): Promise<PluginAsse
     const a = await fetchAssetsFrom(`${giteeBaseOf(spec)}/releases/download/${safeTag}`, spec);
     return { ...a, via: 'gitee' };
   } catch (e) {
-    throw new Error(`两件套下载失败：GitHub ${messageOf(ghErr)}；码云 ${messageOf(e)}`);
+    throw new Error(t('两件套下载失败：GitHub {gh}；码云 {ge}', { gh: messageOf(ghErr), ge: messageOf(e) }));
   }
 }
 
 /** 内容像不像资产（挡住 404 页面、CDN 错误页、被截断的空文件） */
 function assertAsset(name: string, text: string, minBytes: number): void {
-  if (!text || text.length < minBytes) throw new Error(`${name} 内容不完整（${text.length} 字节）`);
+  if (!text || text.length < minBytes) throw new Error(t('{name} 内容不完整（{size} 字节）', { name, size: text.length }));
   const head = text.slice(0, 200).toLowerCase();
   if (head.includes('<!doctype html') || head.includes('<html')) {
-    throw new Error(`${name} 拿到的是网页而不是文件（通道被劫持或镜像配错）`);
+    throw new Error(t('{name} 拿到的是网页而不是文件（通道被劫持或镜像配错）', { name }));
   }
 }
 
@@ -607,7 +608,7 @@ async function ensureDir(app: unknown, dir: string): Promise<void> {
  */
 async function writeVaultText(app: unknown, path: string, text: string): Promise<void> {
   const adapter = adapterOf(app);
-  if (!adapter?.write) throw new Error('当前环境无法写入插件文件（需要在桌面端操作）');
+  if (!adapter?.write) throw new Error(t('当前环境无法写入插件文件（需要在桌面端操作）'));
   const tmp = `${path}.bz-tmp`;
   await adapter.write(tmp, text);
   if (adapter.rename) {
@@ -729,17 +730,17 @@ async function installOne(
 
   let release = prefetched;
   if (!release) {
-    stage('获取最新版…');
+    stage(t('获取最新版…'));
     release = await fetchLatestPluginRelease(spec);
   }
   rememberPluginLatest(spec.id, release.version, release.tag);
 
-  stage(`下载 ${release.version}…`);
+  stage(t('下载 {version}…', { version: release.version }));
   const assets = await downloadAssets(spec, release.tag);
   assertAsset('main.js', assets.mainJs, 1000);
   assertAsset('styles.css', assets.styles, 1);
 
-  stage('写入插件目录…');
+  stage(t('写入插件目录…'));
   const dir = pluginDirOf(app, spec);
   await ensureDir(app, dir);
   // manifest 最后写：中途失败时 Obsidian 仍按旧版加载，不会出现「声称装好却打不开」的坏条目
@@ -747,15 +748,15 @@ async function installOne(
   await writeVaultText(app, `${dir}/styles.css`, assets.styles);
   await writeVaultText(app, `${dir}/manifest.json`, release.manifestText);
 
-  stage('核对安装结果…');
+  stage(t('核对安装结果…'));
   const check = await readPluginInstall(app, spec);
   if (!check.installed || compareVersions(check.version, release.version) !== 0) {
     throw new Error(
-      `安装后版本对不上（磁盘 ${check.version || '读不到'}，期望 ${release.version}）；可重试一次`,
+      t('安装后版本对不上（磁盘 {disk}，期望 {expected}）；可重试一次', { disk: check.version || t('读不到'), expected: release.version }),
     );
   }
 
-  stage('启用插件…');
+  stage(t('启用插件…'));
   const enabled = await enablePlugin(app, spec);
   return { version: release.version, dir, enabled, via: assets.via };
 }
@@ -793,7 +794,7 @@ export async function ensurePluginFromLatest(
   spec: PluginSpec,
   hooks: PluginInstallHooks = {},
 ): Promise<EnsurePluginResult> {
-  hooks.onStage?.('检查最新版…');
+  hooks.onStage?.(t('检查最新版…'));
   const state = await readPluginInstall(app, spec);
   const release = await fetchLatestPluginRelease(spec);
   rememberPluginLatest(spec.id, release.version, release.tag);

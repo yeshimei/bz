@@ -15,6 +15,7 @@
  * 另外记一份「每个插件最后一次确认到的最新版」，给设置面板打开时显示用——
  * 面板不再每次打开都打三次网络，手动按钮仍然现查。
  * ============================================================ */
+import { t } from '../i18n/strings';
 
 /** 启动链自动更新的最短间隔：24 小时 */
 export const AUTO_UPDATE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -125,13 +126,13 @@ export function isCachedLatestFresh(entry: CachedPluginLatest | null, now = Date
 /** 「上次自动检查」的人话：尚未自动检查 / 刚刚 / N 分钟前 / N 小时前 / N 天前 */
 export function autoUpdateAgoText(now = Date.now()): string {
   const at = autoUpdateCheckedAt();
-  if (!at) return '尚未自动检查';
-  if (at > now) return '刚刚';
+  if (!at) return t('尚未自动检查');
+  if (at > now) return t('刚刚');
   const diff = now - at;
-  if (diff < 60 * 1000) return '刚刚';
-  if (diff < 60 * 60 * 1000) return `${Math.floor(diff / (60 * 1000))} 分钟前`;
-  if (diff < 24 * 60 * 60 * 1000) return `${Math.floor(diff / (60 * 60 * 1000))} 小时前`;
-  return `${Math.floor(diff / (24 * 60 * 60 * 1000))} 天前`;
+  if (diff < 60 * 1000) return t('刚刚');
+  if (diff < 60 * 60 * 1000) return t('{n} 分钟前', { n: Math.floor(diff / (60 * 1000)) });
+  if (diff < 24 * 60 * 60 * 1000) return t('{n} 小时前', { n: Math.floor(diff / (60 * 60 * 1000)) });
+  return t('{n} 天前', { n: Math.floor(diff / (24 * 60 * 60 * 1000)) });
 }
 
 /** 测试 / 重置用 */

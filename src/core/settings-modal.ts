@@ -17,6 +17,7 @@ import { isMobileEnv } from './mobile';
 import { renderSettingsInto } from './settings-schema';
 import { trapFocus } from './ui/focus-trap';
 import type { SettingsSchema } from './settings-schema';
+import { t } from '../i18n/strings';
 
 /** 弹窗内可交互元素选择器（读屏/焦点管理的通用口径） */
 const FOCUSABLE_SELECTOR = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -57,7 +58,7 @@ export function createSettingsGroup(container: HTMLElement, opts: { icon: string
   name.textContent = opts.name;
   const count = document.createElement('span');
   count.className = 'bz-settings-group-count';
-  count.textContent = '0 项';
+  count.textContent = t('0 项');
   head.append(icon, name, count);
   const body = document.createElement('div');
   body.className = 'bz-settings-group-body';
@@ -89,7 +90,7 @@ export function refreshSettingsGroupCounts(content: HTMLElement): void {
       const h = el as HTMLElement;
       return !h.classList.contains('bz-setting-action-row') && !isItemHidden(h);
     }).length;
-    countEl.textContent = `${n} 项`;
+    countEl.textContent = t('{n} 项', { n });
     // 功能性显隐（铁律 8 允许）：0 项组隐藏徽标
     countEl.style.display = n > 0 ? '' : 'none';
   });
@@ -168,7 +169,7 @@ export function openSettingsModal(opts: SettingsModalOptions): void {
     content.innerHTML = '';
     const empty = document.createElement('div');
     empty.className = 'bz-settings-empty';
-    empty.textContent = opts.emptyText || '暂无设置项';
+    empty.textContent = opts.emptyText || t('暂无设置项');
     if (opts.emptyDesc) {
       const desc = document.createElement('div');
       desc.className = 'bz-settings-empty-desc';

@@ -10,9 +10,7 @@
 import { notice } from './notice';
 import { getSettings, saveSettings, tryGetSettings } from './settings-provider';
 import type { GroupDecl, SettingsRow, SettingsSnapshot } from './settings-schema';
-
-/** 重载提示文案：快照设置改动后通知重载插件生效（正文不带 emoji，铁律 7） */
-const RELOAD_SETTINGS_NOTICE = '设置已保存，重载插件后生效';
+import { t } from '../i18n/strings';
 
 /**
  * string 键 ↔ number 值转换绑定（number 行显示数字，落盘保持字符串——数据格式冻结）。
@@ -45,7 +43,7 @@ export function makeReloadWarnOnce(): () => void {
   return () => {
     if (reloadWarned) return;
     reloadWarned = true;
-    notice(RELOAD_SETTINGS_NOTICE, 'info');
+    notice(t('设置已保存，重载插件后生效'), 'info');
   };
 }
 

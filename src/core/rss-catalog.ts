@@ -19,6 +19,7 @@
 import { ensureAssetWithHash, readAsset, DOWNLOADS_CHANGED_EVENT } from './remote-asset';
 import { cachedManifest, refreshManifest } from './download-manifest';
 import { onDomainEvent } from './domain-bus';
+import { t } from '../i18n/strings';
 
 /** 数据本体文件名（相对 `downloads/`；本地落盘为插件目录内同路径） */
 export const RSS_CATALOG_FILE = 'rss-catalog.json';
@@ -342,18 +343,18 @@ export async function downloadRssCatalog(app: unknown): Promise<RssCatalog> {
   subscribeOnce();
   const entry = await manifestEntry(app);
   if (!entry) {
-    throw new Error('RSS 源库尚未登记到下载清单（可能网络不通，或插件版本过旧）');
+    throw new Error(t('RSS 源库尚未登记到下载清单（可能网络不通，或插件版本过旧）'));
   }
-  const text = await ensureAssetWithHash(app, entry.file, entry.sha256, 'RSS 源库');
-  if (text === null) throw new Error('RSS 源库数据拉取失败');
+  const text = await ensureAssetWithHash(app, entry.file, entry.sha256, t('RSS 源库'));
+  if (text === null) throw new Error(t('RSS 源库数据拉取失败'));
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch (e) {
-    throw new Error('RSS 源库数据解析失败：' + ((e as Error)?.message || String(e)));
+    throw new Error(t('RSS 源库数据解析失败：') + ((e as Error)?.message || String(e)));
   }
   const catalog = validateRssCatalog(parsed);
-  if (!catalog) throw new Error('RSS 源库数据校验失败（产物异常或本地文件损坏）；重装下载仍失败请反馈');
+  if (!catalog) throw new Error(t('RSS 源库数据校验失败（产物异常或本地文件损坏）；重装下载仍失败请反馈'));
   memCache = catalog;
   return catalog;
 }

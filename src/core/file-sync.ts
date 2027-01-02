@@ -20,6 +20,7 @@
 import type { App } from 'obsidian';
 import { stripMdExt } from './utils';
 import { notify } from './notice';
+import { t } from '../i18n/strings';
 import { tryGetSettings } from './settings-provider';
 import { onDomainEvent } from './domain-bus';
 
@@ -84,7 +85,7 @@ export function createFileSync<D, R extends FileSyncRenameEvent = FileSyncRename
       })
       .catch((e) => {
         console.error(config.logTag, e);
-        notify(config.failNotice, { type: 'error', dedupeKey: config.failDedupeKey });
+        notify(t(config.failNotice), { type: 'error', dedupeKey: config.failDedupeKey });
       });
   }
 

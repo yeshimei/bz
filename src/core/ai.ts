@@ -30,6 +30,7 @@ import { requestUrl } from 'obsidian';
 import { getApp } from './app';
 import { resolveModelLimits } from './model-limits';
 import { toBase64 } from './crypto';
+import { t } from '../i18n/strings';
 
 export interface AISettingsLike {
   aiProvider?: string;
@@ -189,8 +190,8 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
     // 硬护栏同值：此家缺省模型名留空（由调用方传），model-limits 兜不到，须显式声明
     maxOutputCap: 393216,
     apiKeyKey: 'deepseekApiKey',
-    apiKeyLabel: 'DeepSeek 密钥',
-    apiKeyDesc: 'DeepSeek 官方的接口密钥',
+    get apiKeyLabel() { return t('DeepSeek 密钥'); },
+    get apiKeyDesc() { return t('DeepSeek 官方的接口密钥'); },
     // 思考：官方 OpenAI 格式开关 thinking.type + 强度 reasoning_effort（默认开、默认 high）
     thinking: {
       levels: [
@@ -205,15 +206,15 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
   {
     // Coding 套餐（Lite/Pro/Max）额度只在 coding 专用端点生效；走标准 paas/v4 会按量计费报余额不足
     id: 'zhipu-plan',
-    label: '智谱 Plan',
+    get label() { return t('智谱 Plan'); },
     endpoint: 'https://open.bigmodel.cn/api/coding/paas/v4',
     model: 'glm-5.3-flash',
     // glm-5.3 / 5.3-flash 官方最大输出 131072（默认 65536，上下文 1M）
     defaultMaxTokens: 131072,
     maxOutputCap: 131072, // 硬护栏：glm-5.3 系官方最大输出（填超即服务端 400 / 1210）
     apiKeyKey: 'zhipuPlanApiKey',
-    apiKeyLabel: '智谱 Plan 密钥',
-    apiKeyDesc: '智谱 Coding 套餐的接口密钥',
+    get apiKeyLabel() { return t('智谱 Plan 密钥'); },
+    get apiKeyDesc() { return t('智谱 Coding 套餐的接口密钥'); },
     // 思考：glm-5.3 / 5.3-flash **强制思考**（发 disabled 无效），故只给强度档
     thinking: {
       levels: [
@@ -226,7 +227,7 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
   },
   {
     id: 'ollama',
-    label: 'Ollama（本地）',
+    get label() { return t('Ollama（本地）'); },
     endpoint: 'http://localhost:11434/v1',
     model: 'llama3.1',
     defaultMaxTokens: 8192,
@@ -234,8 +235,8 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
     // 面板可自由调大（既有口径，不因本票收紧）
 
     apiKeyKey: 'ollamaApiKey',
-    apiKeyLabel: 'Ollama 密钥',
-    apiKeyDesc: '本地服务无需密钥',
+    get apiKeyLabel() { return t('Ollama 密钥'); },
+    get apiKeyDesc() { return t('本地服务无需密钥'); },
     // 思考：兼容层把 reasoning_effort 映射为内部 Think（none = 关；省略 = 有能力则开）
     thinking: {
       levels: [
@@ -254,25 +255,25 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
 
   {
     id: 'zhipu',
-    label: '智谱 GLM',
+    get label() { return t('智谱 GLM'); },
     endpoint: 'https://open.bigmodel.cn/api/paas/v4',
     model: 'glm-5.3-flash',
     // glm-5.3 系官方最大输出 131072（上下文 1M）；与 zhipu-plan 同模型、不同计费端点
     defaultMaxTokens: 131072,
     maxOutputCap: 131072,
-    apiKeyLabel: '智谱 GLM 密钥',
-    apiKeyDesc: '智谱开放平台的接口密钥',
+    get apiKeyLabel() { return t('智谱 GLM 密钥'); },
+    get apiKeyDesc() { return t('智谱开放平台的接口密钥'); },
   },
   {
     id: 'qwen',
-    label: '通义千问',
+    get label() { return t('通义千问'); },
     endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
     model: 'qwen3.8-flash',
     // 阿里云百炼 OpenAI 兼容面（国内站）；上下文 1M / 最大输出 131072
     defaultMaxTokens: 131072,
     maxOutputCap: 131072,
-    apiKeyLabel: '通义千问密钥',
-    apiKeyDesc: '阿里云百炼的接口密钥',
+    get apiKeyLabel() { return t('通义千问密钥'); },
+    get apiKeyDesc() { return t('阿里云百炼的接口密钥'); },
   },
   {
     id: 'kimi',
@@ -283,42 +284,42 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
     // 走保守档（SAFE_DEFAULT_MAX_TOKENS）；面板「最大输出 token」要调高随时可调
     defaultMaxTokens: SAFE_DEFAULT_MAX_TOKENS,
     maxOutputCap: 1048576,
-    apiKeyLabel: 'Kimi 密钥',
-    apiKeyDesc: '月之暗面开放平台的接口密钥',
+    get apiKeyLabel() { return t('Kimi 密钥'); },
+    get apiKeyDesc() { return t('月之暗面开放平台的接口密钥'); },
   },
   {
     id: 'siliconflow',
-    label: '硅基流动',
+    get label() { return t('硅基流动'); },
     endpoint: 'https://api.siliconflow.cn/v1',
     model: 'zai-org/GLM-5.3-Flash',
     // 聚合式服务：模型名带厂商前缀（zai-org/… / Qwen/… / deepseek-ai/…），选模型时照抄完整 id
     defaultMaxTokens: 131072,
     maxOutputCap: 131072,
-    apiKeyLabel: '硅基流动密钥',
-    apiKeyDesc: '硅基流动的接口密钥',
+    get apiKeyLabel() { return t('硅基流动密钥'); },
+    get apiKeyDesc() { return t('硅基流动的接口密钥'); },
   },
   {
     id: 'volcengine',
-    label: '火山方舟',
+    get label() { return t('火山方舟'); },
     endpoint: 'https://ark.cn-beijing.volces.com/api/v3',
     model: 'doubao-seed-2-1-pro-260628',
     // 豆包模型名带日期后缀（-260628），换版本时在「模型名称」行改；也可填方舟控制台的接入点 id
     // 上游报的 256000 未在官方文档核实，默认走保守档（面板可调高）
     defaultMaxTokens: SAFE_DEFAULT_MAX_TOKENS,
     maxOutputCap: 256000,
-    apiKeyLabel: '火山方舟密钥',
-    apiKeyDesc: '火山引擎方舟的接口密钥',
+    get apiKeyLabel() { return t('火山方舟密钥'); },
+    get apiKeyDesc() { return t('火山引擎方舟的接口密钥'); },
   },
   {
     id: 'stepfun',
-    label: '阶跃星辰',
+    get label() { return t('阶跃星辰'); },
     endpoint: 'https://api.stepfun.com/v1',
     model: 'step-3.7-flash',
     // 上游报的 256000 未核实，默认走保守档
     defaultMaxTokens: SAFE_DEFAULT_MAX_TOKENS,
     maxOutputCap: 256000,
-    apiKeyLabel: '阶跃星辰密钥',
-    apiKeyDesc: '阶跃星辰开放平台的接口密钥',
+    get apiKeyLabel() { return t('阶跃星辰密钥'); },
+    get apiKeyDesc() { return t('阶跃星辰开放平台的接口密钥'); },
   },
 
   // ==================== 海外常用（2026-11-12 批量接入） ====================
@@ -331,22 +332,22 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
     // gpt-6 系最大输出 128000 / 上下文 1.05M
     defaultMaxTokens: 128000,
     maxOutputCap: 128000,
-    apiKeyLabel: 'OpenAI 密钥',
-    apiKeyDesc: 'OpenAI 官方平台的接口密钥',
+    get apiKeyLabel() { return t('OpenAI 密钥'); },
+    get apiKeyDesc() { return t('OpenAI 官方平台的接口密钥'); },
     // OpenAI 官方支持 reasoning_effort（low/medium/high），但模型档位因款而异——保守不注入
   },
   {
     // Claude 官方：唯一走 Anthropic Messages 协议的常驻通道（与自定义的 anthropic 协议同一实现）
     id: 'anthropic',
-    label: 'Claude（Anthropic）',
+    get label() { return t('Claude（Anthropic）'); },
     protocol: 'anthropic',
     endpoint: 'https://api.anthropic.com/v1',
     model: 'claude-haiku-5-5',
     // claude-5 系最大输出 128000 / 上下文 1M（haiku 与 sonnet 同档）
     defaultMaxTokens: 128000,
     maxOutputCap: 128000,
-    apiKeyLabel: 'Claude 密钥',
-    apiKeyDesc: 'Anthropic 官方平台的接口密钥',
+    get apiKeyLabel() { return t('Claude 密钥'); },
+    get apiKeyDesc() { return t('Anthropic 官方平台的接口密钥'); },
     // 思考（extended thinking）走 budget_tokens，须与 max_tokens 联动折算，本版暂不注入
   },
   {
@@ -357,8 +358,8 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
     // 走 Google 的 OpenAI 兼容面（/v1beta/openai），故与本家其余通道共用一套请求实现
     defaultMaxTokens: 65536,
     maxOutputCap: 65536,
-    apiKeyLabel: 'Gemini 密钥',
-    apiKeyDesc: 'Google AI Studio 的接口密钥',
+    get apiKeyLabel() { return t('Gemini 密钥'); },
+    get apiKeyDesc() { return t('Google AI Studio 的接口密钥'); },
   },
   {
     id: 'xai',
@@ -368,8 +369,8 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
     // 500000 这个量级不可能是输出上限（疑为上下文），默认走保守档
     defaultMaxTokens: SAFE_DEFAULT_MAX_TOKENS,
     maxOutputCap: 500000,
-    apiKeyLabel: 'xAI 密钥',
-    apiKeyDesc: 'xAI 控制台的接口密钥',
+    get apiKeyLabel() { return t('xAI 密钥'); },
+    get apiKeyDesc() { return t('xAI 控制台的接口密钥'); },
   },
   {
     id: 'mistral',
@@ -379,8 +380,8 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
     // 上游报的 262144 未核实，默认走保守档
     defaultMaxTokens: SAFE_DEFAULT_MAX_TOKENS,
     maxOutputCap: 262144,
-    apiKeyLabel: 'Mistral 密钥',
-    apiKeyDesc: 'Mistral 控制台的接口密钥',
+    get apiKeyLabel() { return t('Mistral 密钥'); },
+    get apiKeyDesc() { return t('Mistral 控制台的接口密钥'); },
   },
   {
     id: 'groq',
@@ -390,8 +391,8 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
     // Groq 主打推理速度，模型名多带上游前缀（qwen/… / openai/…）
     defaultMaxTokens: 16384,
     maxOutputCap: 16384,
-    apiKeyLabel: 'Groq 密钥',
-    apiKeyDesc: 'Groq 控制台的接口密钥',
+    get apiKeyLabel() { return t('Groq 密钥'); },
+    get apiKeyDesc() { return t('Groq 控制台的接口密钥'); },
   },
   {
     id: 'openrouter',
@@ -402,22 +403,22 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
     model: '',
     defaultMaxTokens: 8192,
     // 有意不设 maxOutputCap：模型任意（几百个），上限是模型属性，无法用单一常量围栏
-    apiKeyLabel: 'OpenRouter 密钥',
-    apiKeyDesc: 'OpenRouter 开放平台的密钥',
+    get apiKeyLabel() { return t('OpenRouter 密钥'); },
+    get apiKeyDesc() { return t('OpenRouter 开放平台的密钥'); },
   },
 
   // ==================== 本地（2026-11-12） ====================
 
   {
     id: 'lmstudio',
-    label: 'LM Studio（本地）',
+    get label() { return t('LM Studio（本地）'); },
     endpoint: 'http://127.0.0.1:1234/v1',
     // 本地模型由用户自行下载，注册表给不出默认；留空必须手填（同自定义）
     model: '',
     defaultMaxTokens: 8192,
     // 同 Ollama：本地模型上限因所装模型而异，不设围栏
-    apiKeyLabel: 'LM Studio 密钥',
-    apiKeyDesc: '本地服务无需密钥',
+    get apiKeyLabel() { return t('LM Studio 密钥'); },
+    get apiKeyDesc() { return t('本地服务无需密钥'); },
   },
   {
     /**
@@ -431,7 +432,7 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
      * 缺地址或缺密钥在 getAIProvider 里直接拦下，不拿空端点拼 URL。
      */
     id: 'custom',
-    label: '自定义（OpenAI 兼容）',
+    get label() { return t('自定义（OpenAI 兼容）'); },
     // protocol 由 getAIProvider 按 settings.aiCustomProtocol 动态解析（注册表里只作缺省）
     protocol: 'openai',
     endpoint: '',
@@ -439,8 +440,8 @@ export const AI_PROVIDER_REGISTRY: AIProviderDescriptor[] = [
     /* 兜底档：自定义没有官方上限可依（同 Ollama），面板可自由调大 */
     defaultMaxTokens: 8192,
     apiKeyKey: 'aiCustomApiKey',
-    apiKeyLabel: '自定义 API 密钥',
-    apiKeyDesc: '在服务官网获取后填入这里',
+    get apiKeyLabel() { return t('自定义 API 密钥'); },
+    get apiKeyDesc() { return t('在服务官网获取后填入这里'); },
     /* 不设 thinking：不认识的服务商冒进发思考参数有 400 风险，一律不注入 */
   },
 ];
@@ -582,7 +583,7 @@ export async function getAIProvider(override?: string | AIOverrideObject): Promi
     const customKey = String(s.aiCustomApiKey || '').trim();
     if (!endpoint || !customKey) {
       throw new Error(
-        '未配置自定义 AI 服务：请在 AI 配置的 LLM 组填写「自定义 API 地址」与「自定义 API 密钥」'
+        t('未配置自定义 AI 服务：请在 AI 配置的 LLM 组填写「自定义 API 地址」与「自定义 API 密钥」')
       );
     }
     const overrideModel = s.aiModelOverrides?.['custom'];
@@ -591,7 +592,7 @@ export async function getAIProvider(override?: string | AIOverrideObject): Promi
        用户看不懂。跟地址、密钥一样在入口拦下，文案直接说去哪填。 */
     if (!effModel) {
       throw new Error(
-        '未填自定义模型：请在 AI 配置的 LLM 组填写「模型名称」（自定义服务商没有默认模型）'
+        t('未填自定义模型：请在 AI 配置的 LLM 组填写「模型名称」（自定义服务商没有默认模型）')
       );
     }
     // 与在册通道同一套上限解析：模型名命中内置档位表就按它封顶，未收录走兜底档
@@ -629,7 +630,7 @@ export async function getAIProvider(override?: string | AIOverrideObject): Promi
   }
   // 本地服务（Ollama / LM Studio）无需鉴权：空密钥放行（其余提供商缺 key 即拦截）
   if (!key && !isNoAuthProvider(desc)) {
-    throw new Error(`未配置 ${desc.label} API Key：插件设置 → AI 配置 → ${desc.apiKeyLabel}`);
+    throw new Error(t('未配置 {label} API Key：插件设置 → AI 配置 → {keyLabel}', { label: desc.label, keyLabel: desc.apiKeyLabel }));
   }
   // ticket 172 per-provider 覆盖：用户设置的模型/上下文/max token 优先于注册表默认；
   // issue 342/ADR-0151 起，中间插入「按当前模型名查官方档位」（model-limits 单一事实源）——
@@ -683,7 +684,7 @@ export const AI_IMAGE_IDLE_TIMEOUT_MS = 180000;
 
 /** 超时异常（TimeoutError 语义，区别于用户取消的 AbortError——超时允许走 requestUrl 兜底重试） */
 function timeoutError(idleMs: number = AI_IDLE_TIMEOUT_MS): Error {
-  const e = new Error(`AI 请求超时（${Math.round(idleMs / 1000)} 秒无响应）`);
+  const e = new Error(t('AI 请求超时（{seconds} 秒无响应）', { seconds: Math.round(idleMs / 1000) }));
   e.name = 'TimeoutError';
   return e;
 }
@@ -806,7 +807,7 @@ const ANTHROPIC_ADAPTER: ProtocolAdapter = {
     : ''),
   isDone: (chunk) => chunk?.type === 'message_stop',
   errorOf: (chunk) => (chunk?.type === 'error'
-    ? String(chunk?.error?.message || chunk?.error?.type || '未知错误')
+    ? String(chunk?.error?.message || chunk?.error?.type || t('未知错误'))
     : null),
   textOf: (data) => {
     const arr = Array.isArray(data?.content) ? data.content : [];
@@ -942,7 +943,7 @@ async function chatNonStream(provider: AIProvider, body: any, signal?: AbortSign
   const errMsg = (data.error && (data.error.message || data.error.type)) || (data.message && data.message);
   if (errMsg) throw new Error(`API ${resp.status}: ${errMsg}`);
   const content = adapter.textOf(data);
-  if (content === undefined || content === null) throw new Error(`API ${resp.status}: 响应缺少 content`);
+  if (content === undefined || content === null) throw new Error(t('API {status}: 响应缺少 content', { status: resp.status }));
   return content;
 }
 
@@ -1003,9 +1004,12 @@ export function imageExtOfMime(mime: string): string | null {
  */
 export function imageDataUrl(bytes: ArrayBuffer | Uint8Array, mime: string): string {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  if (u8.byteLength === 0) throw new Error('图片内容为空');
+  if (u8.byteLength === 0) throw new Error(t('图片内容为空'));
   if (u8.byteLength > AI_IMAGE_MAX_BYTES) {
-    throw new Error(`图片过大（${Math.round(u8.byteLength / 1024 / 1024)} MiB），上限 ${AI_IMAGE_MAX_BYTES / 1024 / 1024} MiB`);
+    throw new Error(t('图片过大（{size} MiB），上限 {max} MiB', {
+      size: Math.round(u8.byteLength / 1024 / 1024),
+      max: AI_IMAGE_MAX_BYTES / 1024 / 1024,
+    }));
   }
   return `data:${mime};base64,${toBase64(u8)}`;
 }
@@ -1102,7 +1106,7 @@ export class AIService {
         const content = await chatNonStream(provider, body, signal);
         return content;
       } catch (e: any) {
-        throw new Error(`AI 请求失败: ${streamError.message}（fallback: ${e.message}）`);
+        throw new Error(t('AI 请求失败: {streamError}（fallback: {err}）', { streamError: streamError.message, err: e.message }));
       }
     }
   }
@@ -1195,6 +1199,6 @@ export async function testAIConnectivity(providerId?: string): Promise<AITestRes
   const t0 = Date.now();
   const svc = createAI();
   const reply = (await svc.prompt(AI_TEST_PROMPT, model, { provider: effective })).trim();
-  if (!reply) throw new Error(`${desc.label} 连通异常：请求成功但回复为空`);
-  return { label: desc.label, model: model || '默认模型', ms: Date.now() - t0, reply };
+  if (!reply) throw new Error(t('{label} 连通异常：请求成功但回复为空', { label: desc.label }));
+  return { label: desc.label, model: model || t('默认模型'), ms: Date.now() - t0, reply };
 }

@@ -38,6 +38,7 @@ import {
   type PlanItem,
   type PlanItemId,
 } from './deps-plan';
+import { t } from '../i18n/strings';
 
 /** 视频教程 · **第 3P（讲装外部工具的那一集）**。三处教程入口各指一集（关于＝第 1P／
  *  完成屏＝第 4P／本弹窗＝第 3P），用户明确不要共享常量：三处指向不同的集，
@@ -153,7 +154,7 @@ function tableOf(
 
   const thead = document.createElement('thead');
   const htr = document.createElement('tr');
-  for (const h of spec.head) htr.appendChild(el('th', '', h));
+  for (const h of spec.head) htr.appendChild(el('th', '', t(h)));
   thead.appendChild(htr);
   table.appendChild(thead);
 
@@ -193,7 +194,7 @@ export function openDepsGuide(app: unknown = getApp()): void {
   // 「不要装进 Obsidian 仓库 」「/.obsidian/plugins/bz/data.json」——给不出一份能用的东西，
   // 就别弹窗。设置页那行在移动端已经隐藏，这里兜住另外两个入口（引导完成屏、第二大脑面板）。
   if (!ctx.pluginDir || !ctx.vaultDir) {
-    notice('外部工具只能在电脑上装：手机没有能放这些运行时和模型的位置', 'info');
+    notice(t('外部工具只能在电脑上装：手机没有能放这些运行时和模型的位置'), 'info');
     return;
   }
   let picked = defaultPicked();
@@ -206,8 +207,8 @@ export function openDepsGuide(app: unknown = getApp()): void {
   closeBtn.type = 'button';
   closeBtn.className = 'bz-deps-x';
   closeBtn.textContent = '✕';
-  closeBtn.setAttribute('aria-label', '关闭');
-  head.append(el('span', 'bz-deps-t', 'bz 依赖什么'), closeBtn);
+  closeBtn.setAttribute('aria-label', t('关闭'));
+  head.append(el('span', 'bz-deps-t', t('bz 依赖什么')), closeBtn);
 
   const body = el('div', 'bz-deps-b');
   root.append(head, body);
@@ -232,7 +233,7 @@ export function openDepsGuide(app: unknown = getApp()): void {
       const input = checkboxOf(item);
       const key = el('span', 'bz-deps-key');
       key.appendChild(nameNode(item));
-      if (item.required) key.appendChild(el('i', 'bz-deps-req', '必装'));
+      if (item.required) key.appendChild(el('i', 'bz-deps-req', t('必装')));
       const val = el('span', 'bz-deps-val', item.size);
       row.append(input, key, val);
       card.appendChild(row);
@@ -274,7 +275,7 @@ export function openDepsGuide(app: unknown = getApp()): void {
   // 复制出去 AI 拿得到就够了。
   const pbox = el('div', 'bz-deps-pbox');
   const phead = el('div', 'bz-deps-pbox-h');
-  phead.append(el('span', '', '复制给 AI 的提示词'), el('span', '', '路径按你本机自动填好'));
+  phead.append(el('span', '', t('复制给 AI 的提示词')), el('span', '', t('路径按你本机自动填好')));
   const pre = document.createElement('pre');
   pbox.append(phead, pre);
   body.appendChild(pbox);
@@ -284,19 +285,19 @@ export function openDepsGuide(app: unknown = getApp()): void {
   const sum = el('span', 'bz-deps-sum');
   const cntNode = el('b', '', '0');
   const sizeNode = el('b', '', '0');
-  sum.append(document.createTextNode('已选 '), cntNode, document.createTextNode(' 项 · 约 '), sizeNode);
+  sum.append(document.createTextNode(t('已选 ')), cntNode, document.createTextNode(t(' 项 · 约 ')), sizeNode);
 
   const acts = el('div', 'bz-deps-acts');
   const videoBtn = document.createElement('button');
   videoBtn.type = 'button';
   videoBtn.className = 'bz-btn';
-  videoBtn.textContent = '看视频教程';
+  videoBtn.textContent = t('看视频教程');
   // 界面上不堆分P（2026-11-01 用户口径：按钮、行名一律「视频教程」，不写「共几集」）
-  videoBtn.title = '在浏览器里打开（B 站）';
+  videoBtn.title = t('在浏览器里打开（B 站）');
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
   copyBtn.className = 'bz-btn bz-btn--primary';
-  copyBtn.textContent = '复制提示词';
+  copyBtn.textContent = t('复制提示词');
   acts.append(videoBtn, copyBtn);
   bar.append(sum, acts);
   root.appendChild(bar);
@@ -311,7 +312,7 @@ export function openDepsGuide(app: unknown = getApp()): void {
       const blocked = localRerankBlocked(picked);
       rerankWarn.hidden = !blocked;
       rerankWarn.textContent = blocked
-        ? '本地重排只在向量模型选 qwen3-embedding:8b 时启用。现在这套组合装了也不会跑，最后一步会把重排总闸写成关闭。'
+        ? t('本地重排只在向量模型选 qwen3-embedding:8b 时启用。现在这套组合装了也不会跑，最后一步会把重排总闸写成关闭。')
         : '';
     }
   }
@@ -338,8 +339,8 @@ export function openDepsGuide(app: unknown = getApp()): void {
   copyBtn.addEventListener('click', () => {
     const text = buildPlanPrompt(picked, ctx);
     void navigator.clipboard.writeText(text).then(
-      () => notice('提示词已复制，粘给 AI 就行', 'success'),
-      () => notice('复制失败：手动选中下面的提示词再复制', 'error'),
+      () => notice(t('提示词已复制，粘给 AI 就行'), 'success'),
+      () => notice(t('复制失败：手动选中下面的提示词再复制'), 'error'),
     );
   });
 
@@ -347,7 +348,7 @@ export function openDepsGuide(app: unknown = getApp()): void {
 
   const modal = uiModal({
     head: false,
-    title: 'bz 依赖什么',
+    title: t('bz 依赖什么'),
     content: root,
     maxWidth: 760,
     className: 'bz-deps-modal',
@@ -360,7 +361,7 @@ export function openDepsGuide(app: unknown = getApp()): void {
   const ollamaVal = valNodes.get('ollama');
   if (ollamaVal) {
     void probeOllamaService().then((r) => {
-      ollamaVal.textContent = r.up ? '运行中' : '没检测到';
+      ollamaVal.textContent = r.up ? t('运行中') : t('没检测到');
       ollamaVal.classList.toggle('bz-deps-val--ok', r.up);
       ollamaVal.classList.toggle('bz-deps-val--bad', !r.up);
     });

@@ -36,6 +36,7 @@ import { fetchArchiveBytes } from './bundle-asset';
 import { extractZipEntry, readZipEntries } from './zip';
 import { textSha256 } from './sha256';
 import { cachedManifest, type DownloadManifest, type SkinPackEntry } from './download-manifest';
+import { t } from '../i18n/strings';
 
 /** 皮肤清单条目类型随清单统一上收 download-manifest（转出供各域选择卡消费，type-only） */
 export type { SkinPackEntry } from './download-manifest';
@@ -355,7 +356,7 @@ async function installSkinsViaPack(
 
   let bytes: Uint8Array;
   try {
-    bytes = await fetchArchiveBytes(app, { file: pack.file, sha256: pack.sha256, name: '皮肤整包' });
+    bytes = await fetchArchiveBytes(app, { file: pack.file, sha256: pack.sha256, name: t('皮肤整包') });
   } catch (e) {
     console.warn('[bz] 皮肤整包下载失败（回落逐文件）:', (e as Error)?.message || e);
     return false;
@@ -435,7 +436,7 @@ export async function downloadSkinUpdates(app: unknown, manifest: DownloadManife
   } else {
     await mapLimit(todo, 4, async (e) => {
     try {
-      const text = await ensureAssetWithHash(app, e.file, e.sha256, `皮肤「${e.name}」`, e.size);
+      const text = await ensureAssetWithHash(app, e.file, e.sha256, t('皮肤「{name}」', { name: e.name }), e.size);
       if (text !== null) {
         byFile.set(e.file, { entry: e, text });
         await removeLegacyFile(app, e.file); // 旧落位副本（plugins/bz/skins/ 时代）顺手清掉

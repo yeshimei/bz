@@ -29,6 +29,7 @@ import { PYTHON_VERSION_RE } from './dep-runtime';
 import { getApp } from './app';
 import { DEFAULT_STORAGE_DIR, normalizeStorageDir } from './storage-path';
 import { BILL_SPEC, BZ_HOME_SPEC, REVIEW_SPEC, pluginStateText, readPluginInstall, readReaderInstall, readerStateText } from './reader-install';
+import { t } from '../i18n/strings';
 
 /** 缺项的可补方式（见文件头） */
 export type EnvFix = 'tools' | 'docs' | 'ai' | 'reader';
@@ -97,7 +98,7 @@ async function timedFetch(url: string): Promise<NetAttempt> {
     try {
       const r = await requestUrl({ url, method: 'GET', throw: false });
       const status = Number(r?.status) || 0;
-      if (!status) return { ms: -1, status: 0, error: '响应没有状态码' };
+      if (!status) return { ms: -1, status: 0, error: t('响应没有状态码') };
       // 403 / 407 / 451 是「通道拒绝服务」，跟断网一样用不了；404 只是「这个文件不在」
       // （网络通着），不能混为一谈。
       if (status === 403 || status === 407 || status === 451) {
@@ -105,13 +106,13 @@ async function timedFetch(url: string): Promise<NetAttempt> {
       }
       return { ms: Date.now() - t0, status, error: '' };
     } catch (e: unknown) {
-      return { ms: -1, status: 0, error: String((e as Error)?.message || e || '未知错误') };
+      return { ms: -1, status: 0, error: String((e as Error)?.message || e || t('未知错误')) };
     }
   })();
   let timer: ReturnType<typeof setTimeout> | null = null;
   const timeout = new Promise<NetAttempt>((resolve) => {
     timer = setTimeout(
-      () => resolve({ ms: -1, status: 0, error: `超时（${PROBE_TIMEOUT_MS} ms 内没有响应）` }),
+      () => resolve({ ms: -1, status: 0, error: t('超时（{ms} ms 内没有响应）', { ms: PROBE_TIMEOUT_MS }) }),
       PROBE_TIMEOUT_MS,
     );
   });
@@ -126,14 +127,14 @@ async function timedFetch(url: string): Promise<NetAttempt> {
  */
 export function explainNetError(raw: string): string {
   const s = String(raw || '').trim();
-  if (!s) return '未知原因';
-  if (/超时|timed? ?out|ETIMEDOUT/i.test(s)) return '超时';
-  if (/ENOTFOUND|EAI_AGAIN|getaddrinfo|ERR_NAME_NOT_RESOLVED|ERR_NAME_RESOLUTION/i.test(s)) return '域名解析失败';
-  if (/ECONNREFUSED|ERR_CONNECTION_REFUSED/i.test(s)) return '连接被拒绝（代理没开？）';
-  if (/ECONNRESET|ERR_CONNECTION_RESET|ERR_CONNECTION_CLOSED|ERR_CONNECTION_ABORTED/i.test(s)) return '连接被重置（常见于被墙）';
-  if (/CERT|SSL|TLS|ERR_CERT/i.test(s)) return '证书校验失败（代理做了解密？）';
-  if (/407|proxy|PROXY/i.test(s)) return '代理要求认证';
-  if (/ENETUNREACH|ERR_INTERNET_DISCONNECTED|EHOSTUNREACH/i.test(s)) return '本机没有网络';
+  if (!s) return t('未知原因');
+  if (/超时|timed? ?out|ETIMEDOUT/i.test(s)) return t('超时');
+  if (/ENOTFOUND|EAI_AGAIN|getaddrinfo|ERR_NAME_NOT_RESOLVED|ERR_NAME_RESOLUTION/i.test(s)) return t('域名解析失败');
+  if (/ECONNREFUSED|ERR_CONNECTION_REFUSED/i.test(s)) return t('连接被拒绝（代理没开？）');
+  if (/ECONNRESET|ERR_CONNECTION_RESET|ERR_CONNECTION_CLOSED|ERR_CONNECTION_ABORTED/i.test(s)) return t('连接被重置（常见于被墙）');
+  if (/CERT|SSL|TLS|ERR_CERT/i.test(s)) return t('证书校验失败（代理做了解密？）');
+  if (/407|proxy|PROXY/i.test(s)) return t('代理要求认证');
+  if (/ENETUNREACH|ERR_INTERNET_DISCONNECTED|EHOSTUNREACH/i.test(s)) return t('本机没有网络');
   return s.length > 40 ? `${s.slice(0, 40)}…` : s;
 }
 
@@ -149,7 +150,7 @@ export async function probeNetwork(): Promise<NetworkProbe> {
   //  - 码云：探仓库页。备用通道（国内直连，2026-11-02 接进通道链，替换不可控的 jsDelivr）
   const urls = [GITHUB_PROBE_URL, GITEE_PROBE_URL];
   const results = await Promise.all(urls.map((u) => timedFetch(u)));
-  const gh = results[0] ?? { ms: -1, status: 0, error: '未探测' };
+  const gh = results[0] ?? { ms: -1, status: 0, error: t('未探测') };
   const cdn = results.slice(1).filter((r) => r.ms >= 0);
   // 判据是 ms >= 0（只有真拿到 2xx/3xx 才算），不是 status > 0 —— 403 也有状态码
   const fastest = cdn.length ? cdn.reduce((a, b) => (b.ms < a.ms ? b : a)) : null;
@@ -232,13 +233,13 @@ async function aiConfigured(): Promise<{ ok: boolean; value: string }> {
   try {
     const s = await import('./settings-provider').then((m) => m.tryGetSettings());
     const provider = String(s?.aiProvider || 'deepseek');
-    if (provider === 'ollama') return { ok: true, value: '本地 Ollama（无需密钥）' };
+    if (provider === 'ollama') return { ok: true, value: t('本地 Ollama（无需密钥）') };
     const key = provider === 'zhipu-plan' ? s?.zhipuPlanApiKey : s?.deepseekApiKey;
     return key && String(key).trim()
-      ? { ok: true, value: provider === 'zhipu-plan' ? '智谱 Coding 套餐' : 'DeepSeek' }
-      : { ok: false, value: '未配置（摘要、小橘等 AI 功能不可用）' };
+      ? { ok: true, value: provider === 'zhipu-plan' ? t('智谱 Coding 套餐') : 'DeepSeek' }
+      : { ok: false, value: t('未配置（摘要、小橘等 AI 功能不可用）') };
   } catch {
-    return { ok: false, value: '未配置' };
+    return { ok: false, value: t('未配置') };
   }
 }
 
@@ -250,15 +251,15 @@ export async function environmentCheck(app: unknown): Promise<EnvCheckRow[]> {
 
   rows.push({
     id: 'runtime',
-    key: '运行环境',
-    value: mobile ? '移动端（部分功能需要桌面端 Obsidian）' : '桌面端',
+    key: t('运行环境'),
+    value: mobile ? t('移动端（部分功能需要桌面端 Obsidian）') : t('桌面端'),
     ok: mobile ? null : true,
   });
 
   rows.push({
     id: 'vault',
-    key: 'vault 路径',
-    value: base || '取不到（插件可能不在桌面端运行）',
+    key: t('vault 路径'),
+    value: base || t('取不到（插件可能不在桌面端运行）'),
     ok: base ? true : null,
   });
 
@@ -268,8 +269,8 @@ export async function environmentCheck(app: unknown): Promise<EnvCheckRow[]> {
     const pluginWritable = await probeWritableDir(app, pluginRel);
     rows.push({
       id: 'plugin-writable',
-      key: '插件目录可写',
-      value: pluginWritable ? pluginRel : `${pluginRel}（写不进去：自更新与资源下载都会失败）`,
+      key: t('插件目录可写'),
+      value: pluginWritable ? pluginRel : t('{path}（写不进去：自更新与资源下载都会失败）', { path: pluginRel }),
       ok: pluginWritable,
     });
   }
@@ -278,8 +279,8 @@ export async function environmentCheck(app: unknown): Promise<EnvCheckRow[]> {
   const storeOk = await probeWritableDir(app, storeDir);
   rows.push({
     id: 'storage',
-    key: '数据目录可写',
-    value: storeOk ? storeDir : `${storeDir}（写不进去：检查是否只读 / 被同步盘占用）`,
+    key: t('数据目录可写'),
+    value: storeOk ? storeDir : t('{path}（写不进去：检查是否只读 / 被同步盘占用）', { path: storeDir }),
     ok: storeOk,
   });
 
@@ -332,8 +333,8 @@ export async function environmentCheck(app: unknown): Promise<EnvCheckRow[]> {
     if (deep > 180) {
       rows.push({
         id: 'path-length',
-        key: '路径长度',
-        value: `vault 路径较长（约 ${deep} 字符），Windows 260 上限下可能解包失败；建议把 vault 放到更浅的目录`,
+        key: t('路径长度'),
+        value: t('vault 路径较长（约 {deep} 字符），Windows 260 上限下可能解包失败；建议把 vault 放到更浅的目录', { deep }),
         ok: deep < 240 ? null : false,
       });
     }
@@ -342,7 +343,7 @@ export async function environmentCheck(app: unknown): Promise<EnvCheckRow[]> {
   const ai = await aiConfigured();
   rows.push({
     id: 'ai',
-    key: 'AI 服务',
+    key: t('AI 服务'),
     value: ai.value,
     ok: ai.ok ? true : null, // 没配不算坏：主体功能不依赖它
     fix: ai.ok ? null : 'ai',

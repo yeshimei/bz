@@ -22,6 +22,7 @@ import { renderPathSettingRow } from './path-picker';
 import { createSettingsGroup, markSettingSplitRows, refreshSettingsGroupCounts } from './settings-modal';
 import { uiCardChoice, uiSetlist, attachHelpTip } from './ui';
 import { notifySaveError } from './notice';
+import { t } from '../i18n/strings';
 
 /** 设置快照：visibleWhen 条件函数的入参（键直绑行的当前值；外部数据行请自行闭包捕获）。 */
 export type SettingsSnapshot = Readonly<BzSettings>;
@@ -505,15 +506,15 @@ interface MaskableEl {
 function wireSecretEye(setting: Setting, el: MaskableEl): void {
   let revealed = false;
   setting.addExtraButton((b) => {
-    b.setIcon('eye').setTooltip('显示 / 隐藏');
-    b.extraSettingsEl.setAttribute('aria-label', '显示密钥');
+    b.setIcon('eye').setTooltip(t('显示 / 隐藏'));
+    b.extraSettingsEl.setAttribute('aria-label', t('显示密钥'));
     b.extraSettingsEl.setAttribute('aria-pressed', 'false');
     b.onClick(() => {
       revealed = !revealed;
       el.type = revealed ? 'text' : 'password';
       b.setIcon(revealed ? 'eye-off' : 'eye');
       b.extraSettingsEl.setAttribute('aria-pressed', String(revealed));
-      b.extraSettingsEl.setAttribute('aria-label', revealed ? '隐藏密钥' : '显示密钥');
+      b.extraSettingsEl.setAttribute('aria-label', revealed ? t('隐藏密钥') : t('显示密钥'));
     });
   });
 }
@@ -580,7 +581,7 @@ export function renderSettingsInto(container: HTMLElement, schema: SettingsSchem
         btn.type = 'button';
         btn.className = 'bz-row-addon';
         btn.textContent = addon.text;
-        btn.title = addon.title || '点击复制';
+        btn.title = addon.title || t('点击复制');
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -622,7 +623,7 @@ export function renderSettingsInto(container: HTMLElement, schema: SettingsSchem
       numError = true;
       currentText?.inputEl?.classList.add('bz-input--error');
       const base = row.desc ? `${row.desc}；` : '';
-      setting.setDesc(`${base}需为数字，已保留原值 ${String(acc.read() ?? '')}`);
+      setting.setDesc(`${base}${t('需为数字，已保留原值 {value}', { value: String(acc.read() ?? '') })}`);
     };
     const clearNumberError = (): void => {
       if (!numError) return;
@@ -1105,7 +1106,7 @@ export function renderSettingsInto(container: HTMLElement, schema: SettingsSchem
                 } catch (e) {
                   // C10：移除回调抛错 → 通知 + 回滚重绘（原先 unhandled rejection：
                   // UI 停在已删假象、无提示，renderItems/reevaluate 被跳过）
-                  notifySaveError(e, row.name || '列表项');
+                  notifySaveError(e, row.name || t('列表项'));
                 } finally {
                   reevaluate(); // 经 customRefreshes 重读重建（含本行）——与添加同路径
                 }

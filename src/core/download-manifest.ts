@@ -18,6 +18,7 @@
  * ============================================================ */
 import { fetchAssetText, readAsset, writeAssetText } from './remote-asset';
 import { textSha256 } from './sha256';
+import { t } from '../i18n/strings';
 
 /** 统一清单的路径（相对 downloads/；远端 downloads/manifest.json ↔ 本地插件目录 downloads/manifest.json） */
 export const MANIFEST_FILE = 'manifest.json';
@@ -212,8 +213,8 @@ export async function refreshManifest(app: unknown): Promise<ManifestRefresh> {
   const previous = await cachedManifest(app);
   const text = await fetchAssetText(
     MANIFEST_FILE,
-    (t) => parseDownloadManifest(t) !== null,
-    '下载清单',
+    (text) => parseDownloadManifest(text) !== null,
+    t('下载清单'),
     '',
     app,
     // 清单 9 KB：并发试通道（串行时只要第一条通道卡住，后面能用的全被外层超时砍掉）；

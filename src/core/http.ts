@@ -15,6 +15,7 @@
  * ollama 的 AbortController）两套语义本模块**不覆盖**——强收会改外部行为，调用点保持本地实现。
  */
 import { requestUrl } from 'obsidian';
+import { t } from '../i18n/strings';
 
 /** fetch 最小结构视图：真 fetch 的 Response 与 requestUrlAsFetch 适配结果的公共面 */
 export interface HttpTextResponse {
@@ -41,7 +42,7 @@ export interface HttpGetTextOptions {
 export function withTimeout<T>(p: Promise<T>, ms: number, label?: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(
-      () => reject(new Error(`请求超时（${label || '未命名请求'}，${ms}ms）`)),
+      () => reject(new Error(t('请求超时（{label}，{ms}ms）', { label: label || t('未命名请求'), ms }))),
       ms,
     );
     p.then(

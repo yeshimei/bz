@@ -8,6 +8,7 @@
 import type { BzSearchOpts } from './types';
 import { uiIcon } from './icon';
 import { uiInput } from './field';
+import { t } from '../../i18n/strings';
 
 /** 搜索框（.bz-search），返回 el + input + setValue（程序化置值，不触发 onInput）
  *  + syncClear（程序化置值后手动同步清除钮显隐；input 事件路径组件自管） */
@@ -33,8 +34,8 @@ export function uiSearch(opts: BzSearchOpts): {
     clearBtn = document.createElement('button');
     clearBtn.type = 'button';
     clearBtn.className = 'bz-search-clear';
-    clearBtn.title = '清除搜索';
-    clearBtn.setAttribute('aria-label', '清除搜索');
+    clearBtn.title = t('清除搜索');
+    clearBtn.setAttribute('aria-label', t('清除搜索'));
     clearBtn.hidden = !input.value.trim();
     clearBtn.appendChild(uiIcon('x'));
     clearBtn.addEventListener('click', () => {

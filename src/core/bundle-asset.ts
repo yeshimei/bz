@@ -28,6 +28,7 @@ import { emitDomainEvent } from './domain-bus';
 import { readOfflineBytes } from './offline-source';
 import { vaultBasePathOf } from './plugin-path';
 import type { DocStatus, ManifestDocEntry } from './download-manifest';
+import { t } from '../i18n/strings';
 
 /** 就绪标记文件名（住在解包目录根部；点前缀避开「工具自己会读到什么」这类意外） */
 export const BUNDLE_MARKER = '.bz-bundle.json';
@@ -71,7 +72,7 @@ function defaultGunzip(bytes: Uint8Array): Uint8Array {
   } catch {
     zlib = null;
   }
-  if (!zlib?.gunzipSync) throw new Error('当前环境不支持解压（目录包需要桌面端）');
+  if (!zlib?.gunzipSync) throw new Error(t('当前环境不支持解压（目录包需要桌面端）'));
   let Buf: any = typeof Buffer !== 'undefined' ? Buffer : null;
   if (!Buf) {
     try {
@@ -80,7 +81,7 @@ function defaultGunzip(bytes: Uint8Array): Uint8Array {
       Buf = null;
     }
   }
-  if (!Buf) throw new Error('当前环境不支持解压（缺少 Buffer）');
+  if (!Buf) throw new Error(t('当前环境不支持解压（缺少 Buffer）'));
   const out = zlib.gunzipSync(Buf.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
   return new Uint8Array(out.buffer, out.byteOffset, out.byteLength);
 }
@@ -98,11 +99,11 @@ async function defaultFetchBytes(url: string): Promise<Uint8Array> {
   let timer: ReturnType<typeof setTimeout> | null = null;
   try {
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`超时（${BUNDLE_FETCH_TIMEOUT_MS} ms 内没有下完）`)), BUNDLE_FETCH_TIMEOUT_MS);
+      timer = setTimeout(() => reject(new Error(t('超时（{ms} ms 内没有下完）', { ms: BUNDLE_FETCH_TIMEOUT_MS }))), BUNDLE_FETCH_TIMEOUT_MS);
     });
     const res = await Promise.race([requestUrl({ url, method: 'GET', throw: true }), timeout]);
     const ab = (res as { arrayBuffer?: ArrayBuffer }).arrayBuffer;
-    if (!ab) throw new Error('响应没有二进制体');
+    if (!ab) throw new Error(t('响应没有二进制体'));
     return new Uint8Array(ab);
   } finally {
     if (timer) clearTimeout(timer);
@@ -217,7 +218,7 @@ async function fetchArchive(
     if (offline && offline.byteLength > 0 && (!want || sha256Bytes(offline) === want)) {
       return offline;
     }
-    if (offline) lastErr = 'bz-offline 里的归档 sha256 对不上（与清单不是同一版）';
+    if (offline) lastErr = t('bz-offline 里的归档 sha256 对不上（与清单不是同一版）');
   } catch {
     /* 没有离线包：走网络 */
   }
@@ -226,11 +227,11 @@ async function fetchArchive(
     try {
       const bytes = await fetchBytes(url);
       if (bytes.byteLength === 0) {
-        lastErr = `${url} 返回空内容`;
+        lastErr = t('{url} 返回空内容', { url });
         continue;
       }
       if (want && sha256Bytes(bytes) !== want) {
-        lastErr = `${url} 内容 sha256 不匹配（可能被篡改或版本错位）`;
+        lastErr = t('{url} 内容 sha256 不匹配（可能被篡改或版本错位）', { url });
         continue;
       }
       // 存一份归档缓存（写失败不算错：解包已经拿在手里了）
@@ -246,10 +247,10 @@ async function fetchArchive(
       }
       return bytes;
     } catch (e) {
-      lastErr = `${url} → ${(e as Error)?.message || String(e)}`;
+      lastErr = t('{url} → {msg}', { url, msg: (e as Error)?.message || String(e) });
     }
   }
-  throw new Error(`${entry.name}下载失败：${lastErr}`);
+  throw new Error(t('{entry}下载失败：{lastErr}', { entry: entry.name, lastErr }));
 }
 
 /**
@@ -315,7 +316,7 @@ async function installBundleOnce(
   deps: BundleDeps = {},
 ): Promise<BundleInstallResult> {
   const dir = bundleDirOf(entry.file);
-  if (!dir || dir === entry.file) throw new Error(`${entry.name} 的包名不是 .tar.gz`);
+  if (!dir || dir === entry.file) throw new Error(t('{entry} 的包名不是 .tar.gz', { entry: entry.name }));
   const gunzip = deps.gunzip ?? defaultGunzip;
 
   const archive = await fetchArchive(app, entry, deps);
@@ -331,7 +332,7 @@ async function installBundleOnce(
       };
     };
   }).vault?.adapter;
-  if (!adapter?.writeBinary) throw new Error('当前环境无法写入二进制文件（目录包需要桌面端）');
+  if (!adapter?.writeBinary) throw new Error(t('当前环境无法写入二进制文件（目录包需要桌面端）'));
 
   let bytes = 0;
   for (const f of files) {

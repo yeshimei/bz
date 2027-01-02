@@ -4,6 +4,7 @@
  * ============================================================ */
 import type { BzChipOpts } from './types';
 import { uiIcon } from './icon';
+import { t } from '../../i18n/strings';
 
 /** 胶囊 chip（筛选/标签），带选中/软选中/锁定/计数/可删 */
 export function uiChip(opts: BzChipOpts): HTMLButtonElement {
@@ -40,7 +41,7 @@ export function uiChip(opts: BzChipOpts): HTMLButtonElement {
     const x = document.createElement('span');
     x.className = 'bz-chip-x';
     x.setAttribute('role', 'button');
-    x.setAttribute('aria-label', `移除 ${opts.label}`);
+    x.setAttribute('aria-label', t('移除 {label}', { label: opts.label }));
     x.tabIndex = 0;
     x.appendChild(uiIcon('x'));
     x.addEventListener('click', (e) => {

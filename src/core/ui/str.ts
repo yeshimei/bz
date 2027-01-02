@@ -7,6 +7,7 @@
  * 域 render.ts 引用本文件
  * 必须走直连路径（../core/ui/str），禁止经 barrel（会拖入 obsidian）。
  * ============================================================ */
+import { t } from '../../i18n/strings';
 
 const ESC_MAP: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -44,10 +45,10 @@ export function relTime(s: string | undefined, now: number = Date.now()): string
   if (isNaN(d.getTime())) return s;
   const diff = now - d.getTime();
   const m = 60000, h = 3600000, day = 86400000;
-  if (diff < m) return '刚刚';
-  if (diff < h) return Math.floor(diff / m) + ' 分钟前';
-  if (diff < day) return Math.floor(diff / h) + ' 小时前';
-  if (diff < 7 * day) return Math.floor(diff / day) + ' 天前';
+  if (diff < m) return t('刚刚');
+  if (diff < h) return t('{n} 分钟前', { n: Math.floor(diff / m) });
+  if (diff < day) return t('{n} 小时前', { n: Math.floor(diff / h) });
+  if (diff < 7 * day) return t('{n} 天前', { n: Math.floor(diff / day) });
   return `${d.getMonth() + 1}-${pad2(d.getDate())}`;
 }
 

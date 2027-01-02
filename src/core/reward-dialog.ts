@@ -21,6 +21,7 @@ import {
   type PatronsStatus,
 } from './patron-list';
 import rewardCodeUrl from './assets/reward-code.png';
+import { t } from '../i18n/strings';
 
 /** 赞助商店：不走赞赏码的那条路——在店里买东西也算支持。 */
 export const SPONSOR_URL = 'https://wzyp.cn/shop/IFCEI5I3';
@@ -35,7 +36,7 @@ const CLOSE_SVG =
   'stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
 function amountHtml(amount: number | 'patron'): string {
-  return amount === 'patron' ? '赞助人' : `¥${amount}`;
+  return amount === 'patron' ? t('赞助人') : `¥${amount}`;
 }
 
 /** 名单列表（序号倒排：最新一位是最大号） */
@@ -78,7 +79,7 @@ function renderRewardNote(text: string, retry = false): HTMLElement {
     btn.type = 'button';
     btn.className = 'bz-rw-retry';
     btn.setAttribute('data-role', 'rwretry');
-    btn.textContent = '重试';
+    btn.textContent = t('重试');
     el.appendChild(btn);
   }
   return el;
@@ -86,7 +87,7 @@ function renderRewardNote(text: string, retry = false): HTMLElement {
 
 /** 空态：真的没人留名 */
 export function renderRewardEmpty(): HTMLElement {
-  return renderRewardNote('还没有人留名。');
+  return renderRewardNote(t('还没有人留名。'));
 }
 
 /** 名单区（列表 / 加载中 / 拉失败 / 空态） */
@@ -95,8 +96,8 @@ export function renderRewardListArea(
   status: PatronsStatus = 'ready',
 ): HTMLElement {
   if (names.length) return renderRewardList(names);
-  if (status === 'loading') return renderRewardNote('名单正在加载…');
-  if (status === 'failed') return renderRewardNote('名单还没拉到，稍后再试。', true);
+  if (status === 'loading') return renderRewardNote(t('名单正在加载…'));
+  if (status === 'failed') return renderRewardNote(t('名单还没拉到，稍后再试。'), true);
   return renderRewardEmpty();
 }
 
@@ -126,17 +127,17 @@ export function buildRewardBody(
   root.className = 'bz-rw';
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
-  root.setAttribute('aria-label', '支持作者');
+  root.setAttribute('aria-label', t('支持作者'));
 
   root.innerHTML = `
-    <button class="bz-rw-close" type="button" data-role="rwclose" aria-label="关闭">${CLOSE_SVG}</button>
+    <button class="bz-rw-close" type="button" data-role="rwclose" aria-label="${t('关闭')}">${CLOSE_SVG}</button>
     <header class="bz-rw-hd">
-      <div class="bz-rw-kicker">支持作者</div>
-      <p class="bz-rw-lead">插件、教程和维护都是一个人在做。用得顺手的话，扫码赞赏一杯咖啡；留名会出现在下面的名单里。</p>
+      <div class="bz-rw-kicker">${t('支持作者')}</div>
+      <p class="bz-rw-lead">${t('插件、教程和维护都是一个人在做。用得顺手的话，扫码赞赏一杯咖啡；留名会出现在下面的名单里。')}</p>
     </header>
     <div class="bz-rw-code">
-      <div class="bz-rw-code-box"><img src="${rewardCodeUrl}" alt="微信赞赏码" draggable="false" /></div>
-      <p class="bz-rw-ways">扫码后用微信赞赏</p>
+      <div class="bz-rw-code-box"><img src="${rewardCodeUrl}" alt="${t('微信赞赏码')}" draggable="false" /></div>
+      <p class="bz-rw-ways">${t('扫码后用微信赞赏')}</p>
       <div class="bz-rw-exits">
         <span class="bz-rw-exit-slot"></span>
         <span class="bz-rw-exit-sep" aria-hidden="true">·</span>
@@ -145,22 +146,22 @@ export function buildRewardBody(
     </div>
     <div class="bz-rw-list">
       <div class="bz-rw-list-hd">
-        <b>支持者名单</b>
+        <b>${t('支持者名单')}</b>
         <span data-role="rwcount">${names.length}</span>
       </div>
       <div class="bz-rw-list-body" data-role="rwlist"></div>
     </div>
     <footer class="bz-rw-ft">
-      <span class="bz-rw-note">谢谢每一位留名的人</span>
-      <button class="bz-rw-done" type="button" data-role="rwdone">知道了</button>
+      <span class="bz-rw-note">${t('谢谢每一位留名的人')}</span>
+      <button class="bz-rw-done" type="button" data-role="rwdone">${t('知道了')}</button>
     </footer>`;
 
   const exits = root.querySelector<HTMLElement>('.bz-rw-exits');
   const slot1 = exits?.querySelector<HTMLElement>('.bz-rw-exit-slot');
   const slot2 = exits?.querySelector<HTMLElement>('.bz-rw-exit-slot2');
   if (slot1 && slot2) {
-    slot1.replaceWith(exitLink('成为赞助人', SPONSOR_URL, 'bz-rw-sponsor', 'rwsponsor'));
-    slot2.replaceWith(exitLink('给个 Star', REPO_URL, 'bz-rw-star', 'rwstar'));
+    slot1.replaceWith(exitLink(t('成为赞助人'), SPONSOR_URL, 'bz-rw-sponsor', 'rwsponsor'));
+    slot2.replaceWith(exitLink(t('给个 Star'), REPO_URL, 'bz-rw-star', 'rwstar'));
   }
 
   const listEl = root.querySelector<HTMLElement>('[data-role="rwlist"]');
@@ -189,7 +190,7 @@ export function openRewardDialog(): void {
     content: body,
     maxWidth: 460,
     className: 'bz-rw-modal',
-    title: '支持作者',
+    title: t('支持作者'),
     autofocus: false,
     onClose: () => off(),
   });

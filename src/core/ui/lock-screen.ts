@@ -9,6 +9,7 @@
  * ============================================================ */
 import { uiIcon } from './icon';
 import type { BzIconName } from './types';
+import { t } from '../../i18n/strings';
 
 /** 一张统计卡：数字 + 标签（数字未知时传 '—'） */
 export interface LockScreenStat {
@@ -120,7 +121,7 @@ export function uiLockScreen(opts: LockScreenOpts): LockScreenHandle {
       num.textContent = s.num;
       const lab = document.createElement('span');
       lab.className = 'bz-lockscreen-label';
-      lab.textContent = s.label;
+      lab.textContent = t(s.label);
       card.appendChild(num);
       card.appendChild(lab);
       statsWrap.appendChild(card);
@@ -147,7 +148,7 @@ export function uiLockScreen(opts: LockScreenOpts): LockScreenHandle {
   const ackBox = document.createElement('input');
   ackBox.type = 'checkbox';
   ack.appendChild(ackBox);
-  ack.appendChild(document.createTextNode(opts.ackText || '我已了解：主密码无法找回，遗忘将导致密文永久无法恢复'));
+  ack.appendChild(document.createTextNode(opts.ackText || t('我已了解：主密码无法找回，遗忘将导致密文永久无法恢复')));
   ack.style.display = firstSetup ? '' : 'none';
   box.appendChild(ack);
 
@@ -159,12 +160,12 @@ export function uiLockScreen(opts: LockScreenOpts): LockScreenHandle {
   input.type = firstSetup ? 'text' : 'password';
   input.className = 'bz-lockscreen-input';
   input.dataset.ls = 'p1';
-  input.placeholder = opts.placeholder || '主密码';
+  input.placeholder = opts.placeholder || t('主密码');
   const input2 = document.createElement('input');
   input2.type = firstSetup ? 'text' : 'password';
   input2.className = 'bz-lockscreen-input';
   input2.dataset.ls = 'p2';
-  input2.placeholder = '再次输入';
+  input2.placeholder = t('再次输入');
   input2.style.display = firstSetup ? '' : 'none';
   // 首设是「定密码」不是「验密码」：两遍都明文——掩码下输错了只能等提交才报「不一致」。
   // 明文档顺手关掉拼写/首字母大写纠正（否则密码会被 IME / 输入法改写）。
@@ -263,7 +264,7 @@ export function uiLockScreen(opts: LockScreenOpts): LockScreenHandle {
       input2.disabled = !!busy;
       if (cancelBtn) cancelBtn.disabled = !!busy; // 提交窗口内不给退出（同主按钮）
       if (busy) actionBtn.dataset.busyText = actionBtn.textContent || '';
-      actionBtn.textContent = busy ? '处理中…' : (actionBtn.dataset.busyText || opts.action);
+      actionBtn.textContent = busy ? t('处理中…') : (actionBtn.dataset.busyText || opts.action);
     },
     showSecondInput: (show) => { input2.style.display = show ? '' : 'none'; },
     focus,

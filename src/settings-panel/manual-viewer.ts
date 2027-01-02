@@ -16,6 +16,7 @@ import { topifyZ } from '../core/z-order';
 import { bindMaskDismiss } from '../core/mask-dismiss';
 import { escManager } from '../core/esc-manager';
 import { trapPanelFocus } from '../core/ui/focus-trap';
+import { t } from '../i18n/strings';
 
 const OVERLAY_ID = 'bz-manual-overlay';
 const FRAME_ID = 'bz-manual-popup';
@@ -78,13 +79,15 @@ function build(): void {
 }
 
 /** ✕ 关闭钮（仅移动端可见：全屏后遮罩点不到，关闭得有实体出口；桌面走遮罩 / ESC） */
-const CLOSE_BTN = `<button class="bz-manv-close" type="button" aria-label="关闭使用手册" title="关闭">
+function closeBtnHtml(): string {
+  return `<button class="bz-manv-close" type="button" aria-label="${t('关闭使用手册')}" title="${t('关闭')}">
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
 </button>`;
+}
 
 /** 弹窗骨架（无头行——用户拍板：外壳不留标题，手册自带的内容已够自明；
  *  主体 = iframe 内嵌手册，零留白贴边，滚动全交 iframe 内文档） */
 function shellHtml(): string {
-  return `${CLOSE_BTN}<div class="bz-manv-body"><iframe class="bz-manv-frame" title="使用手册"></iframe></div>`;
+  return `${closeBtnHtml()}<div class="bz-manv-body"><iframe class="bz-manv-frame" title="${t('使用手册')}"></iframe></div>`;
 }

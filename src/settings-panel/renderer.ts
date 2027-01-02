@@ -26,6 +26,7 @@ import {
 import type { RowBinding, SettingsSchema, SettingsRow, SettingsSnapshot, SettingsRowContext, SecretRow, SelectOption } from '../core/settings-schema';
 import { setIcon } from 'obsidian';
 import { notice, notifySaveError } from '../core/notice';
+import { t } from '../i18n/strings';
 import { escManager } from '../core/esc-manager';
 import { isMobileEnv } from '../core/mobile';
 // markup 单源（ADR-0104/0105）：行/组/控件结构串全出自渲染纯层，本文件只留行为绑定
@@ -55,7 +56,7 @@ function snapshot(): SettingsSnapshot {
 /** 行绑定写入失败的统一提示（H5：先写后翻 UI——写入抛错时不翻 UI 只提示）；
  *  文案收编 core notifySaveError 单源（review-deep 一致#3） */
 function notifyWriteError(e: unknown): void {
-  notifySaveError(e, '设置写入');
+  notifySaveError(e, t('设置写入'));
 }
 
 /** 行上下文（供 onChange/custom/button 回调；结构与 core SettingsRowContext 一致） */
@@ -161,7 +162,7 @@ function bindSecretEye(eye: HTMLButtonElement, apply: () => boolean): void {
   eye.addEventListener('click', () => {
     const revealed = apply();
     eye.setAttribute('aria-pressed', String(revealed));
-    eye.setAttribute('aria-label', revealed ? '隐藏密钥' : '显示密钥');
+    eye.setAttribute('aria-label', revealed ? t('隐藏密钥') : t('显示密钥'));
     eye.innerHTML = R.iconSpan(revealed ? 'eye-off' : 'eye'); // 图标随形态换（占位串 → mountIcons 兑现）
     mountIcons(eye);
   });
@@ -192,30 +193,30 @@ function makeSecretInput(opts: {
  *  手机端的「输入框 + 行内按钮」两排规则由 styles.css 的 :has 选择器接管，输入框独占下一行。 */
 function mountSecretPaste(ctrlEl: HTMLElement, input: HTMLInputElement): void {
   const holder = document.createElement('div');
-  holder.innerHTML = R.rowBtnHtml('粘贴', false, R.iconSpan('clipboard-paste'));
+  holder.innerHTML = R.rowBtnHtml(t('粘贴'), false, R.iconSpan('clipboard-paste'));
   const btn = holder.firstElementChild as HTMLElement;
   btn.classList.add('bz-sp-paste');
   mountIcons(btn);
   btn.addEventListener('click', () => {
     void (async () => {
       if (!navigator.clipboard?.readText) {
-        notice('当前环境不支持读取剪贴板', 'warning');
+        notice(t('当前环境不支持读取剪贴板'), 'warning');
         return;
       }
       let text = '';
       try {
         text = (await navigator.clipboard.readText()).trim();
       } catch {
-        notice('读不到剪贴板，请允许粘贴权限', 'error');
+        notice(t('读不到剪贴板，请允许粘贴权限'), 'error');
         return;
       }
       if (!text) {
-        notice('剪贴板里没有文字', 'warning');
+        notice(t('剪贴板里没有文字'), 'warning');
         return;
       }
       input.value = text;
       input.dispatchEvent(new Event('input', { bubbles: true })); // 走 bindTextCommit 既有防抖落盘
-      notice('已粘贴', 'success');
+      notice(t('已粘贴'), 'success');
     })();
   });
   ctrlEl.appendChild(btn);
@@ -272,11 +273,11 @@ export function makePathRowCtrl(opts: {
     // 弹窗走 core 统一路径选择器（ADR-0061）——全域单一实现，⚙️ 设置页 / 各域设置弹窗 /
     // 附件搬移命令 / 本面板同一套 DOM 与行为；面板内观感由 .bz-sp-skin 皮肤类就近覆写（ADR-0127）
     openPathPicker({
-      title: (multiMode ? '添加文件夹 · ' : '选择文件夹 · ') + (opts.pickerTitle || opts.name),
+      title: t(multiMode ? '添加文件夹 · ' : '选择文件夹 · ') + (opts.pickerTitle || opts.name),
       desc: opts.pickerDesc,
       mode: multiMode ? 'multi' : 'single',
       selected: current,
-      okText: opts.okText || (multiMode ? '添加所选' : '选用'),
+      okText: opts.okText || (multiMode ? t('添加所选') : t('选用')),
       skinClassName: 'bz-sp-skin',
       onConfirm: (list) => {
         void apply(list);
@@ -286,7 +287,7 @@ export function makePathRowCtrl(opts: {
 
   const multi = opts.mode === 'multi';
   const addBtn = uiBtn({
-    label: opts.buttonText || (multi ? '添加…' : '选择…'),
+    label: opts.buttonText || (multi ? t('添加…') : t('选择…')),
     className: 'bz-sp-path-btn',
     onClick: openPicker,
   });
@@ -299,12 +300,12 @@ export function makePathRowCtrl(opts: {
       ctrl.appendChild(uiChip({
         label: opts.fallbackChip,
         locked: true,
-        title: '未单独设置时的实际生效目录（点击可改为显式设置）',
+        title: t('未单独设置时的实际生效目录（点击可改为显式设置）'),
         onClick: openPicker,
       }));
     }
     for (const path of current) {
-      const label = path === '' ? '（库根目录）' : path;
+      const label = path === '' ? t('（库根目录）') : path;
       ctrl.appendChild(uiChip({
         label,
         title: label,
@@ -984,7 +985,7 @@ function renderRow(
       try {
         row.render(slot, ctx);
       } catch (e) {
-        notice(`自定义设置行渲染失败：${e instanceof Error ? e.message : String(e)}`, 'error');
+        notice(t('自定义设置行渲染失败：{msg}', { msg: e instanceof Error ? e.message : String(e) }), 'error');
       }
       // 行级 name/desc 在场时移除内层原生 Setting 的 info 区（AI 模型名称行等内外两层同名同描述——
       // 留面板层 info，标题/描述只出一遍；clipbook 等行级无 name 的 custom 不受影响）
@@ -1014,7 +1015,7 @@ function renderGroup(
 ): HTMLElement {
   const cardHolder = document.createElement('div');
   // 项数徽标：动态计算（可见非 button 行数；button 行是操作行不计数，与 ⚙️ 弹窗 refreshSettingsGroupCounts 口径一致）
-  cardHolder.innerHTML = R.groupCardHtml(group.icon, group.name, `${group.rows.length} 项`);
+  cardHolder.innerHTML = R.groupCardHtml(group.icon, t(group.name), t('{n} 项', { n: group.rows.length }));
   const card = cardHolder.firstElementChild as HTMLElement;
   const count = card.querySelector('.bz-sp-group-count') as HTMLElement;
 
@@ -1038,7 +1039,7 @@ function renderGroup(
         if (el && el.style.display !== 'none') n++;
       });
     }
-    count.textContent = `${n} 项`;
+    count.textContent = t('{n} 项', { n });
     // 功能性显隐（铁律 8 允许）：0 项组隐藏徽标（对齐 ⚙️ 弹窗 refreshSettingsGroupCounts）
     count.style.display = n > 0 ? '' : 'none';
   };
