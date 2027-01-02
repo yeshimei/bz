@@ -7,6 +7,7 @@
 import type { App } from 'obsidian';
 import { getSettings } from '../core/settings-provider';
 import { notice } from '../core/notice';
+import { t } from '../i18n';
 import { copySensitiveWithFallback } from '../core/utils';
 import { lockSafe, ensureSafeUnlocked } from '../encrypt';
 import { PasswordVaultAppController } from './ui';
@@ -39,7 +40,7 @@ export async function ensurePasswordVault(app: App): Promise<void> {
 export function openPasswordVault(app: App): void {
   void ensurePasswordVault(app)
     .then(() => getController().openManager())
-    .catch(() => notice('密码本初始化失败，请重试', 'error')); // void 链 catch 收口（对齐 encrypt openEncrypt）
+    .catch(() => notice(t('密码本初始化失败，请重试'), 'error')); // void 链 catch 收口（对齐 encrypt openEncrypt）
 }
 
 /**
@@ -54,17 +55,17 @@ export async function quickGeneratePassword(app: App): Promise<void> {
   try {
     await ensurePasswordVault(app);
   } catch {
-    notice('密码本初始化失败，请重试', 'error'); // main.ts 侧 void 调用，链内自兜底防 unhandled rejection
+    notice(t('密码本初始化失败，请重试'), 'error'); // main.ts 侧 void 调用，链内自兜底防 unhandled rejection
     return;
   }
   const pw = getController().uiManager.generatePassword();
   const ok = await copySensitiveWithFallback(pw);
   if (!ok) {
-    notice('复制失败，请手动复制', 'error');
+    notice(t('复制失败，请手动复制'), 'error');
     return;
   }
   setPendingQuickPassword(pw);
-  notice('已生成并复制密码，60 秒后自动清空；解锁密码本时将自动弹出录入窗', 'success');
+  notice(t('已生成并复制密码，60 秒后自动清空；解锁密码本时将自动弹出录入窗'), 'success');
 }
 
 /**
@@ -78,7 +79,7 @@ export async function copyGeneratedPassword(app: App): Promise<void> {
   try {
     await ensurePasswordVault(app);
   } catch {
-    notice('密码本初始化失败，请重试', 'error'); // main.ts 侧 void 调用，链内自兜底防 unhandled rejection
+    notice(t('密码本初始化失败，请重试'), 'error'); // main.ts 侧 void 调用，链内自兜底防 unhandled rejection
     return;
   }
   if (!(await ensureSafeUnlocked('password-vault'))) return;
@@ -90,17 +91,18 @@ export async function copyGeneratedPassword(app: App): Promise<void> {
   }
   openPasswordQuickPicker(c.dataManager.pwData, (pick) => {
     const noticeCopy = (ok: boolean, msg: string) =>
-      notice(ok ? msg : '复制失败，请手动复制', ok ? 'success' : 'error');
+      notice(ok ? msg : t('复制失败，请手动复制'), ok ? 'success' : 'error');
     if (pick.type === 'generate') {
       const pw = c.uiManager.generatePassword();
       void copySensitiveWithFallback(pw).then((ok) =>
-        noticeCopy(ok, '已生成并复制密码，60 秒后自动清空剪贴板')
+        noticeCopy(ok, t('已生成并复制密码，60 秒后自动清空剪贴板'))
       );
       return;
     }
     const d = pick.entry;
+    const acct = d.account ? `（${d.account}）` : '';
     void copySensitiveWithFallback(d.password).then((ok) =>
-      noticeCopy(ok, `已复制「${d.platform}」${d.account ? `（${d.account}）` : ''}的密码，60 秒后自动清空`)
+      noticeCopy(ok, t('已复制「{platform}」{account}的密码，60 秒后自动清空', { platform: d.platform, account: acct }))
     );
   });
 }
@@ -116,12 +118,12 @@ export async function lockPasswordVault(app: App): Promise<void> {
   try {
     await ensurePasswordVault(app);
   } catch {
-    notice('密码本初始化失败，请重试', 'error');
+    notice(t('密码本初始化失败，请重试'), 'error');
     return;
   }
   const ok = await lockSafe(app);
-  if (ok) notice('密码本已锁定', 'success');
-  else notice('密码本本来就是锁着的', 'warning');
+  if (ok) notice(t('密码本已锁定'), 'success');
+  else notice(t('密码本本来就是锁着的'), 'warning');
 }
 
 /** 卸载清理（main.ts onunload 调用） */

@@ -8,7 +8,7 @@
  *   - （旧评审壳曾打成 prototype-render.js 消费同一批函数，已退役 ADR-0276。）
  *
  * 纯度契约（纯度现为约定，守卫已随旧评审壳（已退役）退役）：
- *   - import 白名单：`../core/ui/str`（零依赖字符串工具）、`./types`；
+ *   - import 白名单：`../core/ui/str`（零依赖字符串工具）、`../i18n/strings`（纯取词，不 import obsidian）、`./types`；
  *   - 禁 obsidian / moment / core 服务 / 组件库 barrel；
  *   - 禁模块级可变状态：数据与视图状态一律显式入参（items + BelViewState）；
  *   - 禁 DOM 副作用（唯一例外 renderPanelView 胶水：对入参 root 做 innerHTML 赋值与量列）。
@@ -19,6 +19,7 @@
  * Σ售价）/ 累计持有天数；单件日均 = 价格/已用天数（0 天 = 全价）；出离条目天数封口 exit_date。
  */
 import { esc, iconSpan, localDayKey } from '../core/ui/str';
+import { t } from '../i18n/strings';
 import type { BelongingsItem } from './types';
 
 /** esc/iconSpan 再导出：旧评审壳（已退役）演示层 markup（toast/确认框/菜单/抽屉动作串）与插件同源 */
@@ -87,12 +88,12 @@ export type MoneyUnit = 'cny' | 'yuan' | 'usd' | 'none';
 
 /** 单位标签（表单字段名用）：cny=￥ / yuan=元 / usd=$ / none=空串 */
 export function moneyUnitLabel(unit: MoneyUnit = 'cny'): string {
-  return unit === 'yuan' ? '元' : unit === 'usd' ? '$' : unit === 'none' ? '' : '￥';
+  return unit === 'yuan' ? t('元') : unit === 'usd' ? '$' : unit === 'none' ? '' : '￥';
 }
 
 /** 金额串按单位包裹：符号档前缀、元档后缀（空一格）、无符号档裸数字 */
 export function moneyWith(mid: string, unit: MoneyUnit = 'cny'): string {
-  if (unit === 'yuan') return `${mid} 元`;
+  if (unit === 'yuan') return `${mid} ${t('元')}`;
   if (unit === 'none') return mid;
   return moneyUnitLabel(unit) + mid;
 }
@@ -141,6 +142,12 @@ export function statusOf(keyOrLabel: string): { key: string; label: string } {
   if (byKey) return byKey;
   const byLabel = STATUS_ORDER.find((s) => s.label === keyOrLabel);
   return byLabel || { key: 'using', label: '使用中' };
+}
+
+/** 状态标签展示：条目内部存中文状态串，渲染层按当前语言转写；未知值原样返回 */
+export function statusDisplay(label: string): string {
+  const known = STATUS_ORDER.find((s) => s.label === label || s.key === label);
+  return known ? t(known.label) : label;
 }
 
 // ==================== 计算口径（items 显式入参；唯一实现，data.ts/ui.ts/旧评审壳（已退役）共用） ====================
@@ -271,14 +278,14 @@ export function resolveYear(items: BelongingsItem[], year: string): string {
 }
 /** 海报大字标题 = 筛选名（issue 208 头行标题语义） */
 export function heroTitleText(view: BelViewState): string {
-  if (!view.status) return '全部';
-  if (view.status === 'asset') return '资产';
-  return statusOf(view.status).label;
+  if (!view.status) return t('全部');
+  if (view.status === 'asset') return t('资产');
+  return statusDisplay(statusOf(view.status).label);
 }
 export function heroSubText(items: BelongingsItem[], view: BelViewState): string {
   return view.status
-    ? `归物本 — ${filtered(items, view).length} 件在列 · FILTERED VIEW`
-    : '归物本 — NOTHING MORE, NOTHING LESS';
+    ? t('归物本 — {n} 件在列 · FILTERED VIEW', { n: filtered(items, view).length })
+    : t('归物本 — NOTHING MORE, NOTHING LESS');
 }
 
 /** 详情弹窗（P20 桌面点卡）：字段全览 + 四态流转条挂点 + 编辑/删除 */
@@ -292,23 +299,23 @@ export function belDetailHtml(it: BelongingsItem, unit: MoneyUnit = 'cny'): stri
     <div class="bz-bel-detail-idrow">
       <span class="bz-bel-cell-em">${itemEmHtml(it)}</span>
       <div class="bz-bel-detail-idinfo">
-        <div class="bz-bel-detail-cat">${esc(catNameOf(it.category) || '未分类')}</div>
-        <div class="bz-bel-detail-desc">${esc(it.description || '无备注')}</div>
+        <div class="bz-bel-detail-cat">${esc(catNameOf(it.category) || t('未分类'))}</div>
+        <div class="bz-bel-detail-desc">${esc(it.description || t('无备注'))}</div>
       </div>
-      <span class="bz-bel-tag bz-bel-tag--${key}">${iconSpan(STATUS[key]?.ic || 'box', 'bz-ic--sm')}${esc(it.current_status)}</span>
+      <span class="bz-bel-tag bz-bel-tag--${key}">${iconSpan(STATUS[key]?.ic || 'box', 'bz-ic--sm')}${esc(statusDisplay(it.current_status))}</span>
     </div>
     <div class="bz-bel-detail-fields">
-      <div class="bz-bel-dfield"><span>购买价</span><b>${money(Number(it.purchase_price) || 0, unit)}</b></div>
-      <div class="bz-bel-dfield"><span>购买日期</span><b>${esc(String(it.purchase_date || '').slice(0, 10) || '—')} · ${daysUsed(it)} 天</b></div>
-      <div class="bz-bel-dfield"><span>日均成本</span><b>${moneyWith(dailyCostOf(it).toFixed(2), unit)}${gone ? '（已封口）' : '/天 · 越用越便宜'}</b></div>
-      ${gone ? `<div class="bz-bel-dfield"><span>出离日期</span><b>${esc(String(it.exit_date || '').slice(0, 10) || '—')}${it.current_status === '已转卖' && Number(it.sold_price) > 0 ? ' · 售出 ' + money(Number(it.sold_price), unit) : ''}</b></div>` : ''}
-      <div class="bz-bel-dfield"><span>录入 / 更新</span><b>${esc(String(it.created_date || '').slice(0, 10))} / ${esc(String(it.last_updated || '').slice(0, 10))}</b></div>
+      <div class="bz-bel-dfield"><span>${t('购买价')}</span><b>${money(Number(it.purchase_price) || 0, unit)}</b></div>
+      <div class="bz-bel-dfield"><span>${t('购买日期')}</span><b>${esc(String(it.purchase_date || '').slice(0, 10) || '—')} · ${t('{days} 天', { days: daysUsed(it) })}</b></div>
+      <div class="bz-bel-dfield"><span>${t('日均成本')}</span><b>${moneyWith(dailyCostOf(it).toFixed(2), unit)}${gone ? t('（已封口）') : t('/天 · 越用越便宜')}</b></div>
+      ${gone ? `<div class="bz-bel-dfield"><span>${t('出离日期')}</span><b>${esc(String(it.exit_date || '').slice(0, 10) || '—')}${it.current_status === '已转卖' && Number(it.sold_price) > 0 ? t(' · 售出 ') + money(Number(it.sold_price), unit) : ''}</b></div>` : ''}
+      <div class="bz-bel-dfield"><span>${t('录入 / 更新')}</span><b>${esc(String(it.created_date || '').slice(0, 10))} / ${esc(String(it.last_updated || '').slice(0, 10))}</b></div>
     </div>
     <div class="bz-bel-detail-acts" data-bd-acts></div>
     <div class="bz-btn-row bz-bel-detail-btns">
       <div class="bz-bel-form-spacer"></div>
-      <button type="button" class="bz-btn bz-btn--ghost" data-bd-edit>${iconSpan('pencil', 'bz-ic--sm')} 编辑</button>
-      <button type="button" class="bz-btn bz-btn--primary bz-bel-delbtn" data-bd-del>${iconSpan(ICON.del, 'bz-ic--sm')} 删除</button>
+      <button type="button" class="bz-btn bz-btn--ghost" data-bd-edit>${iconSpan('pencil', 'bz-ic--sm')} ${t('编辑')}</button>
+      <button type="button" class="bz-btn bz-btn--primary bz-bel-delbtn" data-bd-del>${iconSpan(ICON.del, 'bz-ic--sm')} ${t('删除')}</button>
     </div>
   </div>`;
 }
@@ -316,7 +323,7 @@ export function belDetailHtml(it: BelongingsItem, unit: MoneyUnit = 'cny'): stri
 /** 详情四态流转条（当前态高亮 is-cur；闲置走 c2） */
 export function flowBtnsHtml(curStatus: string): string {
   return STATUS_LABELS.map((s) =>
-    `<button type="button" class="bz-bel-flowbtn${s === curStatus ? ' is-cur' : ''}${s === '闲置' ? ' bz-bel-c2' : ''}" data-bd-flow="${esc(s)}">${esc(s)}</button>`
+    `<button type="button" class="bz-bel-flowbtn${s === curStatus ? ' is-cur' : ''}${s === '闲置' ? ' bz-bel-c2' : ''}" data-bd-flow="${esc(s)}">${esc(statusDisplay(s))}</button>`
   ).join('');
 }
 
@@ -350,26 +357,26 @@ export function belFormHtml(it: BelongingsItem | null, unit: MoneyUnit = 'cny'):
   const { priceVal, dateVal, catVal, descVal, exitDateVal, soldPriceVal, exitedInit } = belFormInit(it);
   return `
   <div class="bz-bel-form">
-    <div class="bz-bel-form-title">${editing ? '编辑物品' : '记一笔'}</div>
+    <div class="bz-bel-form-title">${editing ? t('编辑物品') : t('记一笔')}</div>
     <div class="bz-bel-form-body">
-      <div class="bz-field"><span class="bz-field-label">名称</span><input class="bz-input" id="bm-name" value="${esc(it?.name ?? '')}" placeholder="如：iPhone 15 Pro"></div>
-      <div class="bz-field"><span class="bz-field-label">分类</span><span class="bz-bel-catrow"><button type="button" class="bz-bel-form-icon" id="bm-icon" aria-label="更换图标" title="更换图标"></button><input class="bz-input" id="bm-cat" value="${esc(catVal)}" placeholder="输入或从分类表选择" autocomplete="off"><button type="button" class="bz-icon-btn bz-bel-aibtn" id="bm-ai" title="AI 归类：按名称建议分类与图标">${iconSpan('sparkles', 'bz-ic--sm')}</button></span></div>
+      <div class="bz-field"><span class="bz-field-label">${t('名称')}</span><input class="bz-input" id="bm-name" value="${esc(it?.name ?? '')}" placeholder="${t('如：iPhone 15 Pro')}"></div>
+      <div class="bz-field"><span class="bz-field-label">${t('分类')}</span><span class="bz-bel-catrow"><button type="button" class="bz-bel-form-icon" id="bm-icon" aria-label="${t('更换图标')}" title="${t('更换图标')}"></button><input class="bz-input" id="bm-cat" value="${esc(catVal)}" placeholder="${t('输入或从分类表选择')}" autocomplete="off"><button type="button" class="bz-icon-btn bz-bel-aibtn" id="bm-ai" title="${t('AI 归类：按名称建议分类与图标')}">${iconSpan('sparkles', 'bz-ic--sm')}</button></span></div>
       <div class="bz-bel-form-row">
-        <div class="bz-field"><span class="bz-field-label">购买价格${unitLabel ? `（${esc(unitLabel)}）` : ''}</span><input class="bz-input" id="bm-price" type="number" min="0" step="0.01" value="${esc(priceVal)}" placeholder="0.00"></div>
-        <div class="bz-field"><span class="bz-field-label">购买日期</span><input class="bz-input" id="bm-date" type="date" value="${esc(dateVal)}"></div>
+        <div class="bz-field"><span class="bz-field-label">${t('购买价格')}${unitLabel ? `（${esc(unitLabel)}）` : ''}</span><input class="bz-input" id="bm-price" type="number" min="0" step="0.01" value="${esc(priceVal)}" placeholder="0.00"></div>
+        <div class="bz-field"><span class="bz-field-label">${t('购买日期')}</span><input class="bz-input" id="bm-date" type="date" value="${esc(dateVal)}"></div>
       </div>
-      <div class="bz-field"><span class="bz-field-label">状态</span><span class="bz-bel-statuspick" id="bm-status"></span></div>
+      <div class="bz-field"><span class="bz-field-label">${t('状态')}</span><span class="bz-bel-statuspick" id="bm-status"></span></div>
       <div class="bz-bel-form-row" id="bm-exit"${exitedInit ? '' : ' hidden'}>
-        <div class="bz-field"><span class="bz-field-label">出离日期</span><input class="bz-input" id="bm-exitdate" type="date" value="${esc(exitDateVal)}"></div>
-        <div class="bz-field" id="bm-soldfield"${it?.current_status === '已转卖' ? '' : ' hidden'}><span class="bz-field-label">转卖售价（可选）</span><input class="bz-input" id="bm-soldprice" type="number" min="0" step="0.01" value="${esc(soldPriceVal)}" placeholder="留空不记售价"></div>
+        <div class="bz-field"><span class="bz-field-label">${t('出离日期')}</span><input class="bz-input" id="bm-exitdate" type="date" value="${esc(exitDateVal)}"></div>
+        <div class="bz-field" id="bm-soldfield"${it?.current_status === '已转卖' ? '' : ' hidden'}><span class="bz-field-label">${t('转卖售价（可选）')}</span><input class="bz-input" id="bm-soldprice" type="number" min="0" step="0.01" value="${esc(soldPriceVal)}" placeholder="${t('留空不记售价')}"></div>
       </div>
-      <div class="bz-field"><span class="bz-field-label">描述（可选）</span><textarea class="bz-input" id="bm-desc" placeholder="规格、颜色、购买原因等…">${esc(descVal)}</textarea></div>
+      <div class="bz-field"><span class="bz-field-label">${t('描述（可选）')}</span><textarea class="bz-input" id="bm-desc" placeholder="${t('规格、颜色、购买原因等…')}">${esc(descVal)}</textarea></div>
       <div class="bz-bel-form-err" id="bm-err"></div>
       <div class="bz-btn-row bz-bel-form-actions">
         <div class="bz-bel-form-spacer"></div>
-        <button type="button" class="bz-btn bz-btn--ghost" data-bm-cancel>取消</button>
+        <button type="button" class="bz-btn bz-btn--ghost" data-bm-cancel>${t('取消')}</button>
         <!-- 提交动词全域拍板（review-deep 一致#9）：编辑=保存、新建=添加（favorites 同款收敛） -->
-        <button type="button" class="bz-btn bz-btn--primary" id="bm-save">${editing ? '保存' : '添加'}</button>
+        <button type="button" class="bz-btn bz-btn--primary" id="bm-save">${editing ? t('保存') : t('添加')}</button>
       </div>
     </div>
   </div>`;
@@ -378,7 +385,7 @@ export function belFormHtml(it: BelongingsItem | null, unit: MoneyUnit = 'cny'):
 /** 表单状态单选（p20 .choice 平铺四格 + 闲置 c2；data-status 契约） */
 export function statusPickHtml(curStatus: string): string {
   return STATUS_LABELS.map((s) =>
-    `<button type="button" class="bz-choice-btn${s === curStatus ? ' is-on' : ''}${s === '闲置' ? ' bz-bel-c2' : ''}" data-status="${esc(s)}">${iconSpan(STATUS[statusKeyOf(s)]?.ic || 'box', 'bz-ic--sm')}${esc(s)}</button>`
+    `<button type="button" class="bz-choice-btn${s === curStatus ? ' is-on' : ''}${s === '闲置' ? ' bz-bel-c2' : ''}" data-status="${esc(s)}">${iconSpan(STATUS[statusKeyOf(s)]?.ic || 'box', 'bz-ic--sm')}${esc(statusDisplay(s))}</button>`
   ).join('');
 }
 
@@ -389,7 +396,7 @@ export function sheetHeadHtml(it: BelongingsItem, unit: MoneyUnit = 'cny'): stri
   return `<div class="bz-item-sheet-entry"><div class="bz-bel-sheet-head">
       <span class="bz-item-sheet-emoji">${itemEmHtml(it)}</span>
       <div class="bz-bel-sheet-info"><div class="bz-item-sheet-title">${esc(it.name)}</div>
-      <div class="bz-item-sheet-sub">${esc(catName)} · ${money(Number(it.purchase_price) || 0, unit)} · 已用 ${days} 天</div></div></div></div>`;
+      <div class="bz-item-sheet-sub">${esc(catName)} · ${money(Number(it.purchase_price) || 0, unit)} · ${t('已用 {days} 天', { days })}</div></div></div></div>`;
 }
 
 // ==================== 行操作集 ====================
@@ -410,9 +417,9 @@ export function actionSpecs(it: BelongingsItem): BelActionSpec[] {
   const specs: BelActionSpec[] = [];
   STATUS_LABELS.forEach((s) => {
     if (s === it.current_status) return;
-    specs.push({ icon: STATUS[statusKeyOf(s)]?.ic || 'box', label: `标记为${s}`, act: 'flow', status: s, keepOpen: true });
+    specs.push({ icon: STATUS[statusKeyOf(s)]?.ic || 'box', label: t('标记为{status}', { status: statusDisplay(s) }), act: 'flow', status: s, keepOpen: true });
   });
-  specs.push({ icon: 'pencil', label: '编辑', act: 'edit', keepOpen: true });
-  specs.push({ icon: 'trash-2', label: '删除', act: 'del', danger: true });
+  specs.push({ icon: 'pencil', label: t('编辑'), act: 'edit', keepOpen: true });
+  specs.push({ icon: 'trash-2', label: t('删除'), act: 'del', danger: true });
   return specs;
 }

@@ -11,6 +11,7 @@
  * 24h 窗口（知乎/果壳）、URL + 标题双去重、fetchedAt 打标口径与守护完全一致。
  */
 import { requestUrl } from 'obsidian';
+import { t } from '../i18n/strings';
 import { httpGetText, requestUrlAsFetch } from '../core/http';
 import { getApp } from '../core/app';
 import { notice, notify } from '../core/notice';
@@ -762,12 +763,12 @@ async function executeFetchRound(deps?: Partial<RunFetchDeps>, opts?: { silent?:
         const head = failedFeedNames.slice(0, 3).map((n) => `「${n}」`).join('');
         parts.push(`RSS 订阅${head}${failedFeedNames.length > 3 ? ` 等 ${failedFeedNames.length} 条` : ''}`);
       }
-      notice(`聚合讯抓取部分失败：${parts.join('、')}`, 'warning');
+      notice(t('聚合讯抓取部分失败：{parts}', { parts: parts.join('、') }), 'warning');
     }
     if (r.needsCookieNotice) {
       // 新-1（拍板 2026-09-12：数据源组 Cookie 设置行已移除，不恢复入口）：
       // 文案如实描述风控与自动重试，不再指向已不存在的设置项
-      notice('B站接口被风控，将自动重试，也可稍后手动抓取', 'warning');
+      notice(t('B站接口被风控，将自动重试，也可稍后手动抓取'), 'warning');
     }
     if (onFetched) onFetched(r);
     return r;
@@ -775,7 +776,7 @@ async function executeFetchRound(deps?: Partial<RunFetchDeps>, opts?: { silent?:
     console.warn('[剪藏本] 聚合讯抓取失败', e);
     if (!opts?.silent) {
       const msg = e instanceof Error ? e.message : String(e);
-      notice(`聚合讯抓取失败：${msg}，请稍后重试`, 'error');
+      notice(t('聚合讯抓取失败：{msg}，请稍后重试', { msg }), 'error');
     }
     return null;
   } finally {
@@ -811,15 +812,15 @@ export async function maybeFetchNews(deps?: Partial<RunFetchDeps>): Promise<News
  *  openClipbook 防环（index ↔ fetcher）；openClipbook 幂等，面板已开时即置前，无害） */
 export function notifyManualFetchResult(r: NewsFetchResult | null): void {
   if (!r) {
-    notice('抓取已在进行中，请稍候', 'info');
+    notice(t('抓取已在进行中，请稍候'), 'info');
     return;
   }
   // failedFeeds 同属部分失败：executeFetchRound 已发 warning，这里不能再报「暂无新文章」成功
   if (r.failedSources.length > 0 || (r.failedFeeds && r.failedFeeds.length > 0)) return;
-  notify(r.added > 0 ? `已抓取，新增 ${r.added} 篇文章` : '已抓取，暂无新文章', {
+  notify(r.added > 0 ? t('已抓取，新增 {n} 篇文章', { n: r.added }) : t('已抓取，暂无新文章'), {
     type: 'success',
     action: {
-      label: '去剪藏本',
+      label: t('去剪藏本'),
       onClick: () => {
         void import('./index').then((m) => m.openClipbook(getApp()));
       },

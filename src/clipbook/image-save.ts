@@ -16,6 +16,7 @@ import { pad2 } from '../core/utils';
  * （save.ts writeClipNote）据此把整篇正文图片换成本地嵌入。
  */
 import { requestUrl, TFile } from 'obsidian';
+import { t } from '../i18n/strings';
 import { getApp } from '../core/app';
 import { resolveAssetDir, domainAssetsDir, cleanDir } from '../core/attachment-dir';
 import { tryGetSettings } from '../core/settings-provider';
@@ -128,7 +129,7 @@ async function fetchImageWithMeta(url: string): Promise<FetchedImage> {
   });
   req.catch(() => { /* race 选中 timer 时消化 rejection，防 unhandled */ });
   const hit = await Promise.race([req, timer]);
-  if (!hit) throw new Error('图片下载失败或超时：' + url);
+  if (!hit) throw new Error(t('图片下载失败或超时：{url}', { url }));
   return hit;
 }
 
@@ -156,7 +157,7 @@ async function writeUniqueImage(dir: string, baseName: string, ext: string, byte
   const app = getApp();
   const folder = cleanDir(dir);
   // 三跳全空（没设图片文件夹、Obsidian 也没给固定附件目录、剪藏文件夹还没配）：绝不落库根
-  if (!folder) throw new Error('还没定图片存哪：先在设置里配好剪藏文件夹');
+  if (!folder) throw new Error(t('还没定图片存哪：先在设置里配好剪藏文件夹'));
   let path = `${folder}/${baseName}.${ext}`;
   for (let i = 2; app.vault.getAbstractFileByPath(path); i++) path = `${folder}/${baseName}_${i}.${ext}`;
   try {
@@ -194,9 +195,9 @@ function splitName(name: string): { base: string; ext: string } {
 export async function saveClipImage(opts: SaveClipImageOpts): Promise<SaveClipImageResult> {
   const url = normalizeImageSrc(opts.src);
   if (!url || (!/^https?:\/\//.test(url) && !url.startsWith('data:'))) {
-    throw new Error('不是可保存的图片地址');
+    throw new Error(t('不是可保存的图片地址'));
   }
-  if (url.startsWith('data:')) throw new Error('图片已是本地数据，无需保存');
+  if (url.startsWith('data:')) throw new Error(t('图片已是本地数据，无需保存'));
   const { buf, contentType } = await fetchImageWithMeta(url);
   // 命名统一走 URL 自带名（无扩展名回落时间戳）；单图 seq 恒 1，撞名由 _2 序号兜底
   const name = splitName(imageNameFromUrl(url, 1, contentType));
@@ -210,12 +211,12 @@ export async function saveClipImage(opts: SaveClipImageOpts): Promise<SaveClipIm
       const next = applyClipContentTransforms(content, [], [{ src: String(opts.src || '').trim(), local }]);
       if (next !== content) await app.vault.modify(file, next);
     }
-    notice('图片已保存并替换进笔记', 'success');
+    notice(t('图片已保存并替换进笔记'), 'success');
     return { local, sidecar: null };
   }
   // 未保存条目：news.json 不可写 → 仅落盘 + 侧写记录（保存为剪藏时随物化换链）
   const sidecar = await addArticleImageSwap(opts.articleKey, { src: String(opts.src || '').trim(), local });
-  notice('图片已保存，保存剪藏时一并换链', 'success');
+  notice(t('图片已保存，保存剪藏时一并换链'), 'success');
   return { local, sidecar };
 }
 

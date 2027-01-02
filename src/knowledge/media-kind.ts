@@ -5,6 +5,7 @@
  * 扩展名表是**白名单**：不在表里的文件在选择器里就挑不出来，选中后仍会再校验一次
  * （用户可能在对话框里手打文件名，或拖进一个改了后缀的文件）。
  */
+import { t } from '../i18n/strings';
 
 /** 本机媒体类型（= 文献笔记 type / 任务 mediaKind 的取值域） */
 export type LocalMediaKind = 'video' | 'audio';
@@ -20,7 +21,10 @@ const AUDIO_EXTS = new Set([
 ]);
 
 /** 媒体类型 → 界面标签（与文献类型徽标同源：影像 / 音声） */
-export const MEDIA_KIND_LABEL: Record<LocalMediaKind, string> = { video: '影像', audio: '音声' };
+export const MEDIA_KIND_LABEL: Record<LocalMediaKind, string> = {
+  get video() { return t('影像'); },
+  get audio() { return t('音声'); },
+};
 
 /** 路径/文件名 → 小写扩展名（无扩展名 → 空串） */
 export function mediaExtOf(pathOrName: string): string {
@@ -49,7 +53,7 @@ export function mediaTitleOf(pathOrName: string): string {
 
 /** 系统文件选择器的过滤器（`core/path-picker` 的 PickFilesFilter 形状，不 import 避免域→core 类型耦合） */
 export const LOCAL_MEDIA_FILTERS: Array<{ name: string; ext: string[] }> = [
-  { name: '视频与音声', ext: [...VIDEO_EXTS, ...AUDIO_EXTS] },
-  { name: '视频', ext: [...VIDEO_EXTS] },
-  { name: '音声', ext: [...AUDIO_EXTS] },
+  { get name() { return t('视频与音声'); }, ext: [...VIDEO_EXTS, ...AUDIO_EXTS] },
+  { get name() { return t('视频'); }, ext: [...VIDEO_EXTS] },
+  { get name() { return t('音声'); }, ext: [...AUDIO_EXTS] },
 ];

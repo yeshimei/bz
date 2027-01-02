@@ -7,6 +7,7 @@
  * 未配置/网络失败原样抛错，由表单内联降级提示（不阻塞手填）。
  */
 import { createAI } from '../core/ai';
+import { t } from '../i18n/strings';
 import { getApp } from '../core/app';
 import { splitEmojiCategory } from './category';
 import { suggestCategoryByCatalog } from './catalog-suggest';
@@ -102,6 +103,6 @@ export async function aiSuggestCategory(name: string, history: string[]): Promis
   const ai = createAI();
   const raw = await ai.json(buildCategoryPrompt(name, history), {});
   const parsed = parseCategorySuggestion(raw);
-  if (!parsed) throw new Error('返回格式无法解析');
+  if (!parsed) throw new Error(t('返回格式无法解析'));
   return parsed;
 }

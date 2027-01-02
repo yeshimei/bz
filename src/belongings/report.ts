@@ -23,6 +23,7 @@ import { notify } from '../core/notice';
 import { mountIcons, uiEmpty, uiBtn, uiBtnRow } from '../core/ui';
 import { emptyHtmlStr } from '../core/ui/str';
 import { esc, iconSpan } from '../core/ui/str';
+import { t } from '../i18n';
 import { topifyZ } from '../core/z-order';
 import { CHART_PASTEL_SERIES, CHART_HIGHLIGHT, CHART_INK, CHART_RANK_BADGES } from '../core/chart-palette';
 import { moneyShort, moneyWith, type MoneyUnit } from './shared';
@@ -52,13 +53,13 @@ let ctxYears: string[] = [];
 let ctxYear = '';
 let ctxOnAdd: (() => void) | null = null;
 
-/** 骨架占位（l3；文案无 emoji） */
-const SKELETON_HTML = '<div class="bz-belr-skeleton">统计中…</div>';
+/** 骨架占位（l3；文案无 emoji；模块级常量存文案改为渲染时取词） */
+const skeletonHtml = (): string => `<div class="bz-belr-skeleton">${t('统计中…')}</div>`;
 
-/** 统计失败人话模板（m1b：不展示原始异常，技术详情留 console） */
-const ERROR_HTML = `<div class="bz-belr-error">
-  <div class="bz-belr-error-t">统计失败</div>
-  <div>读取归物本数据时出错，请关闭后重试</div>
+/** 统计失败人话模板（m1b：不展示原始异常，技术详情留 console；渲染时取词） */
+const errorHtml = (): string => `<div class="bz-belr-error">
+  <div class="bz-belr-error-t">${t('统计失败')}</div>
+  <div>${t('读取归物本数据时出错，请关闭后重试')}</div>
 </div>`;
 
 /** requestIdleCallback 超时兜底（防止长空闲期饿死分片渲染） */
@@ -96,15 +97,15 @@ export function openBelReport(items: BelongingsItem[], unit: MoneyUnit, opts: { 
   const mask = document.createElement('div');
   mask.className = 'bz-overlay-mask bz-bel-report-mask';
   mask.innerHTML = `
-  <div class="bz-bel-report bz-panel-mtop" role="dialog" aria-label="归物本年度资产报告">
+  <div class="bz-bel-report bz-panel-mtop" role="dialog" aria-label="${t('归物本年度资产报告')}">
     <div class="bz-bel-report-head">
-      <div class="bz-bel-report-title">年度资产报告</div>
+      <div class="bz-bel-report-title">${t('年度资产报告')}</div>
       <div class="bz-bel-report-nav">
-        <button type="button" class="bz-icon-btn bz-touch-target" data-belr-prev title="上一年" aria-label="上一年">${iconSpan('chevron-left')}</button>
+        <button type="button" class="bz-icon-btn bz-touch-target" data-belr-prev title="${t('上一年')}" aria-label="${t('上一年')}">${iconSpan('chevron-left')}</button>
         <span class="bz-bel-report-year" data-belr-year>—</span>
-        <button type="button" class="bz-icon-btn bz-touch-target" data-belr-next title="下一年" aria-label="下一年">${iconSpan('chevron-right')}</button>
+        <button type="button" class="bz-icon-btn bz-touch-target" data-belr-next title="${t('下一年')}" aria-label="${t('下一年')}">${iconSpan('chevron-right')}</button>
       </div>
-      <button type="button" class="bz-icon-btn bz-touch-target bz-bel-report-close" data-belr-close title="关闭" aria-label="关闭报告">${iconSpan('x')}</button>
+      <button type="button" class="bz-icon-btn bz-touch-target bz-bel-report-close" data-belr-close title="${t('关闭')}" aria-label="${t('关闭报告')}">${iconSpan('x')}</button>
     </div>
     <div class="bz-bel-report-body" data-belr-body></div>
   </div>`;
@@ -203,7 +204,7 @@ function startReport(quiet = false): void {
   const alive = () => seq === renderSeq && !!maskEl?.isConnected && body.isConnected;
 
   // l3：骨架占位先行（计算完成前即可见，不再「像没点」）
-  body.innerHTML = SKELETON_HTML;
+  body.innerHTML = skeletonHtml();
 
   // 年份解析（快照上最近有记录的一年）+ 头部导航同步
   ctxYears = reportYears(ctxItems);
@@ -211,7 +212,7 @@ function startReport(quiet = false): void {
   paintYearNav();
 
   // ticket 40：progress toast 先弹（dedupeKey 唯一化：30s 抑制窗口不吞快速重开）
-  const progress = notify('正在统计年度数据…', {
+  const progress = notify(t('正在统计年度数据…'), {
     type: 'progress',
     duration: 0,
     dedupeKey: `bz-belongings-report-progress-${++progressToastSeq}`,
@@ -227,13 +228,13 @@ function startReport(quiet = false): void {
     if (quiet) progress.hide();
     else {
       progress.setType('success');
-      progress.setMessage('年度报告完成');
+      progress.setMessage(t('年度报告完成'));
     }
   };
 
   const step = async (): Promise<void> => {
     // 全库空：空态带动作（记一笔 → opts.onAdd），不渲染空报告，静默收尾
-    progress.setMessage('正在读取归物本…');
+    progress.setMessage(t('正在读取归物本…'));
     await yieldToMainThread();
     if (!alive()) return finishAbort();
     if (ctxItems.length === 0) {
@@ -244,7 +245,7 @@ function startReport(quiet = false): void {
       return finishDone(true);
     }
 
-    progress.setMessage('正在汇总购入与离场…');
+    progress.setMessage(t('正在汇总购入与离场…'));
     await yieldToMainThread();
     if (!alive()) return finishAbort();
     const year = ctxYear;
@@ -269,7 +270,7 @@ function startReport(quiet = false): void {
       if (!alive()) return finishAbort();
       body.insertAdjacentHTML('beforeend', section.generate());
       motionReportSection(body.lastElementChild as HTMLElement); // 动效层：段落显影 + 柱条/占比条生长
-      progress.setMessage(`正在生成${section.label}…`);
+      progress.setMessage(t('正在生成{section}…', { section: section.label }));
     }
 
     if (alive()) {
@@ -286,8 +287,8 @@ function startReport(quiet = false): void {
     if (activeProgress === progress) activeProgress = null;
     if (alive()) {
       progress.setType('error');
-      progress.setMessage('统计失败：读取归物本数据时出错，请重试');
-      body.innerHTML = ERROR_HTML;
+      progress.setMessage(t('统计失败：读取归物本数据时出错，请重试'));
+      body.innerHTML = errorHtml();
     } else {
       progress.hide();
     }
@@ -299,7 +300,7 @@ function buildLibraryEmpty(): HTMLElement {
   const actions = uiBtnRow(
     [
       uiBtn({
-        label: '记一笔',
+        label: t('记一笔'),
         icon: 'plus',
         tone: 'primary',
         onClick: () => ctxOnAdd?.(),
@@ -309,8 +310,8 @@ function buildLibraryEmpty(): HTMLElement {
   );
   return uiEmpty({
     icon: 'package',
-    title: '归物本还没有物品',
-    desc: '登记物品后按年生成资产报告',
+    title: t('归物本还没有物品'),
+    desc: t('登记物品后按年生成资产报告'),
     actions,
   });
 }
@@ -320,8 +321,8 @@ function buildLibraryEmpty(): HTMLElement {
 function emptyYearHtml(year: string): string {
   return emptyHtmlStr(
     'calendar-days',
-    `${year} 年没有物品记录`,
-    ctxYears.length > 1 ? '用上方 ‹ › 切换到有记录的年份' : '在归物本补记这一年的物品后，这里会生成报告',
+    t('{year} 年没有物品记录', { year }),
+    ctxYears.length > 1 ? t('用上方 ‹ › 切换到有记录的年份') : t('在归物本补记这一年的物品后，这里会生成报告'),
   );
 }
 
@@ -336,11 +337,11 @@ interface ReportSection {
 /** 报告分段（段落顺序 = 页面结构；逐段 generate 由分片循环调度） */
 function buildReportSections(stats: YearReportStats): ReportSection[] {
   return [
-    { key: 'summary', label: '购入与离场概览', generate: () => summaryHtml(stats) },
-    { key: 'monthly', label: '月度花销走势', generate: () => monthlyHtml(stats) },
-    { key: 'categories', label: '分类占比', generate: () => categoriesHtml(stats) },
-    { key: 'daily', label: '日均成本走势', generate: () => dailyHtml(stats) },
-    { key: 'companions', label: '陪伴最久榜', generate: () => companionsHtml(stats) },
+    { key: 'summary', label: t('购入与离场概览'), generate: () => summaryHtml(stats) },
+    { key: 'monthly', label: t('月度花销走势'), generate: () => monthlyHtml(stats) },
+    { key: 'categories', label: t('分类占比'), generate: () => categoriesHtml(stats) },
+    { key: 'daily', label: t('日均成本走势'), generate: () => dailyHtml(stats) },
+    { key: 'companions', label: t('陪伴最久榜'), generate: () => companionsHtml(stats) },
   ];
 }
 
@@ -359,12 +360,12 @@ function summaryHtml(stats: YearReportStats): string {
       <b>${esc(num)}</b><span>${esc(label)}</span>
     </div>`;
   return `<div class="bz-belr-sec">
-  ${secHead(`${stats.year} 年购入与离场`)}
+  ${secHead(t('{year} 年购入与离场', { year: stats.year }))}
   <div class="bz-belr-grid">
-  ${card(String(stats.purchasedCount), '购入件数', CHART_PASTEL_SERIES[0])}
-  ${card(moneyShort(stats.purchasedAmount, ctxUnit), '购入金额', CHART_PASTEL_SERIES[1])}
-  ${card(String(stats.exitedCount), '离场件数', CHART_PASTEL_SERIES[2])}
-  ${card(moneyShort(stats.recoveredAmount, ctxUnit), '转卖回血', CHART_PASTEL_SERIES[4])}
+  ${card(String(stats.purchasedCount), t('购入件数'), CHART_PASTEL_SERIES[0])}
+  ${card(moneyShort(stats.purchasedAmount, ctxUnit), t('购入金额'), CHART_PASTEL_SERIES[1])}
+  ${card(String(stats.exitedCount), t('离场件数'), CHART_PASTEL_SERIES[2])}
+  ${card(moneyShort(stats.recoveredAmount, ctxUnit), t('转卖回血'), CHART_PASTEL_SERIES[4])}
   </div>
   </div>`;
 }
@@ -412,8 +413,8 @@ function monthlyHtml(stats: YearReportStats): string {
   if (stats.purchasedAmount === 0) {
     // 呈报#19-B8：纯文本空态退役，统一小图标版（trending-up 走势语义，文案不变）
     return `<div class="bz-belr-sec">
-    ${secHead('月度花销走势', '当年无购入')}
-    ${emptyHtmlStr('trending-up', '这一年没有购入记录，只有出离', '月度花销无可绘制')}
+    ${secHead(t('月度花销走势'), t('当年无购入'))}
+    ${emptyHtmlStr('trending-up', t('这一年没有购入记录，只有出离'), t('月度花销无可绘制'))}
     </div>`;
   }
   const maxAmount = Math.max(0, ...stats.monthlySpend.map((m) => m.amount));
@@ -422,10 +423,10 @@ function monthlyHtml(stats: YearReportStats): string {
     value: m.amount,
     display: moneyShort(m.amount, ctxUnit),
     accent: m.amount > 0 && m.amount === maxAmount,
-    title: m.count > 0 ? `${m.label}购入 ${m.count} 件 · ${moneyShort(m.amount, ctxUnit)}` : `${m.label}无购入`,
+    title: m.count > 0 ? t('{label}购入 {count} 件 · {amount}', { label: m.label, count: m.count, amount: moneyShort(m.amount, ctxUnit) }) : t('{label}无购入', { label: m.label }),
   }));
   return `<div class="bz-belr-sec">
-  ${secHead('月度花销走势', `全年购入 ${moneyShort(stats.purchasedAmount, ctxUnit)}`)}
+  ${secHead(t('月度花销走势'), t('全年购入 {amount}', { amount: moneyShort(stats.purchasedAmount, ctxUnit) }))}
   ${columnsHtml(cols)}
   </div>`;
 }
@@ -436,8 +437,8 @@ function categoriesHtml(stats: YearReportStats): string {
   if (stats.purchasedAmount === 0) {
     // 呈报#19-B8：统一小图标版（chart-bar 占比语义，文案不变）
     return `<div class="bz-belr-sec">
-    ${secHead('分类占比', '当年无购入')}
-    ${emptyHtmlStr('chart-bar', '当年无购入 · 只有出离记录', '分类占比无可统计')}
+    ${secHead(t('分类占比'), t('当年无购入'))}
+    ${emptyHtmlStr('chart-bar', t('当年无购入 · 只有出离记录'), t('分类占比无可统计'))}
     </div>`;
   }
   const MAX_ROWS = 8;
@@ -445,7 +446,7 @@ function categoriesHtml(stats: YearReportStats): string {
   const rest = stats.categoryShare.slice(MAX_ROWS);
   if (rest.length > 0) {
     rows.push({
-      name: `其他（${rest.length} 类）`,
+      name: t('其他（{count} 类）', { count: rest.length }),
       count: rest.reduce((s, r) => s + r.count, 0),
       amount: rest.reduce((s, r) => s + r.amount, 0),
       pct: Math.round(rest.reduce((s, r) => s + r.pct, 0) * 10) / 10,
@@ -457,11 +458,11 @@ function categoriesHtml(stats: YearReportStats): string {
     return `<div class="bz-belr-row">
       <span class="bz-belr-row-label" title="${esc(row.name)}">${esc(row.name)}</span>
       <div class="bz-progress bz-progress--lg bz-belr-row-track"><i style="width:${width}%;background:${color}"></i></div>
-      <span class="bz-belr-row-val">${row.count} 件 · ${esc(moneyShort(row.amount, ctxUnit))} · ${row.pct}%</span>
+      <span class="bz-belr-row-val">${t('{count} 件 · {amount} · {pct}%', { count: row.count, amount: esc(moneyShort(row.amount, ctxUnit)), pct: row.pct })}</span>
     </div>`;
   };
   return `<div class="bz-belr-sec">
-  ${secHead('分类占比', `共 ${stats.categoryShare.length} 类 · 按购入金额`)}
+  ${secHead(t('分类占比'), t('共 {count} 类 · 按购入金额', { count: stats.categoryShare.length }))}
   <div class="bz-belr-rows">${rows.map(line).join('')}</div>
   </div>`;
 }
@@ -476,13 +477,13 @@ function dailyHtml(stats: YearReportStats): string {
     display: c.value > 0 ? trimDailyNum(c.value) : '0',
     future: c.future,
     title: c.future
-      ? `${c.label}末尚未到来`
+      ? t('{label}末尚未到来', { label: c.label })
       : c.capped
-        ? `${c.label}截至今日日均 ${trimDailyNum(c.value)}${c.value > 0 ? '/天' : ''}`
-        : `${c.label}末日均 ${trimDailyNum(c.value)}${c.value > 0 ? '/天' : ''}`,
+        ? t('{label}截至今日日均 {daily}{per}', { label: c.label, daily: trimDailyNum(c.value), per: c.value > 0 ? t('/天') : '' })
+        : t('{label}末日均 {daily}{per}', { label: c.label, daily: trimDailyNum(c.value), per: c.value > 0 ? t('/天') : '' }),
   }));
   return `<div class="bz-belr-sec">
-  ${secHead('日均成本走势', `口径：各月末时点${hasCapped ? '（当月截至今日）' : ''} ·（总购入 − 转卖回本）/ 累计持有天数`)}
+  ${secHead(t('日均成本走势'), t('口径：各月末时点{cap} ·（总购入 − 转卖回本）/ 累计持有天数', { cap: hasCapped ? t('（当月截至今日）') : '' }))}
   ${columnsHtml(cols)}
   </div>`;
 }
@@ -497,11 +498,11 @@ function companionsHtml(stats: YearReportStats): string {
   if (stats.companions.length === 0) {
     // 呈报#19-B8：统一小图标版（history 陪伴时长语义，文案不变）
     return `<div class="bz-belr-sec">
-    ${secHead('陪伴最久榜')}
-    ${emptyHtmlStr('history', '暂无可统计的物品')}
+    ${secHead(t('陪伴最久榜'))}
+    ${emptyHtmlStr('history', t('暂无可统计的物品'))}
     </div>`;
   }
-  const asOf = stats.companionAsOf === 'today' ? '截至今日' : `截至 ${stats.year} 年末`;
+  const asOf = stats.companionAsOf === 'today' ? t('截至今日') : t('截至 {year} 年末', { year: stats.year });
   const line = (row: { item: BelongingsItem; days: number }, i: number) => {
     const it = row.item;
     const price = Number(it.purchase_price) || 0;
@@ -515,12 +516,12 @@ function companionsHtml(stats: YearReportStats): string {
     return `<div class="bz-belr-comp">
       <span class="bz-belr-comp-rank"${badge}>${i + 1}</span>
       <span class="bz-belr-comp-name" title="${esc(it.name)}">${esc(it.name)}</span>
-      <span class="bz-belr-comp-meta">${esc(String(it.purchase_date || '').slice(0, 4) || '—')} 年购入${goneYear ? ` · ${esc(goneYear)} 年离场` : ''} · 日均 ${esc(daily)}</span>
-      <b class="bz-belr-comp-days">${row.days.toLocaleString('zh-CN')} 天</b>
+      <span class="bz-belr-comp-meta">${t('{year} 年购入{gone} · 日均 {daily}', { year: esc(String(it.purchase_date || '').slice(0, 4) || '—'), gone: goneYear ? t(' · {year} 年离场', { year: esc(goneYear) }) : '', daily: esc(daily) })}</span>
+      <b class="bz-belr-comp-days">${t('{days} 天', { days: row.days.toLocaleString('zh-CN') })}</b>
     </div>`;
   };
   return `<div class="bz-belr-sec">
-  ${secHead('陪伴最久榜', `${asOf} · Top ${stats.companions.length}`)}
+  ${secHead(t('陪伴最久榜'), t('{asOf} · Top {count}', { asOf, count: stats.companions.length }))}
   <div class="bz-belr-comps">${stats.companions.map(line).join('')}</div>
   </div>`;
 }

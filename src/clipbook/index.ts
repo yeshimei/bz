@@ -6,6 +6,7 @@
  * 旧 news/clipping 入口命令断开后，本域是「剪藏本」唯一入口。
  */
 import type { App } from 'obsidian';
+import { t } from '../i18n';
 import { onDomainEvent } from '../core/domain-bus';
 import { notice, notifyUndo } from '../core/notice';
 import { openFlowDialog } from '../core/flow-dialog';
@@ -52,21 +53,21 @@ export function openClipbook(app: App): void {
 export async function markAllUnreadRead(): Promise<void> {
   const res = await readNewsData();
   if (!res.ok || res.missing) {
-    notice('读不到未读流（news.json）', 'warning');
+    notice(t('读不到未读流（news.json）'), 'warning');
     return;
   }
   const unread = (res.data.articles || []).filter((a: any) => a && a.read !== true);
   if (!unread.length) {
-    notice('未读流已经空了');
+    notice(t('未读流已经空了'));
     return;
   }
   const ok = await openFlowDialog({
     className: 'bz-clip-dialog-editorial',
-    title: '未读全部标为已读',
-    message: `将把未读流里的 ${unread.length} 篇全部标为已读。`,
+    title: t('未读全部标为已读'),
+    message: t('将把未读流里的 {n} 篇全部标为已读。', { n: unread.length }),
     actions: [
-      { label: '取消', value: 'cancel' },
-      { label: `全部已读（${unread.length} 篇）`, value: 'ok', cta: true },
+      { label: t('取消'), value: 'cancel' },
+      { label: t('全部已读（{n} 篇）', { n: unread.length }), value: 'ok', cta: true },
     ],
   });
   if (ok !== 'ok') return;
@@ -74,9 +75,9 @@ export async function markAllUnreadRead(): Promise<void> {
   // 批量撤销兜底（flowUndoMarkAllRead 按动作前快照整批恢复 + 统计回退）
   const { bumped, snapshot } = await flowMarkAllRead(unread);
   if (!bumped) { void reloadIfOpen(); return; }
-  notifyUndo(`已把 ${bumped} 篇标为已读`, () => void (async () => {
+  notifyUndo(t('已把 {n} 篇标为已读', { n: bumped }), () => void (async () => {
     await flowUndoMarkAllRead(snapshot);
-    notice('已撤销：条目恢复未读', 'success');
+    notice(t('已撤销：条目恢复未读'), 'success');
     void reloadIfOpen();
   })());
   // 面板开着就同步刷新

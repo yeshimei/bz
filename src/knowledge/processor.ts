@@ -27,6 +27,7 @@ import { resolveToolCommand, toolInstallHint } from '../core/tool-runtime';
 import { KnowledgeData } from './data';
 import { generateVideoNote, resolveVideoDir } from './note-gen';
 import type { KnowledgeTask } from './types';
+import { t } from '../i18n/strings';
 
 /**
  * 未装时的引导（2026-10-28）：**不再教人 npm install -g**，直接指到设置面板的在线资源组
@@ -116,9 +117,9 @@ function emptyTranscriptReason(): string {
   const s = tryGetSettings();
   const engine = s && s.asrEngine === 'faster-whisper' ? 'faster-whisper' : 'sensevoice';
   if (engine === 'faster-whisper') {
-    return '转写结果为空，没有识别出一个字。常见原因是音频里没人声或声音太小，换个文件重试。';
+    return t('转写结果为空，没有识别出一个字。常见原因是音频里没人声或声音太小，换个文件重试。');
   }
-  return '转写结果为空，没有识别出一个字。多半是 SenseVoice 的依赖没装齐：缺 torchaudio 或 kaldi-native-fbank 时不会报错，只会出空文本。到设置 → 依赖安装，按那条 pip 命令补装后重跑。';
+  return t('转写结果为空，没有识别出一个字。多半是 SenseVoice 的依赖没装齐：缺 torchaudio 或 kaldi-native-fbank 时不会报错，只会出空文本。到设置 → 依赖安装，按那条 pip 命令补装后重跑。');
 }
 
 /** vault 绝对路径（ADR-0071：随 taskJson 下发，供 CLI 计算视频相对路径）；不可得 → 空串 */
@@ -183,7 +184,7 @@ export const BatchRunner = {
     const cp = getChildProcess();
     this._cp = cp;
     if (!cp) {
-      notice('仅桌面端可用：文献盒处理需要 Node.js 外部进程', 'error');
+      notice(t('仅桌面端可用：文献盒处理需要 Node.js 外部进程'), 'error');
       this.running = false;
       return;
     }
@@ -283,7 +284,7 @@ export const BatchRunner = {
       try {
         child = cp.spawn(cmd, args, { shell, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
       } catch (e: any) {
-        const reason = /ENOENT/.test(e.message) ? INSTALL_HINT : `启动失败：${e.message}。${INSTALL_HINT}`;
+        const reason = /ENOENT/.test(e.message) ? INSTALL_HINT : t('启动失败：{message}。{hint}', { message: e.message, hint: INSTALL_HINT });
         finish(false, reason, null, null);
         return;
       }
@@ -361,7 +362,7 @@ export const BatchRunner = {
       child.on('error', (e: Error) => {
         // 已终态（如 spawn 抛错路径）或 error 后再补发 close：一律忽略
         if (settled) return;
-        const reason = /ENOENT/.test(e.message) ? INSTALL_HINT : `启动失败：${e.message}`;
+        const reason = /ENOENT/.test(e.message) ? INSTALL_HINT : t('启动失败：{message}', { message: e.message });
         finish(false, reason, null, null);
       });
       child.on('close', (code: number) => {
@@ -378,7 +379,7 @@ export const BatchRunner = {
           // P2-4：CLI 非 0 退出时转录文件可能已写出（失败瞬间产物残留系统临时目录），尽力清理一次
           tryUnlink(transcriptPath);
           const errTail = tailStderr(errChunks);
-          const reason = errTail || `处理失败（退出码 ${code}）。${INSTALL_HINT}`;
+          const reason = errTail || t('处理失败（退出码 {code}）。{hint}', { code, hint: INSTALL_HINT });
           finish(false, reason, null, null);
         }
       });
@@ -401,12 +402,12 @@ export const BatchRunner = {
     try {
       const fsMod = getFs();
       if (!fsMod || typeof fsMod.readFileSync !== 'function' || !transcriptPath) {
-        throw new Error('无转录文件');
+        throw new Error(t('无转录文件'));
       }
       transcript = fsMod.readFileSync(transcriptPath, 'utf8');
     } catch {
       tryUnlink(transcriptPath);
-      finish(false, '转录文件读取失败', null, null);
+      finish(false, t('转录文件读取失败'), null, null);
       return;
     }
     // 转录为空（2026-11-24）：CLI 退出码 0 不等于转写成功——缺依赖时会静默吐空文本。
@@ -434,7 +435,7 @@ export const BatchRunner = {
       });
     } catch (e: any) {
       tryUnlink(transcriptPath);
-      finish(false, `AI 生成文献笔记失败：${e?.message || String(e)}`, null, null);
+      finish(false, t('AI 生成文献笔记失败：{message}', { message: e?.message || String(e) }), null, null);
       return;
     }
     // 读毕删除转录临时文件（尽力而为）

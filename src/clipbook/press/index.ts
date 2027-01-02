@@ -7,6 +7,7 @@
  *（openClipbookReport 自带人话空态与命令直开路径），特刊只在真动画宿主且有账可演时开。
  */
 import type { App } from 'obsidian';
+import { t } from '../../i18n/strings';
 import { topifyZ } from '../../core/dom';
 import { escManager } from '../../core/esc-manager';
 import { fitRotatedBox } from '../../core/landscape';
@@ -92,8 +93,8 @@ export async function openReadingPress(app?: App): Promise<void> {
     close.type = 'button';
     close.className = 'bz-rp-close';
     close.setAttribute('data-r', 'close');
-    close.setAttribute('title', '关闭');
-    close.setAttribute('aria-label', '关闭读报特刊');
+    close.setAttribute('title', t('关闭'));
+    close.setAttribute('aria-label', t('关闭读报特刊'));
     close.textContent = '✕';
     ovl.querySelector<HTMLElement>('.bz-rp-box')?.appendChild(close);
   }

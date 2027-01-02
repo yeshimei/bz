@@ -7,6 +7,8 @@
  * - onChange 拖拽/键盘过程中实时回调（调用方同步时间框与状态）；set 只重绘不回调
  */
 
+import { t } from '../i18n';
+
 export interface RangeBarOptions {
   /** 拖拽/键盘调整后实时回调（秒，整数） */
   onChange: (startSec: number, endSec: number) => void;
@@ -31,8 +33,8 @@ export class RangeBar {
     this.track.className = 'bz-lit-rb-track';
     this.fill = document.createElement('div');
     this.fill.className = 'bz-lit-rb-fill';
-    this.hStart = this._makeHandle('start', '开始把手');
-    this.hEnd = this._makeHandle('end', '结束把手');
+    this.hStart = this._makeHandle('start', t('开始把手'));
+    this.hEnd = this._makeHandle('end', t('结束把手'));
     this.track.appendChild(this.fill);
     this.track.appendChild(this.hStart);
     this.track.appendChild(this.hEnd);

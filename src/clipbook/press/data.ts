@@ -7,6 +7,7 @@
  * 影院那本是「观影志」，本报是「读报特刊」：世界观的词都在报馆——期号/工班/压库/收录。
  */
 import type { ClipReadLogEntry } from '../data';
+import { t } from '../../i18n/strings';
 import { buildLibraryStats, shiftBuckets, streakDays, type ClipLibraryStats, type ClipShift } from '../report-stats';
 import { pad2 } from '../../core/ui/str';
 
@@ -118,9 +119,9 @@ function agoOf(ts: number, now: Date): string {
   const d = new Date(ts);
   const dayStart = (x: Date): number => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((dayStart(now) - dayStart(d)) / 86400000);
-  if (diff <= 0) return `今天 ${d.getHours()} 点`;
-  if (diff === 1) return '昨天';
-  return `${diff} 天前`;
+  if (diff <= 0) return t('今天 {h} 点', { h: d.getHours() });
+  if (diff === 1) return t('昨天');
+  return t('{n} 天前', { n: diff });
 }
 
 /** 聚合一份特刊总账（log 空 → 零值数据，调用方按 sessions 判空走经典空态） */

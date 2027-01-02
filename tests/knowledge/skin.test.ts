@@ -39,7 +39,7 @@ describe('issue 291：knowledge 确认框随纸墨皮', () => {
     const hits = ui().match(/className: 'kb bz-kb-flow-dialog'/g) || [];
     expect(hits.length, '五处确认框（中止批量 / 删除任务 / 清空历史 / 删除来源 / 删除笔记）各一处').toBe(5);
     // 五处流程框的标题守卫（防将来改文案/挪位置后本断言失去意义）
-    for (const t of ['中止批量处理？', '删除转文献任务', '清空历史', '删除来源', '删除${kindLabel}']) {
+    for (const t of ['中止批量处理？', '删除转文献任务', '清空历史', '删除来源', '删除{kind}']) {
       expect(ui(), `缺确认框「${t}」`).toContain(t);
     }
   });

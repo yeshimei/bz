@@ -39,6 +39,7 @@ import { mountIcons, uiModal, uiSuggest, uiIconSpan, uiResizable } from '../core
 import { bindFormSubmit } from '../core/ui/modal';
 import { openItemMenu, openItemSheet, refreshItemSheet, registerSheetCompanion, unregisterSheetCompanion, closeItemMenu, type ItemAction, resetItemMenuClickGuard } from '../core/item-actions';
 import { emitDomainEvent } from '../core/domain-bus';
+import { t } from '../i18n';
 import { belongingsEditChanges } from '../smartcat/belongings-source';
 import type { SettingsSchema } from '../core/settings-schema';
 import { loadDatabase, saveDatabase, getDataFilePath } from './data';
@@ -49,7 +50,7 @@ import {
   renderPanelView, panelHtml,
   belDetailHtml, flowBtnsHtml, belFormHtml, belFormInit, statusPickHtml, sheetHeadHtml,
   actionSpecs, todayStr, isExited, exitedStatus, SORT_OPTS,
-  STATUS, STATUS_ORDER, MAX_PRICE,
+  STATUS, STATUS_ORDER, MAX_PRICE, statusDisplay,
   type MoneyUnit,
 } from './render';
 import type { BelongingsDatabase, BelongingsItem } from './types';
@@ -140,78 +141,78 @@ export function belongingSettingsSchema(): SettingsSchema {
         // 外观组与备忘录同构（上布局行下主题行）；占位单卡（用户拍板 C）：当前仅 P20 大字报 × 暖白，
         // 布局/主题扩展待将来开模——键与联动契约已按可扩展形态立好
         icon: 'palette',
-        name: '外观',
+        name: t('外观'),
         rows: [
           {
             type: 'choiceCards',
-            name: '面板布局',
+            name: t('面板布局'),
             binding: { key: 'belSkin' },
             options: [
-              { value: 'poster', label: '大字报', prevClass: 'bz-sp-prev-poster' },
+              { value: 'poster', label: t('大字报'), prevClass: 'bz-sp-prev-poster' },
             ],
           },
           {
             type: 'choiceCards',
-            name: '面板主题',
+            name: t('面板主题'),
             binding: { key: 'belSkinTheme' },
             layoutKey: 'belSkin',
             options: [
-              { value: 'warmwhite', label: '暖白', layout: 'poster', prevClass: 'bz-sp-prev-warmwhite' },
+              { value: 'warmwhite', label: t('暖白'), layout: 'poster', prevClass: 'bz-sp-prev-warmwhite' },
             ],
           },
         ],
       },
       {
         icon: 'eye',
-        name: '显示',
+        name: t('显示'),
         rows: [
           {
             type: 'select',
-            name: '默认状态筛选',
-            desc: '打开面板时选中的物品状态',
+            name: t('默认状态筛选'),
+            desc: t('打开面板时选中的物品状态'),
             binding: { key: 'belongingsDefaultStatus' },
             // 选项从 STATUS_ORDER 派生（cons P3-7：key/label 不再手抄第二份；「全部」置顶）
             options: [
-              { value: '', label: '全部' },
-              ...STATUS_ORDER.map((s) => ({ value: s.key, label: s.label })),
+              { value: '', label: t('全部') },
+              ...STATUS_ORDER.map((s) => ({ value: s.key, label: statusDisplay(s.label) })),
             ],
           },
           {
             type: 'select',
-            name: '默认排序',
-            desc: '打开面板时物品的排列方式',
+            name: t('默认排序'),
+            desc: t('打开面板时物品的排列方式'),
             binding: { key: 'belongingsDefaultSort' },
             options: [
-              { value: 'recent', label: '最近购入' },
-              { value: 'price', label: '投入最高' },
-              { value: 'daily', label: '日均最高' },
+              { value: 'recent', label: t('最近购入') },
+              { value: 'price', label: t('投入最高') },
+              { value: 'daily', label: t('日均最高') },
             ],
           },
           {
             type: 'select',
-            name: '金额单位',
-            desc: '价格与统计的金额显示方式',
+            name: t('金额单位'),
+            desc: t('价格与统计的金额显示方式'),
             binding: { key: 'belongingsCurrency' },
             options: [
               { value: 'cny', label: '￥' },
-              { value: 'yuan', label: '元' },
+              { value: 'yuan', label: t('元') },
               { value: 'usd', label: '$' },
-              { value: 'none', label: '无符号' },
+              { value: 'none', label: t('无符号') },
             ],
           },
         ],
       },
       {
         icon: 'pencil-line',
-        name: '记一笔',
+        name: t('记一笔'),
         rows: [
           {
             type: 'select',
-            name: '新增物品默认状态',
-            desc: '记一笔时物品的初始状态',
+            name: t('新增物品默认状态'),
+            desc: t('记一笔时物品的初始状态'),
             binding: { key: 'belongingsNewStatus' },
             // 在库两态（出离态不作为新记默认；选项随 STATUS 单源派生，cons P3-7）
-            options: [STATUS.using, STATUS.idle].map((s) => ({ value: s.label, label: s.label })),
+            options: [STATUS.using, STATUS.idle].map((s) => ({ value: s.label, label: statusDisplay(s.label) })),
           },
         ],
       },
@@ -292,7 +293,7 @@ export async function openPanel(): Promise<void> {
     // func P3-2/深审批A：loadDatabase reject（IO 失败/目录创建失败等非解析类错误）不再
     // 被 void 吞成「点了没反应」——三入口兜底对称（openForm B7 / 报告 / 本入口），
     // 统一 notifyActionError + 重试出口（cons P3-3 范式）
-    notifyActionError(e, '归物本数据加载', { onRetry: () => void openPanel() });
+    notifyActionError(e, t('归物本数据加载'), { onRetry: () => void openPanel() });
   } finally {
     opening = false;
   }
@@ -591,7 +592,7 @@ function startAutoRefresh(): void {
       } catch (e: unknown) {
         // arch A2：自动刷新路径 reject 不再 unhandled rejection（旧库保留，下次 modify 自然重试，
         // 重试按钮给即时出口）——通知口径与三入口统一
-        notifyActionError(e, '归物本数据自动刷新', {
+        notifyActionError(e, t('归物本数据自动刷新'), {
           onRetry: () => {
             void (async () => {
               try {
@@ -685,7 +686,7 @@ export async function openBelongingsReportView(): Promise<void> {
       items = Object.values((await loadDatabase()).items);
     } catch (e: unknown) {
       // cons P3-3：与主面板/表单入口同款 notifyActionError + 重试出口（三入口对称）
-      notifyActionError(e, '归物本数据加载', { onRetry: () => void openBelongingsReportView() });
+      notifyActionError(e, t('归物本数据加载'), { onRetry: () => void openBelongingsReportView() });
       return;
     }
   }
@@ -765,7 +766,7 @@ async function applyFlowWithUndo(it: BelongingsItem, s: string): Promise<void> {
   // 外部 modify 自动刷新会把 M.db 整体换新——按 id 从当前库重取再改，防旧引用改动静默丢失
   const cur = itemById(it.id);
   if (!cur) {
-    notice('该物品已被外部变更删除，列表已刷新', 'warning');
+    notice(t('该物品已被外部变更删除，列表已刷新'), 'warning');
     M.renderFn?.();
     return;
   }
@@ -787,7 +788,7 @@ async function applyFlowWithUndo(it: BelongingsItem, s: string): Promise<void> {
   try {
     await saveAndRender();
   } catch (e) {
-    notifySaveError(e, '状态流转');
+    notifySaveError(e, t('状态流转'));
     M.db = await loadDatabase().catch(() => null);
     M.renderFn?.();
     return; // 失败路径不发领域事件、不弹撤销 toast
@@ -796,14 +797,14 @@ async function applyFlowWithUndo(it: BelongingsItem, s: string): Promise<void> {
   // 动效层：换牌——纸面一闪 + 状态徽章重盖（出库偏灰、回库偏橙），让「流转了」被看见
   const flowCell = M.overlay?.querySelector<HTMLElement>(`[data-bel-id="${CSS.escape(cur.id)}"]`);
   if (flowCell) motionCellFlow(flowCell, exitedStatus(s));
-  notifyUndo(`「${cur.name}」已标记为${s}`, () => {
+  notifyUndo(t('「{name}」已标记为{status}', { name: cur.name, status: statusDisplay(s) }), () => {
     void (async () => {
       try {
         // B1：面板已关（closePanel 清 M.db）后撤销从盘重载，不误报「已被外部变更删除」
         if (!M.db) M.db = await loadDatabase();
         const now = itemById(it.id);
         if (!now) {
-          notice('该物品已被外部变更删除，无法撤销', 'warning');
+          notice(t('该物品已被外部变更删除，无法撤销'), 'warning');
           return;
         }
         now.current_status = prevStatus;
@@ -817,10 +818,10 @@ async function applyFlowWithUndo(it: BelongingsItem, s: string): Promise<void> {
         // 复用既有 kind 契约（smartcat 文案层已有四态动词，「转卖」撤销记「你重新用起了《X》」），
         // 修复前行为流单向失真（记了转卖、无撤销记录）。写失败路径仍不发（catch 分支）
         emitDomainEvent('belongings', { kind: 'status', title: now.name, status: prevStatus });
-        notice(`已撤销，「${now.name}」回到${prevStatus}`, 'success');
+        notice(t('已撤销，「{name}」回到{status}', { name: now.name, status: statusDisplay(prevStatus) }), 'success');
       } catch (e) {
         // 撤销写盘失败（H15）：内存已改必须从盘回滚，否则后续任意保存把未落盘的撤销补刀持久化
-        notifySaveError(e, '撤销状态');
+        notifySaveError(e, t('撤销状态'));
         M.db = await loadDatabase().catch(() => null);
         M.renderFn?.();
       }
@@ -884,7 +885,7 @@ async function deleteItem(it: BelongingsItem): Promise<void> {
   if (!M.db) return;
   // 外部 modify 自动刷新会把 M.db 整体换新——按 id 校验当前库中存在
   if (!M.db.items[it.id]) {
-    notice('该物品已被外部变更删除，列表已刷新', 'warning');
+    notice(t('该物品已被外部变更删除，列表已刷新'), 'warning');
     M.renderFn?.();
     return;
   }
@@ -899,26 +900,26 @@ async function deleteItem(it: BelongingsItem): Promise<void> {
     await saveAndRender();
   } catch (e) {
     M.db.items[snapshot.id] = snapshot;
-    notifySaveError(e, '删除物品');
+    notifySaveError(e, t('删除物品'));
     M.db = await loadDatabase().catch(() => null);
     M.renderFn?.();
     return; // 失败路径不发领域事件、不弹撤销 toast
   }
   emitDomainEvent('belongings', { kind: 'delete', title: it.name });
-  notifyUndo(`已删除「${it.name}」`, () => {
+  notifyUndo(t('已删除「{name}」', { name: it.name }), () => {
     void (async () => {
       try {
         if (!M.db) M.db = await loadDatabase(); // B1：面板已关后撤销从盘重载
         if (M.db.items[snapshot.id]) {
-          notice(`已存在同 id 物品（${snapshot.id}），跳过恢复`, 'warning');
+          notice(t('已存在同 id 物品（{id}），跳过恢复', { id: snapshot.id }), 'warning');
           return;
         }
         M.db.items[snapshot.id] = snapshot;
         await saveAndRender();
-        notice(`已恢复「${snapshot.name}」`, 'success');
+        notice(t('已恢复「{name}」', { name: snapshot.name }), 'success');
       } catch (e) {
         // 撤销写盘失败（H15）：内存已改必须从盘回滚，并明确提示
-        notifySaveError(e, '撤销删除');
+        notifySaveError(e, t('撤销删除'));
         M.db = await loadDatabase().catch(() => null);
         M.renderFn?.();
       }
@@ -997,7 +998,7 @@ export function openForm(it: BelongingsItem | null): void {
     if (_belFormTargetId === targetId) {
       (existing.querySelector('input, textarea') as HTMLInputElement | null)?.focus();
     } else {
-      notice('已有打开的表单，请先保存或关闭后再编辑其他物品', 'warning');
+      notice(t('已有打开的表单，请先保存或关闭后再编辑其他物品'), 'warning');
     }
     return;
   }
@@ -1010,7 +1011,7 @@ export function openForm(it: BelongingsItem | null): void {
       })
       .catch((e: unknown) => {
         // cons P3-3：与主面板/报告入口同款 notifyActionError + 重试出口（三入口对称）
-        notifyActionError(e, '归物本数据加载', { onRetry: () => openForm(it) });
+        notifyActionError(e, t('归物本数据加载'), { onRetry: () => openForm(it) });
       });
     return;
   }
@@ -1121,7 +1122,7 @@ export function openForm(it: BelongingsItem | null): void {
   aiBtn.addEventListener('click', () => {
     if (aiBtn.disabled) return;
     const aiName = (mask.querySelector('#bm-name') as HTMLInputElement).value.trim();
-    if (!aiName) { fail('先填物品名称，AI 才能归类'); return; }
+    if (!aiName) { fail(t('先填物品名称，AI 才能归类')); return; }
     aiBtn.disabled = true;
     aiBtn.classList.add('is-busy');
     void (async () => {
@@ -1132,7 +1133,7 @@ export function openForm(it: BelongingsItem | null): void {
         drawIconChip();
         errEl.textContent = '';
       } catch (e: any) {
-        fail('AI 归类失败：' + (e?.message || '未知错误'));
+        fail(t('AI 归类失败：{message}', { message: e?.message || t('未知错误') }));
       } finally {
         aiBtn.disabled = false;
         aiBtn.classList.remove('is-busy');
@@ -1147,38 +1148,38 @@ export function openForm(it: BelongingsItem | null): void {
     const name = (mask.querySelector('#bm-name') as HTMLInputElement).value.trim();
     const price = parseFloat((mask.querySelector('#bm-price') as HTMLInputElement).value);
     const date = (mask.querySelector('#bm-date') as HTMLInputElement).value;
-    if (!name) { fail('请输入物品名称'); return; }
+    if (!name) { fail(t('请输入物品名称')); return; }
     // 价格校验（func P3-6/深审批A）：非有限值（Infinity 粘贴）与超上限（1e308 一类科学
     // 计数法会把 Math.round(price*100) 变 Infinity → JSON 落盘 null → 读回 0 静默丢值）
     // 一律拦截，人话提示
-    if (!Number.isFinite(price) || price < 0) { fail('请输入有效的价格'); return; }
-    if (price > MAX_PRICE) { fail('价格超出可记录范围（上限一万亿），请检查是否多输了几位'); return; }
-    if (!date) { fail('请选择购买日期'); return; }
+    if (!Number.isFinite(price) || price < 0) { fail(t('请输入有效的价格')); return; }
+    if (price > MAX_PRICE) { fail(t('价格超出可记录范围（上限一万亿），请检查是否多输了几位')); return; }
+    if (!date) { fail(t('请选择购买日期')); return; }
     // 分类校验（func P3-7/深审批A）：编辑清空与新增同口径——去掉 `|| init.catVal` 静默回填，
     // 清空即 fail 提示（修复前「我明明删了」的静默回填困惑点）
     const category = catInput.value.trim();
-    if (!category) { fail('请选择或输入分类'); return; }
+    if (!category) { fail(t('请选择或输入分类')); return; }
     // 出离字段（ADR-0089）：转卖售价可选但填了必须合法
     const exited = exitedStatus(curStatus);
     const exitVal = exited ? (mask.querySelector('#bm-exitdate') as HTMLInputElement).value : '';
     // 出离日期倒挂校验（H16）：早于购买日期会让「陪伴 N 天」与日均成本分母口径失真，保存前拦下
     const exitDate = exited ? (exitVal || todayStr()) : '';
     if (exitDate && exitDate < date) {
-      fail('出离日期不能早于购买日期');
+      fail(t('出离日期不能早于购买日期'));
       return;
     }
     const soldRaw = curStatus === STATUS.sold.label ? (mask.querySelector('#bm-soldprice') as HTMLInputElement).value.trim() : '';
     let soldPrice: number | null = null;
     if (soldRaw !== '') {
       const sp = parseFloat(soldRaw);
-      if (!Number.isFinite(sp) || sp < 0) { fail('请输入有效的售价'); return; }
-      if (sp > MAX_PRICE) { fail('售价超出可记录范围（上限一万亿），请检查是否多输了几位'); return; }
+      if (!Number.isFinite(sp) || sp < 0) { fail(t('请输入有效的售价')); return; }
+      if (sp > MAX_PRICE) { fail(t('售价超出可记录范围（上限一万亿），请检查是否多输了几位')); return; }
       soldPrice = Math.round(sp * 100) / 100;
     }
     const desc = (mask.querySelector('#bm-desc') as HTMLTextAreaElement).value.trim();
     saving = true;
     saveBtn.disabled = true;
-    saveBtn.textContent = '保存中…';
+    saveBtn.textContent = t('保存中…');
     void (async () => {
       try {
         // B1：面板可能已在表单开启期间被遮罩点击关闭（closePanel 清 M.db）——按需从盘重载，
@@ -1188,7 +1189,7 @@ export function openForm(it: BelongingsItem | null): void {
           // 外部 modify 自动刷新会把 M.db 整体换新——保存前按 id 从当前库重取，防旧引用改动静默丢失
           const cur = itemById(it.id);
           if (!cur) {
-            notice('该物品已被外部变更删除，本次保存未写入', 'warning');
+            notice(t('该物品已被外部变更删除，本次保存未写入'), 'warning');
             closeItemMenu();
             closeBelForm(); // uiModal 单一关闭路径（companion/基线/遮罩一并收）
             return;
@@ -1224,7 +1225,7 @@ export function openForm(it: BelongingsItem | null): void {
           }
           emitDomainEvent('belongings', { kind: 'edit', title: name, changes: belongingsEditChanges(snapshot, cur) });
         } else {
-          if (!M.db) throw new Error('数据库未加载');
+          if (!M.db) throw new Error(t('数据库未加载'));
           const newItem: BelongingsItem = {
             // id 拼随机后缀（H18）：裸 Date.now() 同毫秒两条（批量导入等）会互相覆盖
             id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
@@ -1256,7 +1257,7 @@ export function openForm(it: BelongingsItem | null): void {
         notifySaveError(e);
         saving = false;
         saveBtn.disabled = false;
-        saveBtn.textContent = it ? '保存' : '添加';
+        saveBtn.textContent = it ? t('保存') : t('添加');
       }
     })();
   });

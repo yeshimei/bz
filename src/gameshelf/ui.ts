@@ -25,13 +25,14 @@ import { isMobileEnv } from '../core/mobile';
 import { tryGetSettings, panelSizePersist } from '../core/settings-provider';
 import { debounce, openExternalUrl } from '../core/utils';
 import { esc, escAttr, pad2 } from '../core/ui/str';
+import { t } from '../i18n';
 import { uiSegmented, uiSelect, uiStat, uiEmpty, uiBtn, uiIconBtn, uiChip, uiSearch, uiModal, mountIcons, openLightbox, uiResizable } from '../core/ui';
 import { M, displayNameOf, nameMatches, type GameItem, type GameshelfBucket, type GameshelfSort, type GameshelfViewKind } from './state';
 import {
   motionAchPaint, motionDetailIn, motionEmptyIn, motionHeroSwap, motionPanelOut, motionRendered,
   motionShelfIn, motionShotsPaint, motionStatusLine, motionStorePaint, motionSyncSpin, motionTeardown,
 } from './motion';
-import { BUCKETS, bucketOf, buildReport, REPORT_CAVEAT, type GameshelfReport } from './report';
+import { BUCKETS, bucketOf, buildReport, reportCaveat, type GameshelfReport } from './report';
 import {
   achRefreshDue, clearDetailCache, fmToAchDetail, fmToAchSummary, fmToShots, fmToStore, hasStoreFm,
   loadAchievements, loadStore, refreshAchievements, refreshStore, safeDetailFm, storeRefreshDue, storeUrlOf,
@@ -155,14 +156,14 @@ function mountOps(app: App): void {
     b.setAttribute('aria-label', label);
     return b;
   };
-  const close = mk('x', '关闭', () => closePanel());
+  const close = mk('x', t('关闭'), () => closePanel());
   close.classList.add('bz-gs-close'); // 桌面隐藏（点遮罩/ESC 出），≤768px 露出（全屏面板无可点遮罩）
   ops.replaceChildren(
-    mk(onStats ? 'layout-grid' : 'bar-chart-3', onStats ? '返回游戏墙' : '数据统计', () => {
+    mk(onStats ? 'layout-grid' : 'bar-chart-3', onStats ? t('返回游戏墙') : t('数据统计'), () => {
       M.view = onStats ? 'shelf' : 'stats';
       renderAll(app);
     }),
-    mk('refresh-cw', '立即同步', () => void onSyncClick(app), M.syncing || !isConfigured()),
+    mk('refresh-cw', t('立即同步'), () => void onSyncClick(app), M.syncing || !isConfigured()),
     close,
   );
   // 动效层：同步进行中刷新钮读盘旋转（句柄池，重挂/关闭即收）
@@ -211,16 +212,16 @@ function dateText(s: string | null | undefined, dash = '—'): string {
 function guidanceEl(app: App): HTMLElement {
   const actions = document.createElement('div');
   actions.className = 'bz-gs-guide-actions';
-  const go = uiBtn({ label: '去配置', tone: 'primary', onClick: () => goConfig(app) });
+  const go = uiBtn({ label: t('去配置'), tone: 'primary', onClick: () => goConfig(app) });
   go.id = 'bz-gs-guide-config';
-  const re = uiBtn({ label: '重新检测', onClick: () => renderAll(app) });
+  const re = uiBtn({ label: t('重新检测'), onClick: () => renderAll(app) });
   re.id = 'bz-gs-guide-recheck';
   actions.appendChild(go);
   actions.appendChild(re);
   return uiEmpty({
     icon: 'gamepad-2',
-    title: '接上 Steam，游戏库自己长出来',
-    desc: '在设置面板填好 SteamID64 与密钥后点同步',
+    title: t('接上 Steam，游戏库自己长出来'),
+    desc: t('在设置面板填好 SteamID64 与密钥后点同步'),
     actions,
   });
 }
@@ -234,9 +235,9 @@ function goConfig(app: App): void {
 
 /** 门面排序口径标签（列表首位为什么是它，写在门面上） */
 function heroTag(): string {
-  if (M.sort === 'last') return '最近在玩';
-  if (M.sort === 'name') return '名称首位';
-  return '时长第一';
+  if (M.sort === 'last') return t('最近在玩');
+  if (M.sort === 'name') return t('名称首位');
+  return t('时长第一');
 }
 
 /**
@@ -249,9 +250,9 @@ export function heroHtml(item: GameItem, cover: string, rp: GameshelfReport, tag
   const zh = displayNameOf(item);
   const orig = item.zhName && item.zhName !== item.name ? item.name : '';
   const sub = [
-    hoursOf(item.playtimeMin) > 0 ? `${numText(hoursOf(item.playtimeMin))} 小时` : '从未启动',
-    item.lastPlayed ? `最后游玩 ${dateText(item.lastPlayed)}` : '没有游玩记录',
-    `在库 ${M.items.length} 款中第 ${indexInList(item) + 1} 位`,
+    hoursOf(item.playtimeMin) > 0 ? t('{n} 小时', { n: numText(hoursOf(item.playtimeMin)) }) : t('从未启动'),
+    item.lastPlayed ? t('最后游玩 {date}', { date: dateText(item.lastPlayed) }) : t('没有游玩记录'),
+    t('在库 {total} 款中第 {rank} 位', { total: M.items.length, rank: indexInList(item) + 1 }),
   ].join(' · ');
   const bg = cover ? ` style="background-image:url('${escCssUrl(cover)}')"` : '';
   return `
@@ -266,9 +267,9 @@ export function heroHtml(item: GameItem, cover: string, rp: GameshelfReport, tag
         <div class="bz-gs-hero-sub">${esc(sub)}</div>
       </div>
       <div class="bz-gs-hero-side">
-        <div><b>${rp.total}</b><span>在架游戏</span></div>
-        <div><b>${numText(rp.totalHours)}</b><span>累计小时</span></div>
-        <div><b>${rp.neverPlayed}</b><span>从未启动</span></div>
+        <div><b>${rp.total}</b><span>${t('在架游戏')}</span></div>
+        <div><b>${numText(rp.totalHours)}</b><span>${t('累计小时')}</span></div>
+        <div><b>${rp.neverPlayed}</b><span>${t('从未启动')}</span></div>
       </div>
     </div>
   </div>`;
@@ -331,10 +332,10 @@ export function shelfHtml(
       const achPct = ach && ach.total > 0 ? Math.round((ach.unlocked / ach.total) * 100) : null;
       const isFull = achPct !== null && achPct >= 100;
       // 🏆 直接写字符（2026-09-19 用户点版：lucide 线性杯太丑）；不能带 data-lucide，否则 mountIcons 会把字符换成 SVG
-      const trophy = isFull ? '<span class="bz-gs-trophy" title="全成就达成">🏆</span>' : '';
+      const trophy = isFull ? `<span class="bz-gs-trophy" title="${escAttr(t('全成就达成'))}">🏆</span>` : '';
       const hint = it.playtimeMin > 0
-        ? `${numText(hoursOf(it.playtimeMin))} 小时`
-        : '从未启动';
+        ? t('{n} 小时', { n: numText(hoursOf(it.playtimeMin)) })
+        : t('从未启动');
       const last = it.lastPlayed ? dateText(it.lastPlayed) : '—';
       // 卡片不带 title（2026-09-19 用户点版：悬浮不弹游戏名原生提示，名字本就常驻卡下）
       return `
@@ -343,7 +344,7 @@ export function shelfHtml(
           ${cover ? `<img loading="lazy" src="${escAttr(cover)}" data-fallback-src="${escAttr(it.coverSrc ?? '')}" alt="">` : '<span class="bz-gs-cover-ic" data-lucide="gamepad-2"></span>'}
           ${rank}
           ${trophy}
-          ${it.offShelf ? '<span class="bz-gs-off">已下架</span>' : ''}
+          ${it.offShelf ? `<span class="bz-gs-off">${t('已下架')}</span>` : ''}
           <span class="bz-gs-hint"><span>${esc(hint)}</span><span class="bz-gs-hint-d">${esc(last)}</span></span>
         </span>
         <span class="bz-gs-cardbar">
@@ -538,15 +539,15 @@ export function statsHtml(rp: GameshelfReport): string {
 
   const topRows = rp.top.length
     ? rp.top
-        .map((t, i) => `
+        .map((g, i) => `
       <div class="bz-gs-rankrow">
         <span class="bz-gs-rankno">${pad2(i + 1)}</span>
-        <span class="bz-gs-rankname" title="${escAttr(t.name)}">${esc(t.name)}</span>
-        <span class="bz-gs-rankbar"><i style="width:${Math.max(2, Math.round((t.hours / maxTop) * 100))}%"></i></span>
-        <span class="bz-gs-rankval">${numText(t.hours)} h</span>
+        <span class="bz-gs-rankname" title="${escAttr(g.name)}">${esc(g.name)}</span>
+        <span class="bz-gs-rankbar"><i style="width:${Math.max(2, Math.round((g.hours / maxTop) * 100))}%"></i></span>
+        <span class="bz-gs-rankval">${numText(g.hours)} h</span>
       </div>`)
         .join('')
-    : '<div class="bz-gs-dim">库里还没有游戏</div>';
+    : `<div class="bz-gs-dim">${t('库里还没有游戏')}</div>`;
 
   const bucketCols = rp.buckets
     .map(
@@ -554,7 +555,7 @@ export function statsHtml(rp: GameshelfReport): string {
     <div class="bz-gs-col">
       <b>${b.count}</b>
       <span class="bz-gs-colbar" style="height:${Math.max(3, Math.round((b.count / maxBucket) * 92))}px"></span>
-      <span class="bz-gs-collabel">${esc(b.label)}</span>
+      <span class="bz-gs-collabel">${esc(t(b.label))}</span>
     </div>`,
     )
     .join('');
@@ -570,7 +571,7 @@ export function statsHtml(rp: GameshelfReport): string {
     </div>`,
         )
         .join('')
-    : '<div class="bz-gs-dim">还没有带日期的游玩记录</div>';
+    : `<div class="bz-gs-dim">${t('还没有带日期的游玩记录')}</div>`;
 
   const platRows = rp.platforms.length
     ? rp.platforms
@@ -583,7 +584,7 @@ export function statsHtml(rp: GameshelfReport): string {
     </div>`,
         )
         .join('')
-    : '<div class="bz-gs-dim">Steam 没有给出平台分项时长</div>';
+    : `<div class="bz-gs-dim">${t('Steam 没有给出平台分项时长')}</div>`;
 
   const latestRows = rp.latest.length
     ? rp.latest
@@ -596,35 +597,35 @@ export function statsHtml(rp: GameshelfReport): string {
     </button>`,
         )
         .join('')
-    : '<div class="bz-gs-dim">Steam 没给最后游玩日期</div>';
+    : `<div class="bz-gs-dim">${t('Steam 没给最后游玩日期')}</div>`;
 
   const achPct = rp.total > 0 ? Math.round((rp.achCount / rp.total) * 100) : 0;
 
   return `
   <div class="bz-gs-stats" id="bz-gs-stats"></div>
-  <div class="bz-gs-caveat">${esc(REPORT_CAVEAT)}</div>
+  <div class="bz-gs-caveat">${esc(reportCaveat())}</div>
   <section class="bz-gs-sec">
-    <div class="bz-gs-sectitle">时长排行 · Top 10</div>
+    <div class="bz-gs-sectitle">${t('时长排行 · Top 10')}</div>
     <div class="bz-gs-rows">${topRows}</div>
   </section>
   <section class="bz-gs-sec">
-    <div class="bz-gs-sectitle">时长档位分布</div>
+    <div class="bz-gs-sectitle">${t('时长档位分布')}</div>
     <div class="bz-gs-cols">${bucketCols}</div>
   </section>
   <section class="bz-gs-sec">
-    <div class="bz-gs-sectitle">最后游玩年份分布</div>
+    <div class="bz-gs-sectitle">${t('最后游玩年份分布')}</div>
     <div class="bz-gs-cols">${yearCols}</div>
-    <div class="bz-gs-sechint">按最后游玩日期归年，不代表当年新增；深色柱 = 今年</div>
+    <div class="bz-gs-sechint">${t('按最后游玩日期归年，不代表当年新增；深色柱 = 今年')}</div>
   </section>
   <section class="bz-gs-sec">
-    <div class="bz-gs-sectitle">平台分项时长</div>
+    <div class="bz-gs-sectitle">${t('平台分项时长')}</div>
     <div class="bz-gs-rows">${platRows}</div>
   </section>
   <section class="bz-gs-sec">
-    <div class="bz-gs-sectitle">最近玩过</div>
+    <div class="bz-gs-sectitle">${t('最近玩过')}</div>
     <div class="bz-gs-rows bz-gs-rows--flat">${latestRows}</div>
   </section>
-  <div class="bz-gs-foot">成就页覆盖 ${rp.achCount} / ${rp.total} 款（${achPct}%）· 平均每款 ${numText(rp.avgHours)} 小时 · 折合 ${numText(rp.days)} 天</div>`;
+  <div class="bz-gs-foot">${t('成就页覆盖 {ach} / {total} 款（{pct}%）· 平均每款 {avg} 小时 · 折合 {days} 天', { ach: rp.achCount, total: rp.total, pct: achPct, avg: numText(rp.avgHours), days: numText(rp.days) })}</div>`;
 }
 
 /** 统计卡行（uiStat 出基座；与统计页同一次渲染填装） */
@@ -632,11 +633,11 @@ function fillStatsRow(app: App, rp: GameshelfReport): void {
   const row = popupEl?.querySelector('#bz-gs-stats');
   if (!row) return;
   row.innerHTML = '';
-  row.appendChild(uiStat({ icon: 'gamepad-2', label: '在架游戏', num: String(rp.total), hint: rp.offShelfCount > 0 ? `另有 ${rp.offShelfCount} 款下架保留` : '' }));
-  row.appendChild(uiStat({ icon: 'clock', label: '累计时长', num: `${numText(rp.totalHours)} h`, hint: `折合 ${numText(rp.days)} 天` }));
-  row.appendChild(uiStat({ icon: 'package', label: '从未启动', num: String(rp.neverPlayed), hint: `玩过 ${rp.played} 款` }));
-  row.appendChild(uiStat({ icon: 'calendar-days', label: '最近玩过', num: String(rp.latest.length), hint: rp.latest[0] ? `最近 ${dateText(rp.latest[0].lastPlayed)}` : '' }));
-  row.appendChild(uiStat({ icon: 'trophy', label: '成就页覆盖', num: `${rp.achCount}/${rp.total}` }));
+  row.appendChild(uiStat({ icon: 'gamepad-2', label: t('在架游戏'), num: String(rp.total), hint: rp.offShelfCount > 0 ? t('另有 {n} 款下架保留', { n: rp.offShelfCount }) : '' }));
+  row.appendChild(uiStat({ icon: 'clock', label: t('累计时长'), num: `${numText(rp.totalHours)} h`, hint: t('折合 {n} 天', { n: numText(rp.days) }) }));
+  row.appendChild(uiStat({ icon: 'package', label: t('从未启动'), num: String(rp.neverPlayed), hint: t('玩过 {n} 款', { n: rp.played }) }));
+  row.appendChild(uiStat({ icon: 'calendar-days', label: t('最近玩过'), num: String(rp.latest.length), hint: rp.latest[0] ? t('最近 {date}', { date: dateText(rp.latest[0].lastPlayed) }) : '' }));
+  row.appendChild(uiStat({ icon: 'trophy', label: t('成就页覆盖'), num: `${rp.achCount}/${rp.total}` }));
 }
 
 /* ==================== 详情弹窗（全量数据） ==================== */
@@ -651,9 +652,9 @@ export function detailShellHtml(item: GameItem, cover: string, fm: Record<string
   if (store.platforms) chips.push(store.platforms);
   if (store.releaseDate) chips.push(store.releaseDate);
   if (store.price) chips.push(store.price);
-  if (store.zhSupported) chips.push('支持简体中文');
+  if (store.zhSupported) chips.push(t('支持简体中文'));
   if (store.metacritic) chips.push(`Metacritic ${store.metacritic}`);
-  if (item.offShelf) chips.push('已下架保留');
+  if (item.offShelf) chips.push(t('已下架保留'));
 
   return `
   <div class="bz-gs-detail${item.offShelf ? ' bz-gs-detail--off' : ''}">
@@ -669,17 +670,17 @@ export function detailShellHtml(item: GameItem, cover: string, fm: Record<string
         <div class="bz-gs-detail-chips" id="bz-gs-detail-chips">
           ${chips.map((c) => `<span class="bz-gs-chiplet">${esc(c)}</span>`).join('')}
         </div>
-        <div class="bz-gs-detail-appid">${orig ? `原名 ${esc(orig)} · ` : ''}AppID ${item.appid}</div>
+        <div class="bz-gs-detail-appid">${orig ? t('原名 {orig} · ', { orig: esc(orig) }) : ''}AppID ${item.appid}</div>
       </div>
     </div>
     ${mineHtml(item, fm)}
     <section class="bz-gs-detail-sec" id="bz-gs-detail-ach">
-      <div class="bz-gs-sectitle">成就</div>
-      <div class="bz-gs-dim">${item.hasAch ? '加载中…' : '这款游戏没有成就页'}</div>
+      <div class="bz-gs-sectitle">${t('成就')}</div>
+      <div class="bz-gs-dim">${item.hasAch ? t('加载中…') : t('这款游戏没有成就页')}</div>
     </section>
     <section class="bz-gs-detail-sec" id="bz-gs-detail-store">
-      <div class="bz-gs-sectitle">游戏资料</div>
-      <div class="bz-gs-dim">加载中…</div>
+      <div class="bz-gs-sectitle">${t('游戏资料')}</div>
+      <div class="bz-gs-dim">${t('加载中…')}</div>
     </section>
     <section class="bz-gs-detail-sec" id="bz-gs-detail-shots"></section>
   </div>`;
@@ -704,29 +705,29 @@ function mineHtml(item: GameItem, fm: Record<string, unknown>): string {
         <span class="bz-gs-platval">${numText(hoursOf(p.min))} h</span></div>`,
         )
         .join('')}</div>`
-    : '<div class="bz-gs-dim">Steam 没有给出平台分项时长</div>';
+    : `<div class="bz-gs-dim">${t('Steam 没有给出平台分项时长')}</div>`;
 
   const achLine = sum
     ? `<div class="bz-gs-mine-ach">
-        <div class="bz-gs-mine-achhead"><span>成就进度</span><span class="bz-gs-mine-achval">${sum.unlocked} / ${sum.total}</span></div>
+        <div class="bz-gs-mine-achhead"><span>${t('成就进度')}</span><span class="bz-gs-mine-achval">${sum.unlocked} / ${sum.total}</span></div>
         <span class="bz-gs-platbar"><i style="width:${Math.max(1, Math.round((sum.unlocked / sum.total) * 100))}%"></i></span>
-        ${sum.rare ? `<div class="bz-gs-mine-rare">稀有成就：${esc(sum.rare)}</div>` : ''}
+        ${sum.rare ? `<div class="bz-gs-mine-rare">${t('稀有成就：{rare}', { rare: esc(sum.rare) })}</div>` : ''}
       </div>`
     : '';
 
   return `
   <section class="bz-gs-detail-sec">
-    <div class="bz-gs-sectitle">我的游玩数据</div>
+    <div class="bz-gs-sectitle">${t('我的游玩数据')}</div>
     <div class="bz-gs-mine">
       <div class="bz-gs-mine-num">
-        <b>${item.playtimeMin > 0 ? numText(h) : '0'}</b><span>小时</span>
-        ${item.playtimeMin > 0 ? `<em>折合 ${numText(Math.round((h / 24) * 10) / 10)} 天</em>` : '<em>从未启动</em>'}
+        <b>${item.playtimeMin > 0 ? numText(h) : '0'}</b><span>${t('小时')}</span>
+        ${item.playtimeMin > 0 ? `<em>${t('折合 {n} 天', { n: numText(Math.round((h / 24) * 10) / 10) })}</em>` : `<em>${t('从未启动')}</em>`}
       </div>
       <div class="bz-gs-mine-grid">
-        <div><u>最后游玩</u><span>${esc(dateText(item.lastPlayed, '没有记录'))}</span></div>
-        <div><u>同步时间</u><span>${esc(item.syncedAt ? dateText(item.syncedAt) : '没有记录')}</span></div>
-        <div><u>库里状态</u><span>${item.offShelf ? '已下架保留' : '在架'}</span></div>
-        <div><u>成就页</u><span>${item.hasAch ? '有' : '没有'}</span></div>
+        <div><u>${t('最后游玩')}</u><span>${esc(dateText(item.lastPlayed, t('没有记录')))}</span></div>
+        <div><u>${t('同步时间')}</u><span>${esc(item.syncedAt ? dateText(item.syncedAt) : t('没有记录'))}</span></div>
+        <div><u>${t('库里状态')}</u><span>${item.offShelf ? t('已下架保留') : t('在架')}</span></div>
+        <div><u>${t('成就页')}</u><span>${item.hasAch ? t('有') : t('没有')}</span></div>
       </div>
       ${plat}
       ${achLine}
@@ -736,7 +737,7 @@ function mineHtml(item: GameItem, fm: Record<string, unknown>): string {
 
 /** 成就段落 HTML（进度 + 稀有行 + 逐条明细；明细可滚，上限 200 条） */
 export function achListHtml(item: GameItem, sec: AchSection): string {
-  const head = '<div class="bz-gs-sectitle">成就</div>';
+  const head = `<div class="bz-gs-sectitle">${t('成就')}</div>`;
   if (sec.detail) {
     const d = sec.detail;
     const rows = d.rows
@@ -744,7 +745,7 @@ export function achListHtml(item: GameItem, sec: AchSection): string {
       .map((r) => {
         const pct = r.globalPercent === null ? '' : `${r.globalPercent}%`;
         const when = r.unlockedAt ? dateText(r.unlockedAt) : '';
-        const desc = r.desc || (r.hidden ? '隐藏成就，解锁后可见说明' : '');
+        const desc = r.desc || (r.hidden ? t('隐藏成就，解锁后可见说明') : '');
         // 图标**不落盘**（ADR-0176）：直接吃 Schema 给的远端 URL（icon / icongray），不需要
         // 任何本地文件与解析函数。属性里不存图标地址，所以「从属性反解」的那批行没有图标
         // （画占位方块）——打开详情且 `成就更新` 过 24h 时会重拉一次，拉完当场就有图。
@@ -759,8 +760,8 @@ export function achListHtml(item: GameItem, sec: AchSection): string {
           ${desc ? `<span class="bz-gs-achdesc">${esc(desc)}</span>` : ''}
         </span>
         <span class="bz-gs-achmeta">
-          ${pct ? `<span class="bz-gs-achpct" title="全球解锁率">${esc(pct)}</span>` : ''}
-          <span class="bz-gs-achwhen">${esc(r.unlocked ? (when || '已解锁') : '未解锁')}</span>
+          ${pct ? `<span class="bz-gs-achpct" title="${escAttr(t('全球解锁率'))}">${esc(pct)}</span>` : ''}
+          <span class="bz-gs-achwhen">${esc(r.unlocked ? (when || t('已解锁')) : t('未解锁'))}</span>
         </span>
       </div>`;
       })
@@ -770,9 +771,9 @@ export function achListHtml(item: GameItem, sec: AchSection): string {
       <span class="bz-gs-achsum">${d.unlocked} / ${d.total}（${d.percent}%）</span>
       <span class="bz-gs-platbar"><i style="width:${Math.max(1, d.percent)}%"></i></span>
     </div>
-    ${d.rarestName ? `<div class="bz-gs-mine-rare">稀有成就：${esc(d.rarestName)}（全球 ${d.rarestPercent}% 拥有）</div>` : ''}
+    ${d.rarestName ? `<div class="bz-gs-mine-rare">${t('稀有成就：{name}（全球 {pct}% 拥有）', { name: esc(d.rarestName), pct: d.rarestPercent ?? '' })}</div>` : ''}
     <div class="bz-gs-achlist">${rows}</div>
-    <div class="bz-gs-sechint">按全球解锁率从稀有到常见排序${d.rows.length > 200 ? `，仅显示前 200 条（共 ${d.rows.length} 条）` : ''}</div>`;
+    <div class="bz-gs-sechint">${t('按全球解锁率从稀有到常见排序')}${d.rows.length > 200 ? t('，仅显示前 200 条（共 {n} 条）', { n: d.rows.length }) : ''}</div>`;
   }
   // 拉不到明细：有 frontmatter 摘要就把进度条画出来（缓存兜底），否则给错误文案
   if (sec.summary) {
@@ -782,10 +783,10 @@ export function achListHtml(item: GameItem, sec: AchSection): string {
       <span class="bz-gs-achsum">${s.unlocked} / ${s.total}（${Math.round((s.unlocked / s.total) * 1000) / 10}%）</span>
       <span class="bz-gs-platbar"><i style="width:${Math.max(1, Math.round((s.unlocked / s.total) * 100))}%"></i></span>
     </div>
-    ${s.rare ? `<div class="bz-gs-mine-rare">稀有成就：${esc(s.rare)}</div>` : ''}
-    <div class="bz-gs-dim">${esc(sec.error || '成就明细未拉取')}${sec.fromCache ? '（上方为上次同步缓存）' : ''}</div>`;
+    ${s.rare ? `<div class="bz-gs-mine-rare">${t('稀有成就：{rare}', { rare: esc(s.rare) })}</div>` : ''}
+    <div class="bz-gs-dim">${esc(sec.error || t('成就明细未拉取'))}${sec.fromCache ? t('（上方为上次同步缓存）') : ''}</div>`;
   }
-  return `${head}<div class="bz-gs-dim">${esc(sec.error || '这款游戏没有成就页')}</div>`;
+  return `${head}<div class="bz-gs-dim">${esc(sec.error || t('这款游戏没有成就页'))}</div>`;
 }
 
 /** 游戏资料段：kv 行 + 评价 + 简介 + 商店链接（拿不到的项不出现） */
@@ -793,12 +794,12 @@ export function storeRowsHtml(item: GameItem, sec: StoreSection): string {
   const m = sec.meta;
   const row = (label: string, v: unknown): string => {
     const s = v === undefined || v === null || v === '' ? '' : String(v);
-    return s ? `<div class="bz-gs-kv"><u>${esc(label)}</u><span>${esc(s)}</span></div>` : '';
+    return s ? `<div class="bz-gs-kv"><u>${esc(t(label))}</u><span>${esc(s)}</span></div>` : '';
   };
   const reviewBits: string[] = [];
-  if (m.reviewsTotal !== null && m.reviewsTotal !== undefined) reviewBits.push(`${Number(m.reviewsTotal).toLocaleString('zh-CN')} 条评测`);
-  if (m.reviewsPositive !== null && m.reviewsPositive !== undefined) reviewBits.push(`好评 ${Number(m.reviewsPositive).toLocaleString('zh-CN')}`);
-  if (m.reviewsNegative !== null && m.reviewsNegative !== undefined) reviewBits.push(`差评 ${Number(m.reviewsNegative).toLocaleString('zh-CN')}`);
+  if (m.reviewsTotal !== null && m.reviewsTotal !== undefined) reviewBits.push(t('{n} 条评测', { n: Number(m.reviewsTotal).toLocaleString('zh-CN') }));
+  if (m.reviewsPositive !== null && m.reviewsPositive !== undefined) reviewBits.push(t('好评 {n}', { n: Number(m.reviewsPositive).toLocaleString('zh-CN') }));
+  if (m.reviewsNegative !== null && m.reviewsNegative !== undefined) reviewBits.push(t('差评 {n}', { n: Number(m.reviewsNegative).toLocaleString('zh-CN') }));
   const meta = sec.meta as Record<string, unknown>;
   const rows = [
     row('价格', m.price),
@@ -811,24 +812,24 @@ export function storeRowsHtml(item: GameItem, sec: StoreSection): string {
     row('评价', [m.reviewDesc, reviewBits.join(' · ')].filter(Boolean).join('（') + (reviewBits.length ? '）' : '')),
     row('Metacritic', m.metacritic),
     row('推荐数', m.recommendations ? Number(m.recommendations).toLocaleString('zh-CN') : ''),
-    row('DLC', meta.dlcCount ? `${meta.dlcCount} 个` : ''),
+    row('DLC', meta.dlcCount ? t('{n} 个', { n: Number(meta.dlcCount) }) : ''),
     row('商店成就数', meta.achievementsTotal),
-    row('简体中文', m.zhSupported === undefined ? '' : m.zhSupported ? '支持' : '无官方'),
+    row('简体中文', m.zhSupported === undefined ? '' : m.zhSupported ? t('支持') : t('无官方')),
     row('官网', m.website),
   ].join('');
   const desc = m.shortDescription ? `<div class="bz-gs-desc">${esc(m.shortDescription)}</div>` : '';
   const link = `<div class="bz-gs-detail-actions">
-      <button type="button" class="bz-btn bz-btn--md" id="bz-gs-open-store"><span class="bz-ic" data-lucide="external-link"></span>在商店打开</button>
+      <button type="button" class="bz-btn bz-btn--md" id="bz-gs-open-store"><span class="bz-ic" data-lucide="external-link"></span>${t('在商店打开')}</button>
     </div>`;
   const err = sec.error ? `<div class="bz-gs-dim">${esc(sec.error)}</div>` : '';
-  const cacheTag = sec.fromCache ? '<div class="bz-gs-sechint">以下为上次同步时缓存的资料</div>' : '';
-  return `<div class="bz-gs-sectitle">游戏资料</div>${cacheTag}${err}${rows ? `<div class="bz-gs-kvlist">${rows}</div>` : ''}${desc}${link}`;
+  const cacheTag = sec.fromCache ? `<div class="bz-gs-sechint">${t('以下为上次同步时缓存的资料')}</div>` : '';
+  return `<div class="bz-gs-sectitle">${t('游戏资料')}</div>${cacheTag}${err}${rows ? `<div class="bz-gs-kvlist">${rows}</div>` : ''}${desc}${link}`;
 }
 
 /** 截图段（点开灯箱） */
 export function shotsHtml(urls: string[]): string {
   if (!urls.length) return '';
-  return `<div class="bz-gs-sectitle">商店截图</div>
+  return `<div class="bz-gs-sectitle">${t('商店截图')}</div>
   <div class="bz-gs-shots">${urls
     .map((u) => `<button type="button" class="bz-gs-shot" data-src="${escAttr(u)}"><img loading="lazy" src="${escAttr(u)}" alt=""></button>`)
     .join('')}</div>`;
@@ -969,7 +970,7 @@ function createUI(app: App): void {
   const frame = document.createElement('div');
   frame.className = 'bz-panel-frame bz-gs-panel bz-panel-mtop bz-main-panel';
   frame.setAttribute('role', 'dialog');
-  frame.setAttribute('aria-label', '游戏库');
+  frame.setAttribute('aria-label', t('游戏库'));
 
   // 海报头（frame 级常驻，头行退役）：大海报直接顶到面板顶，两视图共用——
   // 数据统计也画在它下面，面板因此始终有一张「脸」。常驻操作 = 右上角三枚图标钮。
@@ -1127,7 +1128,7 @@ function repaintCardAch(app: App, it: GameItem, card: HTMLElement): void {
     card.insertAdjacentHTML('beforeend', `<span class="bz-gs-strip${full ? ' is-full' : ''}"><i style="width:${pct}%"></i></span>`);
   }
   if (full && !trophy) {
-    card.querySelector('.bz-gs-cover')?.insertAdjacentHTML('beforeend', '<span class="bz-gs-trophy" title="全成就达成">🏆</span>');
+    card.querySelector('.bz-gs-cover')?.insertAdjacentHTML('beforeend', `<span class="bz-gs-trophy" title="${escAttr(t('全成就达成'))}">🏆</span>`);
   } else if (!full && trophy) {
     trophy.remove();
   }
@@ -1364,7 +1365,7 @@ function shelfBody(app: App, rp: GameshelfReport): HTMLElement {
   const counts = new Map<string, number>(rp.buckets.map((b) => [b.key, b.count]));
   for (const def of BUCKETS) {
     const chip = uiChip({
-      label: def.label,
+      label: t(def.label),
       count: def.key === 'all' ? rp.total : counts.get(def.key) ?? 0,
       selectedSoft: M.bucket === def.key,
       onClick: () => {
@@ -1385,8 +1386,8 @@ function shelfBody(app: App, rp: GameshelfReport): HTMLElement {
   // 排序（桌面：三档分段；口径标签与 heroTag 一致；顺序与缺省值同源——最近玩排头且默认选中）
   const sortSeg = uiSegmented<GameshelfSort>({
     value: M.sort,
-    label: '排序',
-    options: SORT_OPTIONS,
+    label: t('排序'),
+    options: SORT_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) })),
     onChange: (v) => {
       M.sort = v;
       sortSelRef?.setValue(v); // 回写移动端下拉（G5，同上）
@@ -1398,9 +1399,9 @@ function shelfBody(app: App, rp: GameshelfReport): HTMLElement {
 
   // 移动端两个下拉（同样口径：labels 带计数，与 chips 一致）
   const bucketLabel = (key: GameshelfBucket): string => {
-    if (key === 'all') return `全部 ${rp.total}`;
+    if (key === 'all') return t('全部 {n}', { n: rp.total });
     const def = BUCKETS.find((b) => b.key === key);
-    return `${def?.label ?? key} ${counts.get(key) ?? 0}`;
+    return t('{label} {n}', { label: t(def?.label ?? key), n: counts.get(key) ?? 0 });
   };
   const selRefs: Array<{ detach: () => void }> = [];
   const bucketSel = uiSelect<GameshelfBucket>({
@@ -1416,7 +1417,7 @@ function shelfBody(app: App, rp: GameshelfReport): HTMLElement {
   const sortSel = uiSelect<GameshelfSort>({
     value: M.sort,
     className: 'bz-gs-select',
-    options: SORT_OPTIONS.map((o) => ({ value: o.value, label: `按${o.label}` })),
+    options: SORT_OPTIONS.map((o) => ({ value: o.value, label: t('按{label}', { label: t(o.label) }) })),
     onChange: (v) => {
       M.sort = v;
       sortSegRef?.setValue(v);
@@ -1434,7 +1435,7 @@ function shelfBody(app: App, rp: GameshelfReport): HTMLElement {
   // 搜索（实时过滤；只重填列表，输入框不重建，焦点不丢）。180ms 防抖（对齐保险库/
   // 备忘录/剪藏本三域先例）：打字每键不再全网格重建 + 全库成就行重解析
   const search = uiSearch({
-    placeholder: '搜索游戏名',
+    placeholder: t('搜索游戏名'),
     value: M.query,
     clearable: false, // 自带 .bz-gs-search-clear 同款钮（下方），关 core 内置钮防双钮
     onInput: (v) => {
@@ -1449,8 +1450,8 @@ function shelfBody(app: App, rp: GameshelfReport): HTMLElement {
   const searchClear = document.createElement('button');
   searchClear.type = 'button';
   searchClear.className = 'bz-gs-search-clear';
-  searchClear.title = '清除搜索';
-  searchClear.setAttribute('aria-label', '清除搜索');
+  searchClear.title = t('清除搜索');
+  searchClear.setAttribute('aria-label', t('清除搜索'));
   searchClear.hidden = !M.query.trim();
   searchClear.innerHTML = '<i data-lucide="x" class="bz-ic"></i>'; // mountIcons 兑现成 SVG
   searchClear.addEventListener('click', () => clearSearch(app, search.input));
@@ -1532,7 +1533,7 @@ function emptyResult(app: App): HTMLElement {
   const actions = document.createElement('div');
   actions.className = 'bz-gs-guide-actions';
   const clear = uiBtn({
-    label: '清除筛选',
+    label: t('清除筛选'),
     onClick: () => {
       M.bucket = 'all';
       M.query = '';
@@ -1548,8 +1549,8 @@ function emptyResult(app: App): HTMLElement {
   actions.appendChild(clear);
   return uiEmpty({
     icon: 'search',
-    title: M.items.length === 0 ? '还没有游戏' : '没有匹配的游戏',
-    desc: M.items.length === 0 ? '点右上角立即同步，从 Steam 把库和时长拉进来。' : '换个关键词，或把时长档位放宽。',
+    title: M.items.length === 0 ? t('还没有游戏') : t('没有匹配的游戏'),
+    desc: M.items.length === 0 ? t('点右上角立即同步，从 Steam 把库和时长拉进来。') : t('换个关键词，或把时长档位放宽。'),
     actions,
   });
 }

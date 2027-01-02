@@ -9,6 +9,7 @@
  * 过滤为纯函数：小写后名称包含 / 连字符分词任一词词首包含，保持原顺序。
  */
 import { getIconIds } from 'obsidian';
+import { t } from '../i18n';
 import { uiModal, uiSearch, mountIcons } from '../core/ui';
 import poolJson from './catalog/icon-pool.json';
 
@@ -71,11 +72,11 @@ export function openIconPicker(opts: IconPickerOpts): void {
 
   const title = document.createElement('div');
   title.className = 'bz-bel-iconpicker-title';
-  title.textContent = '选择图标';
+  title.textContent = t('选择图标');
   root.appendChild(title);
 
   const search = uiSearch({
-    placeholder: '搜索图标…',
+    placeholder: t('搜索图标…'),
     onInput: () => render(),
   });
   root.appendChild(search.el);
@@ -86,14 +87,14 @@ export function openIconPicker(opts: IconPickerOpts): void {
 
   const empty = document.createElement('div');
   empty.className = 'bz-bel-iconpicker-empty';
-  empty.textContent = '没有匹配的图标';
+  empty.textContent = t('没有匹配的图标');
   root.appendChild(empty);
 
   const { close } = uiModal({
     content: root,
     className: 'bz-bel-iconpicker',
     maxWidth: 420,
-    title: '选择图标',
+    title: t('选择图标'),
   });
 
   const render = (): void => {

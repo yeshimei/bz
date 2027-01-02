@@ -35,6 +35,7 @@ import { openExternalUrl } from '../core/utils';
 import { mountIcons, uiModal, uiResizable } from '../core/ui';
 import { bindFormSubmit } from '../core/ui/modal';
 import { emitDomainEvent } from '../core/domain-bus';
+import { t } from '../i18n';
 import { tryGetSettings, saveSettings, panelSizePersist } from '../core/settings-provider';
 import { favoritesEditChanges } from '../smartcat/favorites-source';
 import type { SettingsSchema } from '../core/settings-schema';
@@ -122,35 +123,35 @@ export function favoritesSettingsSchema(): SettingsSchema {
       {
         // 外观组（issue 246 占位单卡）：布局/主题各一档，域 UI 消费待皮肤设计时接入
         icon: 'palette',
-        name: '外观',
+        name: t('外观'),
         rows: [
-          { type: 'choiceCards', name: '面板布局', binding: { key: 'favoritesSkin' }, options: [{ value: 'default', label: '标签工作台', prevClass: 'bz-sp-prev-panel' }] },
-          { type: 'choiceCards', name: '面板主题', binding: { key: 'favoritesSkinTheme' }, layoutKey: 'favoritesSkin', options: [{ value: 'linen', label: '亚麻', layout: 'default', prevClass: 'bz-sp-prev-linen' }] },
+          { type: 'choiceCards', name: t('面板布局'), binding: { key: 'favoritesSkin' }, options: [{ value: 'default', label: t('标签工作台'), prevClass: 'bz-sp-prev-panel' }] },
+          { type: 'choiceCards', name: t('面板主题'), binding: { key: 'favoritesSkinTheme' }, layoutKey: 'favoritesSkin', options: [{ value: 'linen', label: t('亚麻'), layout: 'default', prevClass: 'bz-sp-prev-linen' }] },
         ],
       },
       {
         // 显示组（issue 296）：打开默认筛选 + 默认排序——只管「打开面板时是什么」，面板内切换不回写
         icon: 'eye',
-        name: '显示',
+        name: t('显示'),
         rows: [
           {
             type: 'select',
-            name: '打开默认筛选',
+            name: t('打开默认筛选'),
             binding: { key: 'favoritesOpenFilter' },
             options: [
-              { value: '', label: '全部' },
-              { value: '@last', label: '记住上次' },
-              ...getTags().map((t) => ({ value: t.label, label: t.label })),
+              { value: '', label: t('全部') },
+              { value: '@last', label: t('记住上次') },
+              ...getTags().map((tag) => ({ value: tag.label, label: tag.label })),
             ],
           },
           {
             type: 'select',
-            name: '默认排序',
+            name: t('默认排序'),
             binding: { key: 'favoritesDefaultSort' },
             options: [
-              { value: 'new', label: '最新收藏' },
-              { value: 'old', label: '最早收藏' },
-              { value: 'title', label: '按标题' },
+              { value: 'new', label: t('最新收藏') },
+              { value: 'old', label: t('最早收藏') },
+              { value: 'title', label: t('按标题') },
             ],
           },
         ],
@@ -159,7 +160,7 @@ export function favoritesSettingsSchema(): SettingsSchema {
         // 标签管理（issue 363 标签自定义）：增删改排序，定义落 data.json 设置键 favoriteTags（config 单源）。
         // custom 行 = 域内自绘管理列表（行内文案不经设置文案 lint，与其他管理弹窗同惯例）
         icon: 'tags',
-        name: '标签管理',
+        name: t('标签管理'),
         rows: [
           {
             type: 'custom',
@@ -384,7 +385,7 @@ async function loadItems(): Promise<void> {
   } catch (e) {
     M.items = [];
     // 读取失败不再静默显示空列表（用户会误以为数据丢了）
-    notice('收藏数据读取失败，已显示为空列表', 'error');
+    notice(t('收藏数据读取失败，已显示为空列表'), 'error');
     console.error('[favorites-load]', e);
   }
 }
@@ -456,8 +457,8 @@ function runAction(it: FavoritesItem, spec: FavActionSpec): void {
   } else if (spec.act === 'copy') {
     // 复制网址（2026-09-23 拍板）：点卡不跳转后，右键补一个无副作用的开链替代
     void navigator.clipboard.writeText(normalizeUrl(rawUrl))
-      .then(() => notify('网址已复制'))
-      .catch(() => notify('无法复制网址'));
+      .then(() => notify(t('网址已复制')))
+      .catch(() => notify(t('无法复制网址')));
   } else if (spec.act === 'pin') {
     const next = !it.pinned;
     const prev = it.pinned;
@@ -467,7 +468,7 @@ function runAction(it: FavoritesItem, spec: FavActionSpec): void {
     void dataManagerOf().update(it.id, { pinned: next })
       .catch((e) => {
         it.pinned = prev;
-        notifySaveError(e, '置顶收藏');
+        notifySaveError(e, t('置顶收藏'));
       })
       .finally(() => {
         void reload(before ? { id: it.id, kind: 'pin', flipBefore: before } : undefined);
@@ -520,10 +521,10 @@ function favSheetHead(it: FavoritesItem): HTMLElement {
   const box = document.createElement('div');
   const title = document.createElement('div');
   title.className = 'bz-fav-sh-title';
-  title.textContent = it.title || '无标题';
+  title.textContent = it.title || t('无标题');
   const meta = document.createElement('div');
   meta.className = 'bz-fav-sh-meta';
-  meta.textContent = `${relTime(it.created)}${it.pinned ? ' · 已置顶' : ''}${it.archived ? ' · 已归档' : ''}`;
+  meta.textContent = `${relTime(it.created)}${it.pinned ? t(' · 已置顶') : ''}${it.archived ? t(' · 已归档') : ''}`;
   box.append(title, meta);
   head.append(dot, box);
   return head;
@@ -543,19 +544,19 @@ async function archiveItem(it: FavoritesItem): Promise<void> {
     await Promise.all([dataManagerOf().update(it.id, { archived: true, archivedAt: localNow() }), depart]);
     emitDomainEvent('favorites', { kind: 'archive', title: it.title });
     await reload();
-    notifyUndo(`已归档收藏「${it.title}」`, () => {
+    notifyUndo(t('已归档收藏「{title}」', { title: it.title }), () => {
       void (async () => {
         try {
           await dataManagerOf().update(it.id, { archived: false, archivedAt: null });
           emitDomainEvent('favorites', { kind: 'unarchive', title: it.title });
           await reload({ id: it.id, kind: 'restore' }); // 动效层：复贴（从上方落回）
         } catch (e) {
-          notifySaveError(e, '恢复收藏');
+          notifySaveError(e, t('恢复收藏'));
         }
       })();
     }, { type: 'archive' });
   } catch (e) {
-    notifySaveError(e, '归档收藏');
+    notifySaveError(e, t('归档收藏'));
   }
 }
 
@@ -567,9 +568,9 @@ async function unarchiveItem(it: FavoritesItem): Promise<void> {
     await Promise.all([dataManagerOf().update(it.id, { archived: false, archivedAt: null }), depart]);
     emitDomainEvent('favorites', { kind: 'unarchive', title: it.title });
     await reload();
-    notice(`已取消归档，「${it.title}」回到主列表`, 'success');
+    notice(t('已取消归档，「{title}」回到主列表', { title: it.title }), 'success');
   } catch (e) {
-    notifySaveError(e, '取消归档');
+    notifySaveError(e, t('取消归档'));
   }
 }
 
@@ -581,7 +582,7 @@ async function deleteItem(it: FavoritesItem): Promise<void> {
     await Promise.all([dataManagerOf().delete(it.id), depart]);
     emitDomainEvent('favorites', { kind: 'delete', title: it.title });
     await reload();
-    notifyUndo(`已删除收藏「${it.title}」`, () => {
+    notifyUndo(t('已删除收藏「{title}」', { title: it.title }), () => {
       void (async () => {
         try {
           await dataManagerOf().restoreItem(snapshot);
@@ -591,23 +592,23 @@ async function deleteItem(it: FavoritesItem): Promise<void> {
           emitDomainEvent('favorites', { kind: 'restored', title: it.title });
           await reload({ id: snapshot.id, kind: 'restore' }); // 动效层：复贴
         } catch (e) {
-          notifySaveError(e, '恢复收藏');
+          notifySaveError(e, t('恢复收藏'));
         }
       })();
     });
   } catch (e) {
-    notifySaveError(e, '删除收藏');
+    notifySaveError(e, t('删除收藏'));
   }
 }
 
 // ==================== 数据服务（注入/持有） ====================
 
 function dataManagerOf(): DataManager {
-  if (!_dm) throw new Error('收藏本数据管理器未初始化');
+  if (!_dm) throw new Error(t('收藏本数据管理器未初始化'));
   return _dm;
 }
 function aiServiceOf(): FavoritesAIService {
-  if (!_ai) throw new Error('收藏本 AI 服务未初始化');
+  if (!_ai) throw new Error(t('收藏本 AI 服务未初始化'));
   return _ai;
 }
 function appOf(): any {
@@ -792,37 +793,37 @@ async function runAiFill(
 ): Promise<void> {
   const ai = aiServiceOf();
   if (!(await ai.isAvailable())) {
-    notice('AI 服务未配置或不可用', 'warning');
+    notice(t('AI 服务未配置或不可用'), 'warning');
     return;
   }
   const title = inputVal(popup, '#fz-title').trim();
   const url = inputVal(popup, '#fz-url').trim();
   const desc = inputVal(popup, '#fz-desc').trim();
   if (!title && !url && !desc) {
-    notice('请至少输入标题、链接或简介中的一项，以便 AI 参考');
+    notice(t('请至少输入标题、链接或简介中的一项，以便 AI 参考'));
     return;
   }
   const btn = popup.querySelector('#fz-ai') as HTMLButtonElement;
   const aiLabel = btn.lastElementChild as HTMLElement;
   btn.disabled = true;
-  aiLabel.textContent = 'AI 整理中…';
+  aiLabel.textContent = t('AI 整理中…');
   motionAiBusy(btn, true); // 动效层：星芒轻摆（整理中的功能性指示）
-  const handle = notify('AI 分析中…', { type: 'progress' });
+  const handle = notify(t('AI 分析中…'), { type: 'progress' });
   try {
     let ghInfo: { title: string; description: string; fetched: boolean } | null = null;
     if (/github\.com\//.test(url)) {
       try {
         ghInfo = await ai.fetchGitHubInfo(url);
-        handle.setMessage(ghInfo.fetched ? '已获取仓库信息，正在整理…' : '仓库简介获取失败，按常规整理…');
+        handle.setMessage(ghInfo.fetched ? t('已获取仓库信息，正在整理…') : t('仓库简介获取失败，按常规整理…'));
       } catch (e) {
         ghInfo = null;
       }
     }
     const text = aiPrompt(title, url, desc, ghInfo);
-    if (!ai.ai) throw new Error('AI 服务不可用');
+    if (!ai.ai) throw new Error(t('AI 服务不可用'));
     const raw = await ai.ai.chat(text);
     const data = parseAiJson(raw);
-    if (!data) throw new Error('AI 返回格式错误');
+    if (!data) throw new Error(t('AI 返回格式错误'));
     // func-5 接线（批 A 数据侧收口 normalizeAiOrganizeResult）：url 补协议、tags 数组化、
     // 字段 String 纠偏——AI 按提示词「无法判断原样返回」的无协议链接不再被保存校验拦截，
     // 「整理完即可存」闭环
@@ -839,7 +840,7 @@ async function runAiFill(
     const known = getTags().map((t) => t.label);
     const valid = rawTags.filter((t) => known.includes(t));
     const unknown = rawTags.filter((t) => !known.includes(t));
-    if (unknown.length) notice(`AI 整理的标签「${unknown.join('、')}」不在列表中，已忽略`, 'warning');
+    if (unknown.length) notice(t('AI 整理的标签「{tags}」不在列表中，已忽略', { tags: unknown.join('、') }), 'warning');
     // GitHub 强标签按 id 解耦（issue 363）：改名后仍取当前 label；标签已删除则跳过特判
     const ghTag = getTagById('github');
     if (ghInfo?.fetched && ghTag && !valid.includes(ghTag.label)) valid.unshift(ghTag.label);
@@ -847,13 +848,13 @@ async function runAiFill(
     valid.forEach((t) => sel.add(t));
     redraw();
     handle.setType('success');
-    handle.setMessage('AI 整理完成');
+    handle.setMessage(t('AI 整理完成'));
   } catch (e: any) {
     handle.setType('error');
-    handle.setMessage(`AI 整理失败：${e?.message || '未知错误'}`);
+    handle.setMessage(t('AI 整理失败：{message}', { message: e?.message || t('未知错误') }));
   } finally {
     btn.disabled = false;
-    aiLabel.textContent = 'AI 整理';
+    aiLabel.textContent = t('AI 整理');
     motionAiBusy(btn, false); // 动效层：星芒停摆
     errEl.textContent = '';
   }
@@ -902,9 +903,9 @@ async function saveForm(popup: HTMLElement, it: FavoritesItem | null, sel: Set<s
   // 手输链接与贴链/读侧同一待遇，校验只拦不可救形态
   const rawUrl = inputVal(popup, '#fz-url').trim();
   const url = rawUrl ? normalizeUrl(rawUrl) : '';
-  if (!title) { errEl.textContent = '请输入标题'; motionErrShake(errEl); return; }
-  if (url && !/^https?:\/\//i.test(url)) { errEl.textContent = '链接需以 http(s):// 开头'; motionErrShake(errEl); return; } // 归一后恒过，防御性保留
-  if (sel.size === 0) { errEl.textContent = '请至少选择一个标签'; motionErrShake(errEl); return; }
+  if (!title) { errEl.textContent = t('请输入标题'); motionErrShake(errEl); return; }
+  if (url && !/^https?:\/\//i.test(url)) { errEl.textContent = t('链接需以 http(s):// 开头'); motionErrShake(errEl); return; } // 归一后恒过，防御性保留
+  if (sel.size === 0) { errEl.textContent = t('请至少选择一个标签'); motionErrShake(errEl); return; }
   const desc = inputVal(popup, '#fz-desc').trim();
   const tags = [...sel];
   const pin = formPinNow(popup);
@@ -912,7 +913,7 @@ async function saveForm(popup: HTMLElement, it: FavoritesItem | null, sel: Set<s
   _saving = true;
   const saveBtn = popup.querySelector('#fz-save') as HTMLButtonElement;
   saveBtn.disabled = true;
-  saveBtn.textContent = '保存中…';
+  saveBtn.textContent = t('保存中…');
   const dm = dataManagerOf();
   let reveal: FavReveal | undefined;
   try {
@@ -957,7 +958,7 @@ async function saveForm(popup: HTMLElement, it: FavoritesItem | null, sel: Set<s
   } catch (e: any) {
     notifySaveError(e);
     saveBtn.disabled = false;
-    saveBtn.textContent = it ? '保存' : '添加';
+    saveBtn.textContent = it ? t('保存') : t('添加');
   } finally {
     _saving = false;
   }
@@ -1038,10 +1039,10 @@ function drawTagManager(wrap: HTMLElement, dm: DataManager, redraw: () => void, 
     ops.className = 'bz-fav-tagmgr-ops';
     const idx = tags.indexOf(tag);
     ops.append(
-      icBtn('chevron-up', '上移', idx === 0, false, () => void moveTag(dm, idx, -1, redraw)),
-      icBtn('chevron-down', '下移', idx === tags.length - 1, false, () => void moveTag(dm, idx, 1, redraw)),
-      icBtn('pencil', '编辑', false, false, () => openTagEditor(dm, tag, redraw, skin)),
-      icBtn('trash-2', '删除', false, true, () => void deleteTagFlow(dm, tag, redraw, skin)),
+      icBtn('chevron-up', t('上移'), idx === 0, false, () => void moveTag(dm, idx, -1, redraw)),
+      icBtn('chevron-down', t('下移'), idx === tags.length - 1, false, () => void moveTag(dm, idx, 1, redraw)),
+      icBtn('pencil', t('编辑'), false, false, () => openTagEditor(dm, tag, redraw, skin)),
+      icBtn('trash-2', t('删除'), false, true, () => void deleteTagFlow(dm, tag, redraw, skin)),
     );
     row.append(ic, name, ops);
     wrap.appendChild(row);
@@ -1049,7 +1050,7 @@ function drawTagManager(wrap: HTMLElement, dm: DataManager, redraw: () => void, 
   const addBtn = document.createElement('button');
   addBtn.type = 'button';
   addBtn.className = 'bz-fav-tagmgr-add';
-  addBtn.innerHTML = `<i data-lucide="plus"></i><span>添加标签</span>`;
+  addBtn.innerHTML = `<i data-lucide="plus"></i><span>${t('添加标签')}</span>`;
   addBtn.addEventListener('click', () => openTagEditor(dm, null, redraw, skin));
   wrap.appendChild(addBtn);
   mountIcons(wrap);
@@ -1066,7 +1067,7 @@ async function moveTag(dm: DataManager, idx: number, delta: number, redraw: () =
     await dm.saveTags(tags);
     redraw();
   } catch (e) {
-    notifySaveError(e, '调整标签排序');
+    notifySaveError(e, t('调整标签排序'));
   }
 }
 
@@ -1080,12 +1081,12 @@ function openTagEditor(dm: DataManager, existing: FavTag | null, redraw: () => v
   const host = document.createElement('div');
   host.innerHTML = `
     <div class="bz-fav-tageditor">
-    <h2>${existing ? '编辑标签' : '添加标签'}</h2>
-    <div class="bz-fav-fld"><label>名称</label><input id="fz-tag-name" value="${esc(existing?.label || '')}" placeholder="如：装修灵感"></div>
-    <div class="bz-fav-fld"><label>图标</label><div class="bz-fav-tageditor-ics" id="fz-tag-ics"></div></div>
+    <h2>${existing ? t('编辑标签') : t('添加标签')}</h2>
+    <div class="bz-fav-fld"><label>${t('名称')}</label><input id="fz-tag-name" value="${esc(existing?.label || '')}" placeholder="${t('如：装修灵感')}"></div>
+    <div class="bz-fav-fld"><label>${t('图标')}</label><div class="bz-fav-tageditor-ics" id="fz-tag-ics"></div></div>
     <div class="bz-fav-btns">
-      <button type="button" data-fz-tag-cancel>取消</button>
-      <button type="button" id="fz-tag-save" class="bz-fav-pri">${existing ? '保存' : '添加'}</button>
+      <button type="button" data-fz-tag-cancel>${t('取消')}</button>
+      <button type="button" id="fz-tag-save" class="bz-fav-pri">${existing ? t('保存') : t('添加')}</button>
     </div>
     </div>`;
   // 弹窗壳只挂 scope（token 域）；内容根携独立类（func-6：bz-fav-form 单例守卫不误命中）
@@ -1125,18 +1126,18 @@ function openTagEditor(dm: DataManager, existing: FavTag | null, redraw: () => v
 
   const doSave = async (): Promise<void> => {
     const label = input.value.trim();
-    if (!label) { notice('请输入标签名称'); return; }
+    if (!label) { notice(t('请输入标签名称')); return; }
     // 保留字防御（func-7）：内置视图哨兵/磁贴字面值/@last 设置哨兵不可用作标签名——
     // 撞名会让磁贴筛选分流被哨兵分支劫持（详见 shared.RESERVED_TAG_LABELS）
-    if (RESERVED_TAG_LABELS.includes(label)) { notice('该名称与内置视图冲突，请换一个名称'); return; }
-    if (getTags().some((t) => t.label === label && t.id !== existing?.id)) { notice('已有同名标签'); return; }
+    if (RESERVED_TAG_LABELS.includes(label)) { notice(t('该名称与内置视图冲突，请换一个名称')); return; }
+    if (getTags().some((tag) => tag.label === label && tag.id !== existing?.id)) { notice(t('已有同名标签')); return; }
     const next = [...getTags()];
     const prevTags = [...getTags()]; // 改动前定义快照（落盘失败回滚用）
     let bulkDone = false; // 是否已迁移条目（决定失败时是否反向回滚）
     try {
       if (existing) {
         const idx = next.findIndex((t) => t.id === existing.id);
-        if (idx === -1) { notice('标签不存在，请重试', 'error'); return; }
+        if (idx === -1) { notice(t('标签不存在，请重试'), 'error'); return; }
         // 改名存量跟随（issue 363）：先批量迁移条目 tags[]+type，成功后才写新定义——防条目与定义脱钩
         if (next[idx].label !== label) {
           await dm.updateTagLabelBulk(next[idx].label, label);
@@ -1147,7 +1148,7 @@ function openTagEditor(dm: DataManager, existing: FavTag | null, redraw: () => v
         next.push({ id: newTagId(), label, ic: picked });
       }
       await dm.saveTags(next);
-      notice(existing ? `已更新标签「${label}」` : `已添加标签「${label}」`, 'success');
+      notice(existing ? t('已更新标签「{label}」', { label }) : t('已添加标签「{label}」', { label }), 'success');
       close();
       redraw();
     } catch (e) {
@@ -1161,7 +1162,7 @@ function openTagEditor(dm: DataManager, existing: FavTag | null, redraw: () => v
         }
       }
       setTags(prevTags);
-      notifySaveError(e, '保存标签');
+      notifySaveError(e, t('保存标签'));
     }
   };
   popup.querySelector('[data-fz-tag-cancel]')?.addEventListener('click', () => close());
@@ -1179,7 +1180,7 @@ function openTagEditor(dm: DataManager, existing: FavTag | null, redraw: () => v
 async function deleteTagFlow(dm: DataManager, tag: FavTag, redraw: () => void, skin: string): Promise<void> {
   const prevTags = [...getTags()]; // 改动前定义快照（落盘失败回滚用）
   const rest = getTags().filter((t) => t.id !== tag.id);
-  if (!rest.length) { notice('至少保留一个标签'); return; }
+  if (!rest.length) { notice(t('至少保留一个标签')); return; }
   const fallback = rest.find((t) => t.id === 'web') ?? rest[0];
   let count = 0;
   try {
@@ -1187,15 +1188,15 @@ async function deleteTagFlow(dm: DataManager, tag: FavTag, redraw: () => void, s
     count = items.filter((i) => (i.tags || []).includes(tag.label)).length;
   } catch { /* 读失败按 0 条处理：删除定义本身不受影响 */ }
   const ok = await openFlowDialog({
-    title: '删除标签',
+    title: t('删除标签'),
     // 皮肤随行入参（skin，行上下文算出）：设置面板内开走面板体系皮肤，⚙️ 设置页里维持域自有暖皮
     className: 'bz-fav-flow-dialog bz-fav-scope' + skin,
     message: count > 0
-      ? `确定删除标签「${tag.label}」吗？\n其中 ${count} 条收藏将迁入标签「${fallback.label}」。`
-      : `确定删除标签「${tag.label}」吗？\n标签将从标签列表中移除。`,
+      ? t('确定删除标签「{label}」吗？\n其中 {count} 条收藏将迁入标签「{fallback}」。', { label: tag.label, count, fallback: fallback.label })
+      : t('确定删除标签「{label}」吗？\n标签将从标签列表中移除。', { label: tag.label }),
     actions: [
-      { label: '取消', value: 'cancel' },
-      { label: '删除', value: 'del', danger: true, cta: true },
+      { label: t('取消'), value: 'cancel' },
+      { label: t('删除'), value: 'del', danger: true, cta: true },
     ],
   });
   if (ok !== 'del') return;
@@ -1206,7 +1207,7 @@ async function deleteTagFlow(dm: DataManager, tag: FavTag, redraw: () => void, s
       bulkDone = true;
     }
     await dm.saveTags(rest);
-    notice(`已删除标签「${tag.label}」`, 'success');
+    notice(t('已删除标签「{label}」', { label: tag.label }), 'success');
     redraw();
   } catch (e) {
     if (bulkDone) {
@@ -1217,6 +1218,6 @@ async function deleteTagFlow(dm: DataManager, tag: FavTag, redraw: () => void, s
       }
     }
     setTags(prevTags);
-    notifySaveError(e, '删除标签');
+    notifySaveError(e, t('删除标签'));
   }
 }

@@ -8,7 +8,7 @@
  *   - （旧评审壳已退役，ADR-0276。）
  *
  * 纯度契约（纯度现为约定，守卫已随旧评审壳（已退役）退役）：
- *   - import 白名单：`../core/ui/str`（零依赖字符串工具）、`./config`、`./types`（type-only）；
+ *   - import 白名单：`../core/ui/str`（零依赖字符串工具）、`../i18n/strings`（纯取词，不 import obsidian）、`./config`、`./types`（type-only）；
  *   - 禁 obsidian / moment / core 服务 / 组件库 barrel；
  *   - 禁模块级可变状态：条目与视图状态一律显式入参（items + FavView）；
  *   - 禁 DOM 副作用（innerHTML 胶水在 layouts/board/render.ts）。
@@ -18,6 +18,7 @@
  * C5 视觉拍板定稿（ADR-0101）：本文件只做 markup 平移，任何视觉值一个像素不动。
  */
 import { esc, emptyHtmlStr, iconSpan, relTime } from '../core/ui/str';
+import { t } from '../i18n/strings';
 import { getTags } from './config';
 import type { FavoritesItem } from './types';
 
@@ -167,8 +168,8 @@ export function cardHtml(it: FavoritesItem, idx: number): string {
   return `<div class="bz-fav-card${pinnedCls}${archCls}" data-fav-id="${esc(it.id)}" role="button" tabindex="0">
     <span class="${tape}"></span>
     <span class="bz-fav-dot" style="--c:hsl(${hue} 52% 58%)"></span>
-    <h3>${esc(it.title || '无标题')}</h3>
-    <p>${esc(it.description || '（这张卡只写了个名字）')}</p>
+    <h3>${esc(it.title || t('无标题'))}</h3>
+    <p>${esc(it.description || t('（这张卡只写了个名字）'))}</p>
     <div class="bz-fav-ft"><span class="bz-fav-tags-row">${(it.tags || []).map((t) => {
       const h = hueOf(t);
       const ic = safeTagIcon((getTags().find((x) => x.label === t) || { ic: '' }).ic);
@@ -186,13 +187,13 @@ export function cardHtml(it: FavoritesItem, idx: number): string {
 export function emptyHtml(view?: FavView, items?: FavoritesItem[]): string {
   if (view && items) {
     if (view.archived) {
-      return `<div class="bz-fav-empty">${emptyHtmlStr('archive', '归档箱是空的', '归档的收藏会冷存在这里，可随时恢复')}</div>`;
+      return `<div class="bz-fav-empty">${emptyHtmlStr('archive', t('归档箱是空的'), t('归档的收藏会冷存在这里，可随时恢复'))}</div>`;
     }
     if (view.tag && !visibleItems(items).some((i) => (i.tags || []).includes(view.tag as string))) {
-      return `<div class="bz-fav-empty">${emptyHtmlStr('inbox', `「${view.tag}」标签下还没有收藏`, '换个标签看看，或添加一条试试')}</div>`;
+      return `<div class="bz-fav-empty">${emptyHtmlStr('inbox', t('「{tag}」标签下还没有收藏', { tag: view.tag }), t('换个标签看看，或添加一条试试'))}</div>`;
     }
   }
-  return `<div class="bz-fav-empty">${emptyHtmlStr('inbox', '这块板上还没有卡片', '添加第一条收藏试试')}</div>`;
+  return `<div class="bz-fav-empty">${emptyHtmlStr('inbox', t('这块板上还没有卡片'), t('添加第一条收藏试试'))}</div>`;
 }
 
 // ==================== 行操作集 ====================
@@ -209,19 +210,19 @@ export interface FavActionSpec {
 /** 行操作序列（动作序：打开→复制网址→置顶→编辑→归档⇄取消归档→删除；原 ui.ts buildActions 迁入） */
 export function actionSpecs(it: FavoritesItem): FavActionSpec[] {
   const acts: FavActionSpec[] = [];
-  if ((it.url || '').trim()) acts.push({ icon: ICON.open, label: '打开', act: 'open' });
-  if ((it.url || '').trim()) acts.push({ icon: ICON.copy, label: '复制网址', act: 'copy' });
+  if ((it.url || '').trim()) acts.push({ icon: ICON.open, label: t('打开'), act: 'open' });
+  if ((it.url || '').trim()) acts.push({ icon: ICON.copy, label: t('复制网址'), act: 'copy' });
   acts.push({
     icon: it.pinned ? ICON.pinOff : ICON.pin,
-    label: it.pinned ? '取消置顶' : '置顶',
+    label: it.pinned ? t('取消置顶') : t('置顶'),
     act: 'pin',
   });
-  acts.push({ icon: ICON.edit, label: '编辑', act: 'edit' });
+  acts.push({ icon: ICON.edit, label: t('编辑'), act: 'edit' });
   // 归档/取消归档（已归档条目动作翻转——冷存找回入口；ADR-0074 数据仍在 favorites.json）
   acts.push(it.archived
-    ? { icon: ICON.unarchive, label: '取消归档', act: 'unarchive' }
-    : { icon: ICON.archive, label: '归档', act: 'archive' });
-  acts.push({ icon: ICON.del, label: '删除', act: 'del', danger: true });
+    ? { icon: ICON.unarchive, label: t('取消归档'), act: 'unarchive' }
+    : { icon: ICON.archive, label: t('归档'), act: 'archive' });
+  acts.push({ icon: ICON.del, label: t('删除'), act: 'del', danger: true });
   return acts;
 }
 
@@ -245,19 +246,19 @@ export function pickChipsHtml(sel: Set<string>): string {
 export function formHtml(it: FavoritesItem | null): string {
   const editing = !!it;
   return `<div class="bz-fav-form">
-    <h2>${editing ? '编辑收藏' : '添加收藏'}</h2>
-    <div class="bz-fav-fld"><label>标题</label><input id="fz-title" value="${esc(it ? it.title : '')}" placeholder="如：某篇好文"></div>
-    <div class="bz-fav-fld"><label>链接</label><input id="fz-url" value="${esc(it ? it.url : '')}" placeholder="https://…"></div>
-    <div class="bz-fav-fld"><label>简介</label><textarea id="fz-desc" placeholder="一句话记住它…">${esc(it ? it.description || '' : '')}</textarea></div>
-    <div class="bz-fav-fld"><label>标签（可多选）</label><div class="bz-fav-pick" id="fz-tags"></div></div>
-    <div class="bz-fav-fld bz-fav-inline"><span class="bz-fav-sw${it && it.pinned ? ' bz-fav-on' : ''}" id="fz-pin" role="switch" tabindex="0" aria-checked="${!!(it && it.pinned)}"></span><span class="bz-fav-fld-desc">置顶后恒排最前</span></div>
+    <h2>${editing ? t('编辑收藏') : t('添加收藏')}</h2>
+    <div class="bz-fav-fld"><label>${t('标题')}</label><input id="fz-title" value="${esc(it ? it.title : '')}" placeholder="${t('如：某篇好文')}"></div>
+    <div class="bz-fav-fld"><label>${t('链接')}</label><input id="fz-url" value="${esc(it ? it.url : '')}" placeholder="https://…"></div>
+    <div class="bz-fav-fld"><label>${t('简介')}</label><textarea id="fz-desc" placeholder="${t('一句话记住它…')}">${esc(it ? it.description || '' : '')}</textarea></div>
+    <div class="bz-fav-fld"><label>${t('标签（可多选）')}</label><div class="bz-fav-pick" id="fz-tags"></div></div>
+    <div class="bz-fav-fld bz-fav-inline"><span class="bz-fav-sw${it && it.pinned ? ' bz-fav-on' : ''}" id="fz-pin" role="switch" tabindex="0" aria-checked="${!!(it && it.pinned)}"></span><span class="bz-fav-fld-desc">${t('置顶后恒排最前')}</span></div>
     <div class="bz-fav-err" id="fz-err"></div>
     <!-- 提交动词全域拍板（review-deep 一致#9）：编辑=保存、新建=添加（memo/cinema/diary 多数派，
          与本域标签表单 existing ? '保存' : '添加' 对齐，域内不再二分） -->
     <div class="bz-fav-btns">
-      <button type="button" id="fz-ai" class="bz-fav-ai-btn">${iconSpan(ICON.ai, 'bz-ic--xs')} <span>AI 整理</span></button>
-      <button type="button" data-fz-cancel>取消</button>
-      <button type="button" id="fz-save" class="bz-fav-pri">${editing ? '保存' : '添加'}</button>
+      <button type="button" id="fz-ai" class="bz-fav-ai-btn">${iconSpan(ICON.ai, 'bz-ic--xs')} <span>${t('AI 整理')}</span></button>
+      <button type="button" data-fz-cancel>${t('取消')}</button>
+      <button type="button" id="fz-save" class="bz-fav-pri">${editing ? t('保存') : t('添加')}</button>
     </div>
   </div>`;
 }

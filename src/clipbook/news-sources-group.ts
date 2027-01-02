@@ -16,6 +16,7 @@
  *   （renderPanelSchema 渲染进自建 overlay，形态不变）。
  */
 import { httpGetText, requestUrlAsFetch } from '../core/http';
+import { t } from '../i18n/strings';
 import { notice, notifySaveError } from '../core/notice';
 import { numStrBinding } from '../core/settings-common';
 import { createOverlay } from '../core/dom';
@@ -58,30 +59,30 @@ export function dataSourceGroupRows(init: DataSourceState): SettingsRow[] {
     get: () => box.sources[key] === true,
     set: (v: boolean) => { box.sources[key] = v; },
     save: async () => {
-      if (!(await writeSources({ ...box.sources }))) notifyWriteFailed('数据源开关');
+      if (!(await writeSources({ ...box.sources }))) notifyWriteFailed(t('数据源开关'));
     },
   });
   /** 名单行描述（动态计数；issue 434 精简口径，管理入口就是行内「管理」钮不再赘述） */
   const upListDesc = () =>
     box.bilibiliUps.length > 0
-      ? `已跟踪 ${box.bilibiliUps.length} 位 UP 主`
-      : '暂未跟踪任何 UP 主';
+      ? t('已跟踪 {n} 位 UP 主', { n: box.bilibiliUps.length })
+      : t('暂未跟踪任何 UP 主');
   /** RSS 订阅行描述（ADR-0121：订阅源计数） */
   const rssListDesc = () =>
     box.rssFeeds.length > 0
-      ? `已订阅 ${box.rssFeeds.length} 个 RSS 源`
-      : '暂未订阅任何 RSS 源';
+      ? t('已订阅 {n} 个 RSS 源', { n: box.rssFeeds.length })
+      : t('暂未订阅任何 RSS 源');
 
   /** 抓取间隔描述（动态展示上次抓取时间；时间走 localDatetime 免斜杠串） */
   const intervalDesc = () => {
-    const t = box.lastFetchAt > 0 ? localDatetime(box.lastFetchAt) : '还没有抓取过';
-    return `上次抓取 ${t}`;
+    const timeText = box.lastFetchAt > 0 ? localDatetime(box.lastFetchAt) : t('还没有抓取过');
+    return t('上次抓取 {time}', { time: timeText });
   };
   return [
-    { type: 'button', name: '立即抓取', desc: intervalDesc(), buttonText: '抓取', cta: true,
+    { type: 'button', name: t('立即抓取'), desc: intervalDesc(), buttonText: t('抓取'), cta: true,
       help:
-        '立刻跑一轮抓取，不必等抓取间隔到点。范围是所有启用的源：知乎日报、果壳，以及名单非空的 B 站与 RSS——名单为空的源直接跳过。四个源并行抓，已经在抓的时候再点会提示稍候。' +
-        '这一步只发 HTTP 请求、不调 AI，不产生费用；被风控或抓取失败会弹通知，不静默。',
+        t('立刻跑一轮抓取，不必等抓取间隔到点。范围是所有启用的源：知乎日报、果壳，以及名单非空的 B 站与 RSS——名单为空的源直接跳过。四个源并行抓，已经在抓的时候再点会提示稍候。') +
+        t('这一步只发 HTTP 请求、不调 AI，不产生费用；被风控或抓取失败会弹通知，不静默。'),
       onClick: async (ctx) => {
         const r = await fetchNowNews();
         notifyManualFetchResult(r);
@@ -90,21 +91,21 @@ export function dataSourceGroupRows(init: DataSourceState): SettingsRow[] {
         box.fetchIntervalMin = fresh.fetchIntervalMin;
         setRowDesc(ctx, intervalDesc());
       } },
-    { type: 'select', name: '抓取间隔', desc: '新闻自动抓取的最小间隔',
-      options: FETCH_INTERVAL_STEPS.map((m) => ({ value: String(m), label: m >= 60 ? `${m / 60} 小时` : `${m} 分钟` })),
+    { type: 'select', name: t('抓取间隔'), desc: t('新闻自动抓取的最小间隔'),
+      options: FETCH_INTERVAL_STEPS.map((m) => ({ value: String(m), label: m >= 60 ? t('{n} 小时', { n: m / 60 }) : t('{n} 分钟', { n: m }) })),
       binding: {
         get: () => String(box.fetchIntervalMin),
         set: (v) => { box.fetchIntervalMin = normalizeFetchIntervalMin(v); },
         save: async () => {
-          if (!(await writeFetchInterval(box.fetchIntervalMin))) notifyWriteFailed('抓取间隔');
+          if (!(await writeFetchInterval(box.fetchIntervalMin))) notifyWriteFailed(t('抓取间隔'));
         },
       } },
-    { type: 'toggle', name: '知乎日报', desc: '抓取知乎日报每日文章', binding: sourceBinding('zhihu') },
-    { type: 'toggle', name: '果壳科学人', desc: '抓取果壳科学人最新文章', binding: sourceBinding('guokr') },
-    { type: 'button', name: 'UP 主名单', desc: upListDesc(), buttonText: '管理', cta: true,
+    { type: 'toggle', name: t('知乎日报'), desc: t('抓取知乎日报每日文章'), binding: sourceBinding('zhihu') },
+    { type: 'toggle', name: t('果壳科学人'), desc: t('抓取果壳科学人最新文章'), binding: sourceBinding('guokr') },
+    { type: 'button', name: t('UP 主名单'), desc: upListDesc(), buttonText: t('管理'), cta: true,
       help:
-        '要跟进的 B 站 UP 主名单，点「管理」增删，行描述里显示当前条数。名单为空时 B 站这一路直接跳过，不算报错，只是不抓。' +
-        '抓取时按名单逐个 UP 主翻最近投稿，每位抓多少条由下面的「B站抓取条数」决定。',
+        t('要跟进的 B 站 UP 主名单，点「管理」增删，行描述里显示当前条数。名单为空时 B 站这一路直接跳过，不算报错，只是不抓。') +
+        t('抓取时按名单逐个 UP 主翻最近投稿，每位抓多少条由下面的「B站抓取条数」决定。'),
       onClick: (ctx) => openUpManagerModal({
         ups: [...box.bilibiliUps],
         upInfo: { ...box.bilibiliUpInfo },
@@ -117,10 +118,10 @@ export function dataSourceGroupRows(init: DataSourceState): SettingsRow[] {
           ctx.refreshVisibility();
         },
       }) },
-    { type: 'button', name: 'RSS 订阅源', desc: rssListDesc(), buttonText: '管理', cta: true,
+    { type: 'button', name: t('RSS 订阅源'), desc: rssListDesc(), buttonText: t('管理'), cta: true,
       help:
-        'RSS 订阅列表，点「管理」增删，行描述里显示当前条数。名单为空时 RSS 这一路整个跳过，不报错。' +
-        '抓回来的文章走与其它源统一的入库流程：默认进未读流，要不要立刻生成摘要由上方的「自动摘要」设置决定。',
+        t('RSS 订阅列表，点「管理」增删，行描述里显示当前条数。名单为空时 RSS 这一路整个跳过，不报错。') +
+        t('抓回来的文章走与其它源统一的入库流程：默认进未读流，要不要立刻生成摘要由上方的「自动摘要」设置决定。'),
       onClick: (ctx) => openRssManagerModal({
         feeds: box.rssFeeds.map((f) => ({ ...f })),
         onChanged: async () => {
@@ -130,7 +131,7 @@ export function dataSourceGroupRows(init: DataSourceState): SettingsRow[] {
           ctx.refreshVisibility();
         },
       }) },
-    { type: 'text', name: 'RSSHub 实例', desc: '源库里 RSSHub 路由源订阅时使用的实例地址',
+    { type: 'text', name: t('RSSHub 实例'), desc: t('源库里 RSSHub 路由源订阅时使用的实例地址'),
       placeholder: RSS_HUB_DEFAULT_INSTANCE,
       binding: {
         get: () => box.rsshubInstance,
@@ -139,22 +140,22 @@ export function dataSourceGroupRows(init: DataSourceState): SettingsRow[] {
           // 保存成功后字盒回填归一值（trim/补协议/去尾斜杠；非法回退默认），下次打开显示的就是真值
           const normalized = normalizeRsshubInstance(box.rsshubInstance) ?? RSS_HUB_DEFAULT_INSTANCE;
           const r = await writeRsshubInstance(box.rsshubInstance);
-          if (!r.ok) { notifyWriteFailed('RSSHub 实例'); return; }
+          if (!r.ok) { notifyWriteFailed(t('RSSHub 实例')); return; }
           box.rsshubInstance = normalized;
           // 路由型订阅的地址是按旧实例拼死落盘的：本次已顺带重拼的条数如实报出来，
           // 否则用户换完实例看不到任何反馈，也分不清「没生效」还是「本来就该重新订阅」
-          if (r.remapped > 0) notice(`已更新 ${r.remapped} 条 RSSHub 路由订阅的实例地址`, 'success');
+          if (r.remapped > 0) notice(t('已更新 {n} 条 RSSHub 路由订阅的实例地址', { n: r.remapped }), 'success');
         },
       } },
-    { type: 'number', name: 'B站抓取条数', desc: '每位 UP 主抓取的动态条数上限', min: 1, max: 50, step: 1,
+    { type: 'number', name: t('B站抓取条数'), desc: t('每位 UP 主抓取的动态条数上限'), min: 1, max: 50, step: 1,
       binding: {
         get: () => box.bilibiliMaxItems,
         set: (v) => { box.bilibiliMaxItems = v; },
         save: async () => {
-          if (!(await writeBilibiliMaxItems(box.bilibiliMaxItems))) notifyWriteFailed('B站抓取条数');
+          if (!(await writeBilibiliMaxItems(box.bilibiliMaxItems))) notifyWriteFailed(t('B站抓取条数'));
         },
       } },
-    { type: 'number', name: '文章保留天数', desc: '已读文章数据的保留天数', min: 1, max: 3650, step: 1,
+    { type: 'number', name: t('文章保留天数'), desc: t('已读文章数据的保留天数'), min: 1, max: 3650, step: 1,
       binding: numStrBinding('newsRetentionUnsavedDays', 30) },
   ];
 }
@@ -170,7 +171,7 @@ function setRowDesc(ctx: SettingsRowContext, text: string): void {
  *  调用方必须告知「改了但没存上」，不再给假成功反馈。
  *  文案收编 core notifySaveError 单源（review-deep 一致#3）：保存失败（what）：原因 */
 function notifyWriteFailed(what: string): void {
-  notifySaveError(new Error('news.json 不可读或已损坏'), what);
+  notifySaveError(new Error(t('news.json 不可读或已损坏')), what);
 }
 
 // ===== UP 主名单管理弹窗（ticket 126 + 127）=====
@@ -214,26 +215,26 @@ export function upManagerSettingsSchema(opts: UpManagerSchemaOptions, boxIn?: Up
     groups: [
       {
         icon: 'users',
-        name: 'UP 主名单',
+        name: t('UP 主名单'),
         rows: [
           {
             type: 'text',
-            name: '添加 UP 主',
-            placeholder: '粘贴链接或 UID',
+            name: t('添加 UP 主'),
+            placeholder: t('粘贴链接或 UID'),
             binding: {
               get: () => box.inputValue,
               set: (v) => { box.inputValue = v; },
               save: () => {},
             },
             actions: [{
-              text: '添加',
+              text: t('添加'),
               cta: true,
               onClick: (value, ctx) => addUpUid(value, box, opts, ctx),
             }],
           },
           {
             type: 'list',
-            name: '名单列表',
+            name: t('名单列表'),
             items: () => box.ups.map((uid) => ({
               key: uid,
               label: upDisplayName(uid, box.upInfo[uid]),
@@ -241,7 +242,7 @@ export function upManagerSettingsSchema(opts: UpManagerSchemaOptions, boxIn?: Up
               // 头像来自 bilibiliUpInfo（添加时/打开弹窗时直查回填，或抓取轮从动态条目抽）
               imageUrl: box.upInfo[uid]?.avatar,
             })),
-            emptyText: '暂无跟踪 UP 主，在上方粘贴主页链接或视频链接添加',
+            emptyText: t('暂无跟踪 UP 主，在上方粘贴主页链接或视频链接添加'),
             // 返回 Promise 与 RSS 订阅行同口径：渲染器待落盘完成后重读重建——否则字盒变更晚于
             // refresh，写失败保留的条目（或已移除条目）在弹窗内回显不准
             onChange: (keys) => (async () => {
@@ -250,13 +251,13 @@ export function upManagerSettingsSchema(opts: UpManagerSchemaOptions, boxIn?: Up
               for (const uid of removed) {
                 // C4：以磁盘写结果决定成功通知与字盒变更——写失败保留条目 + 错误提示，不弹假成功
                 if (!(await removeBilibiliUp(uid))) {
-                  notifyWriteFailed(`移除 UP 主 ${uid}`);
+                  notifyWriteFailed(t('移除 UP 主 {uid}', { uid }));
                   continue;
                 }
                 box.ups = box.ups.filter((u) => u !== uid);
                 delete box.upInfo[uid];
                 changed = true;
-                notice(`已移除 UP 主 ${uid}`, 'success');
+                notice(t('已移除 UP 主 {uid}', { uid }), 'success');
               }
               if (changed) opts.onChanged();
             })(),
@@ -310,11 +311,11 @@ async function addUpUid(raw: string | undefined, box: UpManagerBox, opts: UpMana
   // 新-8：网络失败与「无法识别」分文案（resolveUidFromInputDetailed 由批 B 落地）
   const res = await resolveUidFromInputDetailed(input);
   if (res.networkFailed) {
-    notice('网络读取 B站信息失败，请检查网络后重试', 'error');
+    notice(t('网络读取 B站信息失败，请检查网络后重试'), 'error');
     return;
   }
   if (!res.uid) {
-    notice('无法识别 UID，请粘贴 space.bilibili.com 内的主页链接', 'error');
+    notice(t('无法识别 UID，请粘贴 space.bilibili.com 内的主页链接'), 'error');
     return;
   }
   const uid = res.uid;
@@ -325,20 +326,20 @@ async function addUpUid(raw: string | undefined, box: UpManagerBox, opts: UpMana
       box.inputValue = '';
       box.ups = [...box.ups, uid];
       opts.onChanged();
-      notice(`已添加 UP 主 ${uid}`, 'success');
+      notice(t('已添加 UP 主 {uid}', { uid }), 'success');
       void backfillUpProfiles([uid], box, ctx?.refreshVisibility ?? (() => {})).then((r) => {
-        if (r === 'none') notice('网络读取 UP 主资料失败，抓取时会自动回填', 'info');
-        else if (r === 'write-failed') notifyWriteFailed('回填 UP 主资料');
+        if (r === 'none') notice(t('网络读取 UP 主资料失败，抓取时会自动回填'), 'info');
+        else if (r === 'write-failed') notifyWriteFailed(t('回填 UP 主资料'));
       });
       return;
     case 'exists':
-      notice('该 UP 主已在名单中', 'info');
+      notice(t('该 UP 主已在名单中'), 'info');
       return;
     case 'invalid':
-      notice('无法识别 UID，请粘贴 space.bilibili.com 内的主页链接', 'error');
+      notice(t('无法识别 UID，请粘贴 space.bilibili.com 内的主页链接'), 'error');
       return;
     default:
-      notifyWriteFailed('添加 UP 主');
+      notifyWriteFailed(t('添加 UP 主'));
       return;
   }
 }
@@ -378,7 +379,7 @@ async function openUpManagerModal(opts: { ups: string[]; upInfo: Record<string, 
   header.className = 'bz-settings-header';
   const title = document.createElement('h3');
   title.className = 'bz-settings-title';
-  title.textContent = 'UP 主名单管理';
+  title.textContent = t('UP 主名单管理');
   header.appendChild(title);
 
   const content = document.createElement('div');
@@ -459,11 +460,11 @@ export function rssManagerSettingsSchema(opts: RssManagerSchemaOptions): Setting
     groups: [
       {
         icon: 'rss',
-        name: 'RSS 订阅源',
+        name: t('RSS 订阅源'),
         rows: [
           {
             type: 'text',
-            name: '添加 RSS 源',
+            name: t('添加 RSS 源'),
             placeholder: 'https://example.com/rss.xml',
             binding: {
               get: () => box.inputValue,
@@ -471,32 +472,32 @@ export function rssManagerSettingsSchema(opts: RssManagerSchemaOptions): Setting
               save: () => {},
             },
             actions: [{
-              text: '添加',
+              text: t('添加'),
               cta: true,
               onClick: (value) => addRssFeedUrl(value, box, opts),
             }],
           },
           {
             type: 'list',
-            name: '订阅列表',
+            name: t('订阅列表'),
             items: () => box.feeds.map((f) => ({
               key: f.url,
               label: f.title || f.url,
               sub: f.title ? f.url : '',
             })),
-            emptyText: '暂无订阅源，在上方粘贴 RSS 地址添加，或切到「源库」页签挑选',
+            emptyText: t('暂无订阅源，在上方粘贴 RSS 地址添加，或切到「源库」页签挑选'),
             onChange: (keys) => (async () => {
               const removed = box.feeds.filter((f) => !keys.includes(f.url));
               let changed = false;
               for (const f of removed) {
                 // C4：以磁盘写结果决定成功通知与字盒变更——写失败保留条目 + 错误提示，不弹假成功
                 if (!(await removeRssFeed(f.url))) {
-                  notifyWriteFailed(`移除 RSS 源 ${f.title || f.url}`);
+                  notifyWriteFailed(t('移除 RSS 源 {name}', { name: f.title || f.url }));
                   continue;
                 }
                 box.feeds = box.feeds.filter((x) => x.url !== f.url);
                 changed = true;
-                notice(`已移除 RSS 源 ${f.title || f.url}`, 'success');
+                notice(t('已移除 RSS 源 {name}', { name: f.title || f.url }), 'success');
               }
               if (changed) opts.onChanged();
             })(),
@@ -518,7 +519,7 @@ async function addRssFeedUrl(raw: string | undefined, box: RssManagerBox, opts: 
     const catalog = await loadRssCatalog(getApp());
     const hit = catalog?.feeds.find((f) => f.via === input);
     if (!hit) {
-      notice('源库尚未下载或未收录该路由，可粘贴完整订阅地址，或到「源库」页签挑选', 'error');
+      notice(t('源库尚未下载或未收录该路由，可粘贴完整订阅地址，或到「源库」页签挑选'), 'error');
       return;
     }
     const st = await readDataSourceState();
@@ -527,17 +528,17 @@ async function addRssFeedUrl(raw: string | undefined, box: RssManagerBox, opts: 
   }
   const url = normalizeRssFeedUrl(input);
   if (!url) {
-    notice('无效的 RSS 地址，请粘贴 http/https 开头的订阅链接', 'error');
+    notice(t('无效的 RSS 地址，请粘贴 http/https 开头的订阅链接'), 'error');
     return;
   }
   if (box.feeds.some((f) => f.url === url)) {
-    notice('该 RSS 源已在订阅列表中', 'info');
+    notice(t('该 RSS 源已在订阅列表中'), 'info');
     return;
   }
-  notice('正在校验 RSS 地址…', 'info');
+  notice(t('正在校验 RSS 地址…'), 'info');
   const title = await fetchRssFeedTitle(url);
   if (title === null) {
-    notice('试拉失败：地址不可达或不是有效的 RSS 源，未添加', 'error');
+    notice(t('试拉失败：地址不可达或不是有效的 RSS 源，未添加'), 'error');
     return;
   }
   // C4：数据层结果四分（已写入/已存在/入参非法/读盘失败），各给准确文案——不再把读盘失败说成「已在订阅列表中」
@@ -547,16 +548,16 @@ async function addRssFeedUrl(raw: string | undefined, box: RssManagerBox, opts: 
       box.inputValue = '';
       box.feeds = [...box.feeds, { url, title }];
       opts.onChanged();
-      notice(`已订阅 ${title || url}`, 'success');
+      notice(t('已订阅 {name}', { name: title || url }), 'success');
       return;
     case 'exists':
-      notice('该 RSS 源已在订阅列表中', 'info');
+      notice(t('该 RSS 源已在订阅列表中'), 'info');
       return;
     case 'invalid':
-      notice('无效的 RSS 地址，请粘贴 http/https 开头的订阅链接', 'error');
+      notice(t('无效的 RSS 地址，请粘贴 http/https 开头的订阅链接'), 'error');
       return;
     default:
-      notifyWriteFailed('添加 RSS 源');
+      notifyWriteFailed(t('添加 RSS 源'));
       return;
   }
 }
@@ -599,8 +600,8 @@ function routeFormPreview(instance: string, feed: RssCatalogFeed, values: Record
 /** 预览行文案：拼出 → 地址；必选缺 → 缺哪些；乱序/形状怪 → 按顺序重填提示 */
 function routePreviewText(r: { url: string; missing: string[] }): string {
   if (r.url) return r.url;
-  if (r.missing.length) return `必填参数：${r.missing.join('、')}`;
-  return '请按模板顺序填写参数（可选参数只能连续省略尾段）';
+  if (r.missing.length) return t('必填参数：{missing}', { missing: r.missing.join('、') });
+  return t('请按模板顺序填写参数（可选参数只能连续省略尾段）');
 }
 
 /**
@@ -641,7 +642,7 @@ export function openRssRouteFormModal(opts: RssRouteFormOptions): void {
   header.className = 'bz-settings-header';
   const title = document.createElement('h3');
   title.className = 'bz-settings-title';
-  title.textContent = `订阅 RSSHub 路由 · ${feed.title || feed.url}`;
+  title.textContent = t('订阅 RSSHub 路由 · {name}', { name: feed.title || feed.url });
   header.appendChild(title);
 
   const content = document.createElement('div');
@@ -675,11 +676,11 @@ export function openRssRouteFormModal(opts: RssRouteFormOptions): void {
     field.className = 'bz-rss-route-field';
     const label = document.createElement('label');
     label.className = 'bz-rss-route-label';
-    label.textContent = p.optional ? `${p.name}（可选）` : p.name;
+    label.textContent = p.optional ? t('{name}（可选）', { name: p.name }) : p.name;
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'bz-rss-route-input';
-    input.placeholder = feed.params?.[p.name] || '参数值';
+    input.placeholder = feed.params?.[p.name] || t('参数值');
     input.value = defaults[p.name] || '';
     values[p.name] = input.value;
     input.addEventListener('input', () => {
@@ -692,12 +693,12 @@ export function openRssRouteFormModal(opts: RssRouteFormOptions): void {
 
   const inst = document.createElement('div');
   inst.className = 'bz-rss-route-inst';
-  inst.textContent = `实例：${instance}（可在设置 · 剪藏本 · 数据源里修改；公共实例部分路由可能拉不到，自建更稳）`;
+  inst.textContent = t('实例：{instance}（可在设置 · 剪藏本 · 数据源里修改；公共实例部分路由可能拉不到，自建更稳）', { instance });
   content.appendChild(inst);
 
   const previewLabel = document.createElement('div');
   previewLabel.className = 'bz-rss-route-label';
-  previewLabel.textContent = '订阅地址预览';
+  previewLabel.textContent = t('订阅地址预览');
   content.appendChild(previewLabel);
   content.appendChild(preview);
 
@@ -706,11 +707,11 @@ export function openRssRouteFormModal(opts: RssRouteFormOptions): void {
   const confirmBtn = document.createElement('button');
   confirmBtn.type = 'button';
   confirmBtn.className = 'bz-sp-btn';
-  confirmBtn.textContent = '试拉并订阅';
+  confirmBtn.textContent = t('试拉并订阅');
   const cancelBtn = document.createElement('button');
   cancelBtn.type = 'button';
   cancelBtn.className = 'bz-sp-btn';
-  cancelBtn.textContent = '取消';
+  cancelBtn.textContent = t('取消');
   cancelBtn.addEventListener('click', close);
   btns.append(confirmBtn, cancelBtn);
   content.appendChild(btns);
@@ -721,13 +722,13 @@ export function openRssRouteFormModal(opts: RssRouteFormOptions): void {
     const outcome = await addRssFeed(url, title || undefined);
     if (closed) return false;
     if (outcome === 'added' || outcome === 'exists') {
-      notice(outcome === 'exists' ? '该 RSS 源已在订阅列表中' : `已订阅 ${title || url}`, outcome === 'exists' ? 'info' : 'success');
+      notice(outcome === 'exists' ? t('该 RSS 源已在订阅列表中') : t('已订阅 {name}', { name: title || url }), outcome === 'exists' ? 'info' : 'success');
       opts.onSubscribed();
       close();
       return true;
     }
-    if (outcome === 'invalid') notice('拼出的地址不合法，请检查参数值', 'error');
-    else notifyWriteFailed(`订阅 ${title || url}`);
+    if (outcome === 'invalid') notice(t('拼出的地址不合法，请检查参数值'), 'error');
+    else notifyWriteFailed(t('订阅 {name}', { name: title || url }));
     return false;
   };
 
@@ -735,7 +736,7 @@ export function openRssRouteFormModal(opts: RssRouteFormOptions): void {
     const r = routeFormPreview(instance, feed, values);
     if (!r.url || confirmBtn.disabled) return;
     confirmBtn.disabled = true;
-    confirmBtn.textContent = '试拉中…';
+    confirmBtn.textContent = t('试拉中…');
     void (async () => {
       const fetched = await fetchRssFeedTitle(r.url);
       if (closed) return; // 试拉在途被关窗：静默放弃
@@ -743,14 +744,14 @@ export function openRssRouteFormModal(opts: RssRouteFormOptions): void {
         await doSubscribe(r.url, fetched || feed.title); // feed 自带标题优先，回退目录名
         return;
       }
-      confirmBtn.textContent = '试拉并订阅';
+      confirmBtn.textContent = t('试拉并订阅');
       confirmBtn.disabled = false;
       if (!stillBtn) {
-        notice('试拉失败：参数可能不对，或该路由在当前实例上不可用', 'error');
+        notice(t('试拉失败：参数可能不对，或该路由在当前实例上不可用'), 'error');
         stillBtn = document.createElement('button');
         stillBtn.type = 'button';
         stillBtn.className = 'bz-sp-btn';
-        stillBtn.textContent = '仍要订阅';
+        stillBtn.textContent = t('仍要订阅');
         stillBtn.addEventListener('click', () => {
           const rr = routeFormPreview(instance, feed, values);
           if (rr.url) void doSubscribe(rr.url, feed.title);
@@ -811,25 +812,25 @@ export function createRssCatalogPane(root: HTMLElement, deps: { onChanged: () =>
    *  路由条目按当前实例重拼（订阅=拷贝当时 URL，ADR-0209：改实例不影响已订阅）；重拼失败回退出版期 url */
   const subscribeFeed = async (feed: RssCatalogFeed, btn: HTMLButtonElement): Promise<void> => {
     btn.disabled = true;
-    btn.textContent = '订阅中…';
+    btn.textContent = t('订阅中…');
     const url = resolveCatalogFeedUrl(feed, instance);
     const outcome = await addRssFeed(url, feed.title || undefined);
     if (outcome === 'added') {
       subscribed.add(url);
-      btn.textContent = '已订阅';
-      notice(`已订阅 ${feed.title || url}`, 'success');
+      btn.textContent = t('已订阅');
+      notice(t('已订阅 {name}', { name: feed.title || url }), 'success');
       deps.onChanged(); // 数据源组行描述计数 + 我的订阅页签跟上
       return;
     }
     if (outcome === 'exists') {
       subscribed.add(url); // 已订阅态就地校正，不打扰
-      btn.textContent = '已订阅';
+      btn.textContent = t('已订阅');
       return;
     }
     btn.disabled = false;
-    btn.textContent = '订阅';
-    if (outcome === 'invalid') notice('无效的源地址，未能订阅', 'error');
-    else notifyWriteFailed(`订阅 ${feed.title || url}`);
+    btn.textContent = t('订阅');
+    if (outcome === 'invalid') notice(t('无效的源地址，未能订阅'), 'error');
+    else notifyWriteFailed(t('订阅 {name}', { name: feed.title || url }));
   };
 
   const catalogRowEl = (feed: RssCatalogFeed): HTMLElement => {
@@ -848,7 +849,7 @@ export function createRssCatalogPane(root: HTMLElement, deps: { onChanged: () =>
       const via = document.createElement('span');
       via.className = 'bz-rss-cat-via';
       via.textContent = 'RSSHub';
-      via.title = `路由 ${feed.via}，订阅地址按 RSSHub 实例「${instance}」拼出；公共实例对部分路由可能拉不到，自建实例更稳`;
+      via.title = t('路由 {via}，订阅地址按 RSSHub 实例「{instance}」拼出；公共实例对部分路由可能拉不到，自建实例更稳', { via: feed.via, instance });
       nameline.appendChild(via);
     }
     const domain = document.createElement('div');
@@ -857,10 +858,10 @@ export function createRssCatalogPane(root: HTMLElement, deps: { onChanged: () =>
     info.append(nameline, domain);
     const tags = document.createElement('div');
     tags.className = 'bz-rss-cat-tags';
-    for (const t of feed.tags.slice(0, 3)) {
+    for (const tagText of feed.tags.slice(0, 3)) {
       const tag = document.createElement('span');
       tag.className = 'bz-rss-cat-tag';
-      tag.textContent = t;
+      tag.textContent = tagText;
       tags.appendChild(tag);
     }
     const btn = document.createElement('button');
@@ -871,7 +872,7 @@ export function createRssCatalogPane(root: HTMLElement, deps: { onChanged: () =>
     // 带参数条目的订阅地址由表单产出（用户参数各异），没有单一「已订阅态」，恒可再订
     const finalUrl = resolveCatalogFeedUrl(feed, instance);
     const isSub = !parametrized && subscribed.has(finalUrl);
-    btn.textContent = parametrized ? '填参数订阅' : isSub ? '已订阅' : '订阅';
+    btn.textContent = parametrized ? t('填参数订阅') : isSub ? t('已订阅') : t('订阅');
     btn.disabled = isSub;
     if (!isSub) {
       btn.addEventListener('click', () => {
@@ -890,13 +891,13 @@ export function createRssCatalogPane(root: HTMLElement, deps: { onChanged: () =>
     if (!catalog) return;
     const all = filterCatalogFeeds(catalog, { query, cat: activeCat });
     hit.textContent = all.length === catalog.feeds.length
-      ? `共 ${all.length} 个源`
-      : `命中 ${all.length} / ${catalog.feeds.length} 个源`;
+      ? t('共 {n} 个源', { n: all.length })
+      : t('命中 {n} / {total} 个源', { n: all.length, total: catalog.feeds.length });
     const shown = all.slice(0, RSS_CAT_RENDER_LIMIT);
     if (all.length === 0) {
       const none = document.createElement('div');
       none.className = 'bz-rss-cat-none';
-      none.textContent = '没有匹配的源，换个关键词或分类试试';
+      none.textContent = t('没有匹配的源，换个关键词或分类试试');
       list.replaceChildren(none);
       return;
     }
@@ -904,7 +905,7 @@ export function createRssCatalogPane(root: HTMLElement, deps: { onChanged: () =>
     if (all.length > shown.length) {
       const more = document.createElement('div');
       more.className = 'bz-rss-cat-more';
-      more.textContent = `仅显示前 ${shown.length} 条，请搜索或选分类缩小范围`;
+      more.textContent = t('仅显示前 {n} 条，请搜索或选分类缩小范围', { n: shown.length });
       rows.push(more);
     }
     list.replaceChildren(...rows);
@@ -915,26 +916,26 @@ export function createRssCatalogPane(root: HTMLElement, deps: { onChanged: () =>
     wrap.className = 'bz-rss-cat-empty';
     const p = document.createElement('p');
     p.className = 'bz-rss-cat-empty-text';
-    p.textContent = '源库还没下载。下载后可按分类浏览、搜索并一键订阅上千个中文 RSS 源（数据来自社区维护的开源清单）。';
+    p.textContent = t('源库还没下载。下载后可按分类浏览、搜索并一键订阅上千个中文 RSS 源（数据来自社区维护的开源清单）。');
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'bz-sp-btn bz-rss-cat-download';
-    btn.textContent = '下载源库';
+    btn.textContent = t('下载源库');
     btn.addEventListener('click', () => {
       if (btn.disabled) return;
       btn.disabled = true;
-      btn.textContent = '下载中…';
+      btn.textContent = t('下载中…');
       void (async () => {
         try {
           const c = await downloadRssCatalog(getApp());
           catalog = c;
           await readSubscribed();
-          notice(`源库已就绪，共收录 ${c.feeds.length} 个源`, 'success');
+          notice(t('源库已就绪，共收录 {n} 个源', { n: c.feeds.length }), 'success');
           render();
         } catch (e) {
           notice(e instanceof Error ? e.message : String(e), 'error');
           btn.disabled = false;
-          btn.textContent = '下载源库';
+          btn.textContent = t('下载源库');
         }
       })();
     });
@@ -947,16 +948,16 @@ export function createRssCatalogPane(root: HTMLElement, deps: { onChanged: () =>
     const meta = document.createElement('div');
     meta.className = 'bz-rss-cat-meta';
     const catCount = catalogCategoryCounts(catalog).filter((c) => c.count > 0).length;
-    meta.textContent = `已收录 ${catalog.feeds.length} 个源 · ${catCount} 个分类 · 更新于 ${catalog.updatedAt}`;
+    meta.textContent = t('已收录 {n} 个源 · {cats} 个分类 · 更新于 {date}', { n: catalog.feeds.length, cats: catCount, date: catalog.updatedAt });
     const src = document.createElement('div');
     src.className = 'bz-rss-cat-src';
-    src.textContent = `来源：${catalog.meta.sources.map((s) => `${s.name}（${s.license}）`).join('、')}`;
+    src.textContent = t('来源：{sources}', { sources: catalog.meta.sources.map((s) => `${s.name}（${s.license}）`).join('、') });
     src.title = catalog.meta.sources.map((s) => s.url).join('\n');
 
     const search = document.createElement('input');
     search.type = 'text';
     search.className = 'bz-rss-cat-search';
-    search.placeholder = '搜索名称、域名、标签或路由…';
+    search.placeholder = t('搜索名称、域名、标签或路由…');
     search.value = query;
     search.addEventListener('input', () => {
       if (searchTimer) clearTimeout(searchTimer);
@@ -988,7 +989,7 @@ export function createRssCatalogPane(root: HTMLElement, deps: { onChanged: () =>
         });
         chips.appendChild(chip);
       };
-      mkChip('全部', '', catalog!.feeds.length);
+      mkChip(t('全部'), '', catalog!.feeds.length);
       for (const { cat, count } of catalogCategoryCounts(catalog!)) {
         if (count > 0) mkChip(cat, cat, count);
       }
@@ -1064,7 +1065,7 @@ async function openRssManagerModal(opts: { feeds: RssFeed[]; onChanged: () => vo
   header.className = 'bz-settings-header';
   const title = document.createElement('h3');
   title.className = 'bz-settings-title';
-  title.textContent = 'RSS 订阅管理';
+  title.textContent = t('RSS 订阅管理');
   header.appendChild(title);
 
   const tabs = document.createElement('div');
@@ -1072,11 +1073,11 @@ async function openRssManagerModal(opts: { feeds: RssFeed[]; onChanged: () => vo
   const tabMy = document.createElement('button');
   tabMy.type = 'button';
   tabMy.className = 'bz-rss-cat-tab active';
-  tabMy.textContent = '我的订阅';
+  tabMy.textContent = t('我的订阅');
   const tabCat = document.createElement('button');
   tabCat.type = 'button';
   tabCat.className = 'bz-rss-cat-tab';
-  tabCat.textContent = '源库';
+  tabCat.textContent = t('源库');
   tabs.append(tabMy, tabCat);
 
   const paneMy = document.createElement('div');

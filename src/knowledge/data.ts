@@ -12,6 +12,7 @@ import { tryGetSettings } from '../core/settings-provider';
 import { generateId } from '../core/utils';
 import { pad2 } from '../core/ui/str';
 import { getApp } from '../core/app';
+import { t } from '../i18n/strings';
 import { cleanUrlText, normalizeSourceUrl } from './source';
 import type { KnowledgeTask, KnowledgeTaskStatus, KnowledgeSourceKind, KnowledgeMediaKind } from './types';
 import { mediaKindOf } from './media-kind';
@@ -253,7 +254,7 @@ export const KnowledgeData = {
   updateTask(id: string, patch: Partial<KnowledgeTask>): Promise<void> {
     return this._mutate(async (data) => {
       const idx = data.findIndex((d: any) => d.id === id);
-      if (idx === -1) throw new Error('任务不存在');
+      if (idx === -1) throw new Error(t('任务不存在'));
       data[idx] = { ...data[idx], ...patch, id: data[idx].id };
     }).then(() => undefined);
   },

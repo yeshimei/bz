@@ -26,6 +26,7 @@
  *   4. 节奏参数（时长/粒子量/幅度）从数据规模派生——读史越盛大，演出越盛大。
  */
 import type { PressData } from './data';
+import { t as translate } from '../../i18n/strings';
 import { hostLocalPx } from '../../core/landscape';
 
 /* ─────────── 小工具（自足，零依赖） ─────────── */
@@ -182,15 +183,15 @@ function drawTip(ctx: CanvasRenderingContext2D, x: number, y: number, text: stri
 /** 分钟 → 人话（里程表中途值用；与 report-stats formatMinutes 同口径） */
 function humanish(min: number): string {
   const h = Math.floor(min / 60), r = Math.round(min % 60);
-  if (h <= 0) return `${r} 分钟`;
-  return r > 0 ? `${h} 小时 ${r} 分` : `${h} 小时`;
+  if (h <= 0) return translate('{n} 分钟', { n: r });
+  return r > 0 ? translate('{h} 小时 {r} 分', { h, r }) : translate('{h} 小时', { h });
 }
 
 function shiftOfHour(h: number): string {
-  if (h < 6) return '夜班';
-  if (h < 12) return '晨班';
-  if (h < 18) return '午班';
-  return '晚班';
+  if (h < 6) return translate('夜班');
+  if (h < 12) return translate('晨班');
+  if (h < 18) return translate('午班');
+  return translate('晚班');
 }
 
 /* ─────────── 各幕表演 ─────────── */
@@ -410,7 +411,7 @@ function perfC03(scn: Element, d: PressData): Perf {
             ctx.arc(x, y, r, 0, Math.PI * 2);
             ctx.fill();
             ctx.shadowBlur = 0;
-            if (hovered) hoverText = `${i} 点 · ${humanish(d.hours[i])}（${shiftOfHour(i)}）`;
+            if (hovered) hoverText = translate('{h} 点 · {min}（{shift}）', { h: i, min: humanish(d.hours[i]), shift: shiftOfHour(i) });
           }
           // 主针：spring 摆到高峰（过冲回正）
           if (d.peakHour >= 0) {
@@ -538,7 +539,7 @@ function perfC04(scn: Element, d: PressData): Perf {
           if (hot && day.hours[c] > 0) {
             ctx.strokeStyle = pal.accent;
             ctx.strokeRect(x + .5, y + .5, cw - 1, chh - 1);
-            hoverText = `${day.label} ${c} 点 · ${humanish(day.hours[c])}`;
+            hoverText = translate('{label} {c} 点 · {min}', { label: day.label, c, min: humanish(day.hours[c]) });
           }
         }
       }
@@ -634,7 +635,7 @@ function perfC06(scn: Element, d: PressData): Perf {
           const n = Number((cnt as HTMLElement).dataset.n || 0);
           const x = Number((cnt as HTMLElement).dataset.x || 0);
           const cp = easeOutExpo(at(t, 1, .8 + i * .24));
-          T(cnt, `${humanish(roll(n, cp))} · ${roll(x, cp)} 篇`);
+          T(cnt, `${humanish(roll(n, cp))} · ${translate('{n} 篇', { n: roll(x, cp) })}`);
         }
       });
       // 王牌章：back 落右上压角（落地震）
@@ -833,7 +834,7 @@ function perfC09(scn: Element, d: PressData): Perf {
           ctx.strokeRect(x - 2.5, y - 2.5, size + 5, size + 5);
           ctx.lineWidth = 1;
         }
-        if (hovered) hoverText = `${day.label} · ${day.minutes > 0 ? humanish(day.minutes) : '没翻报'}`;
+        if (hovered) hoverText = translate('{label} · {min}', { label: day.label, min: day.minutes > 0 ? humanish(day.minutes) : translate('没翻报') });
       });
       // 连胜线：逐段描画（最后一段插值 = 点线被画出来），带笔尖端点
       const streak = Math.min(d.streak, n);
@@ -880,7 +881,7 @@ function perfC09(scn: Element, d: PressData): Perf {
         ctx.fillText(String(d.streak), w * .78, h * .46 + py * 7);
         ctx.fillStyle = pal.dim;
         ctx.font = `${Math.max(12, w * .011)}px ${HEI}`;
-        ctx.fillText('连 续 天 数', w * .78, h * .46 + 30 + py * 4);
+        ctx.fillText(translate('连 续 天 数'), w * .78, h * .46 + 30 + py * 4);
         ctx.globalAlpha = 1;
       }
       if (hoverText) drawTip(ctx, lx, ly, hoverText, pal);
@@ -955,7 +956,7 @@ function perfC10(scn: Element, d: PressData): Perf {
             ctx.strokeStyle = pal.accent;
             ctx.lineWidth = 1;
             ctx.strokeRect(gx + .5, y + .5, gw - 1, barH - 1);
-            hoverText = `${r.name} · ${humanish(total)}（夜 ${r.shifts[0]} / 晨 ${r.shifts[1]} / 午 ${r.shifts[2]} / 晚 ${r.shifts[3]}）`;
+            hoverText = translate('{name} · {min}（夜 {n0} / 晨 {n1} / 午 {n2} / 晚 {n3}）', { name: r.name, min: humanish(total), n0: r.shifts[0], n1: r.shifts[1], n2: r.shifts[2], n3: r.shifts[3] });
           }
         });
         if (hoverText) drawTip(ctx, lx, ly, hoverText, pal);
@@ -1162,7 +1163,7 @@ function perfC14(scn: Element, _d: PressData): Perf {
         const bar = q(row, '[data-r="bar"]');
         if (bar) S(bar, `transform:scaleX(${easeInOut(at(t, .9, .55 + i * .24)).toFixed(4)})`);
         const cnt = q(row, '[data-r="cnt"]');
-        if (cnt) T(cnt, `${roll(Number((cnt as HTMLElement).dataset.n || 0), easeOutExpo(at(t, .9, .6 + i * .24)))} 篇`);
+        if (cnt) T(cnt, `${roll(Number((cnt as HTMLElement).dataset.n || 0), easeOutExpo(at(t, .9, .6 + i * .24)))} ${translate('篇')}`);
       });
       // 总待读大数：back 落角 + 滚数（滚完同值记忆挡住重复写）+ 指针视差
       if (ghost) {

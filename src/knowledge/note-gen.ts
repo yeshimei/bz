@@ -21,6 +21,7 @@ import { getApp } from '../core/app';
 import { resolveAssetDir, domainAssetsDir, cleanDir } from '../core/attachment-dir';
 import { DEFAULT_CARDBOX_DIR, normalizeBoxDir } from '../core/knowledge-boxes';
 import { tryGetSettings } from '../core/settings-provider';
+import { t } from '../i18n/strings';
 
 /**
  * 文献目录（设置值；未配置 = 空串）。
@@ -153,7 +154,7 @@ export function parseAiJson(raw: string): any {
   try { return JSON.parse(cleaned); } catch { /* 走提取 */ }
   const m = cleaned.match(/\{[\s\S]*\}/);
   if (m) { try { return JSON.parse(m[0]); } catch { /* 抛错 */ } }
-  throw new Error('AI 返回的不是 JSON：' + cleaned.slice(0, 120));
+  throw new Error(t('AI 返回的不是 JSON：{raw}', { raw: cleaned.slice(0, 120) }));
 }
 
 /** 流式进度快照（ADR-0152）：每次 delta 到达后回调一次，值 = 当前已能解出的字段，未到达 = null */
@@ -199,7 +200,7 @@ function draftAiOptions(hooks?: DraftHooks): { onDelta?: (delta: string) => void
  */
 function requireSummary(v: unknown): string {
   const s = String(v ?? '').trim();
-  if (!s) throw new Error('AI 未返回正文');
+  if (!s) throw new Error(t('AI 未返回正文'));
   return s;
 }
 
@@ -225,7 +226,7 @@ export async function writeUniqueNote(dir: string, baseName: string, content: st
   const app = getApp();
   const folder = String(dir || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
   // 目录没定就不写：落进库根或某个用户没选过的目录，那篇笔记他根本找不到
-  if (!folder) throw new Error('知识盒还没定文献文件夹：先在设置里选一个');
+  if (!folder) throw new Error(t('知识盒还没定文献文件夹：先在设置里选一个'));
   let path = `${folder}/${baseName}.md`;
   for (let i = 2; app.vault.getAbstractFileByPath(path); i++) path = `${folder}/${baseName}_${i}.md`;
   try {
@@ -329,7 +330,7 @@ export async function generateVideoNote(opts: {
   let bodies = chunks;
   if (s.asrLlmProofread === true && chunks.length) {
     const r = await proofreadPieces(chunks, { contextNote: `${audio ? '音声' : '视频'}语音转写文稿（讲解/独白，按原顺序切块）` });
-    if (r.failed) notice('LLM 校对失败——按转写原文生成文献正文', 'warning');
+    if (r.failed) notice(t('LLM 校对失败——按转写原文生成文献正文'), 'warning');
     else bodies = r.texts;
   }
   const whole = bodies.join('');
@@ -378,9 +379,9 @@ export async function generateTermDraft(term: string, hooks?: DraftHooks): Promi
   const ai = createAI();
   const s = tryGetSettings();
   const list = parseDomainList(s.knowledgeDomainList);
-  const t = String(term || '').trim();
-  if (!t) throw new Error('术语为空');
-  const raw = await ai.json(termPrompt(t, list), draftAiOptions(hooks));
+  const text = String(term || '').trim();
+  if (!text) throw new Error(t('术语为空'));
+  const raw = await ai.json(termPrompt(text, list), draftAiOptions(hooks));
   const meta = parseAiJson(raw);
   return {
     summary: requireSummary(meta?.summary),
@@ -391,16 +392,16 @@ export async function generateTermDraft(term: string, hooks?: DraftHooks): Promi
 /** 术语简介总结（ticket 155）：对已生成的简介做一次 AI 精简（保留定义与关键事实、压缩篇幅），返回纯文本 */
 export async function summarizeTermSummary(text: string): Promise<string> {
   const ai = createAI();
-  const t = String(text || '').trim();
-  if (!t) throw new Error('内容为空');
+  const trimmed = String(text || '').trim();
+  if (!trimmed) throw new Error(t('内容为空'));
   const out = await ai.chat(
     `你是文字编辑。把下面的术语介绍压缩成更精简的一段话：保留术语定义与关键事实，删除冗余表述与重复内容，长度约为原文的一半。输出必须是简体中文。直接输出结果，不要解释、不要加标题、不要列表。
 
 【原文】
-${t}`,
+${trimmed}`,
   );
   const s = String(out || '').trim();
-  if (!s) throw new Error('AI 返回为空');
+  if (!s) throw new Error(t('AI 返回为空'));
   return s;
 }
 
@@ -420,7 +421,7 @@ export async function generateTermNote(opts: {
 }): Promise<string> {
   const s = tryGetSettings();
   const term = String(opts.term || '').trim();
-  if (!term) throw new Error('术语为空');
+  if (!term) throw new Error(t('术语为空'));
   // summary 显式传入（含空串）→ 跳过 AI、所见即所得；不传 → 走 generateTermDraft 恰好一次
   let summary: string;
   let domain: string;
@@ -470,9 +471,9 @@ export async function generatePassageDraft(text: string, hooks?: DraftHooks): Pr
   const ai = createAI();
   const s = tryGetSettings();
   const list = parseDomainList(s.knowledgeDomainList);
-  const t = String(text || '').trim();
-  if (!t) throw new Error('段落为空');
-  const raw = await ai.json(passagePrompt(t, list), draftAiOptions(hooks));
+  const trimmed = String(text || '').trim();
+  if (!trimmed) throw new Error(t('段落为空'));
+  const raw = await ai.json(passagePrompt(trimmed, list), draftAiOptions(hooks));
   const meta = parseAiJson(raw);
   return {
     title: String(meta?.title || '').trim(),
@@ -496,7 +497,7 @@ export async function generatePassageNote(opts: {
   const s = tryGetSettings();
   const title = String(opts.title || '').trim();
   const summary = String(opts.summary ?? '').trim();
-  if (!title && !summary) throw new Error('段落为空');
+  if (!title && !summary) throw new Error(t('段落为空'));
   const domain = String(opts.domain ?? '').trim();
   const fm = [
     '---',
@@ -522,7 +523,7 @@ export async function writeUniqueBinary(dir: string, baseName: string, ext: stri
   const app = getApp();
   const folder = String(dir || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
   // 三跳全空（图片文件夹没设、Obsidian 没固定附件目录、卡片文件夹没配）：不写盘，绝不落库根
-  if (!folder) throw new Error('还没定图片存哪：先在设置里配好卡片文件夹');
+  if (!folder) throw new Error(t('还没定图片存哪：先在设置里配好卡片文件夹'));
   let path = `${folder}/${baseName}.${ext}`;
   for (let i = 2; app.vault.getAbstractFileByPath(path); i++) path = `${folder}/${baseName}_${i}.${ext}`;
   try {
@@ -573,7 +574,7 @@ export async function generateImageDraft(imageUrls: string[], descs?: string[], 
     desc: String((Array.isArray(descs) ? descs[i] : '') ?? '').trim(),
   }));
   const valid = pairs.filter((p) => p.url);
-  if (!valid.length) throw new Error('图片为空');
+  if (!valid.length) throw new Error(t('图片为空'));
   const raw = await ai.json(
     { text: imagePrompt(list, valid.length, valid.map((p) => p.desc)), images: valid.map((p) => p.url) },
     draftAiOptions(hooks),
@@ -633,9 +634,9 @@ export async function generateImageNote(opts: {
   const s = tryGetSettings();
   const title = String(opts.title || '').trim();
   const summary = String(opts.summary ?? '').trim();
-  if (!title && !summary) throw new Error('图版为空');
+  if (!title && !summary) throw new Error(t('图版为空'));
   const images = (Array.isArray(opts.images) ? opts.images : []).filter((im) => im && im.bytes);
-  if (!images.length) throw new Error('图版没有图片');
+  if (!images.length) throw new Error(t('图版没有图片'));
   const dir = litDir();
   const name = sanitizeMdTitle(title || summary.slice(0, 30));
   const imageRoot = resolveImageDir(s);
@@ -852,7 +853,7 @@ export async function backfillNotes(opts: { aiTimeoutMs?: number } = {}): Promis
             `请判断下面这段文字所属的领域（${domainInstruction(list)}）。只输出 JSON：{"domain":"<领域词>"}\n\n【文本】\n${sample}`,
           ),
           aiTimeoutMs,
-          '领域判定',
+          t('领域判定'),
         );
         const domain = String(parseAiJson(raw)?.domain || '').trim();
         if (domain) {

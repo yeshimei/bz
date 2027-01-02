@@ -20,6 +20,7 @@
  * 编辑部印刷风视觉拍板定稿（issue 214，p1-final 原型）：本文件只做 markup 平移，任何视觉值不动。
  */
 import { esc, iconSpan, pad2 } from '../core/ui/str';
+import { t } from '../i18n/strings';
 import { CHART_PASTEL_SERIES, CHART_RANK_BADGES, CHART_HIGHLIGHT } from '../core/chart-palette';
 import { formatMinutes, REPORT_TOP_N, shiftBuckets, shiftOfHour, type ClipDayRow, type ClipLibraryStats, type ClipReportData } from './report-stats';
 import type { ClipArticle } from './types';
@@ -78,17 +79,17 @@ export function panelHtml(): string {
           <div class="bz-clip-head-strip">
             <span class="bz-clip-issue-stamp" data-clip-issue></span>
             <span class="bz-clip-strip-sep" aria-hidden="true"></span>
-            <div class="bz-clip-head-search bz-search">${iconSpan(ICO.search)}<input class="bz-input" type="text" data-clip-desk-search placeholder="检索标题、摘要、站点、来源…"><button type="button" class="bz-clip-search-clear" data-clip-search-clear title="清除搜索" aria-label="清除搜索" hidden style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:var(--bz-text-3);padding:2px;line-height:0"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+            <div class="bz-clip-head-search bz-search">${iconSpan(ICO.search)}<input class="bz-input" type="text" data-clip-desk-search placeholder="${t('检索标题、摘要、站点、来源…')}"><button type="button" class="bz-clip-search-clear" data-clip-search-clear title="${t('清除搜索')}" aria-label="${t('清除搜索')}" hidden style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:var(--bz-text-3);padding:2px;line-height:0"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
           </div>
         </div>
         <div class="bz-clip-desk-body">
           <div class="bz-rail bz-rail--wide bz-clip-rail">
-            <div class="bz-clip-rail-label">SITE 站点</div>
+            <div class="bz-clip-rail-label">${t('SITE 站点')}</div>
             <div class="bz-rail-scroll" data-clip-rail></div>
             <div class="bz-clip-rail-foot" data-clip-rail-foot></div>
           </div>
           <div class="bz-clip-mid">
-            <div class="bz-clip-toc-head">目录</div>
+            <div class="bz-clip-toc-head">${t('目录')}</div>
             <div class="bz-clip-list" data-clip-list></div>
           </div>
           <div class="bz-clip-read" data-clip-read-pane tabindex="0">
@@ -101,12 +102,12 @@ export function panelHtml(): string {
         <div class="bz-clip-mob-top">
           <!-- 移动刊名 = 期号戳章（2026-09-23 拍板）：与桌面抬头单同款同钩（data-clip-issue），renderHeadIssue 双端同填 -->
           <div class="bz-clip-issue-stamp" data-clip-issue></div>
-          <span class="bz-clip-mob-act" data-clip-mob-report role="button">报告</span>
-          <span class="bz-clip-mob-act" data-clip-mob-search role="button">搜索</span>
-          <span class="bz-clip-mob-act" data-clip-mob-close role="button">关闭</span>
+          <span class="bz-clip-mob-act" data-clip-mob-report role="button">${t('报告')}</span>
+          <span class="bz-clip-mob-act" data-clip-mob-search role="button">${t('搜索')}</span>
+          <span class="bz-clip-mob-act" data-clip-mob-close role="button">${t('关闭')}</span>
         </div>
         <div class="bz-clip-mob-searchbar" data-clip-mob-searchbar style="display:none">
-          <input class="bz-input" type="text" data-clip-mob-input placeholder="检索标题、摘要、站点、来源…"><button type="button" class="bz-clip-mob-search-clear" data-clip-mob-search-clear title="清除检索" aria-label="清除检索" hidden><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <input class="bz-input" type="text" data-clip-mob-input placeholder="${t('检索标题、摘要、站点、来源…')}"><button type="button" class="bz-clip-mob-search-clear" data-clip-mob-search-clear title="${t('清除检索')}" aria-label="${t('清除检索')}" hidden><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <div class="bz-clip-mob-list" data-clip-mob-list></div>
       </div>
@@ -114,9 +115,9 @@ export function panelHtml(): string {
       <div class="bz-clip-mob-detail bz-panel-mtop" data-clip-mob-detail style="display:none">
         <div class="bz-clip-mob-detail-top">
           <!-- 2026-10-19 拍板（memo item-1792395419930）：保存钮移到左、返回移到右——保存是详情页主操作 -->
-          <span class="bz-clip-mob-save" data-clip-mob-save role="button">存为剪藏</span>
+          <span class="bz-clip-mob-save" data-clip-mob-save role="button">${t('存为剪藏')}</span>
           <div class="bz-clip-mob-detail-title" data-clip-mob-title></div>
-          <span class="bz-clip-mob-d-back" data-clip-mob-back role="button">返回 ›</span>
+          <span class="bz-clip-mob-d-back" data-clip-mob-back role="button">${t('返回 ›')}</span>
         </div>
         <div class="bz-clip-mob-detail-body" data-clip-mob-detail-body></div>
       </div>
@@ -149,7 +150,7 @@ export function stateFlag(st: string): { icon: string; cls: string } {
 
 /** 状态文字（阅读面 meta / 移动状态章共用口径） */
 export function stateLabel(st: string): string {
-  return st === 'saved' ? '已保存' : st === 'reading' ? '在读' : st === 'read' ? '已读' : '未读';
+  return st === 'saved' ? t('已保存') : st === 'reading' ? t('在读') : st === 'read' ? t('已读') : t('未读');
 }
 
 // ==================== 左 rail（V1 点线索引） ====================
@@ -185,13 +186,13 @@ export function railItemHtml(sel: SrcSelJson, label: string, unread: number, tot
  *  （复用 rail 行内 .bz-clip-lead 点线语言），与「我读了什么」入口共居 .bz-clip-rail-foot
  *  一条顶线之下（入口 markup 见 clipReportEntryHtml）。 */
 export function railFootHtml(todayRead: number): string {
-  return `<div class="bz-clip-foot-row">今日已读<i class="bz-clip-lead"></i><b>${todayRead}</b> 篇</div>`;
+  return `<div class="bz-clip-foot-row">${t('今日已读')}<i class="bz-clip-lead"></i><b>${todayRead}</b> ${t('篇')}</div>`;
 }
 
 /** rail 脚注·阅读报告入口（issue 358）：点开「我读了什么」报告弹层。
  *  本域自有的剪藏阅读流水，数据出 clipbook.json readLog。 */
 export function clipReportEntryHtml(): string {
-  return `<div class="bz-clp-rep-entry" data-clp-rep-entry role="button" tabindex="0">我读了什么 ${iconSpan('chevron-right', 'bz-ic--xs')}</div>`;
+  return `<div class="bz-clp-rep-entry" data-clp-rep-entry role="button" tabindex="0">${t('我读了什么')} ${iconSpan('chevron-right', 'bz-ic--xs')}</div>`;
 }
 
 // ==================== 中栏目录（序号制条目） ====================
@@ -235,7 +236,7 @@ function tocTagsHtml(tags: string[]): string {
 export function readTimeLabel(seconds: number): string {
   const s = Math.floor(Number(seconds) || 0);
   if (s <= 0) return '';
-  if (s < 60) return '不到 1 分钟';
+  if (s < 60) return t('不到 1 分钟');
   return formatMinutes(Math.floor(s / 60));
 }
 
@@ -269,8 +270,8 @@ export function tocListHtml(
 /** 桌面折叠行（编辑部风点线：隔线 + 「已读 N 篇 / 已收 N 篇」衬线小标；展开态文案切「收起」同移动）。
  *  data-desk-fold 供行为层 toggle；tabindex="0"（C-UI5 键盘可达：Enter/Space 开合由 ui.ts bindItemMenus 接线） */
 export function deskFoldRowHtml(kind: 'read' | 'saved', n: number, open: boolean): string {
-  const label = kind === 'read' ? '已读' : '已收';
-  const lab = open ? '收起' : `${label} <b>${n}</b> 篇`;
+  const label = kind === 'read' ? t('已读') : t('已收');
+  const lab = open ? t('收起') : t('{label} <b>{n}</b> 篇', { label, n });
   return `
     <div class="bz-clip-desk-fold${open ? ' on' : ''}" data-desk-fold="${kind}" role="button" tabindex="0" aria-expanded="${open}">
       <span class="bz-clip-desk-fold-rule"></span>
@@ -289,7 +290,7 @@ export function foldBodyHtml(html: string, open: boolean): string {
 
 /** 摘要块（奶油底 + 橘细左线 + 衬线小标） */
 export function summaryHtml(summary: string): string {
-  return `<div class="bz-clip-art-sum"><span class="bz-clip-art-sum-h">${iconSpan('sparkles', 'bz-ic--xs')}摘要</span>${esc(summary)}</div>`;
+  return `<div class="bz-clip-art-sum"><span class="bz-clip-art-sum-h">${iconSpan('sparkles', 'bz-ic--xs')}${t('摘要')}</span>${esc(summary)}</div>`;
 }
 
 /** 标签 chip 行（效率#9）：阅读面 meta 行下的 AI 标签展示（clip 条目 frontmatter tags；
@@ -304,7 +305,7 @@ function artTagsHtml(tags: string[]): string {
  *  note = 非空时的 dim 占位文案）+ 剪藏「打开笔记」文字脚（issue 214 文末唯一保留动作）。 */
 export function readerHtml(a: ClipArticle, opts: { time: string; note: string }): string {
   const openNoteFoot = a.origin === 'clip' && a.notePath
-    ? `<div class="bz-clip-art-foot"><span role="button" tabindex="0" data-clip-open-note>打开笔记 ${iconSpan(ICO.external, 'bz-ic--xs')}</span></div>`
+    ? `<div class="bz-clip-art-foot"><span role="button" tabindex="0" data-clip-open-note>${t('打开笔记')} ${iconSpan(ICO.external, 'bz-ic--xs')}</span></div>`
     : '';
   return `
     <div class="bz-clip-art-title">${esc(a.title)}</div>
@@ -328,7 +329,7 @@ export function mobListHtml(list: ClipArticle[], timeOf: (a: ClipArticle) => str
     <div class="bz-clip-mob-item ${a.st}" data-id="${esc(a.id)}">
       <span class="bz-clip-mob-dot ${a.st}"></span>
       <span class="bz-clip-mob-ttl">${esc(a.title)}</span>
-      ${a.st === 'reading' ? '<span class="bz-clip-mob-tag">在读</span>' : ''}
+      ${a.st === 'reading' ? `<span class="bz-clip-mob-tag">${t('在读')}</span>` : ''}
       <span class="bz-clip-mob-time">${esc(timeOf(a))}</span>
     </div>`).join('');
 }
@@ -361,12 +362,12 @@ export interface MobChapter {
  *  markAllN（效率#4）：>0 时行尾挂常驻灰态「✓✓」小钮（长按抽屉之外的可见入口，点击流与 rail 同链；接线在 ui.ts renderMobToc）。 */
 export function mobChHeadHtml(site: string, unread: number, readN: number, savedN: number, markAllN = 0): string {
   const seg: string[] = [];
-  if (unread > 0) seg.push(`${unread} 未读`);
-  if (readN > 0) seg.push(`${readN} 已读`);
-  if (savedN > 0) seg.push(`${savedN} 已收`);
+  if (unread > 0) seg.push(t('{n} 未读', { n: unread }));
+  if (readN > 0) seg.push(t('{n} 已读', { n: readN }));
+  if (savedN > 0) seg.push(t('{n} 已收', { n: savedN }));
   const cntTxt = seg.join(' · ');
   const mark = markAllN > 0
-    ? `<span class="bz-clip-mob-ch-mark" data-clip-ch-markall role="button" aria-label="全部标为已读" title="全部标为已读（${markAllN} 篇）">${iconSpan(ICO.checks, 'bz-ic--xs')}</span>`
+    ? `<span class="bz-clip-mob-ch-mark" data-clip-ch-markall role="button" aria-label="${t('全部标为已读')}" title="${t('全部标为已读（{n} 篇）', { n: markAllN })}">${iconSpan(ICO.checks, 'bz-ic--xs')}</span>`
     : '';
   return `
     <div class="bz-clip-mob-ch-hd" data-src='${esc(JSON.stringify({ kind: 'site', site }))}' title="${esc(site)}">
@@ -379,11 +380,11 @@ export function mobChHeadHtml(site: string, unread: number, readN: number, saved
 
 /** 折叠行（m3 原型 .c-fold：四线夹「已读/已收 N 篇」；open 态 = 已展开 + 箭头翻转；data-fold-kind 区分段） */
 export function mobFoldHtml(kind: 'read' | 'saved', n: number, open: boolean): string {
-  const label = kind === 'read' ? '已读' : '已收';
+  const label = kind === 'read' ? t('已读') : t('已收');
   return `
     <div class="bz-clip-mob-fold${open ? ' on' : ''}" data-fold data-fold-kind="${kind}" role="button" tabindex="0" aria-expanded="${open}">
       <span class="bz-clip-mob-fold-rule"></span>
-      <span class="bz-clip-mob-fold-lab">${open ? '收起' : `${label} <b>${n}</b> 篇`}</span>
+      <span class="bz-clip-mob-fold-lab">${open ? t('收起') : t('{label} <b>{n}</b> 篇', { label, n })}</span>
       <span class="bz-clip-mob-fold-ar"></span>
       <span class="bz-clip-mob-fold-rule"></span>
     </div>`;
@@ -429,7 +430,7 @@ export function mobDetailHtml(a: ClipArticle, opts: { time: string; note: string
     <div class="bz-clip-mob-d-title">${esc(a.title)}</div>
     <hr class="bz-clip-mob-d-rule">
     <div class="bz-clip-mob-d-md markdown-rendered" data-clip-mob-md>${opts.note ? `<p>${esc(opts.note)}</p>` : ''}</div>
-    <div class="bz-clip-mob-d-foot"><span class="bz-clip-mob-d-next" data-clip-mob-next>↓ 读下一则</span><span class="bz-clip-mob-d-fch">${esc(siteShort(a.srcName))}</span></div>
+    <div class="bz-clip-mob-d-foot"><span class="bz-clip-mob-d-next" data-clip-mob-next>${t('↓ 读下一则')}</span><span class="bz-clip-mob-d-fch">${esc(siteShort(a.srcName))}</span></div>
   `;
 }
 
@@ -443,13 +444,13 @@ export function clipReportShellHtml(): string {
   return `
     <div class="bz-panel-frame bz-clip-report-frame bz-panel-mtop">
       <div class="bz-panel-head">
-        <div class="bz-panel-title">我读了什么</div>
-        <div class="bz-clp-rep-seg" data-clp-rep-period role="tablist" aria-label="统计周期">
-          <button class="bz-clp-rep-seg-btn on" data-period="week" type="button">本周</button>
-          <button class="bz-clp-rep-seg-btn" data-period="month" type="button">本月</button>
+        <div class="bz-panel-title">${t('我读了什么')}</div>
+        <div class="bz-clp-rep-seg" data-clp-rep-period role="tablist" aria-label="${t('统计周期')}">
+          <button class="bz-clp-rep-seg-btn on" data-period="week" type="button">${t('本周')}</button>
+          <button class="bz-clp-rep-seg-btn" data-period="month" type="button">${t('本月')}</button>
         </div>
         <div class="bz-panel-head-sp"></div>
-        <span class="bz-clp-rep-close" role="button" tabindex="0" data-clp-rep-close title="关闭">${iconSpan(ICO.x)}</span>
+        <span class="bz-clp-rep-close" role="button" tabindex="0" data-clp-rep-close title="${t('关闭')}">${iconSpan(ICO.x)}</span>
       </div>
       <div class="bz-clp-rep-body" data-clp-rep-body></div>
     </div>`;
@@ -457,7 +458,7 @@ export function clipReportShellHtml(): string {
 
 /** 骨架占位（分片计算完成前先见「统计中…」，不「像没点」） */
 export function clipReportSkeletonHtml(): string {
-  return `<div class="bz-clp-rep-skeleton">统计中…</div>`;
+  return `<div class="bz-clp-rep-skeleton">${t('统计中…')}</div>`;
 }
 
 // 空态 markup 退役（审查修复批 体验⑨⑩）：自造 .bz-clp-rep-empty 换 core uiEmpty 标准件
@@ -475,13 +476,13 @@ export interface ClipReportSection {
 
 export function buildClipReportSections(d: ClipReportData, opts?: ClipReportViewOpts): ClipReportSection[] {
   const secs: ClipReportSection[] = [
-    { key: 'overview', label: '统计概览', generate: () => clipReportOverviewHtml(d, opts) },
-    { key: 'sources', label: '来源分布', generate: () => clipReportSourcesHtml(d) },
-    { key: 'hours', label: '阅读时段', generate: () => clipReportHoursHtml(d) },
+    { key: 'overview', label: t('统计概览'), generate: () => clipReportOverviewHtml(d, opts) },
+    { key: 'sources', label: t('来源分布'), generate: () => clipReportSourcesHtml(d) },
+    { key: 'hours', label: t('阅读时段'), generate: () => clipReportHoursHtml(d) },
   ];
   // 报库盘点（2026-09-23 重做拍板）：news.json 真实家底（建库以来）；不可用则整段省略
   if (opts?.library && opts.library.total > 0) {
-    secs.push({ key: 'library', label: '报库盘点', generate: () => clipReportLibraryHtml(opts.library!) });
+    secs.push({ key: 'library', label: t('报库盘点'), generate: () => clipReportLibraryHtml(opts.library!) });
   }
   return secs;
 }
@@ -500,7 +501,7 @@ export interface ClipReportViewOpts {
 /** 统计日期串（2026-09-19 → 「9 月 19 日」；报告语境是当前周期，不显年） */
 function dayCn(iso: string): string {
   const parts = iso.split('-');
-  return parts.length >= 3 ? `${Number(parts[1])} 月 ${Number(parts[2])} 日` : esc(iso);
+  return parts.length >= 3 ? t('{m} 月 {d} 日', { m: Number(parts[1]), d: Number(parts[2]) }) : esc(iso);
 }
 
 /** 段 1·统计概览：四格 hero（篇数/总时长/活跃天数/连续天数）+ 最投入的一天 + 读得最久 Top 5。
@@ -513,7 +514,7 @@ function clipReportOverviewHtml(d: ClipReportData, opts?: ClipReportViewOpts): s
     const badge = CHART_RANK_BADGES[i % CHART_RANK_BADGES.length];
     const openable = !!keys && keys.has(a.key);
     const openBtn = openable
-      ? `<span class="bz-clp-rep-top-open" data-clip-rep-open role="button" tabindex="0" title="打开该篇回看">打开 ${iconSpan(ICO.external, 'bz-ic--xs')}</span>`
+      ? `<span class="bz-clp-rep-top-open" data-clip-rep-open role="button" tabindex="0" title="${t('打开该篇回看')}">${t('打开')} ${iconSpan(ICO.external, 'bz-ic--xs')}</span>`
       : '';
     return `
     <div class="bz-clp-rep-top-row"${openable ? ` data-clip-rep-key="${esc(a.key)}"` : ''}>
@@ -525,19 +526,19 @@ function clipReportOverviewHtml(d: ClipReportData, opts?: ClipReportViewOpts): s
     </div>`;
   }).join('');
   const busiest = opts?.busiest
-    ? `<div class="bz-clp-rep-busiest"><span>最投入的一天</span><i class="bz-clp-rep-lead" aria-hidden="true"></i><b>${dayCn(opts.busiest.date)}</b><span class="bz-clp-rep-busiest-min">${esc(formatMinutes(opts.busiest.minutes))}</span></div>`
+    ? `<div class="bz-clp-rep-busiest"><span>${t('最投入的一天')}</span><i class="bz-clp-rep-lead" aria-hidden="true"></i><b>${dayCn(opts.busiest.date)}</b><span class="bz-clp-rep-busiest-min">${esc(formatMinutes(opts.busiest.minutes))}</span></div>`
     : '';
   return `
     <div class="bz-clp-rep-sec">
-      <div class="bz-clp-rep-sec-h">统计概览</div>
+      <div class="bz-clp-rep-sec-h">${t('统计概览')}</div>
       <div class="bz-clp-rep-hero bz-clp-rep-hero--4">
-        <div class="bz-clp-rep-hero-card"><b>${d.articles}</b><span>已读篇数</span></div>
-        <div class="bz-clp-rep-hero-card"><b>${esc(formatMinutes(d.totalMinutes))}</b><span>总时长</span></div>
-        <div class="bz-clp-rep-hero-card"><b>${d.activeDays}</b><span>活跃天数</span></div>
-        <div class="bz-clp-rep-hero-card"><b>${d.streakDays}</b><span>连续天数</span></div>
+        <div class="bz-clp-rep-hero-card"><b>${d.articles}</b><span>${t('已读篇数')}</span></div>
+        <div class="bz-clp-rep-hero-card"><b>${esc(formatMinutes(d.totalMinutes))}</b><span>${t('总时长')}</span></div>
+        <div class="bz-clp-rep-hero-card"><b>${d.activeDays}</b><span>${t('活跃天数')}</span></div>
+        <div class="bz-clp-rep-hero-card"><b>${d.streakDays}</b><span>${t('连续天数')}</span></div>
       </div>
       ${busiest}
-      ${topRows ? `<div class="bz-clp-rep-top"><div class="bz-clp-rep-sub">读得最久</div>${topRows}</div>` : ''}
+      ${topRows ? `<div class="bz-clp-rep-top"><div class="bz-clp-rep-sub">${t('读得最久')}</div>${topRows}</div>` : ''}
     </div>`;
 }
 
@@ -546,7 +547,7 @@ function clipReportOverviewHtml(d: ClipReportData, opts?: ClipReportViewOpts): s
 function clipReportSourcesHtml(d: ClipReportData): string {
   const rows = d.bySrc.slice(0, REPORT_TOP_N);
   if (!rows.length) {
-    return `<div class="bz-clp-rep-sec"><div class="bz-clp-rep-sec-h">来源分布</div><p class="bz-clp-rep-none">本期暂无来源数据</p></div>`;
+    return `<div class="bz-clp-rep-sec"><div class="bz-clp-rep-sec-h">${t('来源分布')}</div><p class="bz-clp-rep-none">${t('本期暂无来源数据')}</p></div>`;
   }
   const max = Math.max(1, ...rows.map((r) => r.minutes));
   const barRows = rows.map((r, i) => {
@@ -555,12 +556,12 @@ function clipReportSourcesHtml(d: ClipReportData): string {
     <div class="bz-clp-rep-bar-row">
       <span class="bz-clp-rep-bar-label" title="${esc(r.name)}">${esc(r.name)}</span>
       <span class="bz-clp-rep-bar-track"><i style="width:${width}%;background:${CHART_PASTEL_SERIES[i % CHART_PASTEL_SERIES.length]}"></i></span>
-      <span class="bz-clp-rep-bar-val">${r.articles} 篇 · ${esc(formatMinutes(r.minutes))}</span>
+      <span class="bz-clp-rep-bar-val">${t('{n} 篇 · {min}', { n: r.articles, min: formatMinutes(r.minutes) })}</span>
     </div>`;
   }).join('');
   return `
     <div class="bz-clp-rep-sec">
-      <div class="bz-clp-rep-sec-h">来源分布</div>
+      <div class="bz-clp-rep-sec-h">${t('来源分布')}</div>
       <div class="bz-clp-rep-bars">${barRows}</div>
     </div>`;
 }
@@ -573,10 +574,10 @@ function clipReportHoursHtml(d: ClipReportData): string {
     const height = max > 0 && m > 0 ? 10 + Math.round((m / max) * 44) : 3;
     const accent = max > 0 && m > 0 && m === max;
     const bg = accent ? CHART_HIGHLIGHT : CHART_PASTEL_SERIES[0];
-    return `<div class="bz-clp-rep-hcol"><div class="bz-clp-rep-hbar${accent ? ' accent' : ''}" style="height:${height}px;background:${bg}" title="${h} 点 · ${esc(formatMinutes(m))}"></div><div class="bz-clp-rep-hlabel">${h}</div></div>`;
+    return `<div class="bz-clp-rep-hcol"><div class="bz-clp-rep-hbar${accent ? ' accent' : ''}" style="height:${height}px;background:${bg}" title="${t('{h} 点 · {min}', { h, min: formatMinutes(m) })}"></div><div class="bz-clp-rep-hlabel">${h}</div></div>`;
   }).join('');
   const peakHour = max > 0 ? d.hours.indexOf(max) : -1;
-  const peakText = peakHour >= 0 ? `${peakHour} 点前后（${shiftOfHour(peakHour)}）` : '暂无';
+  const peakText = peakHour >= 0 ? t('{h} 点前后（{shift}）', { h: peakHour, shift: shiftOfHour(peakHour) }) : t('暂无');
   // 四班工时条（与来源分布同 bar-row 语言；横排四班各占一行）
   const shifts = shiftBuckets(d.hours);
   const shiftMax = Math.max(1, ...shifts.map((s) => s.minutes));
@@ -588,12 +589,12 @@ function clipReportHoursHtml(d: ClipReportData): string {
     </div>`).join('');
   return `
     <div class="bz-clp-rep-sec">
-      <div class="bz-clp-rep-sec-h">阅读时段</div>
-      <div class="bz-clp-rep-sub">工班盘点</div>
+      <div class="bz-clp-rep-sec-h">${t('阅读时段')}</div>
+      <div class="bz-clp-rep-sub">${t('工班盘点')}</div>
       <div class="bz-clp-rep-bars">${shiftRows}</div>
-      <div class="bz-clp-rep-sub">全天 24 小时</div>
+      <div class="bz-clp-rep-sub">${t('全天 24 小时')}</div>
       <div class="bz-clp-rep-hours">${cols}</div>
-      <div class="bz-clp-rep-hours-note">每根柱 = 该小时的阅读分钟 · 阅读高峰在 ${peakText}</div>
+      <div class="bz-clp-rep-hours-note">${t('每根柱 = 该小时的阅读分钟 · 阅读高峰在 {peak}', { peak: peakText })}</div>
     </div>`;
 }
 
@@ -605,31 +606,31 @@ function clipReportLibraryHtml(lib: ClipLibraryStats): string {
     const height = d.n > 0 ? 10 + Math.round((d.n / paceMax) * 44) : 3;
     const accent = lib.byDayPeak > 0 && d.n === lib.byDayPeak;
     const bg = accent ? CHART_HIGHLIGHT : CHART_PASTEL_SERIES[i % CHART_PASTEL_SERIES.length];
-    return `<div class="bz-clp-rep-hcol"><div class="bz-clp-rep-hbar${accent ? ' accent' : ''}" style="height:${height}px;background:${bg}" title="${esc(d.label)} · 收 ${d.n} 篇"></div><div class="bz-clp-rep-hlabel">${esc(d.label)}</div></div>`;
+    return `<div class="bz-clp-rep-hcol"><div class="bz-clp-rep-hbar${accent ? ' accent' : ''}" style="height:${height}px;background:${bg}" title="${t('{label} · 收 {n} 篇', { label: d.label, n: d.n })}"></div><div class="bz-clp-rep-hlabel">${esc(d.label)}</div></div>`;
   }).join('');
   const platMax = Math.max(1, ...lib.topPlatforms.map((p) => p.n));
   const platRows = lib.topPlatforms.map((p, i) => `
     <div class="bz-clp-rep-bar-row">
       <span class="bz-clp-rep-bar-label" title="${esc(p.name)}">${esc(p.name)}</span>
       <span class="bz-clp-rep-bar-track"><i style="width:${Math.max(2, Math.round((p.n / platMax) * 100))}%;background:${CHART_PASTEL_SERIES[i % CHART_PASTEL_SERIES.length]}"></i></span>
-      <span class="bz-clp-rep-bar-val">${p.n} 篇</span>
+      <span class="bz-clp-rep-bar-val">${t('{n} 篇', { n: p.n })}</span>
     </div>`).join('');
   const oldest = lib.oldestUnread
-    ? `<div class="bz-clp-rep-old"><span class="bz-clp-rep-old-tag">压库</span><span class="bz-clp-rep-top-title" title="${esc(lib.oldestUnread.title)}">${esc(lib.oldestUnread.title)}</span><span class="bz-clp-rep-top-src">${esc(lib.oldestUnread.src)}</span><span class="bz-clp-rep-top-min">压了 ${lib.oldestUnread.days} 天</span></div>`
+    ? `<div class="bz-clp-rep-old"><span class="bz-clp-rep-old-tag">${t('压库')}</span><span class="bz-clp-rep-top-title" title="${esc(lib.oldestUnread.title)}">${esc(lib.oldestUnread.title)}</span><span class="bz-clp-rep-top-src">${esc(lib.oldestUnread.src)}</span><span class="bz-clp-rep-top-min">${t('压了 {n} 天', { n: lib.oldestUnread.days })}</span></div>`
     : '';
   return `
     <div class="bz-clp-rep-sec">
-      <div class="bz-clp-rep-sec-h">报库盘点 · 建库以来</div>
+      <div class="bz-clp-rep-sec-h">${t('报库盘点 · 建库以来')}</div>
       <div class="bz-clp-rep-hero bz-clp-rep-hero--4">
-        <div class="bz-clp-rep-hero-card"><b>${lib.total}</b><span>在流篇数</span></div>
-        <div class="bz-clp-rep-hero-card"><b>${lib.readCount}</b><span>已读</span></div>
-        <div class="bz-clp-rep-hero-card"><b>${lib.unread}</b><span>待读</span></div>
-        <div class="bz-clp-rep-hero-card"><b>${lib.readRate}%</b><span>已读率</span></div>
+        <div class="bz-clp-rep-hero-card"><b>${lib.total}</b><span>${t('在流篇数')}</span></div>
+        <div class="bz-clp-rep-hero-card"><b>${lib.readCount}</b><span>${t('已读')}</span></div>
+        <div class="bz-clp-rep-hero-card"><b>${lib.unread}</b><span>${t('待读')}</span></div>
+        <div class="bz-clp-rep-hero-card"><b>${lib.readRate}%</b><span>${t('已读率')}</span></div>
       </div>
-      <div class="bz-clp-rep-sub">近 14 天收录节奏</div>
+      <div class="bz-clp-rep-sub">${t('近 14 天收录节奏')}</div>
       <div class="bz-clp-rep-hours">${paceCols}</div>
-      <div class="bz-clp-rep-hours-note">每天收进来的新剪报 · 单日最多收 ${lib.byDayPeak} 篇</div>
-      <div class="bz-clp-rep-sub">在流来源</div>
+      <div class="bz-clp-rep-hours-note">${t('每天收进来的新剪报 · 单日最多收 {n} 篇', { n: lib.byDayPeak })}</div>
+      <div class="bz-clp-rep-sub">${t('在流来源')}</div>
       <div class="bz-clp-rep-bars">${platRows}</div>
       ${oldest}
     </div>`;

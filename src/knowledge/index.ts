@@ -20,6 +20,7 @@ import { upgradeNoteSourceInFile } from './note-gen';
 import { needsFolderKey, openFolderSettings } from '../core/folder-setup';
 import { relinkNoteByPath } from './relink';
 import { maybeShowKnowledgeTutorial } from './tutorial';
+import { t } from '../i18n';
 
 let initialized = false;
 let uiManager: UIManager | null = null;
@@ -172,8 +173,8 @@ export async function openKnowledgePreview(app: App, notePath: string): Promise<
   ensureKnowledge(app);
   const path = String(notePath || '').trim();
   if (uiManager && await uiManager.openPreviewByPath(path).catch(() => false)) return;
-  if (!path) { notice('未提供笔记路径，无法打开文献预览', 'warning'); return; }
-  notice('不在知识盒文献目录，改用 Obsidian 打开：' + path, 'info');
+  if (!path) { notice(t('未提供笔记路径，无法打开文献预览'), 'warning'); return; }
+  notice(t('不在知识盒文献目录，改用 Obsidian 打开：{path}', { path }), 'info');
   try {
     await app.workspace.openLinkText(path, '', false);
   } catch (e) {
@@ -201,12 +202,12 @@ export async function upgradeNoteSourceInternal(app: App, notePath: string, inte
  */
 function takeLinkBridge(): ReturnType<typeof getLinkBridge> {
   if ((tryGetSettings() as any).linkAgentEnabled === false) {
-    notice('自动关联已在知识盒设置中关闭', 'info');
+    notice(t('自动关联已在知识盒设置中关闭'), 'info');
     return null;
   }
   const bridge = getLinkBridge();
   if (!bridge) {
-    notice('自动关联暂不可用：第二大脑尚未就绪', 'warning');
+    notice(t('自动关联暂不可用：第二大脑尚未就绪'), 'warning');
     return null;
   }
   return bridge;
@@ -222,7 +223,7 @@ function takeLinkBridge(): ReturnType<typeof getLinkBridge> {
 export async function relinkActiveNote(app: App): Promise<void> {
   const file = app.workspace.getActiveFile?.() as { path: string } | null;
   if (!file) {
-    notice('请先打开一个笔记', 'info');
+    notice(t('请先打开一个笔记'), 'info');
     return;
   }
   await relinkNoteByPath(file.path);
@@ -241,20 +242,20 @@ export async function linkAllInBoxes(): Promise<void> {
     if (result.status === 'done') {
       notice(
         result.created > 0
-          ? `批量补链完成：处理 ${result.processed} 篇 / 新建关联 ${result.created} 条`
-          : '批量补链完成：未发现实质关联，未新建',
+          ? t('批量补链完成：处理 {processed} 篇 / 新建关联 {created} 条', { processed: result.processed, created: result.created })
+          : t('批量补链完成：未发现实质关联，未新建'),
         'success'
       );
     } else if (result.status === 'unreachable') {
-      notice('embedding 服务不可达，无法补链；服务恢复后可在下次启动自动补链', 'info');
+      notice(t('embedding 服务不可达，无法补链；服务恢复后可在下次启动自动补链'), 'info');
     } else if (result.status === 'no-targets') {
-      notice('当前无待补链笔记：三个盒子内未连接的笔记已处理完', 'info');
+      notice(t('当前无待补链笔记：三个盒子内未连接的笔记已处理完'), 'info');
     } else {
-      notice('批量补链跳过（自动关联已关闭）', 'info');
+      notice(t('批量补链跳过（自动关联已关闭）'), 'info');
     }
   } catch (e) {
     console.warn('[knowledge] 批量补链失败', e);
-    notice(`批量补链失败：${e instanceof Error ? e.message : String(e)}`, 'error');
+    notice(t('批量补链失败：{error}', { error: e instanceof Error ? e.message : String(e) }), 'error');
   }
 }
 

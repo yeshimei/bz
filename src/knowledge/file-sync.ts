@@ -12,6 +12,7 @@
 import type { App } from 'obsidian';
 import { tryGetSettings } from '../core/settings-provider';
 import { enqueueFileTask, storageFile } from '../core/storage';
+import { t } from '../i18n/strings';
 import { createFileSync } from '../core/file-sync';
 import { KnowledgeData } from './data';
 import { knowledgeDirOf, retireSourcesOnMdDeleted } from './source-retire';

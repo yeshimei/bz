@@ -10,6 +10,7 @@
  * - 时段分布 = 会话封存时刻 ts 的小时桶（每桶 = 该时段阅读分钟数，读多久权重落在哪一刻）。
  */
 import type { ClipReadLogEntry } from './data';
+import { t } from '../i18n/strings';
 import { pad2 } from '../core/ui/str';
 
 /** 报告周期：本周（周一起）/ 本月（1 日起） */
@@ -134,8 +135,8 @@ export function formatMinutes(min: number): string {
   const m = Math.max(0, Math.round(min));
   const h = Math.floor(m / 60);
   const r = m % 60;
-  if (h <= 0) return `${r} 分钟`;
-  return r > 0 ? `${h} 小时 ${r} 分钟` : `${h} 小时`;
+  if (h <= 0) return t('{n} 分钟', { n: r });
+  return r > 0 ? t('{h} 小时 {r} 分钟', { h, r }) : t('{h} 小时', { h });
 }
 
 /* ================= 原创分析扩展（2026-09-23「我读了什么」重做） =================
@@ -161,7 +162,7 @@ const CLIP_SHIFTS: Array<{ key: ClipShift['key']; label: string; span: string; f
 /** 24 小时桶 → 四班汇总（各班 = 该班小时桶分钟求和） */
 export function shiftBuckets(hours: number[]): ClipShift[] {
   return CLIP_SHIFTS.map((s) => ({
-    key: s.key, label: s.label, span: s.span,
+    key: s.key, label: t(s.label), span: t(s.span),
     minutes: (hours || []).slice(s.from, s.to).reduce((sum, m) => sum + m, 0),
   }));
 }
@@ -169,7 +170,7 @@ export function shiftBuckets(hours: number[]): ClipShift[] {
 /** 小时 → 班次名（高峰人话用） */
 export function shiftOfHour(h: number): string {
   const s = CLIP_SHIFTS.find((x) => h >= x.from && h < x.to);
-  return s ? s.label : '晚班';
+  return s ? t(s.label) : t('晚班');
 }
 
 /** 连续阅读天数：从今天往回逐日数（今天还没读不打断——从昨天起数），断一天即停 */

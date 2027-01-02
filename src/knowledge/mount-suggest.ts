@@ -47,6 +47,7 @@ import { getKnowledgeBoxes } from '../core/knowledge-boxes';
 import { enqueueFileTask, jsonFileStore, storageFile } from '../core/storage';
 import { hash31, isUnderFolder, stripMdExt } from '../core/utils';
 import { exportVectorSearch } from '../secondbrain/readonly';
+import { t } from '../i18n/strings';
 import type {
   AnchorRef,
   MountEdge,
@@ -728,7 +729,7 @@ export async function suggestionUnitMarkdown(
   s: Pick<MountSuggestion, 'target' | 'reason'> &
     Partial<Pick<MountSuggestion, 'unit' | 'heading' | 'quote'>>
 ): Promise<string> {
-  const reason = String(s?.reason ?? '').trim() || 'AI 建议：这张卡与主卡有实质关联。';
+  const reason = String(s?.reason ?? '').trim() || t('AI 建议：这张卡与主卡有实质关联。');
   const head = `> ${reason}`;
   const content = await readNoteText(app, s?.target);
   if (content === null) return head;
@@ -1257,11 +1258,11 @@ export function aggregatePool(
 
 /** 阶段文案（白板进度条下的动态文字） */
 const STAGE_LABEL: Record<SuggestStage, string> = {
-  query: '查询官：为正文片段生成检索查询',
-  recall: '检索：召回候选笔记',
-  adopt: '采纳官：判断片段与候选的关联',
-  locate: '定位官：现读全文定粒度',
-  save: '落缓存',
+  get query() { return t('查询官：为正文片段生成检索查询'); },
+  get recall() { return t('检索：召回候选笔记'); },
+  get adopt() { return t('采纳官：判断片段与候选的关联'); },
+  get locate() { return t('定位官：现读全文定粒度'); },
+  get save() { return t('落缓存'); },
 };
 
 /** 阶段 → 进度条百分比（bar 宽度按阶段推进，不逐 token 刷屏） */
@@ -1278,7 +1279,7 @@ export function suggestProgressLabel(p: SuggestProgress): string {
   const base = STAGE_LABEL[p?.stage] ?? '';
   const total = Number(p?.total);
   const done = Number(p?.done);
-  const tail = Number.isFinite(total) && total > 0 && Number.isFinite(done) ? `（${done}/${total}）` : '';
+  const tail = Number.isFinite(total) && total > 0 && Number.isFinite(done) ? t('（{done}/{total}）', { done, total }) : '';
   return base + tail;
 }
 
@@ -1553,7 +1554,7 @@ function buildSuggestion(
     const hit = locateInText(ad.anchor.text, modelAnchor);
     if (hit) anchor = { from: ad.anchor.from + hit.at, to: ad.anchor.from + hit.at + hit.len, text: ad.anchor.text.slice(hit.at, hit.at + hit.len) };
   }
-  const reason = String(pick?.reason ?? ad.reason ?? '').trim() || '相关主题';
+  const reason = String(pick?.reason ?? ad.reason ?? '').trim() || t('相关主题');
   let unit: SuggestUnit = pick?.unit ?? 'whole';
   let heading = String(pick?.heading ?? '').trim();
   let quote = String(pick?.quote ?? '').trim();

@@ -1,4 +1,5 @@
 import { stripMdExt } from '../core/utils';
+import { t } from '../i18n/strings';
 /**
  * 术语来源（ADR-0116）：术语录入的可选「来源」——内部笔记（Obsidian 原生双链）或外部链接（URL）。
  * 语义边界：related 是「关联」（卡片↔源文献的双向互链 + Obsidian 原生反向链接），不是出处；
@@ -44,8 +45,8 @@ export function isProtocolSourcePath(path: string): boolean {
 
 /** 来源徽标：外部链接「外 部」/ 协议链接「原 文」/ 库内笔记「内 部」 */
 export function sourceBadge(src: TermSource): string {
-  if (src.kind === 'external') return '外 部';
-  return isProtocolSourcePath(src.path) ? '原 文' : '内 部';
+  if (src.kind === 'external') return t('外 部');
+  return isProtocolSourcePath(src.path) ? t('原 文') : t('内 部');
 }
 
 /**

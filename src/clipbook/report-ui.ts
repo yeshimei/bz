@@ -8,6 +8,7 @@
  * 入口：剪藏本 rail 脚注「我读了什么」/ 移动头行「报告」/ 命令 bz-clipbook-report。
  */
 import type { App } from 'obsidian';
+import { t } from '../i18n/strings';
 import { notify } from '../core/notice';
 import { bindMaskDismiss } from '../core/mask-dismiss';
 import { mountIcons, uiEmpty, uiBtn, uiBtnRow } from '../core/ui';
@@ -48,11 +49,13 @@ const YIELD_MS = 50;
  *  readLog 不足该条数时聚合毫秒级完成，progress/完成双 toast 徒增噪音——弹层内骨架已给反馈。 */
 const QUIET_TOAST_MIN_ENTRIES = 500;
 
-/** 骨架期错误人话模板（不展示原始异常；技术详情留 console） */
-const ERROR_HTML = `<div class="bz-clp-rep-error">
-  <div class="bz-clp-rep-error-t">统计失败</div>
-  <div>读取阅读记录时出错，请重新打开；若反复出现请查看控制台</div>
+/** 骨架期错误人话模板（不展示原始异常；技术详情留 console；渲染时取词，模块级不绑语言） */
+function errorHtml(): string {
+  return `<div class="bz-clp-rep-error">
+  <div class="bz-clp-rep-error-t">${t('统计失败')}</div>
+  <div>${t('读取阅读记录时出错，请重新打开；若反复出现请查看控制台')}</div>
 </div>`;
+}
 
 function bodyEl(): HTMLElement | null {
   return overlayEl ? overlayEl.querySelector('[data-clp-rep-body]') as HTMLElement | null : null;
@@ -193,23 +196,23 @@ function setPeriod(next: ReportPeriod): void {
  *    给「切到 X 看看」直达（switchTo = 另一期；两期都空不给按钮）。 */
 function buildClipReportEmpty(kind: 'never' | 'period', switchTo?: ReportPeriod): HTMLElement {
   if (kind === 'period') {
-    const curLabel = period === 'week' ? '本周' : '本月';
-    const otherLabel = switchTo === 'week' ? '本周' : switchTo === 'month' ? '本月' : '';
+    const curLabel = period === 'week' ? t('本周') : t('本月');
+    const otherLabel = switchTo === 'week' ? t('本周') : switchTo === 'month' ? t('本月') : '';
     return uiEmpty({
       icon: 'book-open',
-      title: `${curLabel}还没读过`,
-      desc: otherLabel ? '阅读记录还在，换个周期看看' : '阅读记录还不在这两个周期里',
+      title: t('{period}还没读过', { period: curLabel }),
+      desc: otherLabel ? t('阅读记录还在，换个周期看看') : t('阅读记录还不在这两个周期里'),
       actions: otherLabel
-        ? uiBtnRow([uiBtn({ label: `切到${otherLabel}看看`, icon: 'calendar', onClick: () => setPeriod(switchTo!) })], { center: true })
+        ? uiBtnRow([uiBtn({ label: t('切到{period}看看', { period: otherLabel }), icon: 'calendar', onClick: () => setPeriod(switchTo!) })], { center: true })
         : undefined,
     });
   }
   return uiEmpty({
     icon: 'book-open',
-    title: '还没有阅读记录',
-    desc: '打开文章阅读满一分钟自动记录',
+    title: t('还没有阅读记录'),
+    desc: t('打开文章阅读满一分钟自动记录'),
     actions: uiBtnRow([uiBtn({
-      label: '去剪藏本读几篇',
+      label: t('去剪藏本读几篇'),
       icon: 'scissors',
       tone: 'primary',
       onClick: () => { closeClipbookReport(); openClipbook(reportApp || getApp()); },
@@ -249,7 +252,7 @@ async function renderBody(withToast: boolean): Promise<void> {
     }
 
     const progress = withToast && logCache.length >= QUIET_TOAST_MIN_ENTRIES
-      ? notify('正在统计剪藏阅读数据…', { type: 'progress', duration: 0, dedupeKey: `bz-clipbook-report-progress-${++progressToastSeq}` })
+      ? notify(t('正在统计剪藏阅读数据…'), { type: 'progress', duration: 0, dedupeKey: `bz-clipbook-report-progress-${++progressToastSeq}` })
       : null;
     if (progress) activeProgress = progress;
     const finishAbort = (): void => {
@@ -264,7 +267,7 @@ async function renderBody(withToast: boolean): Promise<void> {
       return;
     }
 
-    progress?.setMessage('正在计算统计数据…');
+    progress?.setMessage(t('正在计算统计数据…'));
     await yieldToMainThread(YIELD_MS);
     if (!alive()) return finishAbort();
     const data: ClipReportData = buildClipReport(logCache, period, new Date());
@@ -304,7 +307,7 @@ async function renderBody(withToast: boolean): Promise<void> {
       if (!alive()) return finishAbort();
       body.insertAdjacentHTML('beforeend', section.generate());
       motionReportSection(body.lastElementChild, secIdx++); // 动效：逐段落版（段内件接力）
-      progress?.setMessage(`正在生成${section.label}…`);
+      progress?.setMessage(t('正在生成{label}…', { label: section.label }));
     }
     if (alive()) {
       mountIcons(body);
@@ -312,7 +315,7 @@ async function renderBody(withToast: boolean): Promise<void> {
         activeProgress = null;
         // 完成转 success：notice 内部按新类型自动重排消失计时（UX 整改 16），无需手动 hide
         progress.setType('success');
-        progress.setMessage('剪藏阅读统计完成');
+        progress.setMessage(t('剪藏阅读统计完成'));
       }
     } else {
       finishAbort();
@@ -321,6 +324,6 @@ async function renderBody(withToast: boolean): Promise<void> {
     // 错误人话化：用户面只见模板，技术详情留 console
     console.error('[剪藏本] 阅读报告生成失败', error);
     releaseProgress();
-    if (alive()) body.innerHTML = ERROR_HTML;
+    if (alive()) body.innerHTML = errorHtml();
   }
 }

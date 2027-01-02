@@ -19,6 +19,7 @@
  * 本文件只做 markup 平移（自 ui.ts，issue 251），任何视觉值不动。
  */
 import { colorOf, esc, escAttr, relTime } from '../core/ui/str';
+import { t } from '../i18n/strings';
 import type { PasswordVaultEntry, PlatformGroup } from './data';
 
 /** esc/colorOf/escAttr 再导出：行为层与旧评审壳（已退役）演示 markup 同源（收口 core/ui/str，批次 G） */
@@ -93,16 +94,16 @@ export function modalHTML(which: 'desk' | 'mob'): string {
   return `
       <div class="bz-password-vault-modal" data-modal="${which}">
         <div class="bz-password-vault-dialog">
-          <h3>添加密码条目</h3>
-          <div class="sub">带 * 为必填 · 平台与账号密码不可为空</div>
-          <label>平台 *</label><input data-f="platform" placeholder="如 GitHub">
-          <label>链接（可选）</label><input data-f="url" placeholder="https://…">
-          <label>账号 *</label><input data-f="account" placeholder="登录账号 / 邮箱 / 手机号">
-          <label>密码 *</label>
-          <div class="pwdrow"><input data-f="password" type="password" placeholder="密码" autocomplete="new-password"><button class="mini bz-touch-target--lg" data-act="pw-eye" type="button" title="显示密码">${ICONS.eye}</button><button class="gen" data-act="gen">生成</button></div>
-          <label>备注（可选）</label><input data-f="note" placeholder="备用信息…">
+          <h3>${t('添加密码条目')}</h3>
+          <div class="sub">${t('带 * 为必填 · 平台与账号密码不可为空')}</div>
+          <label>${t('平台 *')}</label><input data-f="platform" placeholder="如 GitHub">
+          <label>${t('链接（可选）')}</label><input data-f="url" placeholder="https://…">
+          <label>${t('账号 *')}</label><input data-f="account" placeholder="${t('登录账号 / 邮箱 / 手机号')}">
+          <label>${t('密码 *')}</label>
+          <div class="pwdrow"><input data-f="password" type="password" placeholder="${t('密码')}" autocomplete="new-password"><button class="mini bz-touch-target--lg" data-act="pw-eye" type="button" title="${t('显示密码')}">${ICONS.eye}</button><button class="gen" data-act="gen">${t('生成')}</button></div>
+          <label>${t('备注（可选）')}</label><input data-f="note" placeholder="${t('备用信息…')}">
           <div class="err" data-f-err></div>
-          <div class="btns"><button class="cancel" data-act="cancel">取消</button><button class="save" data-act="save">保存</button></div>
+          <div class="btns"><button class="cancel" data-act="cancel">${t('取消')}</button><button class="save" data-act="save">${t('保存')}</button></div>
         </div>
       </div>`;
 }
@@ -117,12 +118,12 @@ export function platEditHTML(which: 'desk' | 'mob'): string {
   return `
       <div class="bz-password-vault-pop2 bz-password-vault-platedit" data-plat-edit="${which}">
         <div class="card">
-          <h3>编辑平台信息</h3>
-          <div class="sub">改名/改链接将应用到该平台全部账号</div>
-          <label>平台名 *</label><input data-f="platform" placeholder="如 GitHub">
-          <label>链接（可选）</label><input data-f="url" placeholder="https://…">
+          <h3>${t('编辑平台信息')}</h3>
+          <div class="sub">${t('改名/改链接将应用到该平台全部账号')}</div>
+          <label>${t('平台名 *')}</label><input data-f="platform" placeholder="如 GitHub">
+          <label>${t('链接（可选）')}</label><input data-f="url" placeholder="https://…">
           <div class="err"></div>
-          <div class="btns"><button class="cancel" data-act="cancel">取消</button><button class="save" data-act="save">保存</button></div>
+          <div class="btns"><button class="cancel" data-act="cancel">${t('取消')}</button><button class="save" data-act="save">${t('保存')}</button></div>
         </div>
       </div>`;
 }
@@ -133,15 +134,15 @@ export function deskHTML(): string {
       <div class="bz-password-vault-nav">
         <div class="bz-password-vault-logo">
           <div class="seal">${ICONS.seal}</div>
-          <div class="name">密码本<small>PASSWORD VAULT</small></div>
+          <div class="name">${t('密码本')}<small>PASSWORD VAULT</small></div>
         </div>
-        <div class="bz-password-vault-navitem on" data-view="all">${ICONS.list}全部条目<span class="cnt" data-cnt="all"></span></div>
-        <div class="bz-password-vault-navitem" data-view="fav">${ICONS.star}已收藏<span class="cnt" data-cnt="fav"></span></div>
+        <div class="bz-password-vault-navitem on" data-view="all">${ICONS.list}${t('全部条目')}<span class="cnt" data-cnt="all"></span></div>
+        <div class="bz-password-vault-navitem" data-view="fav">${ICONS.star}${t('已收藏')}<span class="cnt" data-cnt="fav"></span></div>
       </div>
       <div class="bz-password-vault-list">
         <div class="bz-password-vault-listhead">
-          <h1>全部条目</h1>
-          <div class="bz-password-vault-search">${ICONS.search}<input placeholder="搜索平台、账号、备注…"><button type="button" class="bz-pwv-search-clear" data-pwv-search-clear title="清除搜索" aria-label="清除搜索" hidden>${ICONS.x}</button></div>
+          <h1>${t('全部条目')}</h1>
+          <div class="bz-password-vault-search">${ICONS.search}<input placeholder="${t('搜索平台、账号、备注…')}"><button type="button" class="bz-pwv-search-clear" data-pwv-search-clear title="${t('清除搜索')}" aria-label="${t('清除搜索')}" hidden>${ICONS.x}</button></div>
         </div>
         <div class="bz-password-vault-count"></div>
         <div class="bz-password-vault-rows"></div>
@@ -149,8 +150,8 @@ export function deskHTML(): string {
       <div class="bz-password-vault-detail">
         <div class="bz-password-vault-empty">
           ${ICONS.lock}
-          <div class="t">选择一条记录</div>
-          <div class="d">左侧列表选中后，这里显示完整详情与操作</div>
+          <div class="t">${t('选择一条记录')}</div>
+          <div class="d">${t('左侧列表选中后，这里显示完整详情与操作')}</div>
         </div>
       </div>
       ${lockHTML('desk')}
@@ -164,21 +165,21 @@ export function mobHTML(): string {
   return `
       <div class="bz-password-vault-mobbar">
         <div class="seal">${ICONS.seal}</div>
-        <div class="t">密码本</div>
-        <button class="bz-password-vault-mobclose bz-touch-target" data-act="mob-close" aria-label="关闭">${ICONS.x}</button>
+        <div class="t">${t('密码本')}</div>
+        <button class="bz-password-vault-mobclose bz-touch-target" data-act="mob-close" aria-label="${t('关闭')}">${ICONS.x}</button>
       </div>
       <div class="bz-password-vault-mobtabs" data-mobtabs role="tablist" aria-label="视图切换">
-        <button class="tab on" data-mobview="all" role="tab" aria-selected="true">全部</button>
-        <button class="tab" data-mobview="fav" role="tab" aria-selected="false">已收藏</button>
+        <button class="tab on" data-mobview="all" role="tab" aria-selected="true">${t('全部')}</button>
+        <button class="tab" data-mobview="fav" role="tab" aria-selected="false">${t('已收藏')}</button>
       </div>
-      <div class="bz-password-vault-mobsearch">${ICONS.search}<input placeholder="搜索平台、账号、备注…"><button type="button" class="bz-pwv-search-clear" data-pwv-search-clear title="清除搜索" aria-label="清除搜索" hidden>${ICONS.x}</button></div>
+      <div class="bz-password-vault-mobsearch">${ICONS.search}<input placeholder="${t('搜索平台、账号、备注…')}"><button type="button" class="bz-pwv-search-clear" data-pwv-search-clear title="${t('清除搜索')}" aria-label="${t('清除搜索')}" hidden>${ICONS.x}</button></div>
       <div class="bz-password-vault-moblist"></div>
       <button class="bz-password-vault-fab">${ICONS.plus}</button>
       <div class="bz-password-vault-mobpage">
         <div class="bz-password-vault-mobsheet">
           <div class="head">
             <button class="bz-password-vault-back bz-touch-target">${ICONS.back}</button>
-            <div class="t">详情</div>
+            <div class="t">${t('详情')}</div>
             <button class="ic bz-touch-target" data-act="menu">${ICONS.menuDots}</button>
           </div>
           <div class="bz-password-vault-mobbody"></div>
@@ -195,14 +196,14 @@ export function mobHTML(): string {
 /** 空态（cls 区分桌面/移动；icon 仅桌面详情默认态带；cta 可选） */
 export function emptyHtml(
   cls: 'bz-password-vault-empty' | 'bz-password-vault-mobempty',
-  t: string,
-  d: string,
+  title: string,
+  desc: string,
   opts?: { style?: string; icon?: string; ctaLabel?: string; ctaAct?: string }
 ): string {
   const style = opts?.style ? ` style="${opts.style}"` : '';
   const icon = opts?.icon ?? '';
   const cta = opts?.ctaLabel ? `<button class="act" data-act="${opts.ctaAct}">${opts.ctaLabel}</button>` : '';
-  return `<div class="${cls}"${style}>${icon}<div class="t">${t}</div><div class="d">${d}</div>${cta}</div>`;
+  return `<div class="${cls}"${style}>${icon}<div class="t">${title}</div><div class="d">${desc}</div>${cta}</div>`;
 }
 
 // ==================== 桌面行/卡 ====================
@@ -210,7 +211,7 @@ export function emptyHtml(
 /** 桌面搜索态账号行（选中态 on 类挂行容器，由 ui.ts 拼 className） */
 export function hitRowHtml(d: PasswordVaultEntry): string {
   return `${avatarHTML(d.platform, d.url)}
-          <div class="mid"><div class="pl">${esc(d.platform)}${d.fav ? ' <span class="star">★</span>' : ''}</div><div class="ac">${esc(d.account || '(无账号)')}</div></div>
+          <div class="mid"><div class="pl">${esc(d.platform)}${d.fav ? ' <span class="star">★</span>' : ''}</div><div class="ac">${esc(d.account || t('(无账号)'))}</div></div>
           <div class="tm">${relTime(d.createdAt)}</div>`;
 }
 
@@ -236,11 +237,11 @@ export function platDetailShellHtml(opts: { platform: string; url: string; fav: 
   const favStar = opts.fav ? ' <span style="color:var(--pwv-warn)">★</span>' : '';
   return `<div class="bz-password-vault-detailhead">
       <div class="ttl"><h2>${esc(opts.platform)}${favStar}</h2>
-        ${opts.url ? `<a class="url" href="${esc(opts.url)}" target="_blank" rel="noopener">${esc(opts.url)} ↗</a>` : '<div class="url" style="color:var(--pwv-faint)">无链接</div>'}</div>
+        ${opts.url ? `<a class="url" href="${esc(opts.url)}" target="_blank" rel="noopener">${esc(opts.url)} ↗</a>` : `<div class="url" style="color:var(--pwv-faint)">${t('无链接')}</div>`}</div>
     </div>
     <div class="bz-password-vault-accthead">
-      <div class="t">${opts.count} 个账号</div>
-      <button class="add" data-act="plat-add">+ 在该平台新增账号</button>
+      <div class="t">${t('{n} 个账号', { n: opts.count })}</div>
+      <button class="add" data-act="plat-add">${t('+ 在该平台新增账号')}</button>
     </div>
     <div class="bz-password-vault-accts"></div>`;
 }
@@ -248,8 +249,8 @@ export function platDetailShellHtml(opts: { platform: string; url: string; fav: 
 /** 账号卡（桌面详情/搜索态单卡同构） */
 export function acctCardHtml(d: PasswordVaultEntry, shown: boolean): string {
   return `<div class="accrow">
-        <div class="name">${esc(d.account || '(无账号)')}${d.fav ? '<span class="star">★</span>' : ''}</div>
-        <button class="copyac" data-act="copy-ac">${ICONS.copy} 复制账号</button>
+        <div class="name">${esc(d.account || t('(无账号)'))}${d.fav ? '<span class="star">★</span>' : ''}</div>
+        <button class="copyac" data-act="copy-ac">${ICONS.copy} ${t('复制账号')}</button>
       </div>
       <div class="pwrow">
         <div class="pw ${shown ? '' : 'mask'}">${shown ? esc(d.password) : dots(d.password)}</div>
@@ -257,7 +258,7 @@ export function acctCardHtml(d: PasswordVaultEntry, shown: boolean): string {
         <button class="mini" data-act="copy-pw">${ICONS.copy}</button>
       </div>
       ${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}
-      <div class="meta">创建于 ${esc(fmtDate(d.createdAt))}${d.url ? ' · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url.replace('https://', '')) + ' ↗</a>' : ''}</div>`;
+      <div class="meta">${t('创建于 {date}', { date: esc(fmtDate(d.createdAt)) })}${d.url ? ' · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.url.replace('https://', '')) + ' ↗</a>' : ''}</div>`;
 }
 
 // ==================== 移动行/页 ====================
@@ -265,7 +266,7 @@ export function acctCardHtml(d: PasswordVaultEntry, shown: boolean): string {
 /** 移动搜索态账号卡 */
 export function mobHitCardHtml(d: PasswordVaultEntry): string {
   return `${avatarHTML(d.platform, d.url, 'av')}
-          <div class="mid"><div class="pl">${esc(d.platform)}${d.fav ? ' <span class="star">★</span>' : ''}</div><div class="ac">${esc(d.account || '(无账号)')}</div></div>
+          <div class="mid"><div class="pl">${esc(d.platform)}${d.fav ? ' <span class="star">★</span>' : ''}</div><div class="ac">${esc(d.account || t('(无账号)'))}</div></div>
           <div class="go">${ICONS.go}</div>`;
 }
 
@@ -283,8 +284,8 @@ export function mobPlatCardHtml(opts: { platform: string; url: string; account: 
 export function mobPlatHeadHtml(opts: { platform: string; url: string; fav: boolean }): string {
   const favStar = opts.fav ? ' <span style="color:var(--pwv-warn)">★</span>' : '';
   return `<div class="bz-password-vault-mobplathead">
-      <div><div style="font-size:17px;font-weight:700">${esc(opts.platform)}${favStar}</div>${opts.url ? `<a style="font-size:12px;color:var(--pwv-gold-ink)" href="${esc(opts.url)}" data-extlink>${esc(opts.url)} ↗</a>` : '<div style="font-size:12px;color:var(--pwv-faint)">无链接</div>'}</div>
-      <button class="bz-password-vault-btn gold" data-act="add">+ 新增账号</button>
+      <div><div style="font-size:17px;font-weight:700">${esc(opts.platform)}${favStar}</div>${opts.url ? `<a style="font-size:12px;color:var(--pwv-gold-ink)" href="${esc(opts.url)}" data-extlink>${esc(opts.url)} ↗</a>` : `<div style="font-size:12px;color:var(--pwv-faint)">${t('无链接')}</div>`}</div>
+      <button class="bz-password-vault-btn gold" data-act="add">${t('+ 新增账号')}</button>
     </div>`;
 }
 
@@ -295,12 +296,12 @@ export function mobSegHtml(d: PasswordVaultEntry, shown: boolean, withId: boolea
   // N17：id 与其余字段同口径 escAttr（id 由数据层生成，防御脏数据/手拼串吞 markup）
   const idAttr = withId ? ` data-id="${escAttr(d.id)}"` : '';
   return `<div class="bz-password-vault-seg">
-          <div class="seghead"><div class="acc">${esc(d.account || '(无账号)')}${d.fav ? ' <span class="star">★</span>' : ''}</div>
-            <button class="copyac bz-touch-target--lg" data-act="copy-ac"${idAttr}>${ICONS.copy} 复制账号</button></div>
+          <div class="seghead"><div class="acc">${esc(d.account || t('(无账号)'))}${d.fav ? ' <span class="star">★</span>' : ''}</div>
+            <button class="copyac bz-touch-target--lg" data-act="copy-ac"${idAttr}>${ICONS.copy} ${t('复制账号')}</button></div>
           <div class="pwdline"><div class="pw ${shown ? '' : 'mask'}">${shown ? esc(d.password) : dots(d.password)}</div>
             <button class="mini bz-touch-target--lg" data-act="eye"${idAttr}>${shown ? ICONS.eyeoff : ICONS.eye}</button>
             <button class="mini bz-touch-target--lg" data-act="copy-pw"${idAttr}>${ICONS.copy}</button></div>
           ${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}
-          <div class="segmeta">创建于 ${esc(fmtDate(d.createdAt))}${d.url ? ' · <a href="' + escAttr(d.url) + '" data-extlink>' + esc(d.url.replace('https://', '')) + ' ↗</a>' : ''}</div>
+          <div class="segmeta">${t('创建于 {date}', { date: esc(fmtDate(d.createdAt)) })}${d.url ? ' · <a href="' + escAttr(d.url) + '" data-extlink>' + esc(d.url.replace('https://', '')) + ' ↗</a>' : ''}</div>
         </div>`;
 }

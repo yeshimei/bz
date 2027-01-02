@@ -26,6 +26,7 @@ import { uiSetupScreen } from '../core/ui/setup-screen';
 import type { LockScreenHandle, LockScreenStat } from '../core/ui/lock-screen';
 import type { SetupScreenHandle } from '../core/ui/setup-screen';
 import { bindFormSubmit } from '../core/ui/modal';
+import { t } from '../i18n';
 import { readLockStats, writeLockStats } from '../core/lock-stats';
 import { notice, notifyUndo, notifyActionError } from '../core/notice';
 import { attachItemActions, openItemSheet, type ItemAction } from '../core/item-actions';
@@ -347,16 +348,16 @@ export class PasswordVaultUIManager {
       dlg.querySelector('[data-act="gen"]')?.addEventListener('click', () => {
         const pwInput = dlg.querySelector('[data-f="password"]') as HTMLInputElement;
         if (pwInput.value) {
-          this.askConfirm('覆盖已填密码？', '密码框已有内容，生成新密码将替换它，替换后无法找回。', false, () => {
+          this.askConfirm(t('覆盖已填密码？'), t('密码框已有内容，生成新密码将替换它，替换后无法找回。'), false, () => {
             pwInput.value = this.generatePassword();
             motionGenFlash(pwInput); // 动效层：新密码亮一记
-            this.toast('已生成新密码');
+            this.toast(t('已生成新密码'));
           });
           return;
         }
         pwInput.value = this.generatePassword();
         motionGenFlash(pwInput); // 动效层：新密码亮一记
-        this.toast('已生成新密码');
+        this.toast(t('已生成新密码'));
       });
       // eye 切换（E5）：默认掩码，点击明文/掩码互换（对齐 encrypt 侧同弹窗）
       dlg.querySelector('[data-act="pw-eye"]')?.addEventListener('click', () => {
@@ -365,7 +366,7 @@ export class PasswordVaultUIManager {
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
         if (show) motionGenFlash(input); // 动效层：明文显影亮一记（掩回不演——瞬间归掩更安全）
-        eye.title = show ? '隐藏密码' : '显示密码';
+        eye.title = show ? t('隐藏密码') : t('显示密码');
         eye.innerHTML = show ? ICONS.eyeoff : ICONS.eye;
       });
       // 取消
@@ -380,11 +381,11 @@ export class PasswordVaultUIManager {
         if (saving) return;
         const platform = get('platform');
         if (!platform) {
-          errEl.textContent = '平台不能为空';
+          errEl.textContent = t('平台不能为空');
           return;
         }
         if (!get('account') || !get('password')) {
-          errEl.textContent = '账号和密码不能为空';
+          errEl.textContent = t('账号和密码不能为空');
           return;
         }
         const item = {
@@ -408,9 +409,9 @@ export class PasswordVaultUIManager {
           }
           this.closeEntryDialog(true); // 保存已落盘：强制直关，不走未保存确认
           this.renderAll();
-          this.toast('已保存');
+          this.toast(t('已保存'));
         } catch (e: any) {
-          errEl.textContent = '保存失败：' + e.message;
+          errEl.textContent = t('保存失败：{msg}', { msg: e.message });
         } finally {
           saving = false;
           if (saveBtn) saveBtn.disabled = false;
@@ -433,7 +434,7 @@ export class PasswordVaultUIManager {
       card.querySelector('[data-act="save"]')?.addEventListener('click', async () => {
         const name = (card.querySelector('[data-f="platform"]') as HTMLInputElement).value.trim();
         if (!name) {
-          errEl.textContent = '平台名不能为空';
+          errEl.textContent = t('平台名不能为空');
           return;
         }
         if (!currentPlatform) return;
@@ -444,9 +445,9 @@ export class PasswordVaultUIManager {
           this.selAccount = null;
           card.classList.remove('open');
           this.renderAll();
-          this.toast('平台信息已更新');
+          this.toast(t('平台信息已更新'));
         } catch (e: any) {
-          errEl.textContent = '保存失败：' + e.message;
+          errEl.textContent = t('保存失败：{msg}', { msg: e.message });
         }
       });
       // openPlatformEdit 需回写当前平台
@@ -520,7 +521,7 @@ export class PasswordVaultUIManager {
       await this.dataManager.load();
     } catch (e: any) {
       // 深审口径批：手拼错误串收编 core notifyActionError（人话错误 + 重试出口）
-      notifyActionError(e, '加载数据', { onRetry: () => void this.loadAndRender() });
+      notifyActionError(e, t('加载数据'), { onRetry: () => void this.loadAndRender() });
     }
   }
 
@@ -540,20 +541,20 @@ export class PasswordVaultUIManager {
     }
     const kw = this.searchKw;
     const count = this.dataManager.pwData.length;
-    this.desk.count.textContent = count + ' 条';
+    this.desk.count.textContent = t('{n} 条', { n: count });
     this.root!.querySelector('[data-cnt="all"]')!.textContent = String(count);
     this.root!.querySelector('[data-cnt="fav"]')!.textContent = String(this.dataManager.pwData.filter((d) => d.fav).length);
-    this.desk.title.textContent = this.view === 'fav' ? '已收藏' : '全部条目';
+    this.desk.title.textContent = this.view === 'fav' ? t('已收藏') : t('全部条目');
 
     if (kw) {
       // 搜索态：展平为账号行
       const hits = this.dataManager
         .search(kw)
         .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '') * -1);
-      this.desk.count.textContent = hits.length + ' 条匹配';
+      this.desk.count.textContent = t('{n} 条匹配', { n: hits.length });
       rows.innerHTML = '';
       if (!hits.length) {
-        rows.innerHTML = emptyHtml('bz-password-vault-empty', '没有匹配的条目', '换个关键词，或清空搜索', { style: 'flex:1' });
+        rows.innerHTML = emptyHtml('bz-password-vault-empty', t('没有匹配的条目'), t('换个关键词，或清空搜索'), { style: 'flex:1' });
         return;
       }
       hits.forEach((d) => {
@@ -577,13 +578,13 @@ export class PasswordVaultUIManager {
     // 非搜索：平台聚合行
     let plats = this.dataManager.platforms();
     if (this.view === 'fav') plats = plats.filter((p) => this.dataManager.hasFav(p.platform));
-    this.desk.count.textContent = plats.length + ' 个平台';
+    this.desk.count.textContent = t('{n} 个平台', { n: plats.length });
     rows.innerHTML = '';
     if (!plats.length) {
       rows.innerHTML =
         this.view === 'fav'
-          ? emptyHtml('bz-password-vault-empty', '还没有收藏', '点条目里的 ★ 收藏常用账号', { style: 'flex:1' })
-          : emptyHtml('bz-password-vault-empty', '密码本还是空的', '点击右上角「添加密码」开始收录', { style: 'flex:1', ctaLabel: '添加第一条密码', ctaAct: 'add-first' });
+          ? emptyHtml('bz-password-vault-empty', t('还没有收藏'), t('点条目里的 ★ 收藏常用账号'), { style: 'flex:1' })
+          : emptyHtml('bz-password-vault-empty', t('密码本还是空的'), t('点击右上角「添加密码」开始收录'), { style: 'flex:1', ctaLabel: t('添加第一条密码'), ctaAct: 'add-first' });
       rows.querySelector('[data-act="add-first"]')?.addEventListener('click', () => this.openEntryDialog(null));
       return;
     }
@@ -625,12 +626,12 @@ export class PasswordVaultUIManager {
         this.renderAccountDetail(d);
         return;
       }
-      detail.innerHTML = emptyHtml('bz-password-vault-empty', '选择一条结果', '点击左侧结果查看详情');
+      detail.innerHTML = emptyHtml('bz-password-vault-empty', t('选择一条结果'), t('点击左侧结果查看详情'));
       return;
     }
     const platform = this.selPlatform;
     if (!platform) {
-      detail.innerHTML = emptyHtml('bz-password-vault-empty', '选择一个平台', '左侧选择平台后，这里显示其全部账号', { icon: ICONS.lock });
+      detail.innerHTML = emptyHtml('bz-password-vault-empty', t('选择一个平台'), t('左侧选择平台后，这里显示其全部账号'), { icon: ICONS.lock });
       return;
     }
     let accs = this.dataManager.accountsOf(platform);
@@ -650,7 +651,7 @@ export class PasswordVaultUIManager {
       // 空态文案按视图分叉，不再口径打架
       acctsEl.innerHTML = emptyHtml(
         'bz-password-vault-empty',
-        this.view === 'fav' ? '该平台暂无收藏账号' : '该平台暂无账号',
+        this.view === 'fav' ? t('该平台暂无收藏账号') : t('该平台暂无账号'),
         ''
       );
       return;
@@ -716,20 +717,20 @@ export class PasswordVaultUIManager {
 
   /** 账号级动作分发（桌面卡片/详情/搜索态共用） */
   private async handleAccountAction(d: PasswordVaultEntry, act: string) {
-    const t = (m: string, err = false) => this.toast(m, err);
+    const msg = (m: string, err = false) => this.toast(m, err);
     if (act === 'copy-ac') {
       // 呈报#21/P2：空值不执行复制（复制到空气还报成功），提示真实状态
       if (!d.account) {
-        t('该条目无账号');
+        msg(t('该条目无账号'));
         return;
       }
-      (await copySensitiveWithFallback(d.account)) ? t('账号已复制（60 秒后自动清空）') : t('复制失败，请手动复制', true);
+      (await copySensitiveWithFallback(d.account)) ? msg(t('账号已复制（60 秒后自动清空）')) : msg(t('复制失败，请手动复制'), true);
     } else if (act === 'copy-pw') {
       if (!d.password) {
-        t('该条目无密码');
+        msg(t('该条目无密码'));
         return;
       }
-      (await copySensitiveWithFallback(d.password)) ? t('密码已复制（60 秒后自动清空）') : t('复制失败，请手动复制', true);
+      (await copySensitiveWithFallback(d.password)) ? msg(t('密码已复制（60 秒后自动清空）')) : msg(t('复制失败，请手动复制'), true);
     } else if (act === 'eye') {
       const revealing = !this.shownIds[d.id];
       this.shownIds[d.id] = revealing;
@@ -743,17 +744,17 @@ export class PasswordVaultUIManager {
         await this.dataManager.toggleFav(d.id); // E16：失败 toast + 回滚重绘（dataManager 内存快照回退）
         motionArmFav(d.id); // 动效层：星标点亮弹跳锚点
       } catch (e: any) {
-        t('操作失败：' + (e?.message || e), true);
+        msg(t('操作失败：{msg}', { msg: e?.message || e }), true);
       }
       this.renderAll();
       this.refreshMobPage(); // E6：收藏星标立即生效
     } else if (act === 'del') {
-      this.askConfirm('删除密码条目', `确定删除账号「${d.account}」吗？删除后可在通知中撤销。`, true, () => {
+      this.askConfirm(t('删除密码条目'), t('确定删除账号「{account}」吗？删除后可在通知中撤销。', { account: d.account }), true, () => {
         void (async () => {
           try {
             await this.dataManager.deleteItem(d.id); // E16：失败 toast（回滚由数据层负责）
           } catch (e: any) {
-            t('删除失败：' + (e?.message || e), true);
+            msg(t('删除失败：{msg}', { msg: e?.message || e }), true);
             this.renderAll();
             return;
           }
@@ -770,7 +771,7 @@ export class PasswordVaultUIManager {
   // ---------- 删除撤销链（新-10，core notifyUndo 单源；确认框保留为用户拍板项） ----------
   /** 单账号删除通知：挂「撤销」按钮，点击原样塞回刚删条目（保 id/createdAt/fav）。 */
   private notifyDeleteOne(d: PasswordVaultEntry): void {
-    notifyUndo(`已删除「${d.account || '(无账号)'}」`, () => {
+    notifyUndo(t('已删除「{account}」', { account: d.account || t('(无账号)') }), () => {
       void this.undoRestore([d]);
     });
   }
@@ -790,7 +791,7 @@ export class PasswordVaultUIManager {
       await this.dataManager.save();
     } catch (e: any) {
       this.dataManager.pwData = snap; // 写盘失败回滚内存，不留半恢复态
-      this.toast('撤销失败：' + (e?.message || e), true);
+      this.toast(t('撤销失败：{msg}', { msg: e?.message || e }), true);
       this.renderAll();
       return;
     }
@@ -846,7 +847,7 @@ export class PasswordVaultUIManager {
         .search(kw)
         .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '') * -1);
       if (!hits.length) {
-        list.innerHTML = emptyHtml('bz-password-vault-mobempty', '没有匹配的条目', '换个关键词试试');
+        list.innerHTML = emptyHtml('bz-password-vault-mobempty', t('没有匹配的条目'), t('换个关键词试试'));
         return;
       }
       hits.forEach((d) => {
@@ -865,8 +866,8 @@ export class PasswordVaultUIManager {
     if (!plats.length) {
       list.innerHTML =
         this.view === 'fav'
-          ? emptyHtml('bz-password-vault-mobempty', '还没有收藏', '点条目里的 ★ 收藏常用账号')
-          : emptyHtml('bz-password-vault-mobempty', '密码本还是空的', '点击右下角 + 添加第一条密码', { ctaLabel: '添加密码', ctaAct: 'add-first' });
+          ? emptyHtml('bz-password-vault-mobempty', t('还没有收藏'), t('点条目里的 ★ 收藏常用账号'))
+          : emptyHtml('bz-password-vault-mobempty', t('密码本还是空的'), t('点击右下角 + 添加第一条密码'), { ctaLabel: t('添加密码'), ctaAct: 'add-first' });
       list.querySelector('[data-act="add-first"]')?.addEventListener('click', () => this.openEntryDialog(null));
       return;
     }
@@ -921,7 +922,7 @@ export class PasswordVaultUIManager {
       fav: this.dataManager.hasFav(p.platform),
     });
     if (!accs.length) {
-      body += emptyHtml('bz-password-vault-mobempty', '该平台暂无账号', '');
+      body += emptyHtml('bz-password-vault-mobempty', t('该平台暂无账号'), '');
     } else {
       accs.forEach((d) => {
         const shown = !!this.shownIds[d.id];
@@ -1006,10 +1007,10 @@ export class PasswordVaultUIManager {
     body.appendChild(emoji);
     const info = document.createElement('div');
     info.style.cssText = 'flex:1; min-width:0;';
-    const t = document.createElement('div');
-    t.className = 'bz-item-sheet-title';
-    t.textContent = title;
-    info.appendChild(t);
+    const el = document.createElement('div');
+    el.className = 'bz-item-sheet-title';
+    el.textContent = title;
+    info.appendChild(el);
     const s = document.createElement('div');
     s.className = 'bz-item-sheet-sub';
     s.textContent = `${sub}${sub ? ' · ' : ''}${relTime(time)}`;
@@ -1020,45 +1021,45 @@ export class PasswordVaultUIManager {
   }
 
   private buildAccountActions(d: PasswordVaultEntry): ItemAction[] {
-    const t = (m: string, err = false) => this.toast(m, err);
+    const msg = (m: string, err = false) => this.toast(m, err);
     return [
       {
         icon: 'copy',
-        label: '复制账号',
+        label: t('复制账号'),
         onClick: () => {
           void (async () => {
             // 呈报#21/P2：空值不执行复制（同卡片按钮口径）
             if (!d.account) {
-              t('该条目无账号');
+              msg(t('该条目无账号'));
               return;
             }
-            (await copySensitiveWithFallback(d.account)) ? t('账号已复制（60 秒后自动清空）') : t('复制失败，请手动复制', true);
+            (await copySensitiveWithFallback(d.account)) ? msg(t('账号已复制（60 秒后自动清空）')) : msg(t('复制失败，请手动复制'), true);
           })();
         },
       },
       {
         icon: 'key',
-        label: '复制密码',
+        label: t('复制密码'),
         onClick: () => {
           void (async () => {
             if (!d.password) {
-              t('该条目无密码');
+              msg(t('该条目无密码'));
               return;
             }
-            (await copySensitiveWithFallback(d.password)) ? t('密码已复制（60 秒后自动清空）') : t('复制失败，请手动复制', true);
+            (await copySensitiveWithFallback(d.password)) ? msg(t('密码已复制（60 秒后自动清空）')) : msg(t('复制失败，请手动复制'), true);
           })();
         },
       },
       {
         icon: 'star',
-        label: d.fav ? '取消收藏' : '收藏',
+        label: d.fav ? t('取消收藏') : t('收藏'),
         onClick: () => {
           void (async () => {
             try {
               await this.dataManager.toggleFav(d.id); // E16：失败 toast，不再裸 await 吞成 unhandled rejection
               motionArmFav(d.id); // 动效层：星标点亮弹跳锚点
             } catch (e: any) {
-              t('操作失败：' + (e?.message || e), true);
+              msg(t('操作失败：{msg}', { msg: e?.message || e }), true);
             }
             this.renderAll();
             this.refreshMobPage();
@@ -1067,24 +1068,24 @@ export class PasswordVaultUIManager {
       },
       {
         icon: 'external-link',
-        label: '打开链接',
+        label: t('打开链接'),
         onClick: () => {
           if (d.url) openExternalUrl(getApp(), d.url); // 补派收编：core openExternalUrl 单源
-          else t('该条目没有链接', true);
+          else msg(t('该条目没有链接'), true);
         },
       },
-      { icon: 'pencil', label: '编辑', onClick: () => this.openEntryDialog(d) },
+      { icon: 'pencil', label: t('编辑'), onClick: () => this.openEntryDialog(d) },
       {
         icon: 'trash-2',
-        label: '删除',
+        label: t('删除'),
         kind: 'danger',
         onClick: () =>
-          this.askConfirm('删除密码条目', `确定删除账号「${d.account}」吗？删除后可在通知中撤销。`, true, () => {
+          this.askConfirm(t('删除密码条目'), t('确定删除账号「{account}」吗？删除后可在通知中撤销。', { account: d.account }), true, () => {
             void (async () => {
               try {
                 await this.dataManager.deleteItem(d.id); // E16：失败 toast
               } catch (e: any) {
-                t('删除失败：' + (e?.message || e), true);
+                msg(t('删除失败：{msg}', { msg: e?.message || e }), true);
                 this.renderAll();
                 return;
               }
@@ -1103,50 +1104,50 @@ export class PasswordVaultUIManager {
     const accs = this.dataManager.accountsOf(platform);
     const recent = accs[0];
     const count = accs.length;
-    const t = (m: string, err = false) => this.toast(m, err);
+    const msg = (m: string, err = false) => this.toast(m, err);
     const actions: ItemAction[] = [
       {
         icon: 'plus',
-        label: '在该平台新增账号',
+        label: t('在该平台新增账号'),
         onClick: () => this.openEntryDialog(null, { platform, url: recent?.url || '' }),
       },
     ];
     if (recent) {
       actions.push({
         icon: 'copy',
-        label: '复制最近账号',
+        label: t('复制最近账号'),
         onClick: () => {
           void (async () => {
             // 呈报#21/P2：空值不执行复制（同卡片按钮口径）
             if (!recent.account) {
-              t('该条目无账号');
+              msg(t('该条目无账号'));
               return;
             }
-            (await copySensitiveWithFallback(recent.account)) ? t('最近账号已复制（60 秒后自动清空）') : t('复制失败', true);
+            (await copySensitiveWithFallback(recent.account)) ? msg(t('最近账号已复制（60 秒后自动清空）')) : msg(t('复制失败'), true);
           })();
         },
       });
       actions.push({
         icon: 'key',
-        label: '复制最近密码',
+        label: t('复制最近密码'),
         onClick: () => {
           void (async () => {
             if (!recent.password) {
-              t('该条目无密码');
+              msg(t('该条目无密码'));
               return;
             }
-            (await copySensitiveWithFallback(recent.password)) ? t('最近密码已复制（60 秒后自动清空）') : t('复制失败', true);
+            (await copySensitiveWithFallback(recent.password)) ? msg(t('最近密码已复制（60 秒后自动清空）')) : msg(t('复制失败'), true);
           })();
         },
       });
     }
-    actions.push({ icon: 'pencil', label: '编辑平台信息', onClick: () => this.openPlatformEdit(platform) });
+    actions.push({ icon: 'pencil', label: t('编辑平台信息'), onClick: () => this.openPlatformEdit(platform) });
     actions.push({
       icon: 'trash-2',
-      label: '删除整个平台',
+      label: t('删除整个平台'),
       kind: 'danger',
       onClick: () =>
-        this.askConfirm('删除整个平台', `将删除「${platform}」的 ${count} 个账号，删除后可在通知中撤销。确定继续？`, true, () => {
+        this.askConfirm(t('删除整个平台'), t('将删除「{platform}」的 {count} 个账号，删除后可在通知中撤销。确定继续？', { platform, count }), true, () => {
           void (async () => {
             // 撤销快照先于删除捕获（浅拷贝条目；removePlatform 只滤数组不动条目对象）
             const removed = this.dataManager.accountsOf(platform).map((d) => ({ ...d }));
@@ -1154,7 +1155,7 @@ export class PasswordVaultUIManager {
             try {
               n = await this.dataManager.removePlatform(platform); // E16：失败 toast
             } catch (e: any) {
-              t('删除失败：' + (e?.message || e), true);
+              msg(t('删除失败：{msg}', { msg: e?.message || e }), true);
               this.renderAll();
               return;
             }
@@ -1162,7 +1163,7 @@ export class PasswordVaultUIManager {
             this.renderAll();
             this.refreshMobPage(); // E6：整平台删除后收起其移动详情页
             // 新-10：撤销链——整平台原样塞回（保 id/createdAt/fav）
-            notifyUndo(`已删除平台「${platform}」与 ${n} 个账号`, () => {
+            notifyUndo(t('已删除平台「{platform}」与 {n} 个账号', { platform, n }), () => {
               void this.undoRestore(removed);
             });
           })();
@@ -1211,13 +1212,13 @@ export class PasswordVaultUIManager {
     preset?: { platform?: string; url?: string; password?: string }
   ) {
     if (!this.dataManager.unlocked) {
-      notice('请先解锁密码本');
+      notice(t('请先解锁密码本'));
       return;
     }
     // 双实例同步显示（桌面 + 移动共享同一数据，同一弹窗内容）
     this.editingId = editItem ? editItem.id : null;
-    const title = editItem ? '编辑密码条目' : '添加密码条目';
-    const subtitle = '带 * 为必填 · 平台与账号密码不可为空';
+    const title = editItem ? t('编辑密码条目') : t('添加密码条目');
+    const subtitle = t('带 * 为必填 · 平台与账号密码不可为空');
     // 添加态密码一次生成、双实例共用（preset 预填同理）：两实例本就该同内容，
     // 分开生成会让移动实例揣着另一串密码，关闭守卫的快照对比也会误判 dirty
     const genPw = editItem ? null : preset?.password || this.generatePassword();
@@ -1237,7 +1238,7 @@ export class PasswordVaultUIManager {
       const eye = dlg.querySelector('[data-act="pw-eye"]') as HTMLElement | null;
       if (eye) {
         eye.innerHTML = ICONS.eye;
-        eye.title = '显示密码';
+        eye.title = t('显示密码');
       }
       if (genPw !== null) {
         pwInput.value = genPw;
@@ -1315,7 +1316,7 @@ export class PasswordVaultUIManager {
     const d = accs[0] || ({} as PasswordVaultEntry);
     this.root!.querySelectorAll('.bz-password-vault-platedit').forEach((el) => {
       const card = el as HTMLElement;
-      card.querySelector('h3')!.textContent = '编辑平台 · ' + platform;
+      card.querySelector('h3')!.textContent = t('编辑平台 · {platform}', { platform });
       (card.querySelector('[data-f="platform"]') as HTMLInputElement).value = platform === '(无平台)' ? '' : platform;
       (card.querySelector('[data-f="url"]') as HTMLInputElement).value = d.url || '';
       (card.querySelector('.err') as HTMLElement).textContent = '';
@@ -1342,8 +1343,8 @@ export class PasswordVaultUIManager {
       message,
       className: 'bz-pwv-flow-dialog',
       actions: [
-        { label: '取消', value: 'cancel' },
-        { label: danger ? '删除' : '确定', value: 'ok', cta: true, danger },
+        { label: t('取消'), value: 'cancel' },
+        { label: danger ? t('删除') : t('确定'), value: 'ok', cta: true, danger },
       ],
     }).then((v) => {
       if (v === 'ok') onYes();
@@ -1448,7 +1449,7 @@ export class PasswordVaultUIManager {
       this.shownIds = {}; // N14：明文开关随上锁清空
       this.resetSearchFilter();
       // E15：toast 挂在已隐藏面板内部永远看不见，改走全局通知；E11：一次上锁只发一条
-      if (!suppressAutoLockNotice) notice('安全模式：已自动上锁');
+      if (!suppressAutoLockNotice) notice(t('安全模式：已自动上锁'));
     }
   }
 
@@ -1511,7 +1512,7 @@ export class PasswordVaultUIManager {
       await this.dataManager.load();
     } catch (e: any) {
       // 深审口径批：手拼错误串收编 core notifyActionError（人话错误 + 重试出口）
-      notifyActionError(e, '加载数据', { onRetry: () => void this.loadAndRender() });
+      notifyActionError(e, t('加载数据'), { onRetry: () => void this.loadAndRender() });
     }
     this.renderAll();
     // 快速生成密码的待存状态在已解锁直进路径同样消费（2026-09-24 review 建议 3）：
@@ -1587,7 +1588,7 @@ export class PasswordVaultUIManager {
     this.idleLockTimer = setTimeout(() => {
       this.idleLockTimer = null;
       if (!this.isSecurityModeLive() || !this.dataManager.unlocked || !this.rootVisible()) return;
-      notice('安全模式：15 分钟无操作，已自动上锁');
+      notice(t('安全模式：15 分钟无操作，已自动上锁'));
       this.lockNow(true); // 单通知口径：安静上锁，通知由本处发一次
     }, PasswordVaultUIManager.IDLE_LOCK_MS);
   }
@@ -1610,7 +1611,7 @@ export class PasswordVaultUIManager {
     this.dataManager.lock(); // 广播触发事件侧 onSharedLockChanged(false) 收场（重挂锁屏等）
     this.shownIds = {};
     this.resetSearchFilter();
-    if (!silent) notice('安全模式：已自动上锁');
+    if (!silent) notice(t('安全模式：已自动上锁'));
     if (this.isSecurityModeLive()) this.hide(true); // E11：安静收面板，不补发第二条通知
   }
 
@@ -1656,9 +1657,9 @@ export class PasswordVaultUIManager {
           this.lockHandles.set(lockEl, { type: 'lock', ls });
           this.bindLock(ls);
         }
-        ls.setTitle('密码本已上锁');
-        ls.setMessage('解锁后可查看平台与口令');
-        ls.actionBtn.textContent = '解锁';
+        ls.setTitle(t('密码本已上锁'));
+        ls.setMessage(t('解锁后可查看平台与口令'));
+        ls.actionBtn.textContent = t('解锁');
         ls.setError('');
         ls.input.value = '';
         ls.setStats(this.pwLockStatsCache);
@@ -1680,16 +1681,16 @@ export class PasswordVaultUIManager {
     };
     su = uiSetupScreen({
       inline: true,
-      title: '设置主密码',
-      action: '设置并解锁',
+      title: t('设置主密码'),
+      action: t('设置并解锁'),
       onSubmit: async (pw) => {
         const ok = await safe.unlock(pw);
         // 数据层已回滚解锁态：抛出去让面板亮错误行，别静静关掉装作成功
-        if (!ok) throw new Error('设置失败：无法写入清单，请检查磁盘空间后重试');
+        if (!ok) throw new Error(t('设置失败：无法写入清单，请检查磁盘空间后重试'));
         dispose();
         motionArmBoot(); // 动效层：开锁后的首渲染播 boot 全编排
         this.closeLock();
-        notice('密码本已解锁', 'success');
+        notice(t('密码本已解锁'), 'success');
         await this.reloadAfterUnlock();
         this.renderAll();
         this.maybeOpenPendingAdd(); // 快速生成密码的待存状态在此消费（首设分支）
@@ -1766,26 +1767,26 @@ export class PasswordVaultUIManager {
           ls.actionBtn.disabled = false;
           return;
         }
-        ls.setError(`密码错误，${remain} 秒后可重试`);
+        ls.setError(t('密码错误，{n} 秒后可重试', { n: remain }));
         remain -= 1;
       };
       tick();
       cooldownTimer = setInterval(tick, 1000);
     };
     const resetBtn = () => {
-      ls.actionBtn.textContent = '解锁';
+      ls.actionBtn.textContent = t('解锁');
     };
     ls.actionBtn.addEventListener('click', async () => {
       if (busy) return;
       const pw = ls.input.value;
       if (!pw) {
-        showErr('请输入主密码');
+        showErr(t('请输入主密码'));
         return;
       }
       // 非首设：冷却节流（P2）
       const remainMs = this.security.unlockCooldownUntil - Date.now();
       if (remainMs > 0) {
-        showErr(`尝试过于频繁，请再等 ${Math.ceil(remainMs / 1000)} 秒`);
+        showErr(t('尝试过于频繁，请再等 {n} 秒', { n: Math.ceil(remainMs / 1000) }));
         return;
       }
       busy = true;
@@ -1801,7 +1802,7 @@ export class PasswordVaultUIManager {
           motionUnlockBurst(ls.el.querySelector<HTMLElement>('[data-ls="seal"]')); // 动效层：金印拧开余韵
           motionArmBoot(); // 动效层：开锁后的首渲染播 boot 全编排
           this.closeLock();
-          notice('密码本已解锁', 'success'); // 深审口径批：自称「密码本」；大节点走 success 档
+          notice(t('密码本已解锁'), 'success'); // 深审口径批：自称「密码本」；大节点走 success 档
           await this.reloadAfterUnlock();
           this.renderAll();
           this.maybeOpenPendingAdd(); // 快速生成密码的待存状态在此消费（常规解锁分支）
@@ -1810,18 +1811,17 @@ export class PasswordVaultUIManager {
           const issue = safe.manifestIssue;
           if (issue === 'empty' || issue === 'corrupt') {
             void openFlowDialog({
-              title: '清单疑似损坏',
+              title: t('清单疑似损坏'),
               message:
-                '密码本清单文件为空或无法解析（可能因写入中断/同步冲突损坏）。' +
-                '重设主密码将生成全新空清单，旧加密数据将永久无法恢复。确定重设吗？',
+                t('密码本清单文件为空或无法解析（可能因写入中断/同步冲突损坏）。重设主密码将生成全新空清单，旧加密数据将永久无法恢复。确定重设吗？'),
               // issue 291：同上——挂 body 的流程框须显式带域类才拿到 --pwv-* 与域材质
               className: 'bz-pwv-flow-dialog',
               actions: [
-                { label: '暂不重设', value: 'cancel' },
+                { label: t('暂不重设'), value: 'cancel' },
                 // danger（issue 291 评审补）：重设会生成全新空清单、旧加密数据永久无法恢复 ——
                 // 破坏性主动作，主按钮降中性底 + 红字（手册 §9/§10）。
                 // 首设已改走三域共用面板、不再弹流程框，本条是域内唯一的非危险候选反例。
-                { label: '仍要重设', value: 'ok', cta: true, danger: true },
+                { label: t('仍要重设'), value: 'ok', cta: true, danger: true },
               ],
             }).then((v) => {
               if (v === 'ok') {
@@ -1836,16 +1836,16 @@ export class PasswordVaultUIManager {
                     motionArmBoot(); // 动效层：重设后的首渲染播 boot 全编排
                     this.closeLock();
                     // 对齐 encrypt 域同款 warning 档（重设属警示性结果，非纯失败）
-                    notice('已重设主密码（旧数据不可恢复）', 'warning');
+                    notice(t('已重设主密码（旧数据不可恢复）'), 'warning');
                     await this.reloadAfterUnlock();
                     this.renderAll();
                     this.maybeOpenPendingAdd(); // 快速生成密码的待存状态在此消费（重设分支，全新空清单同样可录）
                   } else {
-                    showErr('重设失败：无法写入清单');
+                    showErr(t('重设失败：无法写入清单'));
                   }
                 });
               } else {
-                showErr('未重设：请先检查或备份数据文件');
+                showErr(t('未重设：请先检查或备份数据文件'));
               }
             });
             return;

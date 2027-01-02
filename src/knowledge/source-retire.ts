@@ -14,6 +14,7 @@
 import type { App } from 'obsidian';
 import { tryGetSettings } from '../core/settings-provider';
 import { notify } from '../core/notice';
+import { t } from '../i18n/strings';
 import { retireSourceLine, sourcePointsAt } from './source';
 
 /** 知识盒目录（设置键 knowledgeDirectory，缺省「文献盒」；trim+斜杠归一口径同 note-gen/mount-data） */
@@ -70,8 +71,8 @@ export async function retireKnowledgeSourcesForClip(app: App, clipPath: string, 
   const url = String(clipUrl ?? '').trim();
   const n = await retireKnowledgeSources(app, clipPath, url || null);
   if (n > 0) {
-    if (url) notify(`已把 ${n} 张知识卡片来源回退为原链接`, { type: 'success' });
-    else notify(`已摘除 ${n} 张知识卡片的失效来源`, { type: 'info' });
+    if (url) notify(t('已把 {n} 张知识卡片来源回退为原链接', { n }), { type: 'success' });
+    else notify(t('已摘除 {n} 张知识卡片的失效来源', { n }), { type: 'info' });
   }
   return n;
 }
@@ -83,6 +84,6 @@ export async function retireKnowledgeSourcesForClip(app: App, clipPath: string, 
  */
 export async function retireSourcesOnMdDeleted(app: App, deletedPath: string): Promise<number> {
   const n = await retireKnowledgeSources(app, deletedPath, null);
-  if (n > 0) notify(`已摘除 ${n} 张知识卡片的失效来源`, { type: 'info' });
+  if (n > 0) notify(t('已摘除 {n} 张知识卡片的失效来源', { n }), { type: 'info' });
   return n;
 }

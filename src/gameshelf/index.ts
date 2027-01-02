@@ -7,6 +7,7 @@
  */
 import type { App } from 'obsidian';
 import { notice } from '../core/notice';
+import { t } from '../i18n';
 import { tryGetSettings } from '../core/settings-provider';
 import { M, resetGameshelfState, resolveGameshelfFolderPath, readSteamConfig } from './state';
 import { rebuildItems } from './notes';
@@ -84,11 +85,11 @@ export async function syncGameshelf(app: App): Promise<void> {
     ensurePosters(app, mediaItemsOf(M.items));
     ensureZhNames(app, M.items);
     ensureBackfill(app, M.items);
-    if (r.added + r.updated + r.offShelf === 0) notice('已同步，暂无变化', 'success');
+    if (r.added + r.updated + r.offShelf === 0) notice(t('已同步，暂无变化'), 'success');
     return;
   }
-  if (r.reason === 'config') notice('游戏库尚未配置：先在设置面板填写 SteamID64 与 Web API 密钥', 'warning');
-  else if (r.reason === 'busy') notice('同步已在进行中', 'info');
+  if (r.reason === 'config') notice(t('游戏库尚未配置：先在设置面板填写 SteamID64 与 Web API 密钥'), 'warning');
+  else if (r.reason === 'busy') notice(t('同步已在进行中'), 'info');
 }
 
 /**

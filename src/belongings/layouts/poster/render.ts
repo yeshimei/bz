@@ -4,9 +4,10 @@
  * 共享口径与详情/表单见 ../../shared.ts；域入口 render.ts 聚合两方。
  */
 import { emptyHtmlStr, esc, iconSpan } from '../../../core/ui/str';
+import { t } from '../../../i18n/strings';
 import {
   ICON, STATUS, STATUS_ORDER, SORT_OPTS,
-  moneyShort, moneyWith, statusKeyOf,
+  moneyShort, moneyWith, statusKeyOf, statusDisplay,
   isExited, daysUsed, dailyCostOf, stockCount, totalAssets, avgDailyCost, statusCount,
   yearsAvailable, resolveYear,
   itemEmHtml, catNameOf,
@@ -24,37 +25,37 @@ export function panelHtml(): string {
   <div class="bz-bel-body">
     <div class="bz-bel-hero">
       <div class="bz-bel-hero-text">
-        <div class="bz-bel-hero-title" data-bel-herotitle>全部</div>
-        <div class="bz-bel-hero-sub" data-bel-herosub>归物本 — NOTHING MORE, NOTHING LESS</div>
+        <div class="bz-bel-hero-title" data-bel-herotitle>${t('全部')}</div>
+        <div class="bz-bel-hero-sub" data-bel-herosub>${t('归物本 — NOTHING MORE, NOTHING LESS')}</div>
       </div>
       <div class="bz-bel-kpis" data-bel-kpis></div>
       <div class="bz-bel-mobhead">
-        <div class="bz-bel-stamp"><b data-bel-stampn>0</b><span>在库</span></div>
+        <div class="bz-bel-stamp"><b data-bel-stampn>0</b><span>${t('在库')}</span></div>
         <div class="bz-bel-mobhead-tx">
-          <div class="bz-bel-mobhead-t">归物本</div>
+          <div class="bz-bel-mobhead-t">${t('归物本')}</div>
           <div class="bz-bel-mobhead-sub" data-bel-mobstats></div>
         </div>
-        <button class="bz-icon-btn bz-icon-btn--lg bz-touch-target bz-bel-mob-only" data-bel-close title="关闭">${iconSpan(ICON.close)}</button>
+        <button class="bz-icon-btn bz-icon-btn--lg bz-touch-target bz-bel-mob-only" data-bel-close title="${t('关闭')}">${iconSpan(ICON.close)}</button>
       </div>
     </div>
     <div class="bz-bel-chips" data-bel-chips></div>
     <div class="bz-toolrow bz-bel-toolrow">
-      <div class="bz-search">${iconSpan(ICON.search)}<input class="bz-input" type="text" data-bel-search placeholder="搜索名称 / 分类 / 备注…"><button type="button" class="bz-bel-search-clear" data-bel-search-clear title="清除搜索" aria-label="清除搜索" hidden style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:var(--bz-text-3);padding:2px;line-height:0"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div class="bz-search">${iconSpan(ICON.search)}<input class="bz-input" type="text" data-bel-search placeholder="${t('搜索名称 / 分类 / 备注…')}"><button type="button" class="bz-bel-search-clear" data-bel-search-clear title="${t('清除搜索')}" aria-label="${t('清除搜索')}" hidden style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:var(--bz-text-3);padding:2px;line-height:0"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <div class="bz-bel-yearsel">
-        <div class="bz-bel-select bz-touch-target" data-bel-year role="button" tabindex="0" aria-haspopup="listbox"><span class="bz-bel-select-label">全部年份</span>${iconSpan(ICON.chevD, 'bz-bel-select-chev')}</div>
+        <div class="bz-bel-select bz-touch-target" data-bel-year role="button" tabindex="0" aria-haspopup="listbox"><span class="bz-bel-select-label">${t('全部年份')}</span>${iconSpan(ICON.chevD, 'bz-bel-select-chev')}</div>
         <div class="bz-bel-dropmenu" data-bel-yearmenu role="listbox"></div>
       </div>
       <div class="bz-bel-yearsel bz-bel-mobsortsel-wrap">
-        <div class="bz-bel-select bz-touch-target" data-bel-mobsortsel role="button" tabindex="0" aria-haspopup="listbox"><span class="bz-bel-select-label">最近购入</span>${iconSpan(ICON.chevD, 'bz-bel-select-chev')}</div>
+        <div class="bz-bel-select bz-touch-target" data-bel-mobsortsel role="button" tabindex="0" aria-haspopup="listbox"><span class="bz-bel-select-label">${t('最近购入')}</span>${iconSpan(ICON.chevD, 'bz-bel-select-chev')}</div>
         <div class="bz-bel-dropmenu" data-bel-mobsortmenu role="listbox"></div>
       </div>
       <div class="bz-bel-sort" data-bel-sort></div>
-      <button class="bz-icon-btn bz-bel-reportbtn" data-bel-report title="年度资产报告" aria-label="年度资产报告">${iconSpan(ICON.report)}</button>
-      <button class="bz-btn bz-btn--md bz-bel-addbtn" data-bel-add>${iconSpan(ICON.add, 'bz-ic--sm')} 记一笔</button>
+      <button class="bz-icon-btn bz-bel-reportbtn" data-bel-report title="${t('年度资产报告')}" aria-label="${t('年度资产报告')}">${iconSpan(ICON.report)}</button>
+      <button class="bz-btn bz-btn--md bz-bel-addbtn" data-bel-add>${iconSpan(ICON.add, 'bz-ic--sm')} ${t('记一笔')}</button>
     </div>
     <div class="bz-mobstrip" data-bel-mobstatus></div>
     <div class="bz-bel-content" data-bel-content></div>
-    <button class="bz-btn bz-btn--md bz-bel-mobadd" data-bel-add>${iconSpan(ICON.add, 'bz-ic--sm')} 记一笔</button>
+    <button class="bz-btn bz-btn--md bz-bel-mobadd" data-bel-add>${iconSpan(ICON.add, 'bz-ic--sm')} ${t('记一笔')}</button>
   </div>
 </div>`;
 }
@@ -62,9 +63,9 @@ export function panelHtml(): string {
 /** 桌面筛选 chips（全部/资产/四态带计数；bz-chip 库皮；active 实底） */
 export function chipsHtml(items: BelongingsItem[], view: BelViewState): string {
   const defs: { key: string; label: string; cnt: number }[] = [
-    { key: '__all', label: '全部', cnt: items.length },
-    { key: 'asset', label: '资产', cnt: stockCount(items) },
-    ...STATUS_ORDER.map((s) => ({ key: s.key, label: s.label, cnt: statusCount(items, s.label) })),
+    { key: '__all', label: t('全部'), cnt: items.length },
+    { key: 'asset', label: t('资产'), cnt: stockCount(items) },
+    ...STATUS_ORDER.map((s) => ({ key: s.key, label: statusDisplay(s.label), cnt: statusCount(items, s.label) })),
   ];
   return defs.map((d) => {
     const active = d.key === '__all' ? view.status === null : view.status === d.key;
@@ -76,8 +77,8 @@ export function chipsHtml(items: BelongingsItem[], view: BelViewState): string {
  *  资产筛选移动端走 KPI 两卡点按，不丢能力） */
 export function mobChipsHtml(items: BelongingsItem[], view: BelViewState): string {
   const defs: { key: string; label: string; cnt: number }[] = [
-    { key: '__all', label: '全部', cnt: items.length },
-    ...STATUS_ORDER.map((s) => ({ key: s.key, label: s.label, cnt: statusCount(items, s.label) })),
+    { key: '__all', label: t('全部'), cnt: items.length },
+    ...STATUS_ORDER.map((s) => ({ key: s.key, label: statusDisplay(s.label), cnt: statusCount(items, s.label) })),
   ];
   return defs.map((d) => {
     const active = d.key === '__all' ? view.status === null : view.status === d.key;
@@ -88,19 +89,19 @@ export function mobChipsHtml(items: BelongingsItem[], view: BelViewState): strin
 /** 年份下拉选项行（自绘菜单；cur 项挂 is-cur，点击方取 data-v）。
  *  data-v 走 esc（批B 修复10）：y 来自 purchase_date.slice(0,4)，手改 json 可为任意串——域内转义链最后一个漏点 */
 export function yearsOptionsHtml(items: BelongingsItem[], cur: string): string {
-  return '<div class="bz-bel-dropopt' + (cur === '' ? ' is-cur' : '') + '" data-v="" role="option">全部年份</div>'
+  return '<div class="bz-bel-dropopt' + (cur === '' ? ' is-cur' : '') + '" data-v="" role="option">' + t('全部年份') + '</div>'
     + yearsAvailable(items).map((y) => `<div class="bz-bel-dropopt${cur === y ? ' is-cur' : ''}" data-v="${esc(y)}" role="option">${y}</div>`).join('');
 }
 
 /** 移动排序下拉选项行（同年份下拉海报皮；与桌面 seg 双向同步，用户拍板） */
 export function sortOptionsHtml(cur: string): string {
-  return SORT_OPTS.map((o) => `<div class="bz-bel-dropopt${cur === o.v ? ' is-cur' : ''}" data-v="${o.v}" role="option">${o.label}</div>`).join('');
+  return SORT_OPTS.map((o) => `<div class="bz-bel-dropopt${cur === o.v ? ' is-cur' : ''}" data-v="${o.v}" role="option">${t(o.label)}</div>`).join('');
 }
 
 /** 桌面排序三档 segmented（bz-segmented 库皮；data-k 挂 v） */
 export function segmentedHtml(sort: string): string {
-  return `<div class="bz-segmented" role="radiogroup" aria-label="排序">${SORT_OPTS.map((o) =>
-    `<button type="button" class="bz-segmented-btn${sort === o.v ? ' is-on' : ''}" data-k="${o.v}" role="radio" aria-checked="${sort === o.v}">${o.label}</button>`).join('')}</div>`;
+  return `<div class="bz-segmented" role="radiogroup" aria-label="${t('排序')}">${SORT_OPTS.map((o) =>
+    `<button type="button" class="bz-segmented-btn${sort === o.v ? ' is-on' : ''}" data-k="${o.v}" role="radio" aria-checked="${sort === o.v}">${t(o.label)}</button>`).join('')}</div>`;
 }
 
 /** KPI 行（在库件数 hero 可点/在库投入可点/日均成本/已离场·回收；ticket 189 资产合成筛选） */
@@ -114,12 +115,12 @@ export function kpisHtml(items: BelongingsItem[], unit: MoneyUnit = 'cny'): stri
     0,
   );
   const kpi = (num: string, label: string, opts: { hero?: boolean; click?: boolean } = {}) =>
-    `<div class="bz-bel-kpi${opts.hero ? ' bz-bel-kpi--hero' : ''}${opts.click ? ' bz-bel-kpi--click' : ''}"${opts.click ? ' data-bel-statclick="asset" title="只看在库（使用中与闲置）"' : ''}><b>${num}</b><span>${esc(label)}</span></div>`;
+    `<div class="bz-bel-kpi${opts.hero ? ' bz-bel-kpi--hero' : ''}${opts.click ? ' bz-bel-kpi--click' : ''}"${opts.click ? ` data-bel-statclick="asset" title="${t('只看在库（使用中与闲置）')}"` : ''}><b>${num}</b><span>${esc(label)}</span></div>`;
   return (
-    kpi(String(stockCount(items)), '在库件数', { hero: true, click: true }) +
-    kpi(moneyShort(totalAssets(items), unit), '在库投入', { click: true }) +
-    kpi(moneyWith(avgDailyCost(items).toFixed(2), unit), '日均成本') +
-    kpi(`${gone.length} 件 · ${moneyShort(recover, unit)}`, '已离场 · 回收')
+    kpi(String(stockCount(items)), t('在库件数'), { hero: true, click: true }) +
+    kpi(moneyShort(totalAssets(items), unit), t('在库投入'), { click: true }) +
+    kpi(moneyWith(avgDailyCost(items).toFixed(2), unit), t('日均成本')) +
+    kpi(t('{count} 件 · {recover}', { count: gone.length, recover: moneyShort(recover, unit) }), t('已离场 · 回收'))
   );
 }
 
@@ -129,7 +130,7 @@ export function stampCount(items: BelongingsItem[]): string {
 }
 /** 移动印章头小字（投入/日均，与桌面 KPI 同口径） */
 export function mobStatsText(items: BelongingsItem[], unit: MoneyUnit = 'cny'): string {
-  return `投入 ${moneyShort(totalAssets(items), unit)} · 日均 ${moneyWith(avgDailyCost(items).toFixed(2), unit)}`;
+  return t('投入 {total} · 日均 {daily}', { total: moneyShort(totalAssets(items), unit), daily: moneyWith(avgDailyCost(items).toFixed(2), unit) });
 }
 
 /** 空态（bz-empty 库皮；文案区分库空 vs 筛选无匹配） */
@@ -137,8 +138,8 @@ export function emptyHtml(noMatch: boolean): string {
   // issue 365 收编 core emptyHtmlStr（bz-empty 口径同构；常量文案 esc 幂等不变）
   return emptyHtmlStr(
     ICON.empty,
-    noMatch ? '没有符合条件的物品' : '这里还没有物品',
-    noMatch ? '换个筛选条件，或清除搜索' : '点「记一笔」登记第一个物品',
+    noMatch ? t('没有符合条件的物品') : t('这里还没有物品'),
+    noMatch ? t('换个筛选条件，或清除搜索') : t('点「记一笔」登记第一个物品'),
   );
 }
 
@@ -151,18 +152,19 @@ export function cellHtml(it: BelongingsItem, idx: number, unit: MoneyUnit = 'cny
   const key = statusKeyOf(it.current_status);
   // 出离尾注（ADR-0089）：封口日期 + 转卖售价
   const exitNote = gone
-    ? `${it.exit_date ? ' → ' + esc(String(it.exit_date).slice(0, 10)) : ''}${it.current_status === '已转卖' && Number(it.sold_price) > 0 ? ' · 售出 ' + moneyShort(Number(it.sold_price), unit) : ''}`
+    ? `${it.exit_date ? t(' → ') + esc(String(it.exit_date).slice(0, 10)) : ''}${it.current_status === '已转卖' && Number(it.sold_price) > 0 ? t(' · 售出 ') + moneyShort(Number(it.sold_price), unit) : ''}`
     : '';
   const dailyStr = trimDailyNum(daily); // 批B 修复13：<0.01 保精度特判收口单源（原与 report.trimNum 双写分叉）
+  const dateFallback = esc(String(it.purchase_date || '').slice(0, 10) || t('日期未知'));
   const mut = gone
-    ? `${esc(String(it.purchase_date || '').slice(0, 10) || '日期未知')} 起 · 陪伴 ${days || '—'} 天${exitNote}`
+    ? t('{date} 起 · 陪伴 {days} 天{note}', { date: dateFallback, days: days || '—', note: exitNote })
     : // 呈报#20（B4）：0 元日均 trimDailyNum 给「—」，不再套 moneyWith（否则出「￥—」）
-      `${esc(String(it.purchase_date || '').slice(0, 10) || '日期未知')} 起 · ${days || '—'} 天 · 日均 ${dailyStr === '—' ? dailyStr : moneyWith(dailyStr, unit)}`;
+      t('{date} 起 · {days} 天 · 日均 {daily}', { date: dateFallback, days: days || '—', daily: dailyStr === '—' ? dailyStr : moneyWith(dailyStr, unit) });
   // 键盘可达（批B 修复6，eff E2 / clipbook C-UI5 先例）：role=button + tabindex + aria-label，
   // Enter/Space 行为在 ui.ts content keydown 委托（与点击同路开详情/抽屉）
-  return `<div class="bz-bel-cell${gone ? ' bz-bel-cell--gone' : ''}${idle ? ' bz-bel-cell--idle' : ''}" data-bel-id="${esc(it.id)}" role="button" tabindex="0" aria-label="${esc(it.name)}，${esc(it.current_status)}，${moneyShort(Number(it.purchase_price) || 0, unit)}">
-    <span class="bz-bel-cell-idx">NO.${String(idx + 1).padStart(2, '0')} — ${esc(catNameOf(it.category) || '未分类')}</span>
-    <span class="bz-bel-tag bz-bel-tag--${key}">${iconSpan(STATUS[key]?.ic || 'box', 'bz-ic--sm')}${esc(it.current_status)}</span>
+  return `<div class="bz-bel-cell${gone ? ' bz-bel-cell--gone' : ''}${idle ? ' bz-bel-cell--idle' : ''}" data-bel-id="${esc(it.id)}" role="button" tabindex="0" aria-label="${esc(it.name)}，${esc(statusDisplay(it.current_status))}，${moneyShort(Number(it.purchase_price) || 0, unit)}">
+    <span class="bz-bel-cell-idx">NO.${String(idx + 1).padStart(2, '0')} — ${esc(catNameOf(it.category) || t('未分类'))}</span>
+    <span class="bz-bel-tag bz-bel-tag--${key}">${iconSpan(STATUS[key]?.ic || 'box', 'bz-ic--sm')}${esc(statusDisplay(it.current_status))}</span>
     <span class="bz-bel-cell-em">${itemEmHtml(it)}</span>
     <span class="bz-bel-name">${esc(it.name)}</span>
     <span class="bz-bel-price">${moneyShort(Number(it.purchase_price) || 0, unit)}</span>
@@ -199,7 +201,7 @@ export function renderPanelView(root: HTMLElement, items: BelongingsItem[], view
   view.year = resolveYear(items, view.year);
   const yearSel = q('[data-bel-year]');
   if (yearSel) {
-    (yearSel.querySelector('.bz-bel-select-label') as HTMLElement | null)!.textContent = view.year || '全部年份';
+    (yearSel.querySelector('.bz-bel-select-label') as HTMLElement | null)!.textContent = view.year || t('全部年份');
     const menu = q('[data-bel-yearmenu]');
     if (menu) menu.innerHTML = yearsOptionsHtml(items, view.year);
   }
@@ -214,7 +216,7 @@ export function renderPanelView(root: HTMLElement, items: BelongingsItem[], view
   const mobSortSel = q('[data-bel-mobsortsel]');
   if (mobSortSel) {
     (mobSortSel.querySelector('.bz-bel-select-label') as HTMLElement | null)!.textContent =
-      (SORT_OPTS.find((o) => o.v === view.sort) ?? SORT_OPTS[0]).label;
+      t((SORT_OPTS.find((o) => o.v === view.sort) ?? SORT_OPTS[0]).label);
     const menu = q('[data-bel-mobsortmenu]');
     if (menu) menu.innerHTML = sortOptionsHtml(view.sort);
   }

@@ -90,7 +90,7 @@ describe('C11：静态 z-index 退役（壳收编 core uiModal 后 z 发号归 a
 
 describe('C12：表单钩子对齐插件契约', () => {
   it('取消= data-fz-cancel / 保存= id="fz-save"（模板与行为委托同源）', () => {
-    expect(favShared()).toContain('<button type="button" data-fz-cancel>取消</button>'); // issue 242：markup 单源 shared.ts
+    expect(favShared()).toContain('<button type="button" data-fz-cancel>'); // issue 242：markup 单源 shared.ts（文案走 i18n t()）
     expect(favShared()).toContain('id="fz-save" class="bz-fav-pri"');
     expect(favUi()).toContain("querySelector('[data-fz-cancel]')");
     expect(favUi()).toContain("querySelector('#fz-save')");

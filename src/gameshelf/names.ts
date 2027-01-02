@@ -16,10 +16,11 @@
  */
 import type { App, TFile } from 'obsidian';
 import { notify } from '../core/notice';
+import { t } from '../i18n/strings';
 import { upsertDetail } from './notes';
 import { M, type GameItem } from './state';
 import { fetchZhName } from './steam';
-import { GS_FM, QUEUE_HALTED_NOTICE, QUEUE_HALTED_DEDUPE_KEY } from './constants';
+import { GS_FM, QUEUE_HALTED_DEDUPE_KEY } from './constants';
 
 /** 队列条目间隔（毫秒） */
 export const ZH_NAME_INTERVAL_MS = 900;
@@ -86,7 +87,7 @@ async function runQueue(): Promise<void> {
       drainQueue();
       // 熔断人话收尾（S2）：此前只有 console，用户视角「中文名一直是英文」无一字出口。
       // 与 backfill 共用文案与 dedupeKey——同窗熔断原地合并，不刷屏；下次开面板幂等续跑
-      notify(QUEUE_HALTED_NOTICE, { type: 'warning', dedupeKey: QUEUE_HALTED_DEDUPE_KEY });
+      notify(t('网络不畅，游戏库自动补全已暂停，下次打开会继续'), { type: 'warning', dedupeKey: QUEUE_HALTED_DEDUPE_KEY });
       break;
     }
     const job = queue.shift()!;

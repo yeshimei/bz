@@ -10,6 +10,7 @@
 import { tryGetSettings } from '../core/settings-provider';
 import { getLinkBridge } from '../core/link-now';
 import { notice } from '../core/notice';
+import { t } from '../i18n/strings';
 
 /**
  * 对指定路径跑一遍关联管线。返回值只为测试可断（'done' / 'queued' / 'out-of-scope' /
@@ -19,31 +20,31 @@ export async function relinkNoteByPath(notePath: string): Promise<string> {
   const path = String(notePath ?? '').trim();
   if (!path) return 'skipped';
   if ((tryGetSettings() as any).linkAgentEnabled === false) {
-    notice('自动关联已在知识盒设置中关闭', 'info');
+    notice(t('自动关联已在知识盒设置中关闭'), 'info');
     return 'unavailable';
   }
   const bridge = getLinkBridge();
   if (!bridge) {
-    notice('自动关联暂不可用：第二大脑尚未就绪', 'warning');
+    notice(t('自动关联暂不可用：第二大脑尚未就绪'), 'warning');
     return 'unavailable';
   }
   try {
     const outcome = await bridge.now(path, { force: true });
     if (outcome.status === 'done') {
-      notice(outcome.created > 0 ? `已新建关联 ${outcome.created} 条` : '未发现实质关联，未新建', 'success');
+      notice(outcome.created > 0 ? t('已新建关联 {n} 条', { n: outcome.created }) : t('未发现实质关联，未新建'), 'success');
     } else if (outcome.status === 'queued') {
-      notice('embedding 服务不可达，已加入待处理队列，服务可达后自动处理', 'info');
+      notice(t('embedding 服务不可达，已加入待处理队列，服务可达后自动处理'), 'info');
     } else if (outcome.status === 'out-of-scope') {
-      notice('该笔记不在三个盒子内：自动关联只在文献盒、卡片盒、主题盒里生效', 'info');
+      notice(t('该笔记不在三个盒子内：自动关联只在文献盒、卡片盒、主题盒里生效'), 'info');
     } else if (outcome.status === 'failed') {
-      notice(`关联处理失败：${outcome.error}`, 'error');
+      notice(t('关联处理失败：{error}', { error: outcome.error }), 'error');
     } else {
-      notice('该笔记暂无法处理（文件缺失、非 Markdown 或位于加密目录）', 'info');
+      notice(t('该笔记暂无法处理（文件缺失、非 Markdown 或位于加密目录）'), 'info');
     }
     return outcome.status;
   } catch (e) {
     console.warn('[knowledge] 重跑关联失败', e);
-    notice(`关联处理失败：${e instanceof Error ? e.message : String(e)}`, 'error');
+    notice(t('关联处理失败：{error}', { error: e instanceof Error ? e.message : String(e) }), 'error');
     return 'failed';
   }
 }

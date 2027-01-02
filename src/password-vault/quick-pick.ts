@@ -9,6 +9,7 @@
  */
 import { createOverlay } from '../core/dom';
 import { escManager } from '../core/esc-manager';
+import { t } from '../i18n';
 import { motionQuickPickIn, motionQpPick } from './motion';
 import type { PasswordVaultEntry } from './data';
 
@@ -109,15 +110,15 @@ export function openPasswordQuickPicker(
   head.className = 'bz-password-vault-qp-head';
   const title = document.createElement('h3');
   title.className = 'bz-password-vault-qp-title';
-  title.textContent = '快速取密';
+  title.textContent = t('快速取密');
   head.appendChild(title);
 
   const search = document.createElement('input');
   search.type = 'text';
   search.className = 'bz-input bz-password-vault-qp-search'; // 输入基线走样式库 .bz-input；域内类只管弹窗内边距
-  search.placeholder = '搜索平台 / 账号，或选「生成新密码」…';
+  search.placeholder = t('搜索平台 / 账号，或选「生成新密码」…');
   search.spellcheck = false;
-  search.setAttribute('aria-label', '搜索密码条目或生成新密码');
+  search.setAttribute('aria-label', t('搜索密码条目或生成新密码'));
 
   const listEl = document.createElement('div');
   // 呈报#12-P3：listbox 语义（行 = option，活动行经 aria-activedescendant 播报）
@@ -155,15 +156,15 @@ export function openPasswordQuickPicker(
     mid.className = 'mid';
     const pl = document.createElement('div');
     pl.className = 'pl';
-    pl.textContent = '生成新密码';
+    pl.textContent = t('生成新密码');
     const ac = document.createElement('div');
     ac.className = 'ac';
-    ac.textContent = '按设置的长度与字符集随机生成';
+    ac.textContent = t('按设置的长度与字符集随机生成');
     mid.appendChild(pl);
     mid.appendChild(ac);
     const key = document.createElement('span');
     key.className = 'key';
-    key.textContent = 'Enter 生成';
+    key.textContent = t('Enter 生成');
     row.appendChild(mid);
     row.appendChild(key);
     // 呈报#12-P3：mousedown 圈闭——按下行不把焦点从搜索框抢走（选择仍由 click 完成）
@@ -198,15 +199,15 @@ export function openPasswordQuickPicker(
         mid.className = 'mid';
         const pl = document.createElement('div');
         pl.className = 'pl';
-        pl.textContent = d.platform || '(无平台)';
+        pl.textContent = d.platform || t('(无平台)');
         const ac = document.createElement('div');
         ac.className = 'ac';
-        ac.textContent = d.account || '(无账号)';
+        ac.textContent = d.account || t('(无账号)');
         mid.appendChild(pl);
         mid.appendChild(ac);
         const key = document.createElement('span');
         key.className = 'key';
-        key.textContent = 'Enter 复制';
+        key.textContent = t('Enter 复制');
         row.appendChild(mid);
         row.appendChild(key);
         // 呈报#12-P3：同上，行按下不抢焦点
@@ -221,13 +222,13 @@ export function openPasswordQuickPicker(
       if (state.hits.length > LIMIT) {
         const more = document.createElement('div');
         more.className = 'bz-popover-empty';
-        more.textContent = `已显示前 ${LIMIT} 条（共 ${state.hits.length} 条命中），请输入关键词缩小范围`;
+        more.textContent = t('已显示前 {limit} 条（共 {total} 条命中），请输入关键词缩小范围', { limit: LIMIT, total: state.hits.length });
         listEl.appendChild(more);
       }
     } else if (entries.length) {
       const empty = document.createElement('div');
       empty.className = 'bz-popover-empty';
-      empty.textContent = '没有匹配的密码条目';
+      empty.textContent = t('没有匹配的密码条目');
       listEl.appendChild(empty);
     }
     setActive(state.active);

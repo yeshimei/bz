@@ -9,6 +9,7 @@
  * data-cur 属性与 [data-r="shut"] / .bz-rp-tick 是引擎契约，动线不可改名。
  */
 import { esc } from '../render';
+import { t } from '../../i18n/strings';
 import { formatMinutes } from '../report-stats';
 import type { PressData } from './data';
 
@@ -61,7 +62,7 @@ function srcRows(d: PressData): string {
       <span class="bz-rp-row-t bz-rp-row-t--src" title="${esc(s.name)}">${esc(s.name)}</span>
       <span class="bz-rp-bar"><i data-r="bar" style="width:${Math.max(3, Math.round((s.minutes / max) * 100))}%"></i></span>
       <span class="bz-rp-subbar"><i data-r="subbar" style="width:${Math.max(3, Math.round((s.articles / maxA) * 100))}%"></i></span>
-      <b class="bz-rp-row-min" data-r="cnt" data-n="${s.minutes}" data-x="${s.articles}">${esc(formatMinutes(s.minutes))} · ${s.articles} 篇</b>
+      <b class="bz-rp-row-min" data-r="cnt" data-n="${s.minutes}" data-x="${s.articles}">${esc(formatMinutes(s.minutes))} · ${t('{n} 篇', { n: s.articles })}</b>
     </div>`).join('');
 }
 
@@ -72,7 +73,7 @@ function recentRows(d: PressData): string {
       <i class="bz-rp-wire-dot" data-r="dot" aria-hidden="true"></i>
       <span class="bz-rp-row-t" title="${esc(r.title)}">${esc(r.title)}</span>
       <span class="bz-rp-row-src">${esc(r.src)}</span>
-      <span class="bz-rp-ago" data-r="ago">${esc(r.ago)} · ${r.minutes} 分钟</span>
+      <span class="bz-rp-ago" data-r="ago">${esc(r.ago)} · ${t('{n} 分钟', { n: r.minutes })}</span>
     </div>`).join('');
 }
 
@@ -89,17 +90,17 @@ function old3Rows(d: PressData): string {
       <span class="bz-rp-rank" data-r="o3rank">${i + 1}</span>
       <div class="bz-rp-old3-main">
         <span class="bz-rp-old3-t" title="${esc(o.title)}">${esc(o.title)}</span>
-        <span class="bz-rp-row-src">${esc(o.src)} · 压了 ${esc(cnDay(o.days))} 天的报</span>
+        <span class="bz-rp-row-src">${esc(o.src)} · ${t('压了 {n} 天的报', { n: cnDay(o.days) })}</span>
       </div>
-      <b class="bz-rp-old3-d" data-r="o3d"><i data-r="o3n" data-n="${o.days}">0</i> 天</b>
-      <span class="bz-rp-badge" data-r="o3tag">压库</span>
+      <b class="bz-rp-old3-d" data-r="o3d"><i data-r="o3n" data-n="${o.days}">0</i> ${t('天')}</b>
+      <span class="bz-rp-badge" data-r="o3tag">${t('压库')}</span>
     </div>`).join('');
 }
 
 /** ISO 日期 → 「9 月 21 日」（最投入的一天） */
 function dayCn(iso: string): string {
   const p = iso.split('-');
-  return p.length >= 3 ? `${Number(p[1])} 月 ${Number(p[2])} 日` : iso;
+  return p.length >= 3 ? t('{m} 月 {d} 日', { m: Number(p[1]), d: Number(p[2]) }) : iso;
 }
 
 /** 天数 → 数字串（压库行内嵌里程数） */
@@ -110,10 +111,10 @@ function cnDay(days: number): string {
 /** 幕 10 班次图例 */
 function shiftLegend(): string {
   return `<div class="bz-rp-legend" data-r="legend">
-    <span data-r="lg"><i style="background:var(--clip-line,#e4ddd0)"></i>夜班 0-6</span>
-    <span data-r="lg"><i style="background:var(--clip-accent-soft,#e8965a);opacity:.55"></i>晨班 6-12</span>
-    <span data-r="lg"><i style="background:var(--clip-accent-soft,#e8965a);opacity:.8"></i>午班 12-18</span>
-    <span data-r="lg"><i style="background:var(--clip-accent,#c2410c)"></i>晚班 18-24</span>
+    <span data-r="lg"><i style="background:var(--clip-line,#e4ddd0)"></i>${t('夜班 0-6')}</span>
+    <span data-r="lg"><i style="background:var(--clip-accent-soft,#e8965a);opacity:.55"></i>${t('晨班 6-12')}</span>
+    <span data-r="lg"><i style="background:var(--clip-accent-soft,#e8965a);opacity:.8"></i>${t('午班 12-18')}</span>
+    <span data-r="lg"><i style="background:var(--clip-accent,#c2410c)"></i>${t('晚班 18-24')}</span>
   </div>`;
 }
 
@@ -125,10 +126,10 @@ function vertChars(text: string): string {
 /** 层骨架（数据已烘进 markup；表演只动样式不建节点） */
 export function pressHtml(d: PressData): string {
   const busiest = d.busiest
-    ? `<div class="bz-rp-busiest" data-r="brow"><span>最投入的一天</span><i class="bz-rp-lead" data-r="blead"></i><b data-r="bday">${esc(dayCn(d.busiest.date))}</b><span class="bz-rp-dim" data-r="bmin">${esc(formatMinutes(d.busiest.minutes))}</span></div>`
+    ? `<div class="bz-rp-busiest" data-r="brow"><span>${t('最投入的一天')}</span><i class="bz-rp-lead" data-r="blead"></i><b data-r="bday">${esc(dayCn(d.busiest.date))}</b><span class="bz-rp-dim" data-r="bmin">${esc(formatMinutes(d.busiest.minutes))}</span></div>`
     : '';
   const deep = d.deepMinutes > 0
-    ? `<div class="bz-rp-busiest" data-r="deeprow"><span>最深一段</span><i class="bz-rp-lead" data-r="deeplead"></i><b data-r="deepv">${esc(formatMinutes(d.deepMinutes))}</b><span class="bz-rp-dim">不歇气</span></div>`
+    ? `<div class="bz-rp-busiest" data-r="deeprow"><span>${t('最深一段')}</span><i class="bz-rp-lead" data-r="deeplead"></i><b data-r="deepv">${esc(formatMinutes(d.deepMinutes))}</b><span class="bz-rp-dim">${t('不歇气')}</span></div>`
     : '';
   const lib = d.lib;
   return `
@@ -142,25 +143,25 @@ export function pressHtml(d: PressData): string {
             <div class="bz-rp-mast-eye" data-r="eye" aria-hidden="true">${vertChars('读报特刊')}</div>
             <div class="bz-rp-in bz-rp-in--mid">
               <h1 class="bz-rp-mast" data-r="mast"><span>我</span><span>读</span><span>了</span><span>什</span><span>么</span></h1>
-              <div class="bz-rp-mast-sub" data-r="sub">读报特刊 · 建库以来</div>
+              <div class="bz-rp-mast-sub" data-r="sub">${t('读报特刊 · 建库以来')}</div>
               <i class="bz-rp-mast-line" data-r="line" aria-hidden="true"></i>
             </div>
-            <b class="bz-rp-issue" data-r="issue" aria-hidden="true">第 ${d.issue} 期</b>
+            <b class="bz-rp-issue" data-r="issue" aria-hidden="true">${t('第 {n} 期', { n: d.issue })}</b>
           </section>
 
           <!-- 02 速览：总时长大数压左上，三格沿右缘错落 -->
           <section class="bz-rp-scn" data-id="c02" data-name="速览">
             <div class="bz-rp-in">
-              <h2 class="bz-rp-h">本期速览</h2>
+              <h2 class="bz-rp-h">${t('本期速览')}</h2>
               <div class="bz-rp-grid">
                 <div class="bz-rp-hero" data-r="cell">
                   <b class="bz-rp-hero-n" data-r="num" data-n="${d.totalMinutes}" data-fmt="min">${esc(formatMinutes(d.totalMinutes))}</b>
-                  <span class="bz-rp-hero-l">总阅读时长</span>
+                  <span class="bz-rp-hero-l">${t('总阅读时长')}</span>
                 </div>
                 <div class="bz-rp-side">
-                  ${numCell(d.articles, 'int', '已读篇数')}
-                  ${numCell(d.activeDays, 'int', '活跃天数')}
-                  ${numCell(d.streak, 'int', '连续天数')}
+                  ${numCell(d.articles, 'int', t('已读篇数'))}
+                  ${numCell(d.activeDays, 'int', t('活跃天数'))}
+                  ${numCell(d.streak, 'int', t('连续天数'))}
                 </div>
               </div>
               <i class="bz-rp-inkline" data-r="inkline" aria-hidden="true"></i>
@@ -173,8 +174,8 @@ export function pressHtml(d: PressData): string {
           <section class="bz-rp-scn" data-id="c03" data-name="工班钟">
             <canvas class="bz-rp-cv" data-cv="c03" aria-hidden="true"></canvas>
             <div class="bz-rp-in bz-rp-in--dial">
-              <h2 class="bz-rp-h">工班钟 · 什么时刻在读</h2>
-              <div class="bz-rp-dial-c" data-r="dialc"><b>${d.peakHour >= 0 ? d.peakHour : '--'} 点</b><span>${d.peakHour >= 0 ? esc(shiftName(d.peakHour)) : '还没读过'}</span></div>
+              <h2 class="bz-rp-h">${t('工班钟 · 什么时刻在读')}</h2>
+              <div class="bz-rp-dial-c" data-r="dialc"><b>${d.peakHour >= 0 ? t('{h} 点', { h: d.peakHour }) : '--'}</b><span>${d.peakHour >= 0 ? esc(shiftName(d.peakHour)) : t('还没读过')}</span></div>
               <div class="bz-rp-shifts">
                 ${d.shifts.map((s) => `
                   <div class="bz-rp-shift" data-r="shift">
@@ -198,7 +199,7 @@ export function pressHtml(d: PressData): string {
           <!-- 05 读得最久：头版头条 + 四行活字次榜 -->
           <section class="bz-rp-scn" data-id="c05" data-name="读得最久">
             <div class="bz-rp-in">
-              <h2 class="bz-rp-h">读得最久 · Top 5</h2>
+              <h2 class="bz-rp-h">${t('读得最久 · Top 5')}</h2>
               ${headRow(d)}
               <div class="bz-rp-rows">${topRows(d)}</div>
             </div>
@@ -207,11 +208,11 @@ export function pressHtml(d: PressData): string {
           <!-- 06 消息源榜：滚筒压过双条 + 王牌章压右上角 -->
           <section class="bz-rp-scn" data-id="c06" data-name="消息源榜">
             <div class="bz-rp-in">
-              <h2 class="bz-rp-h">消息源榜 · 谁在供版</h2>
+              <h2 class="bz-rp-h">${t('消息源榜 · 谁在供版')}</h2>
               <div class="bz-rp-rows">${srcRows(d)}</div>
-              <div class="bz-rp-note" data-r="snote">橙条 = 阅读分钟 · 细条 = 供版篇数</div>
+              <div class="bz-rp-note" data-r="snote">${t('橙条 = 阅读分钟 · 细条 = 供版篇数')}</div>
             </div>
-            <b class="bz-rp-ace" data-r="ace" aria-hidden="true">王牌</b>
+            <b class="bz-rp-ace" data-r="ace" aria-hidden="true">${t('王牌')}</b>
             <i class="bz-rp-roller" data-r="roller" aria-hidden="true"></i>
           </section>
 
@@ -219,9 +220,9 @@ export function pressHtml(d: PressData): string {
           <section class="bz-rp-scn" data-id="c07" data-name="号外">
             <canvas class="bz-rp-cv" data-cv="c07" aria-hidden="true"></canvas>
             <div class="bz-rp-in bz-rp-in--wire">
-              <h2 class="bz-rp-h">号外 · 最近在读</h2>
+              <h2 class="bz-rp-h">${t('号外 · 最近在读')}</h2>
               <div class="bz-rp-rows">${recentRows(d)}</div>
-              <div class="bz-rp-note" data-r="today">${d.todayMinutes > 0 ? `今晨已读 ${d.todayMinutes} 分钟 · 共 ${d.todaySessions} 段` : '今晨还没开张'}</div>
+              <div class="bz-rp-note" data-r="today">${d.todayMinutes > 0 ? t('今晨已读 {n} 分钟 · 共 {s} 段', { n: d.todayMinutes, s: d.todaySessions }) : t('今晨还没开张')}</div>
             </div>
           </section>
 
@@ -229,9 +230,9 @@ export function pressHtml(d: PressData): string {
           <section class="bz-rp-scn" data-id="c08" data-name="收录节奏">
             <canvas class="bz-rp-cv" data-cv="c08" aria-hidden="true"></canvas>
             <div class="bz-rp-in">
-              <h2 class="bz-rp-h">收录节奏 · 近 14 天</h2>
+              <h2 class="bz-rp-h">${t('收录节奏 · 近 14 天')}</h2>
               <div class="bz-rp-daylab">${dayLabels(d)}</div>
-              <div class="bz-rp-note" data-r="note">${lib ? `每天收进来的新剪报 · 单日最多收 ${lib.byDayPeak} 篇` : '报库数据暂缺'}</div>
+              <div class="bz-rp-note" data-r="note">${lib ? t('每天收进来的新剪报 · 单日最多收 {n} 篇', { n: lib.byDayPeak }) : t('报库数据暂缺')}</div>
             </div>
           </section>
 
@@ -239,7 +240,7 @@ export function pressHtml(d: PressData): string {
           <section class="bz-rp-scn" data-id="c09" data-name="驻留日历">
             <canvas class="bz-rp-cv" data-cv="c09" aria-hidden="true"></canvas>
             <div class="bz-rp-in">
-              <h2 class="bz-rp-h">驻留日历 · 近 56 天</h2>
+              <h2 class="bz-rp-h">${t('驻留日历 · 近 56 天')}</h2>
             </div>
             <div class="bz-rp-tip" data-r="tip"></div>
           </section>
@@ -248,7 +249,7 @@ export function pressHtml(d: PressData): string {
           <section class="bz-rp-scn" data-id="c10" data-name="班次×来源">
             <canvas class="bz-rp-cv" data-cv="c10" aria-hidden="true"></canvas>
             <div class="bz-rp-in">
-              <h2 class="bz-rp-h">班次 × 来源 · 谁在哪一班供版</h2>
+              <h2 class="bz-rp-h">${t('班次 × 来源 · 谁在哪一班供版')}</h2>
               ${shiftLegend()}
             </div>
             <div class="bz-rp-tip" data-r="tip"></div>
@@ -258,7 +259,7 @@ export function pressHtml(d: PressData): string {
           <section class="bz-rp-scn" data-id="c11" data-name="关键词">
             <canvas class="bz-rp-cv" data-cv="c11" aria-hidden="true"></canvas>
             <div class="bz-rp-in">
-              <h2 class="bz-rp-h">关键词 · 你读的标题里什么最多</h2>
+              <h2 class="bz-rp-h">${t('关键词 · 你读的标题里什么最多')}</h2>
             </div>
           </section>
 
@@ -266,35 +267,35 @@ export function pressHtml(d: PressData): string {
           <section class="bz-rp-scn" data-id="c12" data-name="报库盘点">
             <canvas class="bz-rp-cv" data-cv="c12" aria-hidden="true"></canvas>
             <div class="bz-rp-in bz-rp-in--c12">
-              <h2 class="bz-rp-h">报库盘点 · 建库以来</h2>
+              <h2 class="bz-rp-h">${t('报库盘点 · 建库以来')}</h2>
               ${lib ? `
-              <div class="bz-rp-ringc"><div class="bz-rp-ring-in" data-r="ringc"><b data-r="ringv">${lib.readRate}%</b><span>已读率</span></div></div>
+              <div class="bz-rp-ringc"><div class="bz-rp-ring-in" data-r="ringc"><b data-r="ringv">${lib.readRate}%</b><span>${t('已读率')}</span></div></div>
               <div class="bz-rp-side3">
-                ${numCell(lib.total, 'int', '在流篇数')}
-                ${numCell(lib.readCount, 'int', '已读')}
-                ${numCell(lib.unread, 'int', '待读')}
-              </div>` : '<p class="bz-rp-dim">报库数据暂缺——news.json 没读到，这一页先欠着。</p>'}
+                ${numCell(lib.total, 'int', t('在流篇数'))}
+                ${numCell(lib.readCount, 'int', t('已读'))}
+                ${numCell(lib.unread, 'int', t('待读'))}
+              </div>` : `<p class="bz-rp-dim">${t('报库数据暂缺——news.json 没读到，这一页先欠着。')}</p>`}
             </div>
           </section>
 
           <!-- 13 压库专页：三份卷宗掀角入场 + 天数里程表 -->
           <section class="bz-rp-scn" data-id="c13" data-name="压库专页">
             <div class="bz-rp-in">
-              <h2 class="bz-rp-h">压库专页 · 压得最久的三份</h2>
-              ${d.oldest3.length ? old3Rows(d) : '<p class="bz-rp-dim">没有压库的待读——报库很干净。</p>'}
+              <h2 class="bz-rp-h">${t('压库专页 · 压得最久的三份')}</h2>
+              ${d.oldest3.length ? old3Rows(d) : `<p class="bz-rp-dim">${t('没有压库的待读——报库很干净。')}</p>`}
             </div>
           </section>
 
           <!-- 14 未读版图：行滑入 + 总待读大数压右上角 -->
           <section class="bz-rp-scn" data-id="c14" data-name="未读版图">
             <div class="bz-rp-in">
-              <h2 class="bz-rp-h">未读版图 · 待读都在谁家</h2>
+              <h2 class="bz-rp-h">${t('未读版图 · 待读都在谁家')}</h2>
               <div class="bz-rp-rows">
                 ${d.unreadTop.map((u) => `
                 <div class="bz-rp-row" data-r="row">
                   <span class="bz-rp-row-t bz-rp-row-t--src">${esc(u.name)}</span>
                   <span class="bz-rp-bar"><i data-r="bar" style="width:${Math.max(3, Math.round((u.n / Math.max(1, ...d.unreadTop.map((x) => x.n))) * 100))}%"></i></span>
-                  <b class="bz-rp-row-min" data-r="cnt" data-n="${u.n}">${u.n} 篇</b>
+                  <b class="bz-rp-row-min" data-r="cnt" data-n="${u.n}">${t('{n} 篇', { n: u.n })}</b>
                 </div>`).join('')}
               </div>
             </div>
@@ -305,14 +306,14 @@ export function pressHtml(d: PressData): string {
           <section class="bz-rp-scn" data-id="c15" data-name="总账">
             <canvas class="bz-rp-cv" data-cv="c15" aria-hidden="true"></canvas>
             <div class="bz-rp-in">
-              <h2 class="bz-rp-h">总账 · 这间报馆一共</h2>
+              <h2 class="bz-rp-h">${t('总账 · 这间报馆一共')}</h2>
               ${d.totals ? `
               <div class="bz-rp-cells">
-                <div class="bz-rp-cell" data-r="tcell"><b class="bz-rp-num" data-r="tnum" data-n="${d.totals.totalRead}">${d.totals.totalRead}</b><span>累计已读</span></div>
-                <div class="bz-rp-cell" data-r="tcell"><b class="bz-rp-num" data-r="tnum" data-n="${d.totals.inStream}">${d.totals.inStream}</b><span>在流待读</span></div>
-                <div class="bz-rp-cell" data-r="tcell"><b class="bz-rp-num" data-r="tnum" data-n="${d.totals.saved}">${d.totals.saved}</b><span>剪藏入册</span></div>
+                <div class="bz-rp-cell" data-r="tcell"><b class="bz-rp-num" data-r="tnum" data-n="${d.totals.totalRead}">${d.totals.totalRead}</b><span>${t('累计已读')}</span></div>
+                <div class="bz-rp-cell" data-r="tcell"><b class="bz-rp-num" data-r="tnum" data-n="${d.totals.inStream}">${d.totals.inStream}</b><span>${t('在流待读')}</span></div>
+                <div class="bz-rp-cell" data-r="tcell"><b class="bz-rp-num" data-r="tnum" data-n="${d.totals.saved}">${d.totals.saved}</b><span>${t('剪藏入册')}</span></div>
               </div>
-              <div class="bz-rp-busiest" data-r="avgrow"><span>平均每天读报</span><i class="bz-rp-lead" data-r="avglead"></i><b data-r="avgv">${d.totals.perDay}</b><span class="bz-rp-dim">篇 / 天</span></div>` : '<p class="bz-rp-dim">总账缺页——news.stats 没读到。</p>'}
+              <div class="bz-rp-busiest" data-r="avgrow"><span>${t('平均每天读报')}</span><i class="bz-rp-lead" data-r="avglead"></i><b data-r="avgv">${d.totals.perDay}</b><span class="bz-rp-dim">${t('篇 / 天')}</span></div>` : `<p class="bz-rp-dim">${t('总账缺页——news.stats 没读到。')}</p>`}
             </div>
           </section>
 
@@ -328,16 +329,16 @@ export function pressHtml(d: PressData): string {
         </div>
       </div>
       <div class="bz-rp-shut" data-r="shut" aria-hidden="true"><i></i><i></i></div>
-      <nav class="bz-rp-ticks" data-r="ticks" aria-label="幕目录">${SCN_NAMES.map((n, i) => `<i class="bz-rp-tick" data-i="${i}" title="${esc(n)}"></i>`).join('')}</nav>
+      <nav class="bz-rp-ticks" data-r="ticks" aria-label="${t('幕目录')}">${SCN_NAMES.map((n, i) => `<i class="bz-rp-tick" data-i="${i}" title="${esc(t(n))}"></i>`).join('')}</nav>
     </div>`;
 }
 
 /** 小时 → 班次名（标题人话；与 report-stats 工班口径一致） */
 function shiftName(h: number): string {
-  if (h < 6) return '夜班';
-  if (h < 12) return '晨班';
-  if (h < 18) return '午班';
-  return '晚班';
+  if (h < 6) return t('夜班');
+  if (h < 12) return t('晨班');
+  if (h < 18) return t('午班');
+  return t('晚班');
 }
 
 /** 幕名单源（引擎底栏取名用） */

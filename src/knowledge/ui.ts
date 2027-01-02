@@ -57,6 +57,7 @@ import { tackMediaToNote, mediaEmbedsOf } from './tack';
 import { relinkNoteByPath } from './relink';
 import { fetchCheckedQualities, fetchVideoMeta, needsBvidRepair, parseBvid, resolveVideo, type ResolvedVideo, type VideoMeta } from './video-meta';
 import { RangeBar } from './range-bar';
+import { t } from '../i18n';
 import { folderState, needsFolderSetup, openFolderSettings } from '../core/folder-setup';
 import {
   motionAddIn, motionAddOut, motionAddReveal, motionCardsAppended, motionContentArrive, motionDupHint,
@@ -70,11 +71,11 @@ import {
 /** 文献类型 → 紧凑行名（issue 309/312 四类 + ADR-0296 音声：名词 / 段落 / 影像 / 音声 / 图版；
  *  未知类型按名词兜底）；行内标签（字距版）与紧凑写法同源派生，别再各写一份映射（review 2026-09-14） */
 function litKindPlain(type: string): string {
-  if (type === 'video') return '影像';
-  if (type === 'audio') return '音声';
-  if (type === 'passage') return '段落';
-  if (type === 'image') return '图版';
-  return '名词';
+  if (type === 'video') return t('影像');
+  if (type === 'audio') return t('音声');
+  if (type === 'passage') return t('段落');
+  if (type === 'image') return t('图版');
+  return t('名词');
 }
 /** 同一映射的行内标签（每字间加空格的「词典字距」排版） */
 function litKindLabel(type: string): string {
@@ -83,9 +84,9 @@ function litKindLabel(type: string): string {
 
 /** 素材型文献的量词（「挂到笔记」副标用）：视频「个」、音声「段」、图版「张」 */
 function mediaUnitOf(type: string): string {
-  if (type === 'audio') return '段音声';
-  if (type === 'video') return '个视频';
-  return '张图片';
+  if (type === 'audio') return t('段音声');
+  if (type === 'video') return t('个视频');
+  return t('张图片');
 }
 /** 图版单次录入的图片张数上限（issue 313）：一次 AI 请求的图片数封顶，避免大图组拖垮上行与费用 */
 const IMAGE_ENTRY_MAX = 9;
@@ -98,7 +99,7 @@ const PANEL = { MIN_W: 640, MIN_H: 440, MAX_W: 1280, MAX_H: 880 };
 
 /** 「被引 N」徽标 tooltip（卡片部与文献部共用一份文案：同一个数就该说同一句话） */
 function refBadgeTitle(n: number): string {
-  return `被 ${n} 处引用（正文双链 + 关联属性）`;
+  return t('被 {n} 处引用（正文双链 + 关联属性）', { n });
 }
 
 /**
@@ -127,10 +128,10 @@ const REL_BG_NOTICE_KEY = 'bz-kb-entry-rel';
 
 interface StatusMeta { label: string; cls: string; }
 const STATUS_META: Record<KnowledgeTask['status'], StatusMeta> = {
-  pending: { label: '待处理', cls: 'bz-kb-pending' },
-  processing: { label: '处理中', cls: 'bz-kb-processing' },
-  success: { label: '成功', cls: 'bz-kb-success' },
-  failed: { label: '失败', cls: 'bz-kb-failed' },
+  pending: { get label() { return t('待处理'); }, cls: 'bz-kb-pending' },
+  processing: { get label() { return t('处理中'); }, cls: 'bz-kb-processing' },
+  success: { get label() { return t('成功'); }, cls: 'bz-kb-success' },
+  failed: { get label() { return t('失败'); }, cls: 'bz-kb-failed' },
 };
 
 function q<T extends HTMLElement>(root: HTMLElement, sel: string): T | null {
@@ -209,33 +210,33 @@ export function humanizeError(reason: string | null | undefined): string {
   // 的 FileNotFoundError 会被下面 /ENOTFOUND/i 的启发式误判成「网络连接失败」
   if (/转写失败：/.test(s)) return s.length > 160 ? s.slice(0, 160) + '…' : s;
   if (/未找到\s*(bili-dl|B站下载器|知识盒工具包)|npm install -g @jwbz\/bili-downloader|ENOENT.*bili-dl/i.test(s)) {
-    return '下载工具未安装：到「设置 → 通用 → 外部工具」里下载「知识盒工具包」后重试';
+    return t('下载工具未安装：到「设置 → 通用 → 外部工具」里下载「知识盒工具包」后重试');
   }
-  if (/ffmpeg/i.test(s)) return '视频处理工具（ffmpeg）不可用：检查电脑是否已安装，或设置里的「ffmpeg 路径」';
-  if (/ffprobe/i.test(s)) return '视频探测工具（ffprobe）不可用：检查电脑是否已安装，或设置里的「ffprobe 路径」';
+  if (/ffmpeg/i.test(s)) return t('视频处理工具（ffmpeg）不可用：检查电脑是否已安装，或设置里的「ffmpeg 路径」');
+  if (/ffprobe/i.test(s)) return t('视频探测工具（ffprobe）不可用：检查电脑是否已安装，或设置里的「ffprobe 路径」');
   if (/找不到 Python|无法启动 Python|python.*ENOENT/i.test(s)) {
-    return '语音转写失败：未找到 Python——设置里「Python 路径」填 python（一般装了 Python 即可），或运行 where python 查绝对路径填入';
+    return t('语音转写失败：未找到 Python——设置里「Python 路径」填 python（一般装了 Python 即可），或运行 where python 查绝对路径填入');
   }
   if (/未配置 pythonPath/i.test(s)) {
-    return '语音转写未配置：知识盒设置「Python 路径」填 python 即可（一般装了 Python 就能用，走系统 PATH），或填绝对路径（Windows 在命令提示符运行 where python 可查）';
+    return t('语音转写未配置：知识盒设置「Python 路径」填 python 即可（一般装了 Python 就能用，走系统 PATH），或填绝对路径（Windows 在命令提示符运行 where python 可查）');
   }
   if (/pip install faster-whisper|faster-whisper 环境已安装/i.test(s)) {
-    return '语音转写失败：faster-whisper 未安装，请在目标 Python 中运行 pip install faster-whisper';
+    return t('语音转写失败：faster-whisper 未安装，请在目标 Python 中运行 pip install faster-whisper');
   }
   if (/whisper|faster.whisper|no module/i.test(s)) {
-    return '语音转写失败：检查设置里的「Python 路径」与「Whisper 模型」';
+    return t('语音转写失败：检查设置里的「Python 路径」与「Whisper 模型」');
   }
   if (/API Key|AI 配置|未配置|Unauthorized|\b401\b|invalid_api_key|insufficient|quota/i.test(s)) {
-    return 'AI 配置不可用：请在插件设置 → AI 配置里检查 API Key';
+    return t('AI 配置不可用：请在插件设置 → AI 配置里检查 API Key');
   }
-  if (/AI 请求超时|AI 返回的不是 JSON/i.test(s)) return 'AI 响应异常：网络不稳定或服务繁忙，稍后重试';
-  if (/转录文件读取失败|无转录文件/i.test(s)) return '转写稿缺失：视频处理步骤未完成，可重试';
-  if (/ETIMEDOUT|ESOCKETTIMEDOUT|timed? ?out|超时/i.test(s)) return '网络超时：请检查网络连接后重试';
+  if (/AI 请求超时|AI 返回的不是 JSON/i.test(s)) return t('AI 响应异常：网络不稳定或服务繁忙，稍后重试');
+  if (/转录文件读取失败|无转录文件/i.test(s)) return t('转写稿缺失：视频处理步骤未完成，可重试');
+  if (/ETIMEDOUT|ESOCKETTIMEDOUT|timed? ?out|超时/i.test(s)) return t('网络超时：请检查网络连接后重试');
   if (/ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|getaddrinfo|fetch failed/i.test(s)) {
-    return '网络连接失败：请检查网络或代理设置后重试';
+    return t('网络连接失败：请检查网络或代理设置后重试');
   }
-  if (/^-352|\b412\b|风控|请求过于频繁/i.test(s)) return 'B 站风控拦截：稍后再试，或在设置里配置登录 Cookie';
-  if (/视频不存在|稿件不存在|\b404\b|not found/i.test(s)) return '视频不存在或已删除：请检查链接是否正确';
+  if (/^-352|\b412\b|风控|请求过于频繁/i.test(s)) return t('B 站风控拦截：稍后再试，或在设置里配置登录 Cookie');
+  if (/视频不存在|稿件不存在|\b404\b|not found/i.test(s)) return t('视频不存在或已删除：请检查链接是否正确');
   return s.length > 160 ? s.slice(0, 160) + '…' : s;
 }
 
@@ -248,8 +249,8 @@ interface RowRunState {
 
 /** 步骤完成态文案映射（工具步骤名 → 「已…」；插件侧 AI 两步亦在此） */
 const STEP_DONE_MAP: Record<string, string> = {
-  'AI 生成文献笔记中': '已生成文献笔记',
-  '笔记落盘中': '已落盘笔记',
+  get 'AI 生成文献笔记中'() { return t('已生成文献笔记'); },
+  get '笔记落盘中'() { return t('已落盘笔记'); },
 };
 function stepDoneLabel(step: string): string {
   const mapped = STEP_DONE_MAP[step];
@@ -401,7 +402,7 @@ export function knowledgeSettingsSchema(opts?: { onClearHistory?: () => void | P
   const warnReload = () => {
     if (reloadWarned) return;
     reloadWarned = true;
-    notice('自动关联设置已保存，重载插件后生效', 'info');
+    notice(t('自动关联设置已保存，重载插件后生效'), 'info');
   };
   /** 缺省开语义（键缺失视为开，沿用原 !== false 口径） */
   const boolDefaultOn = (key: string) => ({
@@ -415,30 +416,30 @@ export function knowledgeSettingsSchema(opts?: { onClearHistory?: () => void | P
     groups: [
       {
         // 外观组（issue 246 占位单卡）：布局/主题各一档，域 UI 消费待皮肤设计时接入
-        icon: 'palette', name: '外观',
+        icon: 'palette', name: t('外观'),
         rows: [
-          { type: 'choiceCards', name: '面板布局', binding: { key: 'knowledgeSkin' }, options: [{ value: 'default', label: '词条', prevClass: 'bz-sp-prev-panel' }] },
-          { type: 'choiceCards', name: '面板主题', binding: { key: 'knowledgeSkinTheme' }, layoutKey: 'knowledgeSkin', options: [{ value: 'manila', label: '牛皮纸', layout: 'default', prevClass: 'bz-sp-prev-manila' }] },
+          { type: 'choiceCards', name: t('面板布局'), binding: { key: 'knowledgeSkin' }, options: [{ value: 'default', label: t('词条'), prevClass: 'bz-sp-prev-panel' }] },
+          { type: 'choiceCards', name: t('面板主题'), binding: { key: 'knowledgeSkinTheme' }, layoutKey: 'knowledgeSkin', options: [{ value: 'manila', label: t('牛皮纸'), layout: 'default', prevClass: 'bz-sp-prev-manila' }] },
         ],
       },
       {
-        icon: 'folder-open', name: '目录与分类',
+        icon: 'folder-open', name: t('目录与分类'),
         // 卡片 / 主题两行暂时不暴露（HIDDEN_DIR_SETTING_KEYS）：schema 即真相——组卡项数、
         // 可见项计数与移动端「设置项」搜索都读这份行表，只留空壳行会让三处各算一遍。
         rows: ([
-          { type: 'path', mode: 'single', name: '文献文件夹', desc: '文献笔记所在文件夹，部壹扫描这里', binding: { key: 'knowledgeDirectory' } },
-          { type: 'path', mode: 'single', name: '图版图片文件夹', desc: '图版图片保存位置，留空跟随 Obsidian 附件位置，再退回卡片文件夹下的 assets',
+          { type: 'path', mode: 'single', name: t('文献文件夹'), desc: t('文献笔记所在文件夹，部壹扫描这里'), binding: { key: 'knowledgeDirectory' } },
+          { type: 'path', mode: 'single', name: t('图版图片文件夹'), desc: t('图版图片保存位置，留空跟随 Obsidian 附件位置，再退回卡片文件夹下的 assets'),
             binding: { key: 'knowledgeImageFolder' },
             // 三跳：显式值 → Obsidian 固定附件位置 → <卡片文件夹>/assets（ADR-0275）
             fallbackValue: () => resolveImageDir(tryGetSettings() || {}) },
-          { type: 'path', mode: 'single', name: '视频文件夹', desc: '影像音声保存位置，留空跟随附件目录，否则进卡片文件夹 media',
+          { type: 'path', mode: 'single', name: t('视频文件夹'), desc: t('影像音声保存位置，留空跟随附件目录，否则进卡片文件夹 media'),
             binding: { key: 'knowledgeOutputDir' },
             // 三跳与图版同构，末跳单独给媒体一个 media/；算出来的一定在库内，否则笔记里嵌绝对路径会变成死链（issue 571）
             fallbackValue: () => resolveVideoDir(tryGetSettings() || {}),
-            help: '留空时先看 Obsidian 的附件位置，没有就跟着卡片文件夹走，设置页会显示算出来的实际目录。也可以填库外的绝对路径，但那样笔记里嵌的是绝对路径，换台电脑或换个库视频就打不开。' },
-          { type: 'path', mode: 'single', name: '卡片文件夹', desc: '自己写的卡片笔记所在文件夹，图版与视频留空时会跟随它', binding: { key: 'knowledgeCardboxDirectory' } },
-          { type: 'path', mode: 'single', name: '主题文件夹', desc: '主题笔记所在文件夹', binding: { key: 'knowledgeTopicDirectory' } },
-          { type: 'textarea', name: '领域词表', desc: '逗号分隔的领域词表', binding: { key: 'knowledgeDomainList' }, placeholder: '物理,医学,计算机,经济…' },
+            help: t('留空时先看 Obsidian 的附件位置，没有就跟着卡片文件夹走，设置页会显示算出来的实际目录。也可以填库外的绝对路径，但那样笔记里嵌的是绝对路径，换台电脑或换个库视频就打不开。') },
+          { type: 'path', mode: 'single', name: t('卡片文件夹'), desc: t('自己写的卡片笔记所在文件夹，图版与视频留空时会跟随它'), binding: { key: 'knowledgeCardboxDirectory' } },
+          { type: 'path', mode: 'single', name: t('主题文件夹'), desc: t('主题笔记所在文件夹'), binding: { key: 'knowledgeTopicDirectory' } },
+          { type: 'textarea', name: t('领域词表'), desc: t('逗号分隔的领域词表'), binding: { key: 'knowledgeDomainList' }, placeholder: t('物理,医学,计算机,经济…') },
         ] as SettingsRow[]).filter(
           (r) => !HIDDEN_DIR_SETTING_KEYS.has((r as { binding?: { key?: string } }).binding?.key ?? '')
         ),
@@ -446,53 +447,53 @@ export function knowledgeSettingsSchema(opts?: { onClearHistory?: () => void | P
       {
         // 自动关联（ADR-0141 §1：原第二大脑「自动双链」组迁入本域，正名「自动关联」）。
         // 没有「关联范围」行——范围恒为上面三个文件夹，不再可配（ADR-0141 §2）。
-        icon: 'link', name: '自动关联',
+        icon: 'link', name: t('自动关联'),
         rows: [
-          { type: 'toggle', name: '自动关联', desc: '笔记改动后自动建关联',
+          { type: 'toggle', name: t('自动关联'), desc: t('笔记改动后自动建关联'),
             help:
-              '关联监听的注册发生在插件启动时，改这个开关需重载插件才生效（面板会提示）。' +
-              '参与范围固定为文献、卡片、主题三个文件夹，不可在此缩小；要排除只能把笔记移出这三个目录。',
+              t('关联监听的注册发生在插件启动时，改这个开关需重载插件才生效（面板会提示）。') +
+              t('参与范围固定为文献、卡片、主题三个文件夹，不可在此缩小；要排除只能把笔记移出这三个目录。'),
             binding: boolDefaultOn('linkAgentEnabled'), onChange: warnReload },
           // 2026-09-23：三行原为 text + 「三函数绑定 + onChange 钳制复写」——那是「number 键
           // （linkAgentTopK/MaxLinks/MinScore）在 text 行里被收窄到 string」逼出来的绕行。
           // 改标准 number 行后：键直绑（类型本就 number）；钳制交给输入框 min/max/step；
           // 空串不再被 Number('') 误写成默认值（parseClampedNumber 空→null→不写）。
-          { type: 'number', name: '单篇候选数量 TopK', desc: '每篇笔记的近邻候选数', binding: { key: 'linkAgentTopK' }, min: 1, max: 50, step: 1, visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
-          { type: 'number', name: '每篇关联上限', desc: '0 表示不限量，由 AI 裁判自行决定', binding: { key: 'linkAgentMaxLinks' }, min: 0, max: 100, step: 1, visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
-          { type: 'number', name: '候选相似度下限', desc: '送 AI 裁判的相似度下限，0 不过滤', binding: { key: 'linkAgentMinScore' }, min: 0, max: 1, step: 0.05, visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
-          { type: 'toggle', name: '完成通知', desc: '处理完成后通知提醒', binding: boolDefaultOn('linkAgentNotify'), visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
-          { type: 'toggle', name: '失效关联自动清理', desc: '自动清理失效关联', binding: boolDefaultOn('linkAgentAutoClean'), visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
-          { type: 'toggle', name: '已有关联不再建链', desc: '笔记已有关联时自动跳过处理', binding: boolDefaultOn('linkAgentRespectRelated'), visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
+          { type: 'number', name: t('单篇候选数量 TopK'), desc: t('每篇笔记的近邻候选数'), binding: { key: 'linkAgentTopK' }, min: 1, max: 50, step: 1, visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
+          { type: 'number', name: t('每篇关联上限'), desc: t('0 表示不限量，由 AI 裁判自行决定'), binding: { key: 'linkAgentMaxLinks' }, min: 0, max: 100, step: 1, visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
+          { type: 'number', name: t('候选相似度下限'), desc: t('送 AI 裁判的相似度下限，0 不过滤'), binding: { key: 'linkAgentMinScore' }, min: 0, max: 1, step: 0.05, visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
+          { type: 'toggle', name: t('完成通知'), desc: t('处理完成后通知提醒'), binding: boolDefaultOn('linkAgentNotify'), visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
+          { type: 'toggle', name: t('失效关联自动清理'), desc: t('自动清理失效关联'), binding: boolDefaultOn('linkAgentAutoClean'), visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
+          { type: 'toggle', name: t('已有关联不再建链'), desc: t('笔记已有关联时自动跳过处理'), binding: boolDefaultOn('linkAgentRespectRelated'), visibleWhen: (s) => s.linkAgentEnabled !== false, isChild: true },
         ],
       },
       {
-        icon: 'settings-2', name: '视频处理',
+        icon: 'settings-2', name: t('视频处理'),
         rows: [
           // 自动分段（ADR-0295）：默认开；只影响新生成的影像笔记，旧笔记不回改
-          { type: 'toggle', name: '笔记自动分段', desc: '转写正文按句子分自然段，不改字，旧笔记不回改', binding: boolDefaultOn('knowledgeAutoParagraph') },
-          { type: 'toggle', name: '详细进度提示', desc: '显示当前步骤与耗时', binding: { key: 'knowledgeProgressDetail' } },
-          { type: 'toggle', name: '保留视频原件', desc: '转文献后保留视频文件', binding: { key: 'knowledgeKeepVideo' } },
-          { type: 'select', name: '下载清晰度', desc: '下载视频的清晰度', binding: { key: 'knowledgeQuality' }, options: [{ value: 'highest', label: '最高' }, { value: '1080', label: '1080P' }, { value: '720', label: '720P' }] },
-          { type: 'toggle', name: '遇错即停', desc: '失败即停止批量处理', binding: { key: 'knowledgeStopOnFailure' } },
-          { type: 'toggle', name: '视频压缩', desc: '转文字前压缩视频', binding: { key: 'knowledgeCompress' } },
-          { type: 'number', name: '压缩质量 CRF', desc: '压缩画质，越小越高', binding: { key: 'knowledgeCrf' }, min: 18, max: 28, step: 1 },
+          { type: 'toggle', name: t('笔记自动分段'), desc: t('转写正文按句子分自然段，不改字，旧笔记不回改'), binding: boolDefaultOn('knowledgeAutoParagraph') },
+          { type: 'toggle', name: t('详细进度提示'), desc: t('显示当前步骤与耗时'), binding: { key: 'knowledgeProgressDetail' } },
+          { type: 'toggle', name: t('保留视频原件'), desc: t('转文献后保留视频文件'), binding: { key: 'knowledgeKeepVideo' } },
+          { type: 'select', name: t('下载清晰度'), desc: t('下载视频的清晰度'), binding: { key: 'knowledgeQuality' }, options: [{ value: 'highest', label: t('最高') }, { value: '1080', label: '1080P' }, { value: '720', label: '720P' }] },
+          { type: 'toggle', name: t('遇错即停'), desc: t('失败即停止批量处理'), binding: { key: 'knowledgeStopOnFailure' } },
+          { type: 'toggle', name: t('视频压缩'), desc: t('转文字前压缩视频'), binding: { key: 'knowledgeCompress' } },
+          { type: 'number', name: t('压缩质量 CRF'), desc: t('压缩画质，越小越高'), binding: { key: 'knowledgeCrf' }, min: 18, max: 28, step: 1 },
         ],
       },
       // 外部工具组（Python / ffmpeg / ffprobe / 模型目录）2026-10-26 迁出：三个路径键是全域共用
       // 前提，现住在「设置 → AI → 外部工具」（2026-10-26 收进 AI 页，紧跟「语音转写」组——
       // 转写缺的就是这三样里的 Python，同页看得到）；模型目录跟转写引擎一起住在「AI → 语音转写」。
       {
-        icon: 'wrench', name: '维护',
+        icon: 'wrench', name: t('维护'),
         rows: [
           {
-            type: 'button', name: '清空历史', desc: '清空转文献的归档记录',
-            buttonText: '清空历史', onClick: () => { if (opts?.onClearHistory) void opts.onClearHistory(); },
+            type: 'button', name: t('清空历史'), desc: t('清空转文献的归档记录'),
+            buttonText: t('清空历史'), onClick: () => { if (opts?.onClearHistory) void opts.onClearHistory(); },
           },
           // 挂载树（issue 318）：自动跑建议开关 + 建议缓存维护（ADR-0139 §3）
-          { type: 'toggle', name: '挂载建议', desc: '打开挂载树时自动生成建议', binding: { key: 'knowledgeMountAutoSuggest' } },
+          { type: 'toggle', name: t('挂载建议'), desc: t('打开挂载树时自动生成建议'), binding: { key: 'knowledgeMountAutoSuggest' } },
           {
-            type: 'button', name: '清空建议缓存', desc: '清空建议的候选与缓存',
-            buttonText: '清空建议缓存', onClick: () => { if (opts?.onClearSuggestCache) void opts.onClearSuggestCache(); },
+            type: 'button', name: t('清空建议缓存'), desc: t('清空建议的候选与缓存'),
+            buttonText: t('清空建议缓存'), onClick: () => { if (opts?.onClearSuggestCache) void opts.onClearSuggestCache(); },
           },
         ],
       },
@@ -520,7 +521,7 @@ function mountKnowledgeFolderGate(el: HTMLElement, closeBefore?: () => void): bo
   const act = document.createElement('button');
   act.type = 'button';
   act.className = 'bz-kb-mt-btn bz-kb-gate-act';
-  act.textContent = '打开设置';
+  act.textContent = t('打开设置');
   act.addEventListener('click', () => openFolderSettings('knowledge', undefined, closeBefore));
   wrap.append(title, note, act);
   el.appendChild(wrap);
@@ -739,16 +740,16 @@ export class UIManager {
     popup.style.display = 'none';
     // 移动端头部定稿（章回式）：题字居中一行，部切换通栏三格挪出头部压双细线；桌面维持竖排部签居中题字
     const partBtns = `
-          <button class="bz-kb-part is-on" data-kb-act="part" data-part="z1">部壹 · 文献</button>
-          <button class="bz-kb-part" data-kb-act="part" data-part="z2">部贰 · 卡片</button>
-          <button class="bz-kb-part" data-kb-act="part" data-part="z3">部叁 · 主题</button>`;
+          <button class="bz-kb-part is-on" data-kb-act="part" data-part="z1">${t('部壹 · 文献')}</button>
+          <button class="bz-kb-part" data-kb-act="part" data-part="z2">${t('部贰 · 卡片')}</button>
+          <button class="bz-kb-part" data-kb-act="part" data-part="z3">${t('部叁 · 主题')}</button>`;
     popup.innerHTML = isMobileEnv() ? `
       <div class="bz-kb-head">
         <div class="bz-kb-brand">
-          <div class="bz-kb-title">知 识 盒</div>
+          <div class="bz-kb-title">${t('知 识 盒')}</div>
           <div class="bz-kb-top">LEXICON · BOX OF NOTES</div>
         </div>
-        <button class="bz-kb-mclose" data-kb-act="kb-close" title="关闭知识盒">✕</button>
+        <button class="bz-kb-mclose" data-kb-act="kb-close" title="${t('关闭知识盒')}">✕</button>
       </div>
       <div class="bz-kb-parts">${partBtns}
       </div>
@@ -757,7 +758,7 @@ export class UIManager {
         <div class="bz-kb-parts">${partBtns}
         </div>
         <div class="bz-kb-brand">
-          <div class="bz-kb-title">知 识 盒</div>
+          <div class="bz-kb-title">${t('知 识 盒')}</div>
           <div class="bz-kb-top">LEXICON · BOX OF NOTES</div>
         </div>
       </div>
@@ -896,18 +897,18 @@ export class UIManager {
    */
   private rowActions(r: RowRef): ItemAction[] {
     const out: ItemAction[] = [
-      { icon: 'book-open', label: '打开笔记', onClick: () => this.openNote(r.path) },
+      { icon: 'book-open', label: t('打开笔记'), onClick: () => this.openNote(r.path) },
     ];
     if (r.kind === 'lit' && (r.type === 'video' || r.type === 'audio' || r.type === 'image')) {
-      out.push({ icon: 'paperclip', label: '挂到笔记…', onClick: () => void this.showTackPicker(r) });
+      out.push({ icon: 'paperclip', label: t('挂到笔记…'), onClick: () => void this.showTackPicker(r) });
     }
-    if (r.source) out.push({ icon: 'unlink', label: '删除来源', onClick: () => void this.removeRowSource(r) });
-    else out.push({ icon: 'link', label: '添加来源', onClick: () => void this.addRowSource(r) });
+    if (r.source) out.push({ icon: 'unlink', label: t('删除来源'), onClick: () => void this.removeRowSource(r) });
+    else out.push({ icon: 'link', label: t('添加来源'), onClick: () => void this.addRowSource(r) });
     if (r.kind !== 'topic') {
-      out.push({ icon: 'tags', label: '改领域', onClick: () => void this.editRowDomain(r) });
+      out.push({ icon: 'tags', label: t('改领域'), onClick: () => void this.editRowDomain(r) });
     }
-    out.push({ icon: 'link-2', label: '重跑关联', onClick: () => void this.relinkRow(r) });
-    out.push({ icon: 'trash-2', label: '删除', kind: 'danger', onClick: () => void this.deleteRowNote(r) });
+    out.push({ icon: 'link-2', label: t('重跑关联'), onClick: () => void this.relinkRow(r) });
+    out.push({ icon: 'trash-2', label: t('删除'), kind: 'danger', onClick: () => void this.deleteRowNote(r) });
     return out;
   }
 
@@ -944,17 +945,17 @@ export class UIManager {
   private tackCandidates(r: RowRef): TackPick[] {
     const out: TackPick[] = [];
     for (const n of this.allNotes) {
-      const t = String(n.type || '');
-      if (t === 'video' || t === 'audio' || t === 'image' || n.path === r.path) continue;
-      out.push({ path: n.path, title: n.title, kind: litKindPlain(t), domain: n.domain, summary: n.summary, date: n.date, created: n.created });
+      const typeStr = String(n.type || '');
+      if (typeStr === 'video' || typeStr === 'audio' || typeStr === 'image' || n.path === r.path) continue;
+      out.push({ path: n.path, title: n.title, kind: litKindPlain(typeStr), domain: n.domain, summary: n.summary, date: n.date, created: n.created });
     }
     for (const c of this.allCards) {
       if (c.path === r.path) continue;
-      out.push({ path: c.path, title: c.title, kind: '卡片', domain: c.domain, summary: '', date: '', created: c.created });
+      out.push({ path: c.path, title: c.title, kind: 'card', domain: c.domain, summary: '', date: '', created: c.created });
     }
     for (const tp of this.allTopics) {
       if (tp.path === r.path) continue;
-      out.push({ path: tp.path, title: tp.title, kind: '主题', domain: tp.where, summary: '', date: '', created: tp.created });
+      out.push({ path: tp.path, title: tp.title, kind: 'topic', domain: tp.where, summary: '', date: '', created: tp.created });
     }
     return out.sort((a, b) => b.created - a.created);
   }
@@ -1000,16 +1001,17 @@ export class UIManager {
       const i = rows.indexOf(p);
       const on = i === this.tackSel;
       const done = this.tackDone.has(p.path);
-      const kindCls = p.kind === '卡片' ? ' card' : p.kind === '主题' ? ' topic' : '';
+      const kindCls = p.kind === 'card' ? ' card' : p.kind === 'topic' ? ' topic' : '';
+      const kindLabel = p.kind === 'card' ? t('卡片') : p.kind === 'topic' ? t('主题') : p.kind;
       return `<div class="bz-kb-tackrow${on ? ' is-on' : ''}" data-kb-act="tack-row" data-i="${i}">
         <div class="bz-kb-tackrow-main">
           <span class="bz-kb-tackrow-t">${this.tackHit(p.title)}</span>
-          <span class="bz-kb-tackrow-kind${kindCls}">${esc(p.kind)}</span>
-          <span class="bz-kb-tackrow-dom">${this.tackHit(p.domain || '未分类')}</span>
+          <span class="bz-kb-tackrow-kind${kindCls}">${esc(kindLabel)}</span>
+          <span class="bz-kb-tackrow-dom">${this.tackHit(p.domain || t('未分类'))}</span>
         </div>
         <span class="bz-kb-tackrow-date">${esc(p.date)}</span>
         ${p.summary ? `<div class="bz-kb-tackrow-sum">${this.tackHit(p.summary)}</div>` : ''}
-        ${done ? '<span class="bz-kb-tackrow-flag">已挂</span>' : ''}
+        ${done ? `<span class="bz-kb-tackrow-flag">${t('已挂')}</span>` : ''}
       </div>`;
     };
 
@@ -1017,24 +1019,26 @@ export class UIManager {
     const shown = rows.slice(0, TACK_LIST_MAX);
     let listHtml = '';
     if (!rows.length) {
-      listHtml = `<div class="bz-kb-tack-empty"><div class="bz-kb-tack-empty-t">没有匹配的笔记</div>
-        <div class="bz-kb-tack-empty-s">换个词试试</div></div>`;
+      listHtml = `<div class="bz-kb-tack-empty"><div class="bz-kb-tack-empty-t">${t('没有匹配的笔记')}</div>
+        <div class="bz-kb-tack-empty-s">${t('换个词试试')}</div></div>`;
     } else if (near.length && rest.length) {
-      listHtml = `<div class="bz-kb-sec">同 领 域 <span class="bz-kb-tack-n">${near.length}</span></div>` + near.map(rowHtml).join('')
-        + `<div class="bz-kb-sec">其 他 <span class="bz-kb-tack-n">${rest.length}</span></div>` + rest.slice(0, Math.max(0, TACK_LIST_MAX - near.length)).map(rowHtml).join('');
+      listHtml = `<div class="bz-kb-sec">${t('同 领 域')} <span class="bz-kb-tack-n">${near.length}</span></div>` + near.map(rowHtml).join('')
+        + `<div class="bz-kb-sec">${t('其 他')} <span class="bz-kb-tack-n">${rest.length}</span></div>` + rest.slice(0, Math.max(0, TACK_LIST_MAX - near.length)).map(rowHtml).join('');
     } else {
       listHtml = shown.map(rowHtml).join('');
     }
 
     const countText = this.tackKw.trim()
-      ? `命中 <b>${rows.length}</b> 篇`
-      : `共 ${rows.length} 篇${near.length ? ` · 同领域 ${near.length} 篇` : ''}${rows.length > shown.length ? ` · 只列最近 ${shown.length} 篇` : ''}`;
+      ? t('命中 <b>{n}</b> 篇', { n: rows.length })
+      : t('共 {n} 篇', { n: rows.length })
+        + (near.length ? t(' · 同领域 {nearN} 篇', { nearN: near.length }) : '')
+        + (rows.length > shown.length ? t(' · 只列最近 {shown} 篇', { shown: shown.length }) : '');
 
     host.innerHTML = `<div class="bz-kb-pd bz-kb-tack">
       <div class="bz-kb-tack-head">
-        <button class="bz-kb-tack-back" data-kb-act="tack-back" title="返回文献列表" aria-label="返回">←</button>
-        <div class="bz-kb-tack-title">挂 到 笔 记</div>
-        <button class="bz-kb-tack-x" data-kb-act="tack-back" title="关闭" aria-label="关闭">✕</button>
+        <button class="bz-kb-tack-back" data-kb-act="tack-back" title="${t('返回文献列表')}" aria-label="${t('返回')}">←</button>
+        <div class="bz-kb-tack-title">${t('挂 到 笔 记')}</div>
+        <button class="bz-kb-tack-x" data-kb-act="tack-back" title="${t('关闭')}" aria-label="${t('关闭')}">✕</button>
       </div>
       <div class="bz-kb-tack-sub">
         <span class="bz-kb-pos ${r.type === 'image' ? 'img' : 'hot'}">${litKindLabel(r.type)}</span>
@@ -1043,16 +1047,16 @@ export class UIManager {
       </div>
       <div class="bz-kb-tack-search">
         <input id="kb-tack-q" type="text" autocomplete="off" spellcheck="false"
-          placeholder="搜笔记名、领域，或摘要里的词" value="${esc(this.tackKw)}">
-        <span class="bz-kb-tack-keys"><kbd>↑</kbd><kbd>↓</kbd> 选 <kbd>↵</kbd> 挂</span>
+          placeholder="${t('搜笔记名、领域，或摘要里的词')}" value="${esc(this.tackKw)}">
+        <span class="bz-kb-tack-keys"><kbd>↑</kbd><kbd>↓</kbd> ${t('选')} <kbd>↵</kbd> ${t('挂')}</span>
       </div>
-      <div class="bz-kb-tack-count"><span>${countText}</span><a class="bz-kb-tack-escape" data-kb-act="tack-escape">找不到？手动输入</a></div>
+      <div class="bz-kb-tack-count"><span>${countText}</span><a class="bz-kb-tack-escape" data-kb-act="tack-escape">${t('找不到？手动输入')}</a></div>
       <div class="bz-kb-tack-list">${listHtml}</div>
       <div class="bz-kb-tack-foot">
         <div class="bz-kb-tack-info"></div>
         <div class="bz-kb-tack-acts">
-          <button class="bz-lit-ghost-btn" data-kb-act="tack-back">取消</button>
-          <button class="bz-lit-accent-btn bz-kb-tack-ok" data-kb-act="tack-ok">挂 到 这 篇</button>
+          <button class="bz-lit-ghost-btn" data-kb-act="tack-back">${t('取消')}</button>
+          <button class="bz-lit-accent-btn bz-kb-tack-ok" data-kb-act="tack-ok">${t('挂 到 这 篇')}</button>
         </div>
       </div>
     </div>`;
@@ -1070,7 +1074,7 @@ export class UIManager {
   /** 「1 个视频 / 3 张图片」——副标与底部共用同一份口径，没有就返回空串 */
   private tackMediaLabel(): string {
     if (!this.tackMedia) return '';
-    return this.tackMedia + ' 个' + (this.tackSource?.type === 'video' ? '视频' : '图片');
+    return this.tackMedia + t(' 个') + (this.tackSource?.type === 'video' ? t('视频') : t('图片'));
   }
 
   /** 底部「会写到哪儿」+ 主按钮文案（选中变化只走这里，不重绘列表） */
@@ -1083,17 +1087,17 @@ export class UIManager {
     const ok = host.querySelector('[data-kb-act="tack-ok"]') as HTMLButtonElement | null;
     if (!info || !ok) return;
     if (!cur) {
-      info.innerHTML = '<div class="bz-kb-tack-l1">先选一篇笔记</div>';
+      info.innerHTML = `<div class="bz-kb-tack-l1">${t('先选一篇笔记')}</div>`;
       ok.disabled = true;
-      ok.textContent = '挂 到 这 篇';
+      ok.textContent = t('挂 到 这 篇');
       return;
     }
     ok.disabled = false;
-    ok.textContent = '挂 到 这 篇';
+    ok.textContent = t('挂 到 这 篇');
     // 标题另起一行给两行位（AI 生成的陈述句标题动辄三十字），第二行只留人话，
     // 不放 `> [!quote] …` 那种技术预演——用户要确认的是「写到哪」，不是 markdown 长什么样
-    const meta = [this.tackMediaLabel(), this.tackDone.has(cur.path) ? '再挂一次会就地更新那一块' : '原有内容不动'].filter(Boolean).join(' · ');
-    info.innerHTML = `<div class="bz-kb-tack-l1">${this.tackDone.has(cur.path) ? '已挂过' : '将追加到'} <b>${esc(cur.title)}</b></div>`
+    const meta = [this.tackMediaLabel(), this.tackDone.has(cur.path) ? t('再挂一次会就地更新那一块') : t('原有内容不动')].filter(Boolean).join(' · ');
+    info.innerHTML = `<div class="bz-kb-tack-l1">${this.tackDone.has(cur.path) ? t('已挂过') : t('将追加到')} <b>${esc(cur.title)}</b></div>`
       + `<div class="bz-kb-tack-l2">${esc(meta)}</div>`;
   }
 
@@ -1134,12 +1138,12 @@ export class UIManager {
   private async tackTo(target: string, label: string): Promise<void> {
     const r = this.tackSource;
     if (!r) return;
-    if (target === r.path) { notice('不能挂到自己身上', 'error'); return; }
+    if (target === r.path) { notice(t('不能挂到自己身上'), 'error'); return; }
     const res = await tackMediaToNote(getApp(), r.path, target);
-    if (res === 'no-media') { notice('这条笔记里没有视频或图片可挂', 'warning'); return; }
-    if (res === 'failed' || res === 'no-target') { notice('挂载失败，原文件没动', 'error'); return; }
+    if (res === 'no-media') { notice(t('这条笔记里没有视频或图片可挂'), 'warning'); return; }
+    if (res === 'failed' || res === 'no-target') { notice(t('挂载失败，原文件没动'), 'error'); return; }
     this.tackDone.add(target);
-    notice(res === 'added' ? `已挂到「${label}」` : `「${label}」里的挂载已更新`, 'success');
+    notice(res === 'added' ? t('已挂到「{label}」', { label }) : t('「{label}」里的挂载已更新', { label }), 'success');
     const at = (this.contentEl?.querySelector('.bz-kb-tack-list') as HTMLElement | null)?.scrollTop || 0;
     this.renderTackPicker();
     const list = this.contentEl?.querySelector('.bz-kb-tack-list') as HTMLElement | null;
@@ -1149,12 +1153,12 @@ export class UIManager {
   /** 逃生口：盒外笔记（日记 / 主页 / 别处）不在三盒列表里，手输名字或路径兜底，不占主路径 */
   private async askTackManual(): Promise<void> {
     if (!this.tackSource) return;
-    const text = await this.askRowValue({ title: '挂到笔记', placeholder: '笔记名或路径，如 日记/2026-10-26' });
+    const text = await this.askRowValue({ title: t('挂到笔记'), placeholder: t('笔记名或路径，如 日记/2026-10-26') });
     if (text === null) return; // 取消
-    const t = text.trim();
-    if (!t) return;
-    const target = this.resolveNotePath(t) || this.tackPicks.find((p) => p.title === t)?.path || null;
-    if (!target) { notice(`找不到这篇笔记：${t}`, 'error'); return; }
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const target = this.resolveNotePath(trimmed) || this.tackPicks.find((p) => p.title === trimmed)?.path || null;
+    if (!target) { notice(t('找不到这篇笔记：{target}', { target: trimmed }), 'error'); return; }
     await this.tackTo(target, stripMdExt(target.split('/').pop() || target));
   }
 
@@ -1176,43 +1180,43 @@ export class UIManager {
       { key: 'source', value: picked.source },
       { key: 'sourceTitle', value: picked.sourceTitle || null },
     ]);
-    notice('已添加来源', 'success');
+    notice(t('已添加来源'), 'success');
   }
 
   /** 删除来源：先确认（顺便把当前来源亮出来——桌面右键菜单里看不到它是啥），再连同 sourceTitle 一起摘 */
   private async removeRowSource(r: RowRef): Promise<void> {
     const shown = r.sourceTitle || r.source;
     const v = await openFlowDialog({
-      title: '删除来源',
-      message: `摘掉来源：${shown}`, // 一句话就好：动词 + 对象，别写「正文不受影响」这类安慰
+      title: t('删除来源'),
+      message: t('摘掉来源：{shown}', { shown }), // 一句话就好：动词 + 对象，别写「正文不受影响」这类安慰
       className: 'kb bz-kb-flow-dialog', // 挂 body 的流程框须自带皮肤类，才与知识盒同皮
-      actions: [{ label: '取消', value: 'cancel' }, { label: '删除', value: 'ok', danger: true }],
+      actions: [{ label: t('取消'), value: 'cancel' }, { label: t('删除'), value: 'ok', danger: true }],
     });
     if (v !== 'ok') return;
     await this.applyRowEdits(r, [
       { key: 'source', value: null },
       { key: 'sourceTitle', value: null },
     ]);
-    notice('已删除来源', 'success');
+    notice(t('已删除来源'), 'success');
   }
 
   /** 改领域：候选 = 已用过的领域 ∪ 设置词表（与录入面板同一份口径），留空 = 清掉这个键（显示「未分类」） */
   private async editRowDomain(r: RowRef): Promise<void> {
     const value = await this.askRowValue({
-      title: '改领域',
-      placeholder: '领域名；留空 = 未分类',
+      title: t('改领域'),
+      placeholder: t('领域名；留空 = 未分类'),
       value: r.domain === '未分类' ? '' : r.domain,
       chips: this.domainCandidates().slice(0, 8),
     });
     if (value === null) return;
     const domain = value.trim();
     await this.applyRowEdits(r, [{ key: 'domain', value: domain || null }]);
-    notice(domain ? `领域改为：${domain}` : '已清空领域', 'success');
+    notice(domain ? t('领域改为：{domain}', { domain }) : t('已清空领域'), 'success');
   }
 
   /** 重跑这一篇的关联（与 bz-knowledge-relink 命令同一条管线、同一份文案，见 relink.ts） */
   private async relinkRow(r: RowRef): Promise<void> {
-    if (this.relinking.has(r.path)) { notice('这篇正在重跑关联…', 'info'); return; }
+    if (this.relinking.has(r.path)) { notice(t('这篇正在重跑关联…'), 'info'); return; }
     this.relinking.add(r.path);
     try {
       await relinkNoteByPath(r.path);
@@ -1228,20 +1232,20 @@ export class UIManager {
   private async deleteRowNote(r: RowRef): Promise<void> {
     const app = getApp();
     const file = app.vault.getAbstractFileByPath(r.path);
-    const kindLabel = r.kind === 'card' ? '卡片' : r.kind === 'topic' ? '主题笔记' : '文献笔记';
+    const kindLabel = r.kind === 'card' ? t('卡片') : r.kind === 'topic' ? t('主题笔记') : t('文献笔记');
     if (!file || (file as any).isFolder) {
-      notice('这篇笔记已经不在库里了', 'error');
+      notice(t('这篇笔记已经不在库里了'), 'error');
       this.dropRowFromList(r);
       return;
     }
     // 被引数只对「有人指向它」的笔记有意义：索引没算过（部叁不加载索引）就不提，别报一个假的 0
     const refs = this.mountIndex ? this.mountIndex.counts[r.path] ?? 0 : 0;
     const v = await openFlowDialog({
-      title: `删除${kindLabel}`,
+      title: t('删除{kind}', { kind: kindLabel }),
       // 一行说完：删哪篇 + 落在哪 + 会断几条链。回收站能不能翻回是既定设计，不在这儿劝
-      message: `《${r.title}》移入回收站（.trash）` + (refs > 0 ? `，有 ${refs} 处引用会变成断链` : ''),
+      message: t('《{title}》移入回收站（.trash）{refsPart}', { title: r.title, refsPart: refs > 0 ? t('，有 {refs} 处引用会变成断链', { refs }) : '' }),
       className: 'kb bz-kb-flow-dialog',
-      actions: [{ label: '取消', value: 'cancel' }, { label: '删除', value: 'ok', danger: true }],
+      actions: [{ label: t('取消'), value: 'cancel' }, { label: t('删除'), value: 'ok', danger: true }],
     });
     if (v !== 'ok') return;
     this.noteSelfWrite(r.path); // 删除同样是自家动作：别让 300ms 后的落盘刷新再整表重扫一遍
@@ -1249,11 +1253,11 @@ export class UIManager {
       await trashNote(app, file as any);
     } catch (e) {
       this.selfWritten.delete(r.path);
-      notice(`删除失败：${e instanceof Error ? e.message : String(e)}`, 'error');
+      notice(t('删除失败：{message}', { message: e instanceof Error ? e.message : String(e) }), 'error');
       return;
     }
     this.dropRowFromList(r);
-    notice('已移入回收站', 'success');
+    notice(t('已移入回收站'), 'success');
   }
 
   /** 从三部缓存与当前列表里摘掉一行（不动整表；保滚动位置） */
@@ -1287,14 +1291,14 @@ export class UIManager {
       wrote = await writeNoteFm(getApp(), r.path, edits);
     } catch (e) {
       this.selfWritten.delete(r.path);
-      notice(`写入失败：${e instanceof Error ? e.message : String(e)}`, 'error');
+      notice(t('写入失败：{message}', { message: e instanceof Error ? e.message : String(e) }), 'error');
       return false;
     }
     // 没落盘就不会有落盘事件，登记要撤（否则会误吞这个文件下一次真被外部改动）
     if (!wrote) this.selfWritten.delete(r.path);
     const n = this.allNotes.find((x) => x.path === r.path);
     const c = this.allCards.find((x) => x.path === r.path);
-    const t = this.allTopics.find((x) => x.path === r.path);
+    const topic = this.allTopics.find((x) => x.path === r.path);
     const domainEdit = edits.find((e) => e.key === 'domain');
     if (domainEdit) {
       const d = domainEdit.value || '';
@@ -1308,7 +1312,7 @@ export class UIManager {
       const value = srcEdit.value || '';
       const titleEdit = edits.find((e) => e.key === 'sourceTitle');
       const st = titleEdit ? titleEdit.value || '' : '';
-      for (const e of [n, c, t]) {
+      for (const e of [n, c, topic]) {
         if (!e) continue;
         (e as any).source = value;
         (e as any).sourceTitle = st;
@@ -1320,15 +1324,15 @@ export class UIManager {
   /** 用户写的「库内笔记名 / 路径 / [[双链]]」→ vault 路径（全路径优先，其次走 Obsidian 的 linkpath 解析） */
   private resolveNotePath(text: string): string | null {
     const app = getApp();
-    const t = String(text || '')
+    const trimmed = String(text || '')
       .replace(/^!?\[\[|\]\]$/g, '')
       .split('|')[0]
       .replace(/\\/g, '/')
       .trim();
-    if (!t) return null;
-    const direct = app.vault.getAbstractFileByPath(/\.md$/i.test(t) ? t : t + '.md');
+    if (!trimmed) return null;
+    const direct = app.vault.getAbstractFileByPath(/\.md$/i.test(trimmed) ? trimmed : trimmed + '.md');
     if (direct && !(direct as any).isFolder) return (direct as any).path as string;
-    const resolved = (app.metadataCache as any).getFirstLinkpathDest?.(t.replace(/\.md$/i, ''), '');
+    const resolved = (app.metadataCache as any).getFirstLinkpathDest?.(trimmed.replace(/\.md$/i, ''), '');
     if (resolved && !(resolved as any).isFolder) return (resolved as any).path as string;
     return null;
   }
@@ -1350,8 +1354,8 @@ export class UIManager {
       <div class="bz-kb-hw"><span class="bz-kb-w" style="font-size:16px">${esc(opts.title)}</span></div>
       ${opts.body}
       <div class="bz-kb-editacts">
-        <button type="button" class="bz-lit-ghost-btn" data-edit="cancel">取消</button>
-        <button type="button" class="bz-lit-accent-btn" data-edit="ok">保存</button>
+        <button type="button" class="bz-lit-ghost-btn" data-edit="cancel">${t('取消')}</button>
+        <button type="button" class="bz-lit-accent-btn" data-edit="ok">${t('保存')}</button>
       </div>
     `)}</div>`;
     let closed = false;
@@ -1451,15 +1455,15 @@ export class UIManager {
 
       /** 输入 → 落库形态（URL 走外链、其余当库内笔记）；认不出来返回 null */
       const resolvePayload = async (raw: string): Promise<{ source: string; sourceTitle: string; label: string } | null> => {
-        const t = raw.trim();
-        if (!t) return null;
-        if (isUrlLikeSourceText(t)) {
+        const trimmed = raw.trim();
+        if (!trimmed) return null;
+        if (isUrlLikeSourceText(trimmed)) {
           let title = '';
-          try { title = cleanSourceTitle((await fetchPageTitle(normalizeSourceUrl(t))) || ''); } catch { /* 抓不到就只记链接 */ }
-          const payload = serializeTermSource({ kind: 'external', url: t, title: title || null });
+          try { title = cleanSourceTitle((await fetchPageTitle(normalizeSourceUrl(trimmed))) || ''); } catch { /* 抓不到就只记链接 */ }
+          const payload = serializeTermSource({ kind: 'external', url: trimmed, title: title || null });
           return payload ? { source: payload.source, sourceTitle: payload.sourceTitle || '', label: '' } : null;
         }
-        const target = this.resolveNotePath(t);
+        const target = this.resolveNotePath(trimmed);
         const payload = target ? serializeTermSource({ kind: 'note', path: target }) : null;
         return payload ? { source: payload.source, sourceTitle: '', label: target ? noteSourceName(target) : '' } : null;
       };
@@ -1476,7 +1480,7 @@ export class UIManager {
         const isNote = picked.source.startsWith('[[');
         const label = picked.label || picked.sourceTitle || shortUrlText(picked.source);
         chip.title = picked.source;
-        chip.innerHTML = `<b>${isNote ? '内 部' : '外 部'}</b><span>${esc(label)}</span><button type="button" data-src-clear title="换一个来源" aria-label="换一个来源">✕</button>`;
+        chip.innerHTML = `<b>${isNote ? t('内 部') : t('外 部')}</b><span>${esc(label)}</span><button type="button" data-src-clear title="${t('换一个来源')}" aria-label="${t('换一个来源')}">✕</button>`;
         chip.style.display = 'inline-flex';
         inp.style.display = 'none';
         motionSrcChipIn(chip);
@@ -1487,10 +1491,10 @@ export class UIManager {
         if (timer) clearTimeout(timer);
         timer = setTimeout(() => {
           timer = null;
-          const t = text();
-          if (!t || picked || !isUrlLikeSourceText(t)) return;
+          const trimmed = text();
+          if (!trimmed || picked || !isUrlLikeSourceText(trimmed)) return;
           const mine = ++seq;
-          const payload = serializeTermSource({ kind: 'external', url: t });
+          const payload = serializeTermSource({ kind: 'external', url: trimmed });
           if (!payload) return;
           picked = { source: payload.source, sourceTitle: '', label: '' };
           paintChip();
@@ -1507,14 +1511,14 @@ export class UIManager {
       };
 
       const shell = this.mountRowSheet({
-        title: '添加来源',
-        body: '<div class="bz-kb-editrow"><input id="kb-src-input" type="text" autocomplete="off" placeholder="粘贴链接，或写库内笔记名"><span id="kb-src-chip" class="bz-lit-srcchip" style="display:none;"></span></div>',
+        title: t('添加来源'),
+        body: `<div class="bz-kb-editrow"><input id="kb-src-input" type="text" autocomplete="off" placeholder="${t('粘贴链接，或写库内笔记名')}"><span id="kb-src-chip" class="bz-lit-srcchip" style="display:none;"></span></div>`,
         onCancel: () => done(null),
         onOk: (close) => {
           void (async () => {
             let hit = picked;
             if (!hit) hit = await resolvePayload(text());
-            if (!hit) { notice('认不出这是链接还是笔记名', 'error'); return; } // 不关弹层：让用户就地改
+            if (!hit) { notice(t('认不出这是链接还是笔记名'), 'error'); return; } // 不关弹层：让用户就地改
             close();
             done({ source: hit.source, sourceTitle: hit.sourceTitle });
           })();
@@ -1531,9 +1535,9 @@ export class UIManager {
       });
       inp?.addEventListener('blur', () => {
         // 失焦：把非链接文本按笔记名认领一次（认不出来就保持原样，交给保存时报错）
-        const t = text();
-        if (!t || picked || isUrlLikeSourceText(t)) return;
-        const target = this.resolveNotePath(t);
+        const trimmed = text();
+        if (!trimmed || picked || isUrlLikeSourceText(trimmed)) return;
+        const target = this.resolveNotePath(trimmed);
         const payload = target ? serializeTermSource({ kind: 'note', path: target }) : null;
         if (!payload) return;
         picked = { source: payload.source, sourceTitle: '', label: target ? noteSourceName(target) : '' };
@@ -1551,7 +1555,7 @@ export class UIManager {
         e.preventDefault();
         void (async () => {
           const hit = await resolvePayload(text());
-          if (!hit) { notice('认不出这是链接还是笔记名', 'error'); return; }
+          if (!hit) { notice(t('认不出这是链接还是笔记名'), 'error'); return; }
           picked = hit;
           paintChip();
         })();
@@ -1697,20 +1701,20 @@ export class UIManager {
     const rows = this.allNotes.map((n) => {
       const kind = litKindLabel(n.type);
       return `<div class="bz-kb-lexrow" data-kb-act="lit-peek" data-path="${esc(n.path)}">
-        <div class="bz-kb-hw"><span class="bz-kb-w">${esc(n.title)}</span><span class="bz-kb-pos ${n.type === 'video' || n.type === 'audio' ? 'hot' : n.type === 'image' ? 'img' : ''}">${kind}</span><span class="bz-kb-dom">${esc(n.domain || '未分类')}</span></div>
+        <div class="bz-kb-hw"><span class="bz-kb-w">${esc(n.title)}</span><span class="bz-kb-pos ${n.type === 'video' || n.type === 'audio' ? 'hot' : n.type === 'image' ? 'img' : ''}">${kind}</span><span class="bz-kb-dom">${esc(n.domain || t('未分类'))}</span></div>
         <div class="bz-kb-tail"><span class="bz-kb-meta">${esc(n.date || '')}</span></div>
       </div>`;
     }).join('');
     this.contentEl.innerHTML = `
       <div class="bz-kb-pd">
         <div class="bz-kb-entryrow">
-          <button class="bz-kb-entrybtn" data-kb-act="term-entry"><b>名词</b></button>
-          <button class="bz-kb-entrybtn" data-kb-act="passage-entry"><b>段落</b></button>
-          <button class="bz-kb-entrybtn" data-kb-act="image-entry"><b>图版</b></button>
-          <button class="bz-kb-entrybtn" data-kb-act="video-entry"><b>影像</b></button>
+          <button class="bz-kb-entrybtn" data-kb-act="term-entry"><b>${t('名词')}</b></button>
+          <button class="bz-kb-entrybtn" data-kb-act="passage-entry"><b>${t('段落')}</b></button>
+          <button class="bz-kb-entrybtn" data-kb-act="image-entry"><b>${t('图版')}</b></button>
+          <button class="bz-kb-entrybtn" data-kb-act="video-entry"><b>${t('影像')}</b></button>
         </div>
-        ${rows || `<div class="bz-kb-empty">「文献目录」还没有文献笔记——从上面的四种录入开始。
-          <button class="bz-kb-tut" type="button" data-kb-act="kb-tutorial">看视频教程 →</button></div>`}
+        ${rows || `<div class="bz-kb-empty">${t('「文献目录」还没有文献笔记——从上面的四种录入开始。')}
+          <button class="bz-kb-tut" type="button" data-kb-act="kb-tutorial">${t('看视频教程 →')}</button></div>`}
       </div>`;
     // 动效层：词典行抽卡接力（boot = 首开编排 / part = 翻部编排 / silent = 后台刷新静默）；消费即熄
     motionLitReveal(this.contentEl, this.motionCue);
@@ -1729,32 +1733,32 @@ export class UIManager {
       .map((b) => b.trim())
       .filter(Boolean)
       .map((b) => `<p>${esc(b)}</p>`)
-      .join('') || '<p>（无正文）</p>';
+      .join('') || `<p>${t('（无正文）')}</p>`;
     const rels = await this.noteRels(n);
     // 来源（可点外开）：**四类文献统一这一块**（2026-09-16 视频的 url 键并入 source，
     // 此前视频显「原文」、其余显「来源」＝同一件事两个名字）。只出外链型 source，
     // 内部双链来源交给 Obsidian 原生反链（与旧口径一致）。
     const srcHtml = n.source && !n.source.startsWith('[[')
-      ? `<div class="bz-kb-sec">来 源</div><div class="bz-kb-cliplink"><a class="bz-lit-srcopen" data-lit-src-url="${esc(n.source)}" href="#">${esc(n.sourceTitle || n.source)}</a></div>`
+      ? `<div class="bz-kb-sec">${t('来 源')}</div><div class="bz-kb-cliplink"><a class="bz-lit-srcopen" data-lit-src-url="${esc(n.source)}" href="#">${esc(n.sourceTitle || n.source)}</a></div>`
       : '';
     // 预览头不放「××预览」标题（2026-09-24 用户拍板）：笔记标题 + 部签 + 领域已说明一切
     // 部签色档随类型：影像 hot（红）、图版 img（accent 蓝），与名词/段落灰签区分
     const badge = kind === 'card'
-      ? { text: '卡 片', cls: '' }
+      ? { text: t('卡 片'), cls: '' }
       : kind === 'topic'
-        ? { text: '主 题', cls: '' }
+        ? { text: t('主 题'), cls: '' }
         : { text: litKindLabel(n.type || ''), cls: n.type === 'video' || n.type === 'audio' ? 'hot' : n.type === 'image' ? 'img' : '' };
     // 挂载树入口只留卡片（2026-09-24 用户拍板：文献/主题笔记没有挂载数的概念）
     const mtBtn = kind === 'card'
-      ? `<button class="bz-kb-mt-openbtn" data-kb-act="mount-tree" data-path="${esc(n.path)}" title="以这张卡为主卡打开挂载树">看挂载树</button>`
+      ? `<button class="bz-kb-mt-openbtn" data-kb-act="mount-tree" data-path="${esc(n.path)}" title="${t('以这张卡为主卡打开挂载树')}">${t('看挂载树')}</button>`
       : '';
     const ovl = this.openSheet(this.sheetWrap('', `
       <div class="bz-kb-hw"><span class="bz-kb-w" style="font-size:17px">${esc(n.title)}</span>
         <span class="bz-kb-pos ${badge.cls}">${badge.text}</span>
-        <span class="bz-kb-dom">${esc(n.domain || '未分类')}</span></div>
+        <span class="bz-kb-dom">${esc(n.domain || t('未分类'))}</span></div>
       <div class="bz-kb-tail"><span class="bz-kb-meta">${esc(n.date || '')}</span>${mtBtn}</div>
       <div class="bz-kb-paras" id="bz-kb-preview-body"></div>
-      ${rels.length ? `<div class="bz-kb-sec">关 联</div><div class="bz-kb-rels">${rels.map((r) => `<span class="bz-kb-cite">${esc(r)}</span>`).join('')}</div>` : ''}
+      ${rels.length ? `<div class="bz-kb-sec">${t('关 联')}</div><div class="bz-kb-rels">${rels.map((r) => `<span class="bz-kb-cite">${esc(r)}</span>`).join('')}</div>` : ''}
       ${srcHtml}`));
     motionSheetIn(ovl); // 动效层：纸面摊开揭出
     this._previewNote = n;
@@ -1833,7 +1837,7 @@ export class UIManager {
         out.push({
           file: f, path: f.path,
           title: fm && fm.title ? String(fm.title) : f.basename,
-          domain: fm && fm.domain ? String(fm.domain) : '未分类',
+          domain: fm && fm.domain ? String(fm.domain) : '未分类', // 未分类为域内默认标签，落库原值保留
           created,
           source: fm && fm.source ? String(fm.source) : '',
           sourceTitle: fm && fm.sourceTitle ? String(fm.sourceTitle) : '',
@@ -1882,9 +1886,9 @@ export class UIManager {
     const idx = this.mountIndex;
     return `<div class="bz-kb-cbar"><button class="bz-kb-cfilter${this.cardOrphanOnly ? ' is-on' : ''}" data-kb-act="cards-orphan"${
       idx ? '' : ' disabled'
-    } title="${idx ? '只列既无入链也无挂载的卡' : '挂载索引未统计（扫描失败）'}">孤 儿${
-      idx ? ` · ${idx.orphans.size}` : ' · 未统计'
-    }</button><span class="bz-kb-meta">全部 ${this.allCards.length} 张</span></div>`;
+    } title="${idx ? t('只列既无入链也无挂载的卡') : t('挂载索引未统计（扫描失败）')}">${t('孤 儿')}${
+      idx ? ` · ${idx.orphans.size}` : t(' · 未统计')
+    }</button><span class="bz-kb-meta">${t('全部 {n} 张', { n: this.allCards.length })}</span></div>`;
   }
 
   /** 单行 HTML（全量重建与增量追加共用同一份模板） */
@@ -1894,13 +1898,13 @@ export class UIManager {
     const orphan = idx?.orphans.has(c.path) ?? false;
     return `<div class="bz-kb-lexrow" data-kb-act="card-peek" data-path="${esc(c.path)}">
       <div class="bz-kb-hw"><span class="bz-kb-w">${esc(c.title)}</span>${
-        orphan ? '<span class="bz-kb-orphan" title="既无入链也无挂载">孤 儿</span>' : ''
+        orphan ? `<span class="bz-kb-orphan" title="${t('既无入链也无挂载')}">${t('孤 儿')}</span>` : ''
       }<span class="bz-kb-dom">${esc(
       c.domain
     )}</span></div>
       <div class="bz-kb-tail">${
-        n > 0 ? `<span class="bz-kb-refbadge" title="${esc(refBadgeTitle(n))}">被引 ${n}</span>` : ''
-      }<button class="bz-kb-mt-openbtn" data-kb-act="mount-tree" data-path="${esc(c.path)}" title="以这张卡为主卡打开挂载树">看挂载树</button></div>
+        n > 0 ? `<span class="bz-kb-refbadge" title="${esc(refBadgeTitle(n))}">${t('被引 {n}', { n })}</span>` : ''
+      }<button class="bz-kb-mt-openbtn" data-kb-act="mount-tree" data-path="${esc(c.path)}" title="${t('以这张卡为主卡打开挂载树')}">${t('看挂载树')}</button></div>
     </div>`;
   }
 
@@ -1929,7 +1933,7 @@ export class UIManager {
     const pool = this.cardPool();
     if (pool.length === 0) {
       rowsEl.innerHTML = `<div class="bz-kb-empty">${
-        this.cardOrphanOnly ? '没有孤儿卡——每张卡都有人挂或挂着谁。' : '卡片目录还没有卡片——在「卡片文件夹」里新建一篇笔记即可。'
+        this.cardOrphanOnly ? t('没有孤儿卡——每张卡都有人挂或挂着谁。') : t('卡片目录还没有卡片——在「卡片文件夹」里新建一篇笔记即可。')
       }</div>`;
       this.cardsShown = 0;
       this.updateCardMore(pool);
@@ -1957,7 +1961,7 @@ export class UIManager {
     if (!moreEl) return;
     const rest = pool.length - this.cardsShown;
     moreEl.style.display = rest > 0 ? '' : 'none';
-    moreEl.textContent = rest > 0 ? `↓ 还有 ${rest} 张，滚动或点此加载` : '';
+    moreEl.textContent = rest > 0 ? t('↓ 还有 {rest} 张，滚动或点此加载', { rest }) : '';
   }
 
   /** 索引落地后**原地**补徽标与孤儿标记（按行 querySelector 定位，不重建已渲染行） */
@@ -1972,8 +1976,8 @@ export class UIManager {
         if (hw && !hw.querySelector('.bz-kb-orphan')) {
           const span = document.createElement('span');
           span.className = 'bz-kb-orphan';
-          span.title = '既无入链也无挂载';
-          span.textContent = '孤 儿';
+          span.title = t('既无入链也无挂载');
+          span.textContent = t('孤 儿');
           motionStampBadge(span); // 动效层：孤儿签盖章落位
           const dom = hw.querySelector('.bz-kb-dom');
           if (dom) hw.insertBefore(span, dom);
@@ -1987,7 +1991,7 @@ export class UIManager {
           const b = document.createElement('span');
           b.className = 'bz-kb-refbadge';
           b.title = refBadgeTitle(n);
-          b.textContent = `被引 ${n}`;
+          b.textContent = t('被引 {n}', { n });
           motionStampBadge(b); // 动效层：被引徽标盖章落位
           const btn = tail.querySelector('.bz-kb-mt-openbtn');
           if (btn) tail.insertBefore(b, btn);
@@ -2015,7 +2019,7 @@ export class UIManager {
       const b = document.createElement('span');
       b.className = 'bz-kb-refbadge';
       b.title = refBadgeTitle(n);
-      b.textContent = `被引 ${n}`;
+      b.textContent = t('被引 {n}', { n });
       motionStampBadge(b); // 动效层：被引徽标盖章落位
       tail.appendChild(b); // 尾插：日期恒左、徽标凭 margin-left:auto 独占右侧（首插会把日期带到右边，2026-09-24 用户拍板）
     }
@@ -2027,8 +2031,8 @@ export class UIManager {
     if (!chip) return;
     const idx = this.mountIndex;
     chip.classList.toggle('is-on', this.cardOrphanOnly);
-    chip.textContent = `孤 儿${idx ? ` · ${idx.orphans.size}` : ' · 未统计'}`;
-    chip.setAttribute('title', idx ? '只列既无入链也无挂载的卡' : '挂载索引未统计（扫描失败）');
+    chip.textContent = `${t('孤 儿')}${idx ? ` · ${idx.orphans.size}` : t(' · 未统计')}`;
+    chip.setAttribute('title', idx ? t('只列既无入链也无挂载的卡') : t('挂载索引未统计（扫描失败）'));
     (chip as HTMLButtonElement).disabled = !idx;
   }
 
@@ -2080,15 +2084,15 @@ export class UIManager {
 
   private renderTopics(): void {
     if (!this.contentEl) return;
-    const rows = this.allTopics.map((t) => {
-      const rel = formatRelativeTime(String(t.created || ''));
-      return `<div class="bz-kb-lexrow" data-kb-act="topic-open" data-path="${esc(t.path)}">
-      <div class="bz-kb-hw"><span class="bz-kb-w">${esc(t.title)}</span><span class="bz-kb-dom">${esc(t.where)}</span></div>
+    const rows = this.allTopics.map((topic) => {
+      const rel = formatRelativeTime(String(topic.created || ''));
+      return `<div class="bz-kb-lexrow" data-kb-act="topic-open" data-path="${esc(topic.path)}">
+      <div class="bz-kb-hw"><span class="bz-kb-w">${esc(topic.title)}</span><span class="bz-kb-dom">${esc(topic.where)}</span></div>
       <div class="bz-kb-tail"><span class="bz-kb-meta">${rel === '无效日期' ? '' : esc(rel)}</span></div>
     </div>`;
     }).join('');
     this.contentEl.innerHTML = `<div class="bz-kb-pd">
-      ${rows || '<div class="bz-kb-empty">主题目录还没有笔记。</div>'}
+      ${rows || `<div class="bz-kb-empty">${t('主题目录还没有笔记。')}</div>`}
     </div>`;
     // 动效层：主题行抽卡接力（消费 motionCue 即熄）
     motionLitReveal(this.contentEl, this.motionCue);
@@ -2178,7 +2182,7 @@ export class UIManager {
     try {
       const res = await backfillNotes();
       if (res && res.aiSkipped) {
-        notice('AI 未配置：部分旧笔记缺少领域分类，已跳过补全（配置 AI 后重新打开面板可补全）', 'info');
+        notice(t('AI 未配置：部分旧笔记缺少领域分类，已跳过补全（配置 AI 后重新打开面板可补全）'), 'info');
       }
       if (res && res.filled > 0 && this.part === 'z1') await this.refreshCurrent();
     } catch { /* 补全失败静默，不影响列表 */ }
@@ -2267,14 +2271,14 @@ export class UIManager {
     header.innerHTML = `
       <div class="bz-kb-vmeta" id="lit-video-counts"></div>
       <div class="bz-kb-brand">
-        <div class="bz-kb-title">影 像</div>
+        <div class="bz-kb-title">${t('影 像')}</div>
         <div class="bz-kb-top">VIDEO · TO LITERATURE</div>
       </div>
       <div class="bz-lit-head-btns">
-        <button id="lit-btn-video-add" title="新增影像">${iconSpan('plus')}</button>
-        <button id="lit-btn-video-run" class="bz-lit-run-btn" title="批量处理（桌面端）">${iconSpan('play')}</button>
-        <button id="lit-btn-video-history" title="历史">${iconSpan('history')}</button>
-        <button id="lit-btn-video-back" title="返回处理队列" style="display:none;">${iconSpan('arrow-left')}</button>
+        <button id="lit-btn-video-add" title="${t('新增影像')}">${iconSpan('plus')}</button>
+        <button id="lit-btn-video-run" class="bz-lit-run-btn" title="${t('批量处理（桌面端）')}">${iconSpan('play')}</button>
+        <button id="lit-btn-video-history" title="${t('历史')}">${iconSpan('history')}</button>
+        <button id="lit-btn-video-back" title="${t('返回处理队列')}" style="display:none;">${iconSpan('arrow-left')}</button>
       </div>`;
     const list = document.createElement('div');
     list.id = 'knowledge-video-list';
@@ -2317,7 +2321,7 @@ export class UIManager {
     const mobile = isMobileEnv();
     const title = q<HTMLElement>(p, '.bz-kb-title');
     const top = q<HTMLElement>(p, '.bz-kb-top');
-    if (title) title.textContent = inHistory ? '历 史' : '影 像';
+    if (title) title.textContent = inHistory ? t('历 史') : t('影 像');
     if (top) top.textContent = inHistory ? 'VIDEO · ARCHIVE' : 'VIDEO · TO LITERATURE';
     const show = (sel: string, v: boolean): void => {
       const el = q<HTMLElement>(p, sel);
@@ -2430,7 +2434,7 @@ export class UIManager {
       const idx = active.findIndex((t) => t.status === 'processing');
       const banner = document.createElement('div');
       banner.className = 'bz-kb-banner';
-      banner.innerHTML = `${iconSpan('loader')} ${idx >= 0 ? `正在处理 第 ${idx + 1}/${active.length} 部…` : '正在准备处理…'}`;
+      banner.innerHTML = `${iconSpan('loader')} ${idx >= 0 ? t('正在处理 第 {idx}/{total} 部…', { idx: idx + 1, total: active.length }) : t('正在准备处理…')}`;
       mountIcons(banner);
       this.videoList.appendChild(banner);
     }
@@ -2438,7 +2442,7 @@ export class UIManager {
     if (active.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'bz-kb-empty';
-      empty.textContent = '暂无转文献任务。点右上角加号添加视频链接与起止时间，回到桌面端即可批量处理。';
+      empty.textContent = t('暂无转文献任务。点右上角加号添加视频链接与起止时间，回到桌面端即可批量处理。');
       this.videoList.appendChild(empty);
       motionVideoRows(this.videoList, cue); // 动效层：空态轻揭出
       this._syncRunButton(active);
@@ -2454,9 +2458,9 @@ export class UIManager {
     if (!el) return;
     const count = (s: KnowledgeTask['status']) => tasks.filter((t) => t.status === s).length;
     const parts: string[] = [];
-    if (count('pending')) parts.push(`${count('pending')} 待处理`);
-    if (count('processing')) parts.push(`${count('processing')} 处理中`);
-    if (count('failed')) parts.push(`${count('failed')} 失败`);
+    if (count('pending')) parts.push(t('{n} 待处理', { n: count('pending') }));
+    if (count('processing')) parts.push(t('{n} 处理中', { n: count('processing') }));
+    if (count('failed')) parts.push(t('{n} 失败', { n: count('failed') }));
     el.textContent = parts.join(' · ');
   }
 
@@ -2471,11 +2475,11 @@ export class UIManager {
       run.disabled = false;
       const retry = this.batchAbortLabel === '终止整批';
       if (this.runIcon) setIcon(this.runIcon, 'square');
-      run.title = retry ? '中止整批（处理失败任务中）' : '中止批量处理';
+      run.title = retry ? t('中止整批（处理失败任务中）') : t('中止批量处理');
     } else {
       run.disabled = !hasWork;
       if (this.runIcon) setIcon(this.runIcon, 'play');
-      run.title = '批量处理（桌面端）';
+      run.title = t('批量处理（桌面端）');
     }
   }
 
@@ -2488,16 +2492,16 @@ export class UIManager {
     const isLocal = task.sourceKind === 'local';
     const localName = task.title
       || (task.localPath ? task.localPath.slice(task.localPath.lastIndexOf('/') + 1) : '');
-    const localMeta = isLocal ? `本机 · ${task.mediaKind === 'audio' ? '音声' : '视频'} · ` : '';
+    const localMeta = isLocal ? `${t('本机')} · ${task.mediaKind === 'audio' ? t('音声') : t('视频')} · ` : '';
     const pageTag = task.page && task.page > 1 ? `P${task.page} · ` : '';
-    const timeText = task.start && task.end ? `${pageTag}${task.start} ~ ${task.end}` : `${pageTag}整片`;
+    const timeText = task.start && task.end ? `${pageTag}${task.start} ~ ${task.end}` : `${pageTag}${t('整片')}`;
     const durText = task.duration ? ` · ${secToTimeText(task.duration)}` : '';
     const linkLine = isLocal
-      ? `<span class="bz-kb-turl" title="${esc(task.localPath || '')}">${esc(localName || '（本机文件）')}</span>`
+      ? `<span class="bz-kb-turl" title="${esc(task.localPath || '')}">${esc(localName || t('（本机文件）'))}</span>`
       : task.title
         ? `<a class="bz-kb-tlink" href="${esc(task.url)}" title="${esc(task.url)}">${esc(task.title)}</a>`
         : `<span class="bz-kb-turl" title="${esc(task.url)}">${esc(shortUrlText(task.url))}</span>`;
-    const upText = task.uploader ? ` · UP主 ${esc(task.uploader)}` : '';
+    const upText = task.uploader ? ` · ${t('UP主')} ${esc(task.uploader)}` : '';
     card.innerHTML = `
       <div class="bz-kb-trow">
         <span class="bz-kb-status ${meta.cls}">${meta.label}</span>
@@ -2522,13 +2526,13 @@ export class UIManager {
   private buildCardActions(task: KnowledgeTask): ItemAction[] {
     const actions: ItemAction[] = [];
     if (task.status === 'success') {
-      if (task.notePath) actions.push({ icon: 'book-open', label: '打开文献笔记', onClick: () => this.openNote(task.notePath!) });
-      if (task.videoPath) actions.push({ icon: 'copy', label: task.mediaKind === 'audio' ? '复制音声路径' : '复制视频路径', onClick: () => void this.copyText(task.videoPath!) });
-      actions.push({ icon: 'pencil', label: '编辑', onClick: () => this.showAddDialog(task) });
+      if (task.notePath) actions.push({ icon: 'book-open', label: t('打开文献笔记'), onClick: () => this.openNote(task.notePath!) });
+      if (task.videoPath) actions.push({ icon: 'copy', label: task.mediaKind === 'audio' ? t('复制音声路径') : t('复制视频路径'), onClick: () => void this.copyText(task.videoPath!) });
+      actions.push({ icon: 'pencil', label: t('编辑'), onClick: () => this.showAddDialog(task) });
     } else if (task.status === 'failed' || task.status === 'pending') {
-      actions.push({ icon: 'pencil', label: '编辑', onClick: () => this.showAddDialog(task) });
+      actions.push({ icon: 'pencil', label: t('编辑'), onClick: () => this.showAddDialog(task) });
     }
-    actions.push({ icon: 'trash-2', label: '删除', kind: 'danger', onClick: () => void this.confirmDelete(task) });
+    actions.push({ icon: 'trash-2', label: t('删除'), kind: 'danger', onClick: () => void this.confirmDelete(task) });
     return actions;
   }
 
@@ -2547,7 +2551,7 @@ export class UIManager {
       else card.appendChild(box);
     }
     if (tryGetSettings().knowledgeProgressDetail === false) {
-      const cur = st.steps[st.steps.length - 1] || '处理中…';
+      const cur = st.steps[st.steps.length - 1] || t('处理中…');
       box.innerHTML = `<div class="bz-kb-progress">${esc(cur)}</div>`;
       return;
     }
@@ -2580,13 +2584,13 @@ export class UIManager {
 
   private async onRunBatch(): Promise<void> {
     if (!BatchRunner.available()) {
-      notice('仅桌面端可用：批量处理需要 Node.js 外部进程', 'error');
+      notice(t('仅桌面端可用：批量处理需要 Node.js 外部进程'), 'error');
       return;
     }
     if (BatchRunner.running) return;
     const tasks = await KnowledgeData.loadTasks();
     const work = tasks.filter((t) => !t.archived && (t.status === 'pending' || t.status === 'failed'));
-    if (work.length === 0) { notice('没有待处理或失败的任务', 'info'); return; }
+    if (work.length === 0) { notice(t('没有待处理或失败的任务'), 'info'); return; }
     this.batchAbortLabel = work.every((t) => t.status === 'failed') ? '终止整批' : '终止';
     const ui = this;
     ui.startRunTimer();
@@ -2606,9 +2610,9 @@ export class UIManager {
       onBatchDone: (summary) => {
         ui.clearRunTimer();
         ui.runState.clear();
-        const head = `处理完成：成功 ${summary.success} 部`;
-        const tail = summary.failed ? `，失败 ${summary.failed} 部` : '';
-        const end = summary.aborted ? '（已中止）' : summary.stopped ? '（遇错即停）' : '';
+        const head = t('处理完成：成功 {success} 部', { success: summary.success });
+        const tail = summary.failed ? t('，失败 {failed} 部', { failed: summary.failed }) : '';
+        const end = summary.aborted ? t('（已中止）') : summary.stopped ? t('（遇错即停）') : '';
         notice(head + tail + end, summary.failed || summary.aborted || summary.stopped ? 'warning' : 'success');
         void ui.refreshVideoPanel();
       },
@@ -2625,16 +2629,16 @@ export class UIManager {
   private async onAbortBatch(): Promise<void> {
     if (!BatchRunner.running) return;
     const v = await openFlowDialog({
-      title: '中止批量处理？',
-      message: '当前正在处理的视频将停止，已成功的保留在列表；未开始的项保持待处理，可稍后继续。',
+      title: t('中止批量处理？'),
+      message: t('当前正在处理的视频将停止，已成功的保留在列表；未开始的项保持待处理，可稍后继续。'),
       // issue 291：流程框挂 document.body，脱离面板根后纸墨 token 与域弹窗类全部失效。
       // 必须显式带两个类——'kb' = 纸墨变量作用域（本域 styles.css :7-33，亮暗两档），
       // 'bz-kb-flow-dialog' = 域弹窗类（供 id 选择器把共享壳改写成本域材质），
       // 否则本框与同域的「添加文献」「术语录入」弹窗不同皮（缺 'kb' 连底色都失效，同 issue 257 事故）。
       className: 'kb bz-kb-flow-dialog',
       actions: [
-        { label: '取消', value: 'cancel' },
-        { label: '中止', value: 'ok', danger: true },
+        { label: t('取消'), value: 'cancel' },
+        { label: t('中止'), value: 'ok', danger: true },
       ],
     });
     if (v !== 'ok') return;
@@ -2644,13 +2648,13 @@ export class UIManager {
 
   private async confirmDelete(task: KnowledgeTask): Promise<void> {
     const v = await openFlowDialog({
-      title: '删除转文献任务',
-      message: '仅从列表移除记录，已生成的文献笔记与视频不受影响。',
+      title: t('删除转文献任务'),
+      message: t('仅从列表移除记录，已生成的文献笔记与视频不受影响。'),
       // issue 291：同上——弹窗挂 body 必须自带 'kb'（token 作用域）+ 'bz-kb-flow-dialog'（域皮）
       className: 'kb bz-kb-flow-dialog',
       actions: [
-        { label: '取消', value: 'cancel' },
-        { label: '删除', value: 'ok', danger: true },
+        { label: t('取消'), value: 'cancel' },
+        { label: t('删除'), value: 'ok', danger: true },
       ],
     });
     if (v !== 'ok') return;
@@ -2660,13 +2664,13 @@ export class UIManager {
 
   private async confirmClearHistory(): Promise<void> {
     const v = await openFlowDialog({
-      title: '清空历史',
-      message: '将移除全部「成功」归档记录；文献笔记与视频文件保留在原处。',
+      title: t('清空历史'),
+      message: t('将移除全部「成功」归档记录；文献笔记与视频文件保留在原处。'),
       // issue 291：同上——挂 body 的流程框须显式带皮肤类才与「处理面板」同皮
       className: 'kb bz-kb-flow-dialog',
       actions: [
-        { label: '取消', value: 'cancel' },
-        { label: '清空', value: 'ok', danger: true },
+        { label: t('取消'), value: 'cancel' },
+        { label: t('清空'), value: 'ok', danger: true },
       ],
     });
     if (v !== 'ok') return;
@@ -2693,55 +2697,55 @@ export class UIManager {
     // 标题取文件名、剪辑手填（本机文件不额外起一次探测，时长由处理阶段回填）。
     popup.innerHTML = `
       <div class="bz-lit-sheet-head">
-        <span class="bz-lit-sheet-title">影 像</span>
-        <span id="lit-add-mode" class="bz-lit-mode-tag" style="display:none;">编辑任务</span>
+        <span class="bz-lit-sheet-title">${t('影 像')}</span>
+        <span id="lit-add-mode" class="bz-lit-mode-tag" style="display:none;">${t('编辑任务')}</span>
       </div>
       <div id="lit-add-fail" class="bz-lit-form-alert" style="display:none;"></div>
       <div class="bz-lit-term-row" id="lit-add-urlrow">
-        <span class="bz-lit-term-meta-k">链接</span>
+        <span class="bz-lit-term-meta-k">${t('链接')}</span>
         <input id="lit-add-url" type="text" autocomplete="off">
-        <button id="lit-add-resolve" type="button">解析</button>
-        <button id="lit-add-local" type="button" title="从本机选视频或音声文件（只支持桌面端）">导入</button>
+        <button id="lit-add-resolve" type="button">${t('解析')}</button>
+        <button id="lit-add-local" type="button" title="${t('从本机选视频或音声文件（只支持桌面端）')}">${t('导入')}</button>
       </div>
       <div class="bz-lit-term-row" id="lit-add-localrow" style="display:none;">
-        <span class="bz-lit-term-meta-k">本机</span>
+        <span class="bz-lit-term-meta-k">${t('本机')}</span>
         <span id="lit-add-localname" class="bz-lit-term-meta-v" title=""></span>
         <span id="lit-add-localkind" class="bz-lit-mode-tag"></span>
-        <button id="lit-add-localclear" type="button">换文件</button>
+        <button id="lit-add-localclear" type="button">${t('换文件')}</button>
       </div>
       <div id="lit-add-rstate" class="bz-lit-rstate" style="display:none;"></div>
       <div id="lit-add-more" style="display:none;">
         <div class="bz-lit-term-row">
-          <span class="bz-lit-term-meta-k">标题</span>
+          <span class="bz-lit-term-meta-k">${t('标题')}</span>
           <span id="lit-add-ititle" class="bz-lit-term-meta-v"></span>
         </div>
         <div class="bz-lit-term-row" id="lit-add-uploader-row">
-          <span class="bz-lit-term-meta-k">UP 主</span>
+          <span class="bz-lit-term-meta-k">${t('UP 主')}</span>
           <span id="lit-add-iuploader" class="bz-lit-term-meta-v"></span>
         </div>
         <div class="bz-lit-term-row" id="lit-add-page-row" style="display:none;">
-          <span class="bz-lit-term-meta-k">分P</span>
+          <span class="bz-lit-term-meta-k">${t('分P')}</span>
           <select id="lit-add-page"></select>
         </div>
         <div class="bz-lit-term-row" id="lit-add-pagenum-row" style="display:none;">
-          <span class="bz-lit-term-meta-k">分P</span>
+          <span class="bz-lit-term-meta-k">${t('分P')}</span>
           <input id="lit-add-page-num" type="number" min="1" step="1">
         </div>
         <div class="bz-lit-term-row">
-          <span class="bz-lit-term-meta-k">剪辑</span>
+          <span class="bz-lit-term-meta-k">${t('剪辑')}</span>
           <input id="lit-add-start" type="text" autocomplete="off">
           <span class="bz-lit-range-dash">~</span>
           <input id="lit-add-end" type="text" autocomplete="off">
-          <button id="lit-add-whole" type="button">整片</button>
+          <button id="lit-add-whole" type="button">${t('整片')}</button>
         </div>
         <div id="lit-add-rb"></div>
         <div class="bz-lit-term-row" id="lit-add-quality-row">
-          <span class="bz-lit-term-meta-k">清晰度</span>
+          <span class="bz-lit-term-meta-k">${t('清晰度')}</span>
           <select id="lit-add-quality"></select>
         </div>
         <div id="lit-add-rhint" class="bz-lit-rhint" style="display:none;"></div>
         <div class="bz-lit-term-actions">
-          <button id="lit-add-save" class="bz-lit-accent-btn">保存</button>
+          <button id="lit-add-save" class="bz-lit-accent-btn">${t('保存')}</button>
         </div>
       </div>`;
     document.body.appendChild(addMask);
@@ -2824,16 +2828,16 @@ export class UIManager {
    * （本机文件不额外起一次 ffprobe，时长由处理阶段经 [bz-info] 回填）。
    */
   private async _pickLocalMedia(): Promise<void> {
-    if (isMobileEnv()) { notice('本机导入只支持桌面端', 'info'); return; }
-    const files = await pickSystemFiles('选择视频或音声', LOCAL_MEDIA_FILTERS);
+    if (isMobileEnv()) { notice(t('本机导入只支持桌面端'), 'info'); return; }
+    const files = await pickSystemFiles(t('选择视频或音声'), LOCAL_MEDIA_FILTERS);
     const path = String(files[0] ?? '').trim();
     if (!path) return; // 取消：不动现有状态
     const kind = mediaKindOf(path);
     const name = path.slice(path.lastIndexOf('/') + 1) || path;
-    if (!kind) { notice(`不认识的文件类型：${name}`, 'error'); return; }
+    if (!kind) { notice(t('不认识的文件类型：{name}', { name }), 'error'); return; }
     // 存在性用宿主 fs 直查（绝对路径不在 vault 索引里）
     const fsMod = (window as any).require?.('fs');
-    if (fsMod?.existsSync && !fsMod.existsSync(path)) { notice('找不到这个文件，可能已被移动或删除', 'error'); return; }
+    if (fsMod?.existsSync && !fsMod.existsSync(path)) { notice(t('找不到这个文件，可能已被移动或删除'), 'error'); return; }
     this.addUrlSeq++; // 在途解析作废（本地态不认链接结果）
     this.addLocal = { path, name, kind };
     this.addMeta = null;
@@ -2900,7 +2904,7 @@ export class UIManager {
     if (fail) {
       const reason = editItem?.status === 'failed' ? (editItem.reason || '') : '';
       fail.style.display = reason ? 'block' : 'none';
-      fail.textContent = reason ? `上次处理失败：${humanizeError(reason)}` : '';
+      fail.textContent = reason ? t('上次处理失败：{err}', { err: humanizeError(reason) }) : '';
       fail.title = reason;
     }
     topifyZ(this.addMask, this.addPopup);
@@ -2944,11 +2948,11 @@ export class UIManager {
     }
     const tEl = q<HTMLElement>(popup, '#lit-add-ititle');
     const titleText = local ? mediaTitleOf(local.name) : (meta?.title || '');
-    if (tEl) { tEl.textContent = titleText || '（未取到标题）'; tEl.title = titleText; }
+    if (tEl) { tEl.textContent = titleText || t('（未取到标题）'); tEl.title = titleText; }
     const upRow = q<HTMLElement>(popup, '#lit-add-uploader-row');
     if (upRow) upRow.style.display = local ? 'none' : '';
     const uEl = q<HTMLElement>(popup, '#lit-add-iuploader');
-    if (uEl) { uEl.textContent = meta?.uploader || '（未取到）'; uEl.title = meta?.uploader || ''; }
+    if (uEl) { uEl.textContent = meta?.uploader || t('（未取到）'); uEl.title = meta?.uploader || ''; }
     // 分P：多 P 下拉；单 P 隐藏（拍板）；无 pages 信息 → 数字框（失败态口径，可手填）；本地态恒藏
     const pageRow = q<HTMLElement>(popup, '#lit-add-page-row');
     const numRow = q<HTMLElement>(popup, '#lit-add-pagenum-row');
@@ -2967,7 +2971,7 @@ export class UIManager {
     this._paintRange();
     this._renderQualitySelect(prevQuality);
     const rBtn = q<HTMLButtonElement>(popup, '#lit-add-resolve');
-    if (rBtn) { rBtn.disabled = this.addResolving; rBtn.textContent = this.addResolving ? '解析中…' : '解析'; }
+    if (rBtn) { rBtn.disabled = this.addResolving; rBtn.textContent = this.addResolving ? t('解析中…') : t('解析'); }
     const sBtn = q<HTMLButtonElement>(popup, '#lit-add-save');
     if (sBtn) sBtn.disabled = this.addResolving;
   }
@@ -3002,15 +3006,15 @@ export class UIManager {
     let def = 'highest';
     let hintText = '';
     if (heights && heights.length) {
-      opts.push({ value: 'highest', label: '最高' });
+      opts.push({ value: 'highest', label: t('最高') });
       for (const h of heights) opts.push({ value: String(h), label: this._heightLabel(h) });
       const gv = /^\d+$/.test(globalQ) ? Number(globalQ) : 0;
       if (gv) {
         if (heights.includes(gv)) def = String(gv);
-        else { def = String(heights[0]); hintText = `全局 ${gv}P 在该视频不可用，已选最高可用 ${heights[0]}P`; }
+        else { def = String(heights[0]); hintText = t('全局 {gv}P 在该视频不可用，已选最高可用 {h}P', { gv, h: heights[0] }); }
       }
     } else {
-      opts.push({ value: 'highest', label: '最高' }, { value: '1080', label: '1080P' }, { value: '720', label: '720P' });
+      opts.push({ value: 'highest', label: t('最高') }, { value: '1080', label: '1080P' }, { value: '720', label: '720P' });
       if (/^\d+$/.test(globalQ) && (globalQ === '1080' || globalQ === '720')) def = globalQ;
     }
     const keep = prevValue && opts.some((o) => o.value === prevValue) ? prevValue : null;
@@ -3079,7 +3083,7 @@ export class UIManager {
     const raw = input.value.trim();
     const sec = timeTextToSec(raw);
     if (sec === null) {
-      if (raw && !silent) notice('时间格式看不懂：支持 12.2 / 12-2 / 1:30:05 等，单个数字按分钟算', 'error');
+      if (raw && !silent) notice(t('时间格式看不懂：支持 12.2 / 12-2 / 1:30:05 等，单个数字按分钟算'), 'error');
       input.value = this.addDuration > 0 ? secToTimeText(which === 'start' ? this.addStart : this.addEnd) : '';
       return;
     }
@@ -3142,7 +3146,7 @@ export class UIManager {
     if (!urlInput) return;
     const cleaned = normalizeSourceUrl(urlInput.value.trim());
     if (!cleaned) {
-      if (!opts?.auto) { notice('请填写视频链接或 BV 号', 'error'); urlInput.focus(); }
+      if (!opts?.auto) { notice(t('请填写视频链接或 BV 号'), 'error'); urlInput.focus(); }
       return;
     }
     if (cleaned !== urlInput.value) urlInput.value = cleaned; // 净化写回（用户可见）
@@ -3150,7 +3154,7 @@ export class UIManager {
     const manual = !opts?.auto;
     if (manual) {
       this.addResolving = true;
-      this._setResolveState('解析中…', 'busy');
+      this._setResolveState(t('解析中…'), 'busy');
       this._renderAdd(true);
     }
     const cookie = String(tryGetSettings()?.bilibiliCookie || '');
@@ -3165,7 +3169,7 @@ export class UIManager {
         this.addDuration = 0;
         this.addStart = 0;
         this.addEnd = 0;
-        this._setResolveState('解析失败：拿不到视频信息（网络不可达 / 视频被删 / 非 B 站链接）——可手动填写分 P 与时间范围');
+        this._setResolveState(t('解析失败：拿不到视频信息（网络不可达 / 视频被删 / 非 B 站链接）——可手动填写分 P 与时间范围'));
       }
       this._renderAdd(true);
       return;
@@ -3267,7 +3271,7 @@ export class UIManager {
 
   private async _handleAddSave(): Promise<void> {
     if (!this.addPopup) return;
-    if (this.addResolving) { notice('解析中，请稍候', 'info'); return; }
+    if (this.addResolving) { notice(t('解析中，请稍候'), 'info'); return; }
     // 本地导入（ADR-0296）：与链接模式两条链路——没有 url / 分P / 清晰度，标题取文件名，
     // 剪辑按手填（时长未知：两端框都空 = 不剪辑，与链接模式「无时长」口径一致）
     if (this.addLocal) {
@@ -3279,8 +3283,8 @@ export class UIManager {
       let start: string | null = null;
       let end: string | null = null;
       if (sText || eText) {
-        if (!sText || !eText) { notice('开始与结束时间需成对填写', 'error'); return; }
-        if (this.addStart >= this.addEnd) { notice('结束时间需大于开始时间', 'error'); return; }
+        if (!sText || !eText) { notice(t('开始与结束时间需成对填写'), 'error'); return; }
+        if (this.addStart >= this.addEnd) { notice(t('结束时间需大于开始时间'), 'error'); return; }
         start = secToTimeText(this.addStart);
         end = secToTimeText(this.addEnd);
       }
@@ -3301,16 +3305,16 @@ export class UIManager {
         if (this.editingId) await KnowledgeData.updateTask(this.editingId, fields);
         else await KnowledgeData.addTask(fields);
         this.hideAddDialog();
-        notice(this.editingId ? '任务已更新' : '已加入影像处理队列', 'success');
+        notice(this.editingId ? t('任务已更新') : t('已加入影像处理队列'), 'success');
         this.showVideoTasks();
       } catch (e: any) {
-        notice('保存失败：' + (e?.message ?? String(e)), 'error');
+        notice(t('保存失败：{err}', { err: e?.message ?? String(e) }), 'error');
       }
       return;
     }
     // 保存前净化兜底（ADR-0133）：裸 BV 号/非 http 文本原样
     let url = normalizeSourceUrl((q<HTMLInputElement>(this.addPopup, '#lit-add-url')?.value ?? '').trim());
-    if (!url) { notice('请填写视频链接或 BV 号', 'error'); q<HTMLInputElement>(this.addPopup, '#lit-add-url')?.focus(); return; }
+    if (!url) { notice(t('请填写视频链接或 BV 号'), 'error'); q<HTMLInputElement>(this.addPopup, '#lit-add-url')?.focus(); return; }
     // 解析过但链接里没有 BV 号（b23.tv 短链）→ 按解析出的 bvid 落库规范链接（ADR-0134）
     const resolvedBvid = this.addMeta?.bvid;
     if (resolvedBvid && needsBvidRepair(url)) url = canonicalVideoUrl(resolvedBvid);
@@ -3328,8 +3332,8 @@ export class UIManager {
     if (!whole) {
       // 成对与否看框文本：0:00 是合法开始值（从零截段），数值 0 分不清「没填」——框空才是没填
       // （保存前 _commitTimeInput 已把非法/空输入归位：dur>0 恒回填状态值，dur=0 空则留空）
-      if (!sRaw || !eRaw) { notice('开始与结束时间需成对填写', 'error'); return; }
-      if (this.addStart >= this.addEnd) { notice('结束时间需大于开始时间', 'error'); return; }
+      if (!sRaw || !eRaw) { notice(t('开始与结束时间需成对填写'), 'error'); return; }
+      if (this.addStart >= this.addEnd) { notice(t('结束时间需大于开始时间'), 'error'); return; }
       start = secToTimeText(this.addStart);
       end = secToTimeText(this.addEnd);
     }
@@ -3342,7 +3346,7 @@ export class UIManager {
       const raw = (q<HTMLInputElement>(this.addPopup, '#lit-add-page-num')?.value ?? '').trim();
       if (raw) {
         const n = Number(raw);
-        if (!Number.isInteger(n) || n < 1) { notice('分P 应为正整数（留空 = 第 1 P）', 'error'); q<HTMLInputElement>(this.addPopup, '#lit-add-page-num')?.focus(); return; }
+        if (!Number.isInteger(n) || n < 1) { notice(t('分P 应为正整数（留空 = 第 1 P）'), 'error'); q<HTMLInputElement>(this.addPopup, '#lit-add-page-num')?.focus(); return; }
         page = n > 1 ? n : null;
       }
     }
@@ -3366,10 +3370,10 @@ export class UIManager {
       }
       this.hideAddDialog();
       // 保存后落到「处理」队列（issue 310：录入界面不再兼作列表，给出明确的落点与反馈）
-      notice(editing ? '任务已更新' : '已加入影像处理队列', 'success');
+      notice(editing ? t('任务已更新') : t('已加入影像处理队列'), 'success');
       this.showVideoTasks();
     } catch (e: any) {
-      notice('保存失败：' + (e?.message ?? String(e)), 'error');
+      notice(t('保存失败：{err}', { err: e?.message ?? String(e) }), 'error');
     }
   }
 
@@ -3381,11 +3385,11 @@ export class UIManager {
     this.videoList.innerHTML = '';
     const rows = tasks.filter((t) => t.archived);
     const countsEl = this.videoPopup ? q<HTMLElement>(this.videoPopup, '#lit-video-counts') : null;
-    if (countsEl) countsEl.textContent = `共 ${rows.length} 条`;
+    if (countsEl) countsEl.textContent = t('共 {n} 条', { n: rows.length });
     if (rows.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'bz-kb-empty';
-      empty.textContent = '暂无历史记录。成功的任务完成时会自动归档到这里。';
+      empty.textContent = t('暂无历史记录。成功的任务完成时会自动归档到这里。');
       this.videoList.appendChild(empty);
       return;
     }
@@ -3420,12 +3424,12 @@ export class UIManager {
     const localName = head.title
       || (head.localPath ? head.localPath.slice(head.localPath.lastIndexOf('/') + 1) : '');
     const upText = isLocal
-      ? `<span class="bz-kb-hup">本机 · ${head.mediaKind === 'audio' ? '音声' : '视频'}</span>`
+      ? `<span class="bz-kb-hup">${t('本机')} · ${head.mediaKind === 'audio' ? t('音声') : t('视频')}</span>`
       : head.uploader ? `<span class="bz-kb-hup">${esc(head.uploader)}</span>` : '';
     card.innerHTML = `
       <div class="bz-kb-trow">
         ${isLocal
-          ? `<span class="bz-kb-turl" title="${esc(head.localPath || '')}">${esc(localName || '（本机文件）')}</span>`
+          ? `<span class="bz-kb-turl" title="${esc(head.localPath || '')}">${esc(localName || t('（本机文件）'))}</span>`
           : head.title
             ? `<a class="bz-kb-tlink" ${href} title="${esc(head.url || '')}">${esc(head.title)}</a>`
             : `<span class="bz-kb-turl" title="${esc(head.url || '')}">${esc(shortUrlText(head.url || ''))}</span>`}
@@ -3438,9 +3442,9 @@ export class UIManager {
       mountIcons(line);
       line.addEventListener('click', () => { if (task.notePath) this.openNote(task.notePath); });
       const actions: ItemAction[] = [];
-      if (task.notePath) actions.push({ icon: 'book-open', label: '打开文献笔记', onClick: () => this.openNote(task.notePath!) });
-      if (task.videoPath) actions.push({ icon: 'copy', label: task.mediaKind === 'audio' ? '复制音声路径' : '复制视频路径', onClick: () => void this.copyText(task.videoPath!) });
-      actions.push({ icon: 'trash-2', label: '移出历史', kind: 'danger', onClick: () => void this.confirmDelete(task) });
+      if (task.notePath) actions.push({ icon: 'book-open', label: t('打开文献笔记'), onClick: () => this.openNote(task.notePath!) });
+      if (task.videoPath) actions.push({ icon: 'copy', label: task.mediaKind === 'audio' ? t('复制音声路径') : t('复制视频路径'), onClick: () => void this.copyText(task.videoPath!) });
+      actions.push({ icon: 'trash-2', label: t('移出历史'), kind: 'danger', onClick: () => void this.confirmDelete(task) });
       attachItemActions(line, actions);
       card.appendChild(line);
     }
@@ -3478,50 +3482,50 @@ export class UIManager {
     // 预览展开后该入口移交底部「重新生成」（两处不并列）。
     body.innerHTML = `
       <div class="bz-lit-sheet-head">
-        <span class="bz-lit-sheet-title" id="lit-entry-title">名词</span>
+        <span class="bz-lit-sheet-title" id="lit-entry-title">${t('名词')}</span>
       </div>
       <div class="bz-lit-term-row bz-lit-term-only">
-        <span class="bz-lit-term-meta-k">名词</span>
+        <span class="bz-lit-term-meta-k">${t('名词')}</span>
         <input id="lit-term-input" type="text" autocomplete="off">
       </div>
       <div id="lit-term-dup" class="bz-lit-dup-hint bz-lit-term-only" style="display:none;"></div>
       <div class="bz-lit-term-row bz-lit-passage-only">
-        <span class="bz-lit-term-meta-k">段落</span>
-        <textarea id="lit-passage-input" rows="6" placeholder="粘贴一段文字…"></textarea>
+        <span class="bz-lit-term-meta-k">${t('段落')}</span>
+        <textarea id="lit-passage-input" rows="6" placeholder="${t('粘贴一段文字…')}"></textarea>
       </div>
       <div class="bz-lit-term-row bz-lit-image-only">
-        <span class="bz-lit-term-meta-k">图版</span>
+        <span class="bz-lit-term-meta-k">${t('图版')}</span>
         <div id="lit-image-drop" class="bz-lit-drop" tabindex="0" role="button">
           <div id="lit-image-grid" class="bz-lit-drop-grid" style="display:none;"></div>
-          <span id="lit-image-hint" class="bz-lit-drop-hint">拖入图片，或 Ctrl+V 粘贴截图</span>
+          <span id="lit-image-hint" class="bz-lit-drop-hint">${t('拖入图片，或 Ctrl+V 粘贴截图')}</span>
         </div>
         <input id="lit-image-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple style="display:none;">
       </div>
       <div class="bz-lit-term-row">
-        <span class="bz-lit-term-meta-k">来源</span>
+        <span class="bz-lit-term-meta-k">${t('来源')}</span>
         <input id="lit-term-src" type="text" autocomplete="off">
         <span id="lit-term-src-chip" class="bz-lit-srcchip" style="display:none;"></span>
       </div>
       <div class="bz-lit-term-actions" id="lit-term-gen-row">
-        <button id="lit-term-generate" class="bz-lit-accent-btn">生成</button>
+        <button id="lit-term-generate" class="bz-lit-accent-btn">${t('生成')}</button>
       </div>
       <div id="lit-term-preview" style="display:none;">
         <div class="bz-lit-term-card">
           <div class="bz-lit-term-meta">
-            <div class="bz-lit-term-meta-row bz-lit-term-only"><span class="bz-lit-term-meta-k">名词</span><span id="lit-term-meta-term" class="bz-lit-term-meta-v is-editable" data-term-edit="term"></span></div>
-            <div class="bz-lit-term-meta-row bz-lit-titled-only"><span class="bz-lit-term-meta-k">标题</span><span id="lit-entry-meta-title" class="bz-lit-term-meta-v is-editable" data-term-edit="title"></span></div>
-            <div class="bz-lit-term-meta-row"><span class="bz-lit-term-meta-k">领域</span><span id="lit-term-meta-domain" class="bz-lit-term-meta-v is-editable" data-term-edit="domain"></span></div>
-            <div class="bz-lit-term-meta-row" id="lit-term-meta-srcrow" style="display:none;"><span class="bz-lit-term-meta-k">来源</span><span id="lit-term-meta-src" class="bz-lit-term-meta-v bz-lit-srcopen" data-term-src-open="1"></span></div>
-            <div class="bz-lit-term-meta-row" id="lit-term-meta-relrow" style="display:none;"><span class="bz-lit-term-meta-k">关联</span><span id="lit-term-meta-rel" class="bz-lit-term-meta-v bz-lit-rel-idle"></span></div>
-            <div class="bz-lit-term-meta-row"><span class="bz-lit-term-meta-k">日期</span><span id="lit-term-meta-date" class="bz-lit-term-meta-v"></span></div>
+            <div class="bz-lit-term-meta-row bz-lit-term-only"><span class="bz-lit-term-meta-k">${t('名词')}</span><span id="lit-term-meta-term" class="bz-lit-term-meta-v is-editable" data-term-edit="term"></span></div>
+            <div class="bz-lit-term-meta-row bz-lit-titled-only"><span class="bz-lit-term-meta-k">${t('标题')}</span><span id="lit-entry-meta-title" class="bz-lit-term-meta-v is-editable" data-term-edit="title"></span></div>
+            <div class="bz-lit-term-meta-row"><span class="bz-lit-term-meta-k">${t('领域')}</span><span id="lit-term-meta-domain" class="bz-lit-term-meta-v is-editable" data-term-edit="domain"></span></div>
+            <div class="bz-lit-term-meta-row" id="lit-term-meta-srcrow" style="display:none;"><span class="bz-lit-term-meta-k">${t('来源')}</span><span id="lit-term-meta-src" class="bz-lit-term-meta-v bz-lit-srcopen" data-term-src-open="1"></span></div>
+            <div class="bz-lit-term-meta-row" id="lit-term-meta-relrow" style="display:none;"><span class="bz-lit-term-meta-k">${t('关联')}</span><span id="lit-term-meta-rel" class="bz-lit-term-meta-v bz-lit-rel-idle"></span></div>
+            <div class="bz-lit-term-meta-row"><span class="bz-lit-term-meta-k">${t('日期')}</span><span id="lit-term-meta-date" class="bz-lit-term-meta-v"></span></div>
           </div>
         </div>
         <div class="bz-lit-term-card">
           <div id="lit-term-content" class="bz-lit-term-content"></div>
         </div>
         <div class="bz-lit-term-actions">
-          <button id="lit-term-regenerate">重新生成</button>
-          <button id="lit-term-save" class="bz-lit-accent-btn">确认写入</button>
+          <button id="lit-term-regenerate">${t('重新生成')}</button>
+          <button id="lit-term-save" class="bz-lit-accent-btn">${t('确认写入')}</button>
         </div>
       </div>`;
     popup.appendChild(body);
@@ -3705,7 +3709,7 @@ export class UIManager {
     this.clearEntryImage();
     this.termPopup.setAttribute('data-lit-entry', mode);
     const titleEl = q<HTMLElement>(this.termPopup, '#lit-entry-title');
-    if (titleEl) titleEl.textContent = mode === 'passage' ? '段落' : mode === 'image' ? '图版' : '名词';
+    if (titleEl) titleEl.textContent = mode === 'passage' ? t('段落') : mode === 'image' ? t('图版') : t('名词');
     const input = q<HTMLInputElement>(this.termPopup, '#lit-term-input');
     const area = q<HTMLTextAreaElement>(this.termPopup, '#lit-passage-input');
     const value = (text ?? '').trim();
@@ -3740,7 +3744,7 @@ export class UIManager {
     const term = (q<HTMLInputElement>(this.termPopup, '#lit-term-input')?.value ?? '').trim();
     const dup = term ? findDuplicateTermNote(term) : null;
     const wasHidden = hint.style.display === 'none';
-    hint.textContent = dup ? '已存在同名文献笔记：' + String(dup).split('/').pop()?.replace(/\.md$/, '') : '';
+    hint.textContent = dup ? t('已存在同名文献笔记：{name}', { name: String(dup).split('/').pop()?.replace(/\.md$/, '') || '' }) : '';
     hint.style.display = dup ? '' : 'none';
     if (dup && wasHidden) motionDupHint(hint); // 动效层：重名提醒 = 一次性横摇警示
   }
@@ -3773,7 +3777,7 @@ export class UIManager {
       this.entryImages.push(item);
       added++;
     }
-    if (hitLimit) notice(`一次最多放 ${IMAGE_ENTRY_MAX} 张图`, 'error');
+    if (hitLimit) notice(t('一次最多放 {max} 张图', { max: IMAGE_ENTRY_MAX }), 'error');
     if (!added) return;
     const prevCount = this.entryImages.length - added; // 动效层：只有新增的几张要「贴上卡纸」
     this.renderEntryImage();
@@ -3804,18 +3808,18 @@ export class UIManager {
     const mime = (String(file.type || '').toLowerCase() === 'image/jpg'
       ? 'image/jpeg'
       : String(file.type || '').toLowerCase()) || imageMimeOfPath(file.name) || '';
-    if (!imageExtOfMime(mime)) { notice('只支持 PNG / JPEG / GIF / WebP 图片', 'error'); return null; }
+    if (!imageExtOfMime(mime)) { notice(t('只支持 PNG / JPEG / GIF / WebP 图片'), 'error'); return null; }
     let bytes: ArrayBuffer;
     try {
       bytes = await file.arrayBuffer();
     } catch {
-      notice('读取图片失败', 'error');
+      notice(t('读取图片失败'), 'error');
       return null;
     }
     try {
       return { mime, bytes, dataUrl: imageDataUrl(bytes, mime), desc: '' };
     } catch (e: any) {
-      notice(String(e?.message ?? e ?? '图片不可用'), 'error');
+      notice(String(e?.message ?? e ?? t('图片不可用')), 'error');
       return null;
     }
   }
@@ -3869,8 +3873,8 @@ export class UIManager {
         // data URL 是本地自己生成的 base64，仅含 [A-Za-z0-9+/=;,] 与 MIME 前缀，可安全内联
         grid.innerHTML = list.map((im, i) => `<div class="bz-lit-drop-item">
             <img src="${im.dataUrl}" alt="">
-            <button type="button" data-lit-image-remove="${i}" title="移除这张" aria-label="移除这张">${iconSpan('x')}</button>
-            <input type="text" class="bz-lit-drop-desc" data-lit-image-desc="${i}" placeholder="图注（可选）" value="${esc(im.desc || '')}">
+            <button type="button" data-lit-image-remove="${i}" title="${t('移除这张')}" aria-label="${t('移除这张')}">${iconSpan('x')}</button>
+            <input type="text" class="bz-lit-drop-desc" data-lit-image-desc="${i}" placeholder="${t('图注（可选）')}" value="${esc(im.desc || '')}">
           </div>`).join('');
         mountIcons(grid); // `<i data-lucide>` 占位 → 真 SVG（innerHTML 重建后必须重挂，issue 313）
       } else {
@@ -3880,8 +3884,8 @@ export class UIManager {
     }
     if (hint) {
       hint.textContent = list.length
-        ? `已放 ${list.length} 张 · 继续拖入 / 粘贴，或点此添加`
-        : '拖入图片，或 Ctrl+V 粘贴截图（可多张）';
+        ? t('已放 {n} 张 · 继续拖入 / 粘贴，或点此添加', { n: list.length })
+        : t('拖入图片，或 Ctrl+V 粘贴截图（可多张）');
     }
   }
 
@@ -3952,7 +3956,7 @@ export class UIManager {
     const label = isNote ? noteSourceName(src.path, src.name) : src.title || shortUrlText(src.url);
     chip.title = isNote ? src.path : src.url;
     chip.style.display = 'inline-flex';
-    chip.innerHTML = `<b>${sourceBadge(src)}</b><span>${esc(label)}</span><button type="button" data-term-src-clear title="清除来源" aria-label="清除来源">✕</button>`;
+    chip.innerHTML = `<b>${sourceBadge(src)}</b><span>${esc(label)}</span><button type="button" data-term-src-clear title="${t('清除来源')}" aria-label="${t('清除来源')}">✕</button>`;
     if (input) input.style.display = 'none';
     motionSrcChipIn(chip); // 动效层：来源签拍进卡槽（标题异步抓回重渲时同款轻弹）
   }
@@ -4004,7 +4008,7 @@ export class UIManager {
     const regen = q<HTMLButtonElement>(this.termPopup, '#lit-term-regenerate');
     if (regen) {
       regen.disabled = this.termSaving;
-      regen.textContent = this.termGenerating ? '生成中…' : '重新生成';
+      regen.textContent = this.termGenerating ? t('生成中…') : t('重新生成');
     }
     const save = q<HTMLButtonElement>(this.termPopup, '#lit-term-save');
     if (save) save.disabled = this.termBusy || this.termDraftBroken;
@@ -4028,12 +4032,12 @@ export class UIManager {
    * 属性行的「分析中…」占位（ADR-0152 决策 4）：领域 / 标题这类 AI 产出的行，
    * 在值到达之前统一挂这一句灰字，与正文区的「正在生成…」同语气。
    */
-  private setTermMetaPending(sel: string, text = '分析中…'): void {
+  private setTermMetaPending(sel: string, text = ''): void {
     const el = this.termPopup ? q<HTMLElement>(this.termPopup, sel) : null;
     if (!el) return;
     // 与关联行 loading **同一套**信号（2026-09-16 统一）：滑动墨条 bz-lit-rel-bar + 同一句「分析中…」。
     // 属性区里凡「AI 正在算」的行都长这样，不再有的是灰字、有的是滑条。
-    el.innerHTML = `<span class="bz-lit-rel-bar" aria-hidden="true"></span>${text}`;
+    el.innerHTML = `<span class="bz-lit-rel-bar" aria-hidden="true"></span>${text || t('分析中…')}`;
     el.classList.add('bz-lit-meta-pending');
   }
 
@@ -4062,7 +4066,7 @@ export class UIManager {
     input.type = 'text';
     input.className = 'bz-lit-term-meta-edit';
     input.value = cur === '—' ? '' : cur; // 占位符不是值
-    input.placeholder = field === 'term' ? '术语' : field === 'title' ? '标题' : '领域';
+    input.placeholder = field === 'term' ? t('术语') : field === 'title' ? t('标题') : t('领域');
     el.appendChild(input);
     let done = false;
     const finish = (commit: boolean): void => {
@@ -4171,25 +4175,25 @@ export class UIManager {
     el.className = 'bz-lit-term-meta-v';
     if (st === 'loading') {
       el.classList.add('bz-lit-rel-idle');
-      el.innerHTML = '<span class="bz-lit-rel-bar" aria-hidden="true"></span>分析中…';
+      el.innerHTML = `<span class="bz-lit-rel-bar" aria-hidden="true"></span>${t('分析中…')}`;
       return;
     }
     if (st === 'done') {
       el.classList.add('bz-lit-rel-ok');
       const items = this.entryPreviewItems;
-      if (!items.length) { el.textContent = this.entryRelText || '已建立关联'; return; }
+      if (!items.length) { el.textContent = this.entryRelText || t('已建立关联'); return; }
       // 每条候选一个 chip + ✕（建议 5）：点掉即从本轮写入里移除、**不给恢复**；
       // 重新生成会重算，被点掉的可能再出现（用户拍板）。
       el.innerHTML = items.map((it, i) =>
-        `<span class="bz-lit-rel-chip"><span>${esc(it.title)}</span><button type="button" data-rel-drop="${i}" title="这条不写入">✕</button></span>`
+        `<span class="bz-lit-rel-chip"><span>${esc(it.title)}</span><button type="button" data-rel-drop="${i}" title="${t('这条不写入')}">✕</button></span>`
       ).join('');
       motionRelChips(el); // 动效层：关联签片逐张插进卡槽
       return;
     }
-    if (st === 'empty') { el.classList.add('bz-lit-rel-idle'); el.textContent = '暂无关联'; return; }
-    if (st === 'queued') { el.classList.add('bz-lit-rel-idle'); el.textContent = '检索服务不可用，延后至桌面端处理'; return; }
-    if (st === 'failed') { el.classList.add('bz-lit-rel-err'); el.textContent = '关联失败'; return; }
-    if (st === 'off') { el.classList.add('bz-lit-rel-idle'); el.textContent = '自动双链未开启'; return; }
+    if (st === 'empty') { el.classList.add('bz-lit-rel-idle'); el.textContent = t('暂无关联'); return; }
+    if (st === 'queued') { el.classList.add('bz-lit-rel-idle'); el.textContent = t('检索服务不可用，延后至桌面端处理'); return; }
+    if (st === 'failed') { el.classList.add('bz-lit-rel-err'); el.textContent = t('关联失败'); return; }
+    if (st === 'off') { el.classList.add('bz-lit-rel-idle'); el.textContent = t('自动双链未开启'); return; }
     el.classList.add('bz-lit-rel-idle');
     el.textContent = '—';
   }
@@ -4272,7 +4276,7 @@ export class UIManager {
     } catch (e) {
       // 已接住的那一轮出栈只剩失败一途（真异常）：面板多半已关，改由通知收口
       if (inflight.commitPath) {
-        notify(`知识盒关联失败：${e instanceof Error ? e.message : String(e)}`, { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
+        notify(t('知识盒关联失败：{err}', { err: e instanceof Error ? e.message : String(e) }), { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
       } else if (seq === this.entryRelSeq) {
         this.setEntryRel('failed');
       }
@@ -4321,11 +4325,11 @@ export class UIManager {
   private async backgroundRelCommit(path: string, content: string, title: string): Promise<void> {
     const bridge = getLinkBridge();
     if (!bridge) return;
-    notify('知识盒关联：后台分析中…', { type: 'progress', dedupeKey: REL_BG_NOTICE_KEY });
+    notify(t('知识盒关联：后台分析中…'), { type: 'progress', dedupeKey: REL_BG_NOTICE_KEY });
     try {
       await this.settleEntryRelCommit(path, await bridge.preview(content, title));
     } catch (e) {
-      notify(`知识盒关联失败：${e instanceof Error ? e.message : String(e)}`, { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
+      notify(t('知识盒关联失败：{err}', { err: e instanceof Error ? e.message : String(e) }), { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
     }
   }
 
@@ -4337,29 +4341,29 @@ export class UIManager {
     const bridge = getLinkBridge();
     if (!bridge) return;
     if (out.status === 'skipped') {
-      notify('知识盒关联：自动关联未开启，未写入', { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
+      notify(t('知识盒关联：自动关联未开启，未写入'), { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
       return;
     }
     if (out.status === 'queued') {
-      notify('知识盒关联：检索服务不可用，已入队，服务可达后自动处理', { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
+      notify(t('知识盒关联：检索服务不可用，已入队，服务可达后自动处理'), { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
       return;
     }
     if (out.status === 'failed') {
-      notify(`知识盒关联失败：${out.error || '未知错误'}`, { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
+      notify(t('知识盒关联失败：{err}', { err: out.error || t('未知错误') }), { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
       return;
     }
     if (!out.picks.length) {
-      notify('知识盒关联：未发现实质关联', { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
+      notify(t('知识盒关联：未发现实质关联'), { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
       return;
     }
     try {
       const r = await bridge.apply(path, out.picks.map((p) => p.path));
-      notify(r.status === 'done' ? `知识盒关联：已写入 ${r.created} 条关联` : '知识盒关联：自动关联未开启，未写入', {
+      notify(r.status === 'done' ? t('知识盒关联：已写入 {n} 条关联', { n: r.created }) : t('知识盒关联：自动关联未开启，未写入'), {
         type: r.status === 'done' ? 'success' : 'info',
         dedupeKey: REL_BG_NOTICE_KEY,
       });
     } catch (e) {
-      notify(`知识盒关联失败：${e instanceof Error ? e.message : String(e)}`, { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
+      notify(t('知识盒关联失败：{err}', { err: e instanceof Error ? e.message : String(e) }), { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
     }
   }
 
@@ -4367,26 +4371,26 @@ export class UIManager {
   private async backgroundRelNow(path: string): Promise<void> {
     const bridge = getLinkBridge();
     if (!bridge) return;
-    notify('知识盒关联：后台建链中…', { type: 'progress', dedupeKey: REL_BG_NOTICE_KEY });
+    notify(t('知识盒关联：后台建链中…'), { type: 'progress', dedupeKey: REL_BG_NOTICE_KEY });
     try {
       const out = await bridge.now(path);
       if (out.status === 'done' || out.status === 'skipped-related') {
         const created = out.status === 'done' ? out.created : 0;
-        notify(created > 0 ? `知识盒关联：已写入 ${created} 条关联` : '知识盒关联：未发现实质关联', {
+        notify(created > 0 ? t('知识盒关联：已写入 {n} 条关联', { n: created }) : t('知识盒关联：未发现实质关联'), {
           type: created > 0 ? 'success' : 'info',
           dedupeKey: REL_BG_NOTICE_KEY,
         });
       } else if (out.status === 'queued') {
-        notify('知识盒关联：检索服务不可用，已入队，服务可达后自动处理', { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
+        notify(t('知识盒关联：检索服务不可用，已入队，服务可达后自动处理'), { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
       } else if (out.status === 'out-of-scope') {
-        notify('知识盒关联：该笔记不在三个盒子内，未写入', { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
+        notify(t('知识盒关联：该笔记不在三个盒子内，未写入'), { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
       } else if (out.status === 'failed') {
-        notify(`知识盒关联失败：${out.error}`, { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
+        notify(t('知识盒关联失败：{err}', { err: out.error }), { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
       } else {
-        notify('知识盒关联：自动关联未开启，未写入', { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
+        notify(t('知识盒关联：自动关联未开启，未写入'), { type: 'info', dedupeKey: REL_BG_NOTICE_KEY });
       }
     } catch (e) {
-      notify(`知识盒关联失败：${e instanceof Error ? e.message : String(e)}`, { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
+      notify(t('知识盒关联失败：{err}', { err: e instanceof Error ? e.message : String(e) }), { type: 'error', dedupeKey: REL_BG_NOTICE_KEY });
     }
   }
 
@@ -4405,11 +4409,11 @@ export class UIManager {
   }
 
   private noticeTermError(e: unknown): void {
-    const msg = String((e && (e as any).message) || e || '未知错误');
+    const msg = String((e && (e as any).message) || e || t('未知错误'));
     if (/API Key|AI 配置|未配置/.test(msg)) {
-      notice('未配置 AI：请到插件设置「AI 配置」页填 API Key 后再生成', 'error');
+      notice(t('未配置 AI：请到插件设置「AI 配置」页填 API Key 后再生成'), 'error');
     } else {
-      notice('生成失败：' + msg, 'error');
+      notice(t('生成失败：{msg}', { msg }), 'error');
     }
   }
 
@@ -4422,7 +4426,7 @@ export class UIManager {
     const text = passage
       ? (q<HTMLTextAreaElement>(this.termPopup, '#lit-passage-input')?.value ?? '').trim()
       : (q<HTMLInputElement>(this.termPopup, '#lit-term-input')?.value ?? '').trim();
-    if (!text) { notice(passage ? '请粘贴要整理的段落' : '请输入名词', 'error'); return; }
+    if (!text) { notice(passage ? t('请粘贴要整理的段落') : t('请输入名词'), 'error'); return; }
     // 再点生成（含流式途中）= 中止在途请求并重开（ADR-0152 决策 7）：正文区立刻回到「正在生成…」，
     // 旧草稿不留在屏上等新一轮结果——否则用户会把上一轮的半篇误读成本轮输出。
     this.abortTermGenerate();
@@ -4464,7 +4468,7 @@ export class UIManager {
     if (this.termSaving) return; // 落盘期间不重开读图（读图在途则相反：再点 = 中止重开，决策 7）
     this.syncImageDescsFromDom(); // 描述框现值先进内存（ADR-0145：图注随读图请求喂 AI）
     const images = this.entryImages;
-    if (!images.length) { notice('请先拖入或粘贴图片', 'error'); return; }
+    if (!images.length) { notice(t('请先拖入或粘贴图片'), 'error'); return; }
     this.abortTermGenerate();
     this.resetEntryRel(); // issue 327：点下即断在途预演（行归「—」），新内容回来再分析
     const ac = new AbortController();
@@ -4518,7 +4522,7 @@ export class UIManager {
     }
     this.setTermMetaPending('#lit-term-meta-domain');
     this.setTermMetaValue('#lit-term-meta-date', dateStamp());
-    this.setTermContent('正在生成…', true);
+    this.setTermContent(t('正在生成…'), true);
     this.setTermPreviewVisible(true);
     // 动效层：纸卡浮凸接力（属性卡先成形、内容卡随墨迹揭开）+「笔还在写」呼吸墨滴起笔
     const previewEl = q<HTMLElement>(this.termPopup, '#lit-term-preview');
@@ -4579,7 +4583,7 @@ export class UIManager {
     motionPenOff(); // 动效层：生成收场（失败 / 中断）即收笔
     if (this.termStreamBody) {
       this.termDraftBroken = true;
-      notice('生成中断：已保留收到的内容，请重新生成后再写入', 'error');
+      notice(t('生成中断：已保留收到的内容，请重新生成后再写入'), 'error');
     } else {
       this.noticeTermError(e);
     }
@@ -4589,10 +4593,10 @@ export class UIManager {
   private async onTermConfirm(): Promise<void> {
     if (!this.termPopup || this.termBusy) return;
     // 中断草稿不可写（ADR-0152 决策 6）：半篇正文宁可留在屏上，也不落进文献盒
-    if (this.termDraftBroken) { notice('生成中断：请重新生成后再写入', 'error'); return; }
+    if (this.termDraftBroken) { notice(t('生成中断：请重新生成后再写入'), 'error'); return; }
     const mode = this.entryMode;
     const source = this.termSource; // 来源随确认时刻的值落库（ADR-0116）
-    if (!this.termPreview) { notice('请先点击「生成」获取预览', 'info'); return; }
+    if (!this.termPreview) { notice(t('请先点击「生成」获取预览'), 'info'); return; }
     const summary = this.termPreview.body;
     const domain = this.termPreview.domain;
     let term = '';
@@ -4600,24 +4604,24 @@ export class UIManager {
     if (this.entryTitled) {
       // 标题行已只读（ADR-0152 决策 9）：值只从草稿取，不再回读 DOM
       title = String(this.termPreview.title ?? '').trim();
-      if (!title) { notice('标题不能为空', 'error'); return; }
+      if (!title) { notice(t('标题不能为空'), 'error'); return; }
     } else {
       term = (q<HTMLInputElement>(this.termPopup, '#lit-term-input')?.value ?? '').trim();
-      if (!term) { notice('请输入名词', 'error'); return; }
+      if (!term) { notice(t('请输入名词'), 'error'); return; }
       // 名词重名硬拦截（ADR-0143/issue 328）：命中即拒写，预览与面板保留、改名即可重试；
       // 段落 / 图版标题 AI 生成，刻意不拦（重名 writeUniqueNote 兜底 _2 并列）
       const dup = findDuplicateTermNote(term);
-      if (dup) { notice('已存在同名文献笔记：' + dup, 'error'); return; }
+      if (dup) { notice(t('已存在同名文献笔记：{name}', { name: dup }), 'error'); return; }
     }
     // 图版必须带着图走（预览存在但图被清掉 = 状态错位，宁可拒写也不留无图笔记）
     this.syncImageDescsFromDom(); // 描述框现值先进内存（ADR-0145：描述随图片一并落盘）
     const images = this.entryImages;
-    if (mode === 'image' && !images.length) { notice('图片已丢失，请重新拖入', 'error'); return; }
+    if (mode === 'image' && !images.length) { notice(t('图片已丢失，请重新拖入'), 'error'); return; }
     const onCreated = this.entryOnCreated; // await 前捕获（hideTermEntry 会复位回调）
     this.termSaving = true;
     this.refreshTermActions();
     const save = q<HTMLButtonElement>(this.termPopup, '#lit-term-save');
-    if (save) save.textContent = '写入中…';
+    if (save) save.textContent = t('写入中…');
     try {
       let path: string;
       if (mode === 'image') {
@@ -4635,10 +4639,10 @@ export class UIManager {
         } catch (le) {
           // 关联落库失败不回滚已写笔记、不再上抛——否则 onCreated 断链 + 用户重试落 _2 重名副本（issue 329 评审）
           console.warn('[knowledge] 关联写入失败（笔记已落盘）', le);
-          notice('笔记已写入，但关联写入失败', 'warning');
+          notice(t('笔记已写入，但关联写入失败'), 'warning');
         }
         this.clearEntryImage(); // 字节已进 vault，内存副本立刻丢掉
-        notice('已生成图版文献笔记：' + title, 'success');
+        notice(t('已生成图版文献笔记：{title}', { title }), 'success');
       } else {
         path = mode === 'passage'
           ? await generatePassageNote({ title, summary, domain, source })
@@ -4652,9 +4656,9 @@ export class UIManager {
         } catch (le) {
           // 同图版分支：关联失败不回滚不吞 onCreated（issue 329 评审）
           console.warn('[knowledge] 关联写入失败（笔记已落盘）', le);
-          notice('笔记已写入，但关联写入失败', 'warning');
+          notice(t('笔记已写入，但关联写入失败'), 'warning');
         }
-        notice(mode === 'passage' ? '已生成段落文献笔记：' + title : '已生成名词文献笔记：' + term, 'success');
+        notice(mode === 'passage' ? t('已生成段落文献笔记：{title}', { title }) : t('已生成名词文献笔记：{term}', { term }), 'success');
       }
       this.hideTermEntry(true);
       // 写入成功后的去向（issue 329）：有 onCreated（剪藏本工具框流程）→ 回调路径、**不自动打开笔记**
@@ -4668,7 +4672,7 @@ export class UIManager {
       this.noticeTermError(e);
     } finally {
       this.termSaving = false;
-      if (save) save.textContent = '确认写入';
+      if (save) save.textContent = t('确认写入');
       this.refreshTermActions();
     }
   }
@@ -4728,14 +4732,14 @@ export class UIManager {
    *  遮罩点击与 ESC 都走这里；确认写入成功路径直接调 hideTermEntry（不自带确认）。 */
   private requestTermClose(): void {
     if (!this.entryDirty()) { this.hideTermEntry(); return; }
-    const what = this.entryMode === 'image' ? '图片' : this.entryMode === 'passage' ? '段落' : '名词';
-    confirmDiscard(() => this.hideTermEntry(), `${what}还没生成写入，关闭后将丢失`, 'kb bz-kb-flow-dialog');
+    const what = this.entryMode === 'image' ? t('图片') : this.entryMode === 'passage' ? t('段落') : t('名词');
+    confirmDiscard(() => this.hideTermEntry(), t('{what}还没生成写入，关闭后将丢失', { what }), 'kb bz-kb-flow-dialog');
   }
 
   /** 影像录入弹窗关闭请求（issue 326）：用户动过表单（addDirty 事件打标）→ 二次确认；纯打开未动 → 直关。
    *  保存成功路径直接调 hideAddDialog（刚落库无可丢）。 */
   private requestAddClose(): void {
-    if (this.addDirty) confirmDiscard(() => this.hideAddDialog(), '影像信息还没保存，关闭后将丢失', 'kb bz-kb-flow-dialog');
+    if (this.addDirty) confirmDiscard(() => this.hideAddDialog(), t('影像信息还没保存，关闭后将丢失'), 'kb bz-kb-flow-dialog');
     else this.hideAddDialog();
   }
 
@@ -4757,13 +4761,13 @@ export class UIManager {
       this.hideMain();
       this.hideVideo();
     } else {
-      notice('文献笔记不存在：' + path, 'error');
+      notice(t('文献笔记不存在：{path}', { path }), 'error');
     }
   }
 
   private async copyText(text: string): Promise<void> {
-    try { await navigator.clipboard.writeText(text); notice('已复制：' + text, 'success'); }
-    catch { notice('复制失败', 'error'); }
+    try { await navigator.clipboard.writeText(text); notice(t('已复制：{text}', { text }), 'success'); }
+    catch { notice(t('复制失败'), 'error'); }
   }
 
   /** 外链打开 = core 单源转发（一致#14：原域内 openUrl→electron 副本删除；最深兜底层

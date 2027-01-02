@@ -9,6 +9,7 @@
  *   链接到了只改 `KNOWLEDGE_TUTORIAL_URL` 一处（与第二大脑同一条视频，那边另有自己的常量）。
  */
 import { saveSettings, tryGetSettings } from '../core/settings-provider';
+import { t } from '../i18n';
 import { showTutorialModal, type TutorialModalHandle } from '../core/ui/tutorial-modal';
 
 /** 知识盒视频教程地址（作者本人的操作演示，B 站）。2026-11 发布；空串 = 未发布（保留兜底，防换片期） */
@@ -27,8 +28,8 @@ export function openKnowledgeTutorial(): void {
   if (active) return;
   active = showTutorialModal({
     className: TUTORIAL_CLASS,
-    title: '三分钟看懂知识盒',
-    desc: '四种录入各管什么、文献目录怎么配、影像怎么变成文献——一集讲完。',
+    title: t('三分钟看懂知识盒'),
+    desc: t('四种录入各管什么、文献目录怎么配、影像怎么变成文献——一集讲完。'),
     url: KNOWLEDGE_TUTORIAL_URL,
     onClose: () => {
       active = null;

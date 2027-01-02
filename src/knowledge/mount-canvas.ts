@@ -41,6 +41,7 @@ import { tryGetSettings } from '../core/settings-provider';
 import { enqueueFileTask } from '../core/storage';
 import { escapeHtml } from '../core/utils';
 import { topifyZ } from '../core/z-order';
+import { t } from '../i18n';
 import { buildMountTree, mountCtx, relocateAnchor, type MountCtx } from './mount-data';
 import { LAYOUT_PARAMS, layoutTree } from './mount-layout';
 import { routeEdges } from './mount-route';
@@ -131,21 +132,21 @@ const KIND_COLOR: Record<MountKind, string> = {
 };
 /** 形态短名（卡片头上的小徽章） */
 const KIND_LABEL: Record<MountKind, string> = {
-  card: '卡片',
-  note: '整篇',
-  head: '标题',
-  para: '段落',
-  image: '图片',
-  video: '视频',
+  get card() { return t('卡片'); },
+  get note() { return t('整篇'); },
+  get head() { return t('标题'); },
+  get para() { return t('段落'); },
+  get image() { return t('图片'); },
+  get video() { return t('视频'); },
 };
 /** 来源标签（卡片头上的来源徽章） */
 const SOURCE_LABEL: Record<string, string> = {
-  self: '主卡',
-  sameName: '文献',
-  link: '双链',
-  related: '关联',
-  manual: '手动',
-  ai: 'AI 建议',
+  get self() { return t('主卡'); },
+  get sameName() { return t('文献'); },
+  get link() { return t('双链'); },
+  get related() { return t('关联'); },
+  get manual() { return t('手动'); },
+  get ai() { return t('AI 建议'); },
 };
 
 /* ------------------------------------------------------------------ *
@@ -256,20 +257,20 @@ export function clampMountScale(scale: number): number {
 export function mountStatusText(status: SuggestStatus, boardEmpty = false): string {
   switch (status) {
     case 'cached':
-      return '已缓存建议';
+      return t('已缓存建议');
     case 'fresh':
-      return '新生成建议';
+      return t('新生成建议');
     case 'off':
-      return '自动建议已关闭';
+      return t('自动建议已关闭');
     case 'no-index':
-      return '未建向量索引 · 只画双链';
+      return t('未建向量索引 · 只画双链');
     case 'no-ai':
-      return 'AI 不可用 · 只画双链';
+      return t('AI 不可用 · 只画双链');
     case 'no-answer':
-      return 'AI 未给出可用建议 · 只画双链（可点「重新生成」）';
+      return t('AI 未给出可用建议 · 只画双链（可点「重新生成」）');
     // 321 起建议是**后台并入**：真实双链已经上屏，这句话不再是「等建议齐再开」
     default:
-      return boardEmpty ? '生成中 · 建议就绪后一起上屏' : '生成中 · 真实双链已上屏';
+      return boardEmpty ? t('生成中 · 建议就绪后一起上屏') : t('生成中 · 真实双链已上屏');
   }
 }
 
@@ -473,22 +474,22 @@ function buildShell(): CanvasState | null {
     <div class="bz-kb-mt-top">
       <div class="bz-kb-mt-crumbs" id="bz-kb-mt-crumbs"></div>
       <div class="bz-kb-mt-dir" id="bz-kb-mt-dir"></div>
-      <button class="bz-kb-mt-btn" data-mt-act="refresh" title="重跑当前主卡的挂载建议">重新生成</button>
+      <button class="bz-kb-mt-btn" data-mt-act="refresh" title="${t('重跑当前主卡的挂载建议')}">${t('重新生成')}</button>
       <div class="bz-kb-mt-status" id="bz-kb-mt-status"></div>
-      <button class="bz-kb-mt-close bz-touch-target bz-touch-target--lg" data-mt-act="close" title="关闭挂载树">✕</button>
+      <button class="bz-kb-mt-close bz-touch-target bz-touch-target--lg" data-mt-act="close" title="${t('关闭挂载树')}">✕</button>
     </div>
     <div class="bz-kb-mt-canvas" id="bz-kb-mt-canvas">
       <div class="bz-kb-mt-world" id="bz-kb-mt-world"></div>
       <div class="bz-kb-mt-loading" id="bz-kb-mt-loading" style="display:none">
         <div class="bz-kb-mt-pbar"><i class="bz-kb-mt-pbar-fill" id="bz-kb-mt-pbar"></i></div>
-        <div class="bz-kb-mt-pline"><span class="bz-kb-mt-pstage" id="bz-kb-mt-pstage">准备生成建议</span><span class="bz-kb-mt-ptimer" id="bz-kb-mt-ptimer">0s</span></div>
+        <div class="bz-kb-mt-pline"><span class="bz-kb-mt-pstage" id="bz-kb-mt-pstage">${t('准备生成建议')}</span><span class="bz-kb-mt-ptimer" id="bz-kb-mt-ptimer">0s</span></div>
         <div class="bz-kb-mt-pempty" id="bz-kb-mt-pempty"></div>
       </div>
     </div>
     <div class="bz-kb-mt-zoomer">
-      <button class="bz-kb-mt-zbtn bz-touch-target" data-mt-act="zoom-in" title="放大">＋</button>
-      <button class="bz-kb-mt-zbtn bz-touch-target" data-mt-act="zoom-out" title="缩小">−</button>
-      <button class="bz-kb-mt-zbtn bz-touch-target" data-mt-act="zoom-fit" title="适应窗口">⟲</button>
+      <button class="bz-kb-mt-zbtn bz-touch-target" data-mt-act="zoom-in" title="${t('放大')}">＋</button>
+      <button class="bz-kb-mt-zbtn bz-touch-target" data-mt-act="zoom-out" title="${t('缩小')}">−</button>
+      <button class="bz-kb-mt-zbtn bz-touch-target" data-mt-act="zoom-fit" title="${t('适应窗口')}">⟲</button>
     </div>
     <div class="bz-kb-mt-hint" id="bz-kb-mt-hint"></div>`;
   document.body.appendChild(mask);
@@ -785,7 +786,7 @@ export async function openMountTree(
   const st = buildShell();
   if (!st) return;
   if (!path) {
-    defaultDeps(opts?.deps).notice('看挂载树：这张卡没有可解析的路径');
+    defaultDeps(opts?.deps).notice(t('看挂载树：这张卡没有可解析的路径'));
     return;
   }
   const direction: MountDirection = opts?.direction === 'upstream' ? 'upstream' : 'downstream';
@@ -825,7 +826,7 @@ export async function openMountTree(
 export async function refreshMountTree(): Promise<void> {
   const st = state;
   if (!st || !mountTreeOpen()) {
-    notice('重跑挂载建议：先打开一张挂载树白板', 'info');
+    notice(t('重跑挂载建议：先打开一张挂载树白板'), 'info');
     return;
   }
   await confirmRefresh();
@@ -840,13 +841,13 @@ async function confirmRefresh(): Promise<void> {
   const st = state;
   if (!st || !mountTreeOpen()) return;
   const v = await openFlowDialog({
-    title: '重新生成挂载建议',
-    message: '会重跑一遍 AI 建议（查询官 → 检索 → 采纳官 → 定位官），大约半分钟到一分钟；已在正文里的双链不受影响，已固定 / 已取消的不会再推。',
+    title: t('重新生成挂载建议'),
+    message: t('会重跑一遍 AI 建议（查询官 → 检索 → 采纳官 → 定位官），大约半分钟到一分钟；已在正文里的双链不受影响，已固定 / 已取消的不会再推。'),
     // 弹窗挂 body，必须自带 'kb'（token 作用域）+ 'bz-kb-flow-dialog'（域皮），同 ui.ts 的几处确认框
     className: 'kb bz-kb-flow-dialog',
     actions: [
-      { label: '取消', value: 'cancel' },
-      { label: '重新生成', value: 'ok' },
+      { label: t('取消'), value: 'cancel' },
+      { label: t('重新生成'), value: 'ok' },
     ],
   });
   if (v !== 'ok') return;
@@ -915,7 +916,7 @@ async function load(st: CanvasState, force: boolean): Promise<void> {
     return;
   }
   // 空卡上主动点「重新生成」时按重跑说（不提「还没有挂载」，那是首开口径）
-  showProgress(st, waitFirst ? (force ? EMPTY_HINT_REFRESH : EMPTY_HINT_BARE) : '');
+  showProgress(st, waitFirst ? (force ? t('重新生成中——建议回来连同已有的挂载一起显示') : t('这张卡还没有挂载——先看 AI 能不能找到关联')) : '');
   let run: SuggestRun | null = null;
   try {
     run = await runSuggest(st, path, ctx, force, (p) => {
@@ -953,8 +954,6 @@ async function load(st: CanvasState, force: boolean): Promise<void> {
 /* ---------- 进度条（issue 322：AI 进度可视化） ---------- */
 
 /** 空板说明（画布上什么都没画时，得说一句不是坏了）：空卡首开 / 重新生成 */
-const EMPTY_HINT_BARE = '这张卡还没有挂载——先看 AI 能不能找到关联';
-const EMPTY_HINT_REFRESH = '重新生成中——建议回来连同已有的挂载一起显示';
 
 /**
  * 起进度：遮罩显示 + 计时起跑（只在真的要跑建议时才调，避免「一闪而过」）。
@@ -968,7 +967,7 @@ function showProgress(st: CanvasState, emptyHint = ''): void {
   motionProgressIn(st.loadingEl); // 动效层：进度卡登场轻揭出（进度推进由 CSS width transition 自理）
   st.startedAt = Date.now();
   if (st.progressBar) st.progressBar.style.width = '4%';
-  if (st.progressText) st.progressText.textContent = '准备生成建议';
+  if (st.progressText) st.progressText.textContent = t('准备生成建议');
   if (st.progressTimer) st.progressTimer.textContent = '0s';
   stopTimer(st);
   st.timerId = setInterval(() => {
@@ -980,7 +979,7 @@ function showProgress(st: CanvasState, emptyHint = ''): void {
 /** 阶段推进：DOM 直改（不整面板重渲染、不逐 token 刷屏） */
 function setProgress(st: CanvasState, p: SuggestProgress): void {
   if (st.progressBar) st.progressBar.style.width = `${Math.min(100, Math.max(4, suggestProgressPercent(p)))}%`;
-  if (st.progressText) st.progressText.textContent = p.label || '生成中…';
+  if (st.progressText) st.progressText.textContent = p.label || t('生成中…');
 }
 
 /** 收进度：停表 + 隐藏（关闭白板 / 载入作废 / 链路结束都要走） */
@@ -1059,12 +1058,12 @@ function renderTop(st: CanvasState): void {
       const label = escapeHtml(displayTitle(n));
       const sep = i === 0 ? '' : '<span class="bz-kb-mt-sep">›</span>';
       if (last && !st.selected) return `${sep}<span class="bz-kb-mt-crumb is-cur">${label}</span>`;
-      return `${sep}<button class="bz-kb-mt-crumb bz-touch-target" data-mt-act="crumb" data-path="${escapeHtml(n.path)}" data-id="${escapeHtml(n.id)}" title="以《${label}》为主卡重开">${label}</button>`;
+      return `${sep}<button class="bz-kb-mt-crumb bz-touch-target" data-mt-act="crumb" data-path="${escapeHtml(n.path)}" data-id="${escapeHtml(n.id)}" title="${t('以《{title}》为主卡重开', { label })}">${label}</button>`;
     })
     .join('');
 
   const dirEl = st.win.querySelector<HTMLElement>('#bz-kb-mt-dir')!;
-  dirEl.textContent = st.direction === 'upstream' ? '上游 · 谁挂了我' : '下游 · 我挂了谁';
+  dirEl.textContent = st.direction === 'upstream' ? t('上游 · 谁挂了我') : t('下游 · 我挂了谁');
   dirEl.setAttribute('data-mt-dir', st.direction);
 
   const statusEl = st.win.querySelector<HTMLElement>('#bz-kb-mt-status')!;
@@ -1074,18 +1073,18 @@ function renderTop(st: CanvasState): void {
   // 画布上有没有卡 = st.cards（clearCanvas 清空、renderCanvas 填）——空板态顶栏不能再说「已上屏」
   if (st.loading) text = mountStatusText('generating', st.cards.size === 0);
   else if (st.run) text = mountStatusText(st.run.status);
-  else text = '本卡建议未跑（自动建议已关闭）';
-  if (!st.loading && culled > 0) extra = `<span class="bz-kb-mt-kind">· 图大，已按 ${LAYOUT_PARAMS.MAX_NODES} 张封顶</span>`;
+  else text = t('本卡建议未跑（自动建议已关闭）');
+  if (!st.loading && culled > 0) extra = `<span class="bz-kb-mt-kind">${t('· 图大，已按 {n} 张封顶', { n: LAYOUT_PARAMS.MAX_NODES })}</span>`;
   statusEl.innerHTML = `<span class="bz-kb-mt-status-t">${escapeHtml(text)}</span>${extra}${
     !st.loading && st.run?.status === 'no-index'
-      ? '<button class="bz-kb-mt-btn is-mini" data-mt-act="build-index" title="打开第二大脑重建索引（绝不自动建）">去建索引</button>'
+      ? `<button class="bz-kb-mt-btn is-mini" data-mt-act="build-index" title="${t('打开第二大脑重建索引（绝不自动建）')}">${t('去建索引')}</button>`
       : ''
   }`;
 
   const hint = st.win.querySelector<HTMLElement>('#bz-kb-mt-hint')!;
   hint.textContent = isMobileEnv()
-    ? '点卡片血缘高亮 · 长按卡片出菜单 · 双指缩放 · 单指拖拽平移'
-    : '点卡片血缘高亮（再点取消）· 右键菜单 · 拖拽平移 · 滚轮缩放 · 点标题折/展';
+    ? t('点卡片血缘高亮 · 长按卡片出菜单 · 双指缩放 · 单指拖拽平移')
+    : t('点卡片血缘高亮（再点取消）· 右键菜单 · 拖拽平移 · 滚轮缩放 · 点标题折/展');
 }
 
 function countCulled(st: CanvasState): number {
@@ -1099,13 +1098,13 @@ function requestBuildIndex(st: CanvasState): void {
     const app: any = getApp();
     if (typeof app?.commands?.executeCommandById === 'function') {
       app.commands.executeCommandById('bz-secondbrain-rebuild-index');
-      st.deps.notice('已转交「重建索引」——建完回到白板点「重新生成」');
+      st.deps.notice(t('已转交「重建索引」——建完回到白板点「重新生成」'));
       return;
     }
   } catch {
     /* 无命令通道（测试壳）→ 提示手动 */
   }
-  st.deps.notice('未建向量索引：请先在第二大脑执行「重建索引」，再回白板点「重新生成」');
+  st.deps.notice(t('未建向量索引：请先在第二大脑执行「重建索引」，再回白板点「重新生成」'));
 }
 
 /* ------------------------------------------------------------------ *
@@ -1266,17 +1265,17 @@ function buildCard(st: CanvasState, node: MountNode, rootId: string): HTMLElemen
   head.className = 'bz-kb-mt-head';
   const ttl = document.createElement('span');
   ttl.className = 'bz-kb-mt-ttl';
-  ttl.textContent = stale ? `${displayTitle(node)}（失效）` : displayTitle(node);
-  ttl.title = '点击标题折 / 展这张卡';
+  ttl.textContent = stale ? t('{title}（失效）', { title: displayTitle(node) }) : displayTitle(node);
+  ttl.title = t('点击标题折 / 展这张卡');
   ttl.setAttribute('data-mt-fold', '1');
   head.appendChild(ttl);
-  head.appendChild(chip(node.source === 'ai' ? 'AI 建议' : KIND_LABEL[node.kind] ?? '', 'kind'));
+  head.appendChild(chip(node.source === 'ai' ? t('AI 建议') : KIND_LABEL[node.kind] ?? '', 'kind'));
   if (node.source && node.source !== 'ai') head.appendChild(chip(SOURCE_LABEL[node.source] ?? '', `src src-${node.source}`));
-  if (node.id === rootId) head.appendChild(chip('主 卡', 'root'));
+  if (node.id === rootId) head.appendChild(chip(t('主 卡'), 'root'));
   if (ghost) {
     const reason = st.ghosts.get(node.id)?.reason || '';
     if (reason) {
-      const why = chip('看理由', 'why');
+      const why = chip(t('看理由'), 'why');
       why.setAttribute('data-mt-why', reason);
       why.title = reason;
       head.appendChild(why);
@@ -1316,7 +1315,7 @@ async function fillBody(st: CanvasState, node: MountNode, cardEl: HTMLElement): 
   if (node.attached && st.folded.has(node.id)) return; // 折起时懒渲染（展开了点标题会补渲染）
   const stale = !!node.missing || (st.ghosts.has(node.id) && !ghostTargetExists(st, node));
   if (stale) {
-    bodyEl.innerHTML = '<div class="bz-kb-mt-ph is-missing">失效：目标已不存在（改名或删除后残留）</div>';
+    bodyEl.innerHTML = `<div class="bz-kb-mt-ph is-missing">${t('失效：目标已不存在（改名或删除后残留）')}</div>`;
     return;
   }
   if (node.kind === 'image' || node.kind === 'video') {
@@ -1329,11 +1328,11 @@ async function fillBody(st: CanvasState, node: MountNode, cardEl: HTMLElement): 
   // 幽灵节点：现读目标文件的**单元原文**（整篇 / 小节 / 摘录所在块）+ 理由（ADR-0140：长文不受索引截断影响）
   const md = ghost ? await suggestionUnitMarkdown(app, ghost) : bodyMarkdown(st, node);
   if (md === null) {
-    bodyEl.innerHTML = '<div class="bz-kb-mt-ph">（无正文）</div>';
+    bodyEl.innerHTML = `<div class="bz-kb-mt-ph">${t('（无正文）')}</div>`;
     return;
   }
   if (!md.trim()) {
-    bodyEl.innerHTML = '<div class="bz-kb-mt-ph">（无正文）</div>';
+    bodyEl.innerHTML = `<div class="bz-kb-mt-ph">${t('（无正文）')}</div>`;
     return;
   }
   let ok = false;
@@ -1430,7 +1429,7 @@ function tagBodyLinks(st: CanvasState, node: MountNode, bodyEl: HTMLElement): vo
 function bodyMarkdown(st: CanvasState, node: MountNode): string | null {
   if (node.missing) return null;
   const ghost = st.ghosts.get(node.id);
-  if (ghost) return `> ${ghost.reason || 'AI 建议：这张卡与主卡有实质关联。'}`;
+  if (ghost) return `> ${ghost.reason || t('AI 建议：这张卡与主卡有实质关联。')}`;
   if (node.body && node.body.trim()) return node.body;
   return null;
 }
@@ -1548,7 +1547,7 @@ function insertAnchorDot(
   dot.className = 'bz-kb-mt-anch';
   dot.setAttribute('data-mt-edge', key);
   dot.setAttribute('data-mt-at', String(hit.at + hit.len));
-  dot.setAttribute('title', highlight ? 'AI 建议的挂载点：这句挂到虚线那头' : '挂载点：这条线从这句话扯出');
+  dot.setAttribute('title', highlight ? t('AI 建议的挂载点：这句挂到虚线那头') : t('挂载点：这条线从这句话扯出'));
   if (highlight) {
     const end = hit.at + hit.len;
     const covered = idx.parts.filter((p) => p.start < end && p.start + p.node.data.length > hit.at);
@@ -1811,14 +1810,14 @@ function openNodeMenu(nodeId: string, x: number, y: number): void {
   const litChild = st.tree.nodes.find((n) => n.attached && n.parent === nodeId) ?? null;
   const isAttachment = node.kind === 'image' || node.kind === 'video';
   const entries: MenuEntry[] = [
-    { act: 'open', label: '打开笔记', disabled: !!node.missing },
-    { act: 'lit', label: '看文献笔记', disabled: !litChild, title: litChild ? litChild.path : '这篇卡片没有同名文献' },
-    { act: 'copy', label: '复制双链', disabled: false },
-    { act: 'root', label: '设为主卡', disabled: !!node.missing || isAttachment || node.id === st.tree.root },
-    { act: 'who', label: '看谁挂了我（翻向上游）', disabled: !!node.missing || isAttachment },
-    { act: 'pin', label: '固定（正文写入双链）', disabled: !ghost },
-    { act: 'dismiss', label: '取消建议', disabled: !ghost },
-    { act: 'why', label: '看理由', disabled: !ghost },
+    { act: 'open', label: t('打开笔记'), disabled: !!node.missing },
+    { act: 'lit', label: t('看文献笔记'), disabled: !litChild, title: litChild ? litChild.path : t('这篇卡片没有同名文献') },
+    { act: 'copy', label: t('复制双链'), disabled: false },
+    { act: 'root', label: t('设为主卡'), disabled: !!node.missing || isAttachment || node.id === st.tree.root },
+    { act: 'who', label: t('看谁挂了我（翻向上游）'), disabled: !!node.missing || isAttachment },
+    { act: 'pin', label: t('固定（正文写入双链）'), disabled: !ghost },
+    { act: 'dismiss', label: t('取消建议'), disabled: !ghost },
+    { act: 'why', label: t('看理由'), disabled: !ghost },
   ];
   const menu = document.createElement('div');
   menu.className = 'bz-kb-mt-ctx';
@@ -1907,8 +1906,8 @@ function runMenuAction(
     const text = mountLinkText(node);
     void st.deps
       .writeClipboard(text)
-      .then(() => st.deps.notice(`已复制：${text}`, 'success'))
-      .catch(() => st.deps.notice('复制失败：剪贴板不可用', 'error'));
+      .then(() => st.deps.notice(t('已复制：{text}', { text }), 'success'))
+      .catch(() => st.deps.notice(t('复制失败：剪贴板不可用'), 'error'));
     return;
   }
   if (act === 'root') {
@@ -1920,7 +1919,7 @@ function runMenuAction(
     return;
   }
   if (act === 'why') {
-    if (ghost) st.deps.notice(`建议理由：${ghost.reason || '（无理由）'}`);
+    if (ghost) st.deps.notice(t('建议理由：{reason}', { reason: ghost.reason || t('（无理由）') }));
     return;
   }
   if (act === 'pin' && ghost) {
@@ -1979,11 +1978,11 @@ async function pinSuggestion(st: CanvasState, ghost: MountSuggestion): Promise<v
       }
     });
   } catch (e: any) {
-    st.deps.notice(`固定失败：${e?.message ?? String(e)}`, 'error');
+    st.deps.notice(t('固定失败：{message}', { message: e?.message ?? String(e) }), 'error');
     return;
   }
   if (!found) {
-    st.deps.notice('固定失败：读不到主卡文件', 'error');
+    st.deps.notice(t('固定失败：读不到主卡文件'), 'error');
     return;
   }
   try {
@@ -1996,7 +1995,7 @@ async function pinSuggestion(st: CanvasState, ghost: MountSuggestion): Promise<v
   st.ghosts.delete(gid);
   // 幂等早退（正文里已有这条双链）与真写入分开报：不谎报「正文已写入」
   st.deps.notice(
-    changed ? `已固定：正文写入 ${written}` : `已固定：正文里已有 [[${linkInner}]]，本次只留档`,
+    changed ? t('已固定：正文写入 {written}', { written }) : t('已固定：正文里已有 [[{link}]]，本次只留档', { link: linkInner }),
     'success',
   );
   await rebuildTreeOnly(st);
@@ -2013,7 +2012,7 @@ async function dismissSuggestion(st: CanvasState, ghost: MountSuggestion): Promi
   }
   if (st.run) st.run = { ...st.run, suggestions: st.run.suggestions.filter((s) => suggestionId(s) !== suggestionId(ghost)) };
   st.ghosts.delete(suggestionId(ghost));
-  st.deps.notice('已取消建议：永久不再推荐这条', 'success');
+  st.deps.notice(t('已取消建议：永久不再推荐这条'), 'success');
   await rebuildTreeOnly(st);
 }
 

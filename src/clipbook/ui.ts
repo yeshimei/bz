@@ -29,6 +29,7 @@ import { Component, MarkdownRenderer, TFile } from 'obsidian';
 import { getApp } from '../core/app';
 import { bindMaskDismiss } from '../core/mask-dismiss';
 import { trashNote } from '../core/note-trash';
+import { t } from '../i18n';
 import { notice, notifyActionError, notifySaveError, notifyUndo } from '../core/notice';
 import { uiBtn, uiBtnRow, uiEmpty, uiResizable, uiVSplitter, mountIcons } from '../core/ui';
 import { cmpZh, debounce, formatRelativeTime, localDayKey, openExternalUrl } from '../core/utils';
@@ -196,7 +197,7 @@ export function showPanel(): void {
     // 效率#17：首开装载骨架——中栏 dim 占位一行，装载完成 renderAll 自然覆盖；
     // 三栏全空与错误态同貌，先给一句「正在装载」对冲误导（dirty 重载不占位：旧面仍可读）
     if (!loaded && listEl) {
-      listEl.innerHTML = '<p class="dim">正在装载剪藏…</p>';
+      listEl.innerHTML = `<p class="dim">${t('正在装载剪藏…')}</p>`;
       motionLoadingPulse(listEl.firstElementChild as HTMLElement | null); // 功能性呼吸指示（不入台账）
     }
     void loadIfNeeded();
@@ -225,8 +226,8 @@ function loadIfNeeded(): Promise<void> {
       // C9 + 效率#16：news.json 损坏（status='corrupt'）不再静默——错误态标记 + 错误空态
       //（renderList 分流）+ onRetry 通知，不再呈现「暂无内容」假空态误导。missing（首用引导）语义不动。
       if (res && res.status === 'corrupt') {
-        loadError = { kind: 'corrupt', reason: 'news.json 损坏（原文件已保留）' };
-        notifyActionError(new Error(loadError.reason), '剪藏本数据读取', { onRetry: retryLoad });
+        loadError = { kind: 'corrupt', reason: t('news.json 损坏（原文件已保留）') };
+        notifyActionError(new Error(loadError.reason), t('剪藏本数据读取'), { onRetry: retryLoad });
       } else {
         loadError = null;
       }
@@ -238,7 +239,7 @@ function loadIfNeeded(): Promise<void> {
       // 首开不再纯白三栏、错误与真空可辨
       console.error('[剪藏本] 装载失败', e);
       loadError = { kind: 'exception', reason: e instanceof Error ? e.message : String(e) };
-      notifyActionError(e, '剪藏本数据读取', { onRetry: retryLoad });
+      notifyActionError(e, t('剪藏本数据读取'), { onRetry: retryLoad });
       if (M.open) renderAll();
     })
     .finally(() => { if (gen === currentLoadGeneration()) { loading = false; loadPromise = null; } });
@@ -732,7 +733,7 @@ function closeMobDetail(): void {
 function renderHeadIssue(): void {
   if (!overlayEl) return;
   // 未配置文件夹时不该报期号：那会显示成「第 0 期」，像个坏掉的计数器
-  const label = needsFolderSetup('clipbook') ? '未配置' : `第 ${M.articles.length} 期`;
+  const label = needsFolderSetup('clipbook') ? t('未配置') : t('第 {n} 期', { n: M.articles.length });
   overlayEl.querySelectorAll<HTMLElement>('[data-clip-issue]').forEach((el) => {
     el.textContent = label;
   });
@@ -897,7 +898,7 @@ function renderRailNow(): void {
     queryBySource(arts, M.sidecar, M.clipUrls, clipNotes, source, M.upInfo).filter(matchesSearch).length;
   const allHit = countOf({ kind: 'all' });
   // V1 计数口径（issue 214）：未读（搜索态 = 命中数）/ 总数（全量含已处理）
-  let html = railItemHtml({ kind: 'all' }, '全部未读', allHit, arts.length, 'inbox', '#58a6ff', M.sel.kind === 'all', '');
+  let html = railItemHtml({ kind: 'all' }, t('全部未读'), allHit, arts.length, 'inbox', '#58a6ff', M.sel.kind === 'all', '');
 
   // 站点行动态聚合（issue 222：rail 按 site 属性分类，issue 206 平台聚合行退役）——
   // 全库站点 = 剪藏全量 + 未读 news 面（行总数 = 该源列表长度，口径同 queryBySource site 源）；
@@ -951,7 +952,7 @@ function renderRailNow(): void {
   // 剪藏本（聚合，saved 语义；搜索时显示命中数）——剪藏本源无未读语义，不挂批量已读钮
   const clipActive = M.sel.kind === 'clip';
   const clipHit = countOf({ kind: 'clip' });
-  html += railItemHtml({ kind: 'clip' }, '剪藏本', clipHit, clipNotes.length, 'clip', '', clipActive, '');
+  html += railItemHtml({ kind: 'clip' }, t('剪藏本'), clipHit, clipNotes.length, 'clip', '', clipActive, '');
 
   railListEl.innerHTML = html;
   mountIcons(railListEl);
@@ -1023,8 +1024,8 @@ function buildRailActions(label: string, source: SrcFilter): ItemAction[] {
   const n = unreadList.length;
   return [{
     icon: 'check',
-    label: `全部标为已读（${n} 篇）`,
-    title: `把「${label}」的 ${n} 篇未读标为已读`,
+    label: t('全部标为已读（{n} 篇）', { n }),
+    title: t('把「{label}」的 {n} 篇未读标为已读', { label, n }),
     onClick: () => void markAllRead(label, unreadList),
   }];
 }
@@ -1035,19 +1036,19 @@ function buildRailActions(label: string, source: SrcFilter): ItemAction[] {
 async function markAllRead(label: string, items: ClipArticle[]): Promise<void> {
   const ok = await openFlowDialog({
     className: 'bz-clip-dialog-editorial',
-    title: '全部标为已读',
-    message: `将把「${label}」的 ${items.length} 篇未读全部标为已读。`,
+    title: t('全部标为已读'),
+    message: t('将把「{label}」的 {n} 篇未读全部标为已读。', { label, n: items.length }),
     actions: [
-      { label: '取消', value: 'cancel' },
-      { label: `全部已读（${items.length} 篇）`, value: 'ok', cta: true },
+      { label: t('取消'), value: 'cancel' },
+      { label: t('全部已读（{n} 篇）', { n: items.length }), value: 'ok', cta: true },
     ],
   });
   if (ok !== 'ok') return;
   const { bumped, snapshot } = await flowMarkAllRead(items.map((a) => a.raw).filter(Boolean));
   if (!bumped) { await refreshAfterAction(); return; }
-  notifyUndo(`已把 ${bumped} 篇标为已读`, () => void (async () => {
+  notifyUndo(t('已把 {n} 篇标为已读', { n: bumped }), () => void (async () => {
     await flowUndoMarkAllRead(snapshot);
-    notice('已撤销：条目恢复未读', 'success');
+    notice(t('已撤销：条目恢复未读'), 'success');
     await refreshAfterAction();
   })());
   await refreshAfterAction();
@@ -1097,7 +1098,7 @@ function tutorialLink(extraClass = ''): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'bz-clip-tut' + (extraClass ? ' ' + extraClass : '');
-  b.textContent = '看视频教程 →';
+  b.textContent = t('看视频教程 →');
   b.addEventListener('click', () => openExternalUrl(getApp(), CLIP_TUTORIAL_URL));
   return b;
 }
@@ -1122,7 +1123,7 @@ function mountClipFolderGate(): boolean {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'bz-clip-nodir-btn';
-  btn.textContent = '打开设置';
+  btn.textContent = t('打开设置');
   btn.addEventListener('click', () => openFolderSettings('clipbook', undefined, closePanel));
   act.append(btn, tutorialLink());
   wrap.append(title, desc, act);
@@ -1139,7 +1140,7 @@ function mountClipFolderGate(): boolean {
  * 空源同样留教程入口——空册切到哪个源都得能问到「怎么用」。
  */
 function emptySourceView(src: SrcFilter): HTMLElement {
-  if (searchKw) return uiEmpty({ icon: 'inbox', title: '这个源暂无内容' });
+  if (searchKw) return uiEmpty({ icon: 'inbox', title: t('这个源暂无内容') });
   const feed = src.kind === 'site' ? feedOfSite(src.site) : null;
   const feedRows = (M.rssFeeds || []).length;
   // 这个站名下抓回来过几篇（含已读/已收）：>0 说明源是通的，空是因为都处理完了
@@ -1147,31 +1148,31 @@ function emptySourceView(src: SrcFilter): HTMLElement {
   if (feed && fetched > 0) {
     return uiEmpty({
       icon: 'check-check',
-      title: `已抓到 ${fetched} 篇，都处理过了`,
-      desc: '读完的和收进剪藏本的条目不会留在未读里。',
+      title: t('已抓到 {n} 篇，都处理过了', { n: fetched }),
+      desc: t('读完的和收进剪藏本的条目不会留在未读里。'),
       actions: uiBtnRow([
-        uiBtn({ label: '去剪藏本', icon: 'scissors', onClick: () => selectSource({ kind: 'clip' }) }),
+        uiBtn({ label: t('去剪藏本'), icon: 'scissors', onClick: () => selectSource({ kind: 'clip' }) }),
         tutorialLink(),
       ], { center: true }),
     });
   }
   if (feed || (src.kind === 'all' && !M.articles.length && feedRows > 0)) {
     const desc = feed
-      ? `订阅地址：${feed.url}。拉不到多是 RSSHub 实例限流或不可达，可在 设置 · 剪藏本 · 数据源 换自建实例。`
-      : `已订阅 ${feedRows} 个 RSS 源，但一篇都没抓到。公共 RSSHub 实例限流或不可达时就是这样，可在 设置 · 剪藏本 · 数据源 换自建实例。`;
+      ? t('订阅地址：{url}。拉不到多是 RSSHub 实例限流或不可达，可在 设置 · 剪藏本 · 数据源 换自建实例。', { url: feed.url })
+      : t('已订阅 {n} 个 RSS 源，但一篇都没抓到。公共 RSSHub 实例限流或不可达时就是这样，可在 设置 · 剪藏本 · 数据源 换自建实例。', { n: feedRows });
     return uiEmpty({
       icon: 'rss',
-      title: '已订阅，还没抓到文章',
+      title: t('已订阅，还没抓到文章'),
       desc,
       actions: uiBtnRow([
-        uiBtn({ label: '立即抓取', icon: 'refresh-cw', onClick: () => { void fetchNowNews().then(notifyManualFetchResult); } }),
+        uiBtn({ label: t('立即抓取'), icon: 'refresh-cw', onClick: () => { void fetchNowNews().then(notifyManualFetchResult); } }),
         tutorialLink(),
       ], { center: true }),
     });
   }
   return uiEmpty({
     icon: 'inbox',
-    title: '这个源暂无内容',
+    title: t('这个源暂无内容'),
     actions: tutorialLink('bz-clip-tut--block'),
   });
 }
@@ -1187,8 +1188,8 @@ function renderListNow(): void {
     listEl.innerHTML = '';
     listEl.appendChild(uiEmpty({
       icon: 'circle-alert',
-      title: `剪藏本数据读取失败：${loadError.reason}`,
-      actions: uiBtn({ label: '重试', icon: 'rotate-ccw', onClick: () => retryLoad() }),
+      title: t('剪藏本数据读取失败：{reason}', { reason: loadError.reason }),
+      actions: uiBtn({ label: t('重试'), icon: 'rotate-ccw', onClick: () => retryLoad() }),
     }));
     M.cur = null;
     if (readerEl) renderReader();
@@ -1205,7 +1206,7 @@ function renderListNow(): void {
       setVoidLayout(!searchKw && bookIsEmpty()); // 搜索无命中不并栏：那是「筛掉了」，不是「还没内容」
       listEl.appendChild(uiEmpty({
         icon: 'scissors',
-        title: searchKw ? '查无此条' : '剪藏本为空',
+        title: searchKw ? t('查无此条') : t('剪藏本为空'),
         // 空册不是错，是还没上手：给一条看完就会的教程（搜索无命中时不给，那是另一回事）
         actions: searchKw ? undefined : tutorialLink('bz-clip-tut--block'),
       }));
@@ -1247,7 +1248,7 @@ function renderListNow(): void {
     const hit = flat.filter(matchesSearch);
     if (!hit.length) {
       listEl.innerHTML = '';
-      listEl.appendChild(uiEmpty({ icon: 'search-x', title: '查无此条' }));
+      listEl.appendChild(uiEmpty({ icon: 'search-x', title: t('查无此条') }));
       M.cur = null; // G：零命中 = 空目录语义（清阅读残留）
       if (readerEl) renderReader();
       M.list = [];
@@ -1381,20 +1382,20 @@ function buildItemActions(a: ClipArticle): ItemAction[] {
   const out: ItemAction[] = [];
   if (a.origin === 'clip') {
     out.push(
-      { icon: 'external-link', label: '打开笔记', title: '打开剪藏笔记', onClick: () => openNote(a) },
-      { icon: 'link', label: '复制双链', title: '复制双链引用', onClick: () => void copyText(`[[${a.notePath}|${a.title}]]`, '双链已复制') },
-      { icon: 'globe', label: '复制原文链接', sub: a.domain || undefined, onClick: () => void copyText(a.url, '原文链接已复制') },
+      { icon: 'external-link', label: t('打开笔记'), title: t('打开剪藏笔记'), onClick: () => openNote(a) },
+      { icon: 'link', label: t('复制双链'), title: t('复制双链引用'), onClick: () => void copyText(`[[${a.notePath}|${a.title}]]`, t('双链已复制')) },
+      { icon: 'globe', label: t('复制原文链接'), sub: a.domain || undefined, onClick: () => void copyText(a.url, t('原文链接已复制')) },
     );
     if (a.note && (a.note as ClipNote).file) {
       // 重新生成摘要（enh 包 1）：手动 force 重跑——只重建 summary/tags，不吞用户改过的标题；
       // 桌面右键与移动长按抽屉共用 buildItemActions，此处一处接入两端全量生效
       out.push({
         icon: 'sparkles',
-        label: '重新生成摘要',
-        title: 'AI 重新生成该剪藏的摘要与标签，不改动已有标题',
+        label: t('重新生成摘要'),
+        title: t('AI 重新生成该剪藏的摘要与标签，不改动已有标题'),
         onClick: () => { void regenerateSummary(getApp(), (a.note as ClipNote).file); },
       });
-      out.push({ icon: 'trash-2', label: '删除', kind: 'danger', title: '删除剪藏笔记', onClick: () => deleteClipNote(a) });
+      out.push({ icon: 'trash-2', label: t('删除'), kind: 'danger', title: t('删除剪藏笔记'), onClick: () => deleteClipNote(a) });
     }
     return out;
   }
@@ -1402,15 +1403,15 @@ function buildItemActions(a: ClipArticle): ItemAction[] {
   // 剪藏本视图对已存条目提供「删除」，语义空间已覆盖）
   // B站条目不提供保存至剪藏（ADR-0147 推翻 ADR-0068 分流保存；知识盒影像入口仍可录 B站链接）
   if (a.st !== 'saved' && a.raw?.platform !== 'B站') {
-    out.push({ icon: 'download', label: '保存到剪藏本', title: '保存为正式剪藏', onClick: () => void doSave(a) });
+    out.push({ icon: 'download', label: t('保存到剪藏本'), title: t('保存为正式剪藏'), onClick: () => void doSave(a) });
   }
   // issue 329 追加修订：复制原文链接（桌面右键与移动长按抽屉共用此函数，一处接入两端生效）
-  out.push({ icon: 'link', label: '复制原文链接', onClick: () => void copyText(a.url, '原文链接已复制') });
+  out.push({ icon: 'link', label: t('复制原文链接'), onClick: () => void copyText(a.url, t('原文链接已复制')) });
   // C14：已读/已收条目不再挂「标记为已读」——doMarkRead 的 st!=='unread' 守卫会静默吞掉，菜单不给无效入口
   if (a.st === 'unread') {
-    out.push({ icon: 'check', label: '标记为已读', title: '不再出现在收件流', onClick: () => void doMarkRead(a) });
+    out.push({ icon: 'check', label: t('标记为已读'), title: t('不再出现在收件流'), onClick: () => void doMarkRead(a) });
   }
-  out.push({ icon: 'trash-2', label: '删除', kind: 'danger', title: '从收件流删除', onClick: () => deleteNewsItem(a) });
+  out.push({ icon: 'trash-2', label: t('删除'), kind: 'danger', title: t('从收件流删除'), onClick: () => deleteNewsItem(a) });
   return out;
 }
 
@@ -1476,10 +1477,10 @@ function renderReaderEmpty(): void {
   readerEl.innerHTML = '';
   const wrap = document.createElement('div');
   wrap.className = 'bz-clip-read-empty';
-  const t = document.createElement('div');
-  t.className = 'bz-clip-read-empty-t';
-  t.textContent = '从列表挑一篇，在这里读';
-  wrap.append(t);
+  const titleEl = document.createElement('div');
+  titleEl.className = 'bz-clip-read-empty-t';
+  titleEl.textContent = t('从列表挑一篇，在这里读');
+  wrap.append(titleEl);
   if (!searchKw) wrap.append(tutorialLink('bz-clip-tut--block'));
   readerEl.appendChild(wrap);
 }
@@ -1503,13 +1504,13 @@ function renderReaderNow(): void {
     const cached = a.notePath ? clipBodyCache.get(a.notePath) : undefined;
     if (cached !== undefined) {
       body = cached;
-      if (!body) note = '（笔记暂无正文）';
+      if (!body) note = t('（笔记暂无正文）');
     } else {
-      note = '正在读取剪藏正文…';
+      note = t('正在读取剪藏正文…');
     }
   } else {
     body = a.body;
-    if (!body) note = '正文已清空（已处理条目）';
+    if (!body) note = t('正文已清空（已处理条目）');
   }
 
   readerEl.innerHTML = readerHtml(a, { time: a.timeText || relTime(a.timeTs), note });
@@ -1543,15 +1544,15 @@ function hydrateActiveClipBody(a: ClipArticle, body: string): void {
       alive: (md) => M.mobDetailOpen && !!M.cur && M.cur.id === a.id && !!mobDetailEl && mobDetailEl.contains(md),
     },
   ];
-  for (const t of targets) {
-    const md = t.host ? (t.host.querySelector(t.sel) as HTMLElement | null) : null;
-    if (!md || !t.alive(md)) continue;
+  for (const target of targets) {
+    const md = target.host ? (target.host.querySelector(target.sel) as HTMLElement | null) : null;
+    if (!md || !target.alive(md)) continue;
     if (!body) {
-      md.innerHTML = `<p${t.dim ? ' class="dim"' : ''}>（笔记暂无正文）</p>`;
+      md.innerHTML = `<p${target.dim ? ' class="dim"' : ''}>${t('（笔记暂无正文）')}</p>`;
       continue;
     }
     md.innerHTML = '';
-    void hydrateArticleMarkdown(md, body, a.notePath || '', () => t.alive(md));
+    void hydrateArticleMarkdown(md, body, a.notePath || '', () => target.alive(md));
   }
 }
 
@@ -1559,11 +1560,11 @@ function hydrateActiveClipBody(a: ClipArticle, body: string): void {
 function clipBodyReadFail(a: ClipArticle): void {
   if (readerEl && readerEl.dataset.clipReaderId === a.id && M.cur && M.cur.id === a.id) {
     const md = readerEl.querySelector('[data-clip-md]') as HTMLElement | null;
-    if (md) md.innerHTML = `<p class="dim">正文读取失败，可打开笔记查看</p>`;
+    if (md) md.innerHTML = `<p class="dim">${t('正文读取失败，可打开笔记查看')}</p>`;
   }
   if (M.mobDetailOpen && M.cur && M.cur.id === a.id && mobDetailEl) {
     const md = mobDetailEl.querySelector('[data-clip-mob-md]') as HTMLElement | null;
-    if (md) md.innerHTML = `<p>正文读取失败，可打开笔记查看</p>`;
+    if (md) md.innerHTML = `<p>${t('正文读取失败，可打开笔记查看')}</p>`;
   }
 }
 
@@ -1708,7 +1709,7 @@ async function doMarkRead(a: ClipArticle | null): Promise<void> {
     res = await flowMarkRead(a);
   } catch (e) {
     // CB2 UI 半：写层抛错不再 unhandled——人话错误 toast（写层透传由批 B 落地，未透传时本 catch 不触发）
-    notifySaveError(e, '标记已读');
+    notifySaveError(e, t('标记已读'));
     return;
   }
   if (!res.changed) {
@@ -1716,7 +1717,7 @@ async function doMarkRead(a: ClipArticle | null): Promise<void> {
     await refreshAfterAction();
     return;
   }
-  notifyUndo(`已将「${a.title}」标为已读`, () => void undoMarkRead(rawBefore));
+  notifyUndo(t('已将「{title}」标为已读', { title: a.title }), () => void undoMarkRead(rawBefore));
   await refreshAfterAction();
   // 动效：勾销——刷新后即划（写盘事件的重渲约 300ms 后到来，划线 200ms 已完成；
   // 灰显类是终态语义，重渲换卡即收场）
@@ -1741,10 +1742,10 @@ async function undoMarkRead(rawBefore: any): Promise<void> {
   try {
     await flowUndoHandled(rawBefore);
   } catch (e) {
-    notifySaveError(e, '撤销'); // CB2 UI 半：撤销链失败可感知，不再 unhandled rejection
+    notifySaveError(e, t('撤销')); // CB2 UI 半：撤销链失败可感知，不再 unhandled rejection
     return;
   }
-  notice('已撤销：条目恢复未读', 'success');
+  notice(t('已撤销：条目恢复未读'), 'success');
   await refreshAfterAction();
 }
 
@@ -1755,11 +1756,11 @@ async function deleteNewsItem(a: ClipArticle): Promise<void> {
   try {
     await flowDeleteNews(a);
   } catch (e) {
-    notifySaveError(e, '删除条目'); // CB2 UI 半：删除链失败可感知，不再 unhandled rejection
+    notifySaveError(e, t('删除条目')); // CB2 UI 半：删除链失败可感知，不再 unhandled rejection
     return;
   }
   void clearArticleTracking(a.id).catch(() => { /* 侧写残留无害，不阻断删除 */ });
-  notifyUndo(`已删除条目「${a.title}」`, () => void undoDeleteNews(rawBefore));
+  notifyUndo(t('已删除条目「{title}」', { title: a.title }), () => void undoDeleteNews(rawBefore));
   motionSnipGhost(clipCardEl(a.id)); // 动效：剪走——刷新前把卡片剪下带走（克隆纸片向左消散）
   await refreshAfterAction();
 }
@@ -1767,7 +1768,7 @@ async function deleteNewsItem(a: ClipArticle): Promise<void> {
 /** 撤销删除 news 条目（enh 包 5）：raw 快照插回 news.json，走串行写回队列 */
 async function undoDeleteNews(rawBefore: any): Promise<void> {
   await flowUndoDeleteNews(rawBefore);
-  notice('已撤销删除：条目已恢复', 'success');
+  notice(t('已撤销删除：条目已恢复'), 'success');
   await refreshAfterAction();
 }
 
@@ -1795,12 +1796,12 @@ export async function deleteClipNote(a: ClipArticle): Promise<void> {
       await trashNote(getApp(), note.file); // 库内回收站（ADR-0245：替代硬删除，也不再走系统回收站）
       clipBodyCache.delete(path);
       void clearArticleTracking(a.id).catch(() => { /* 侧写残留无害，不阻断删除 */ });
-      notifyUndo(`已删除剪藏「${a.title}」（已移入 Obsidian 回收站）`, () => void undoTrashClip(path, content));
+      notifyUndo(t('已删除剪藏「{title}」（已移入 Obsidian 回收站）', { title: a.title }), () => void undoTrashClip(path, content));
       motionSnipGhost(clipCardEl(a.id)); // 动效：剪走（剪藏条目同样从目录被剪下）
       await refreshAfterAction();
     } catch (e) {
       // 一致#15：错误人话化——动作名 + 原因 + 重试途径，替换无归因的「请检查文件权限」
-      notifyActionError(e, '删除剪藏');
+      notifyActionError(e, t('删除剪藏'));
     }
   }
 }
@@ -1817,11 +1818,11 @@ async function undoTrashClip(path: string, content: string): Promise<void> {
     }
     await getApp().vault.create(path, content);
     clipBodyCache.delete(path);
-    notice('已撤销删除：剪藏已恢复', 'success');
+    notice(t('已撤销删除：剪藏已恢复'), 'success');
     await refreshAfterAction();
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    notice(/exist|已存在/i.test(msg) ? '撤销失败：原路径已存在同名文件' : `撤销失败：${msg}，请重试`, 'error');
+    notice(/exist|已存在/i.test(msg) ? t('撤销失败：原路径已存在同名文件') : t('撤销失败：{msg}，请重试', { msg }), 'error');
   }
 }
 
@@ -1836,7 +1837,7 @@ async function copyText(text: string, okMsg: string): Promise<void> {
     await navigator.clipboard.writeText(text);
     notice(okMsg, 'success');
   } catch (e) {
-    notifyActionError(e, '复制'); // 一致#15：带原因可辨（剪贴板权限/非安全上下文各归其位）
+    notifyActionError(e, t('复制')); // 一致#15：带原因可辨（剪贴板权限/非安全上下文各归其位）
   }
 }
 
@@ -1915,7 +1916,7 @@ function mountMobFolderGate(): boolean {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'bz-clip-mob-nodir-btn';
-  btn.textContent = '打开设置';
+  btn.textContent = t('打开设置');
   btn.addEventListener('click', () => openFolderSettings('clipbook', undefined, closePanel));
   wrap.append(title, desc, btn, tutorialLink('bz-clip-tut--mob'));
   mobListEl.innerHTML = '';
@@ -1983,7 +1984,7 @@ function renderMobTocNow(): void {
   mobItemById = byId;
   mobItemOrder = order;
   if (!chapters.length) {
-    mobListEl.innerHTML = mobNoHitHtml(searching ? '查无此条' : '暂无剪藏内容');
+    mobListEl.innerHTML = mobNoHitHtml(searching ? t('查无此条') : t('暂无剪藏内容'));
     // 空册（不是搜索无命中）：给教程入口，别让人对着一行字猜怎么用
     if (!searching) mobListEl.appendChild(tutorialLink('bz-clip-tut--mob'));
     return;
@@ -2036,8 +2037,8 @@ function toggleMobArch(foldEl: HTMLElement): void {
   const lab = foldEl.querySelector('.bz-clip-mob-fold-lab') as HTMLElement | null;
   if (lab) {
     const n = arch ? arch.childElementCount : 0;
-    const label = kind === 'read' ? '已读' : '已收';
-    lab.innerHTML = opening ? '收起' : `${label} <b>${n}</b> 篇`;
+    const label = kind === 'read' ? t('已读') : t('已收');
+    lab.innerHTML = opening ? t('收起') : t('{label} <b>{n}</b> 篇', { label, n });
   }
   if (opening && arch) motionMobFoldOpen(arch); // 动效：展开段体裁切揭出（收起瞬时，与今日一致）
   if (site) {
@@ -2103,14 +2104,14 @@ function renderMobDetail(): void {
   const a = M.cur;
   hideSelBar(); // 切条目/重渲收工具框
   // 屏2 顶部：居中「站名 · 目录」（原型 .d-ch）
-  if (mobTitleEl) mobTitleEl.textContent = `${a.srcName} · 目录`;
+  if (mobTitleEl) mobTitleEl.textContent = t('{site} · 目录', { site: a.srcName });
   // 保存钮（原型文字钮「存为剪藏 / 已存」；剪藏来源隐藏——doSave 对 origin!=='news' 静默 return）
   if (mobSaveBtnEl) {
     const saved = a.st === 'saved';
     mobSaveBtnEl.style.display = a.origin !== 'news' || a.raw?.platform === 'B站' ? 'none' : '';
     mobSaveBtnEl.classList.toggle('saved', saved);
     mobSaveBtnEl.classList.toggle('disabled', saved); // 置灰：已存条目不可再触发保存
-    mobSaveBtnEl.textContent = saved ? '已存' : '存为剪藏';
+    mobSaveBtnEl.textContent = saved ? t('已存') : t('存为剪藏');
   }
   // 正文（issue 329 第三批 Bug A）：news 直用 body；clip 与桌面 renderReader 同源——
   // clipBodyCache 有缓存即用（空正文 note=「（笔记暂无正文）」），未缓存显「正在读取」占位并
@@ -2121,17 +2122,17 @@ function renderMobDetail(): void {
     const cached = a.notePath ? clipBodyCache.get(a.notePath) : undefined;
     if (cached !== undefined) {
       mdBody = cached;
-      if (!mdBody) note = '（笔记暂无正文）';
+      if (!mdBody) note = t('（笔记暂无正文）');
     } else {
-      note = '正在读取剪藏正文…';
+      note = t('正在读取剪藏正文…');
     }
   } else {
     mdBody = transformBodyForRead(a, a.body);
-    if (!mdBody) note = '正文已清空';
+    if (!mdBody) note = t('正文已清空');
   }
   // C13：按 id 查——mobItemOrder 是快照重建的实例、M.cur 来自 queryBySource 新建实例，indexOf 身份失配
   const idx = mobItemOrder.findIndex((x) => x.id === a.id);
-  const seq = idx >= 0 ? `第 ${idx + 1} 则 / ${mobItemOrder.length}` : '';
+  const seq = idx >= 0 ? t('第 {cur} 则 / {total}', { cur: idx + 1, total: mobItemOrder.length }) : '';
   // 详情正文 markup 单源 render.ts（m3 原型屏2）；markdown 交 MarkdownRenderer 异步水合
   const detailBody = mobDetailEl.querySelector('[data-clip-mob-detail-body]') as HTMLElement;
   detailBody.innerHTML = mobDetailHtml(a, { time: a.timeText || relTime(a.timeTs), note, seq });
@@ -2254,8 +2255,8 @@ function showTextSelBar(info: { text: string; rect: { top: number; left: number;
   imgSnap = null;
   const bar = ensureSelBar();
   bar.innerHTML = `
-    <button type="button" class="bz-clip-selbar-btn" data-clip-selbar-act="term" title="存为知识盒名词，并在此处留下锚定双链">存为名词</button>
-    <button type="button" class="bz-clip-selbar-btn" data-clip-selbar-act="passage" title="存为知识盒段落，并在此处留下锚定双链">存为段落</button>`;
+    <button type="button" class="bz-clip-selbar-btn" data-clip-selbar-act="term" title="${t('存为知识盒名词，并在此处留下锚定双链')}">${t('存为名词')}</button>
+    <button type="button" class="bz-clip-selbar-btn" data-clip-selbar-act="passage" title="${t('存为知识盒段落，并在此处留下锚定双链')}">${t('存为段落')}</button>`;
   bar.style.display = 'flex';
   topifyZ(bar); // 显示即发号（ADR-0067）：浮框挂 body 无静态档，主面板经 topifyZ 有号——
   // 不发号则 z-index:auto 恒被面板遮罩（z-index 数值元素）压住，工具框「看不见」但 DOM 在
@@ -2276,8 +2277,8 @@ function showImageSelBar(imgEl: HTMLImageElement): void {
   // 已本地化的嵌入图（src 非 http）没有「保存」语义，不出该项防误点报网络错误（issue 329 评审）
   const localImg = !/^https?:/i.test(src);
   bar.innerHTML = `
-    ${localImg ? '' : '<button type="button" class="bz-clip-selbar-btn" data-clip-selbar-act="save-img" title="下载图片到剪藏图片文件夹">保存图片</button>'}
-    <button type="button" class="bz-clip-selbar-btn" data-clip-selbar-act="img-note" title="存为知识盒图版（读图成文）">存为图版</button>`;
+    ${localImg ? '' : `<button type="button" class="bz-clip-selbar-btn" data-clip-selbar-act="save-img" title="${t('下载图片到剪藏图片文件夹')}">${t('保存图片')}</button>`}
+    <button type="button" class="bz-clip-selbar-btn" data-clip-selbar-act="img-note" title="${t('存为知识盒图版（读图成文）')}">${t('存为图版')}</button>`;
   bar.style.display = 'flex';
   topifyZ(bar); // 显示即发号（同上：不抬顶会被主面板遮罩压住）
   const r = typeof imgEl.getBoundingClientRect === 'function' ? imgEl.getBoundingClientRect() : null;
@@ -2366,12 +2367,12 @@ async function actSaveEntry(kind: 'term' | 'passage'): Promise<void> {
   try {
     mod = await import('../knowledge');
   } catch (e) {
-    notice('知识盒模块加载失败', 'error');
+    notice(t('知识盒模块加载失败'), 'error');
     return;
   }
   const fn = kind === 'term' ? mod.openTermNote : mod.openPassageNote;
   if (typeof fn !== 'function') {
-    notice('知识盒尚未支持划词录入，请更新插件', 'warning');
+    notice(t('知识盒尚未支持划词录入，请更新插件'), 'warning');
     return;
   }
   const source = a.url ? { kind: 'url' as const, url: a.url, title: a.title } : undefined;
@@ -2397,10 +2398,10 @@ function refreshReaderBodyInPlace(a: ClipArticle): void {
     const cached = a.notePath ? clipBodyCache.get(a.notePath) : undefined;
     if (cached === undefined) { renderReader(); return; } // 未缓存 → 全量（占位 + 懒加载链）
     body = cached;
-    if (!body) note = '（笔记暂无正文）';
+    if (!body) note = t('（笔记暂无正文）');
   } else {
     body = transformBodyForRead(a, a.body);
-    if (!body) note = '正文已清空（已处理条目）';
+    if (!body) note = t('正文已清空（已处理条目）');
   }
   md.innerHTML = '';
   if (note) {
@@ -2424,10 +2425,10 @@ function refreshMobBodyInPlace(a: ClipArticle): void {
     const cached = a.notePath ? clipBodyCache.get(a.notePath) : undefined;
     if (cached === undefined) { renderMobDetail(); return; }
     mdBody = cached;
-    if (!mdBody) note = '（笔记暂无正文）';
+    if (!mdBody) note = t('（笔记暂无正文）');
   } else {
     mdBody = transformBodyForRead(a, a.body);
-    if (!mdBody) note = '正文已清空';
+    if (!mdBody) note = t('正文已清空');
   }
   md.innerHTML = '';
   if (note) {
@@ -2474,7 +2475,7 @@ async function handleAnchorCreated(kind: 'term' | 'passage', notePath: string, s
     }
   } catch (e) {
     console.warn('[剪藏本] 划词锚定写入失败', e);
-    notifyActionError(e, '锚定写入'); // 一致#15：动作名 + 原因 + 重试途径
+    notifyActionError(e, t('锚定写入')); // 一致#15：动作名 + 原因 + 重试途径
   }
 }
 
@@ -2511,7 +2512,7 @@ async function actSaveImage(): Promise<void> {
     await copyImageEmbedLink(res.local); // 落盘路径存在才复制（原型/非安全上下文无 clipboard API 静默跳过）
   } catch (e) {
     console.warn('[剪藏本] 保存图片失败', e);
-    notice('图片保存失败，请检查网络后重试', 'error');
+    notice(t('图片保存失败，请检查网络后重试'), 'error');
   }
 }
 
@@ -2526,7 +2527,7 @@ async function copyImageEmbedLink(local: string): Promise<void> {
     await clip.writeText(`![[${local}]]`);
   } catch (e) {
     console.warn('[剪藏本] 复制图片嵌入链接失败', e);
-    notifyActionError(e, '复制图片链接');
+    notifyActionError(e, t('复制图片链接'));
   }
 }
 
@@ -2540,18 +2541,18 @@ async function actImageNote(): Promise<void> {
   try {
     dataUrl = await fetchImageDataUrl(snap.src);
   } catch (e) {
-    notice('图片读取失败，无法生成图版', 'error');
+    notice(t('图片读取失败，无法生成图版'), 'error');
     return;
   }
   let mod: any = null;
   try {
     mod = await import('../knowledge');
   } catch (e) {
-    notice('知识盒模块加载失败', 'error');
+    notice(t('知识盒模块加载失败'), 'error');
     return;
   }
   if (typeof mod.openImageNote !== 'function') {
-    notice('知识盒尚未支持图版录入，请更新插件', 'warning');
+    notice(t('知识盒尚未支持图版录入，请更新插件'), 'warning');
     return;
   }
   const source = a.url ? { kind: 'url' as const, url: a.url, title: a.title } : undefined;
@@ -2575,7 +2576,7 @@ async function handlePlateCreated(notePath: string, a: ClipArticle): Promise<voi
     }
   } catch (e) {
     console.warn('[剪藏本] 图版来源登记失败', e);
-    notifyActionError(e, '图版来源登记'); // 一致#15：动作名 + 原因 + 重试途径
+    notifyActionError(e, t('图版来源登记')); // 一致#15：动作名 + 原因 + 重试途径
   }
 }
 
@@ -2656,86 +2657,86 @@ export function clipbookSettingsSchema(dataSource: DataSourceState): SettingsSch
         // 关于组放最前（2026-10-30 用户拍板）：进设置第一眼就是「怎么用」，
         // 而不是先看到一堆外观开关——新用户卡住的是用法，不是皮肤
         icon: 'info',
-        name: '关于',
+        name: t('关于'),
         rows: [
           {
             // 描述用一句大白话收尾（2026-10-30 用户给定文案）：不解释功能，只顺带求个三连
-            type: 'button', name: '视频教程', desc: '若有帮助，记得一键三连',
-            buttonText: '看视频', onClick: () => openExternalUrl(getApp(), CLIP_TUTORIAL_URL),
+            type: 'button', name: t('视频教程'), desc: t('若有帮助，记得一键三连'),
+            buttonText: t('看视频'), onClick: () => openExternalUrl(getApp(), CLIP_TUTORIAL_URL),
           },
         ],
       },
       {
         // 外观组（issue 246 占位单卡）：布局/主题各一档，域 UI 消费待皮肤设计时接入
         icon: 'palette',
-        name: '外观',
+        name: t('外观'),
         rows: [
-          { type: 'choiceCards', name: '面板布局', binding: { key: 'clipbookSkin' }, options: [{ value: 'default', label: '编辑部', prevClass: 'bz-sp-prev-panel' }] },
-          { type: 'choiceCards', name: '面板主题', binding: { key: 'clipbookSkinTheme' }, layoutKey: 'clipbookSkin', options: [{ value: 'newsprint', label: '新闻纸', layout: 'default', prevClass: 'bz-sp-prev-newsprint' }] },
+          { type: 'choiceCards', name: t('面板布局'), binding: { key: 'clipbookSkin' }, options: [{ value: 'default', label: t('编辑部'), prevClass: 'bz-sp-prev-panel' }] },
+          { type: 'choiceCards', name: t('面板主题'), binding: { key: 'clipbookSkinTheme' }, layoutKey: 'clipbookSkin', options: [{ value: 'newsprint', label: t('新闻纸'), layout: 'default', prevClass: 'bz-sp-prev-newsprint' }] },
         ],
       },
       {
         icon: 'eye',
         // 2026-09-12：原「基础」组拆为「显示」（阅读字号）+「目录」（剪藏文件夹），对齐全域分组范式
-        name: '显示',
+        name: t('显示'),
         rows: [
-          { type: 'select', name: '阅读字号', desc: '桌面阅读面正文字号', binding: { key: 'clipbookReaderFontSize' }, options: [
-            { value: 'small', label: '小' },
-            { value: 'medium', label: '中' },
-            { value: 'large', label: '大' },
+          { type: 'select', name: t('阅读字号'), desc: t('桌面阅读面正文字号'), binding: { key: 'clipbookReaderFontSize' }, options: [
+            { value: 'small', label: t('小') },
+            { value: 'medium', label: t('中') },
+            { value: 'large', label: t('大') },
           ], onChange: () => applyReaderFontSize() },
         ],
       },
       {
         icon: 'folder-open',
-        name: '目录',
+        name: t('目录'),
         rows: [
-          { type: 'path', mode: 'single', name: '剪藏文件夹', desc: '存放网页剪藏文章的文件夹', binding: { key: 'articleDirectory' } },
+          { type: 'path', mode: 'single', name: t('剪藏文件夹'), desc: t('存放网页剪藏文章的文件夹'), binding: { key: 'articleDirectory' } },
           // issue 329：保存正文图片的落地目录（留空 = 跟随 Obsidian 附件位置 → 剪藏目录 assets）
-          { type: 'path', mode: 'single', name: '图片文件夹', desc: '网页图片的保存文件夹，留空跟随 Obsidian 的默认附件位置', binding: { key: 'clipbookImageFolder' },
+          { type: 'path', mode: 'single', name: t('图片文件夹'), desc: t('网页图片的保存文件夹，留空跟随 Obsidian 的默认附件位置'), binding: { key: 'clipbookImageFolder' },
             // 空值时显示**实际生效目录**（与写入侧同一个解析函数，不另抄一条回落链）
             fallbackValue: () => clipbookImageDir() },
         ],
       },
       {
         icon: 'sparkles',
-        name: '自动摘要',
+        name: t('自动摘要'),
         rows: [
           {
-            type: 'toggle', name: '自动摘要', desc: '新剪藏的文章自动生成 AI 摘要',
+            type: 'toggle', name: t('自动摘要'), desc: t('新剪藏的文章自动生成 AI 摘要'),
             help:
-              '新入库的剪藏文章自动跑一遍 AI 摘要，每篇消耗一次 LLM 调用。关掉之后，摘要长度、生成标签、标签数量、摘要时机这几行会一起收起来（它们只在这个开关打开时才有意义）。' +
-              '已有摘要不受影响，之后再想要摘要得在文章里手动触发；它只管新进来的文章。',
+              t('新入库的剪藏文章自动跑一遍 AI 摘要，每篇消耗一次 LLM 调用。关掉之后，摘要长度、生成标签、标签数量、摘要时机这几行会一起收起来（它们只在这个开关打开时才有意义）。') +
+              t('已有摘要不受影响，之后再想要摘要得在文章里手动触发；它只管新进来的文章。'),
             binding: { key: AUTO_SUMMARY_KEYS.enabled },
             onChange: (v: boolean) => {
               if (v) ensureAutoSummary(getApp());
               else stopAutoSummary();
             },
           },
-          { type: 'select', name: '摘要长度', desc: '控制生成的摘要详略程度', binding: { key: AUTO_SUMMARY_KEYS.length }, options: [
-            { value: 'simple', label: '简短（50-100 字）' },
-            { value: 'standard', label: '标准（150-250 字）' },
-            { value: 'detailed', label: '详细（300-400 字）' },
+          { type: 'select', name: t('摘要长度'), desc: t('控制生成的摘要详略程度'), binding: { key: AUTO_SUMMARY_KEYS.length }, options: [
+            { value: 'simple', label: t('简短（50-100 字）') },
+            { value: 'standard', label: t('标准（150-250 字）') },
+            { value: 'detailed', label: t('详细（300-400 字）') },
           ], visibleWhen: (s: any) => s[AUTO_SUMMARY_KEYS.enabled] === true, isChild: true },
-          { type: 'toggle', name: '生成标签', desc: '为剪藏生成中文标签', binding: { key: AUTO_SUMMARY_KEYS.tagsEnabled }, visibleWhen: (s: any) => s[AUTO_SUMMARY_KEYS.enabled] === true, isChild: true },
-          { type: 'text', name: '标签数量', desc: '生成的标签个数写成区间，如 3-6', binding: { key: AUTO_SUMMARY_KEYS.tagCount }, visibleWhen: (s: any) => s[AUTO_SUMMARY_KEYS.enabled] === true && s[AUTO_SUMMARY_KEYS.tagsEnabled] === true, isChild: true },
+          { type: 'toggle', name: t('生成标签'), desc: t('为剪藏生成中文标签'), binding: { key: AUTO_SUMMARY_KEYS.tagsEnabled }, visibleWhen: (s: any) => s[AUTO_SUMMARY_KEYS.enabled] === true, isChild: true },
+          { type: 'text', name: t('标签数量'), desc: t('生成的标签个数写成区间，如 3-6'), binding: { key: AUTO_SUMMARY_KEYS.tagCount }, visibleWhen: (s: any) => s[AUTO_SUMMARY_KEYS.enabled] === true && s[AUTO_SUMMARY_KEYS.tagsEnabled] === true, isChild: true },
           {
             // 2026-11-28（fb-20261128-qqg-01）：剪藏笔记 frontmatter 不带 title，摘要在跑
             // 就会按 AI 拟的标题改名——用户报「剪藏的文章标题被换掉」，这一行给回选择权
-            type: 'toggle', name: 'AI 标题改名', desc: '摘要生成后把笔记文件名换成 AI 给的标题',
+            type: 'toggle', name: t('AI 标题改名'), desc: t('摘要生成后把笔记文件名换成 AI 给的标题'),
             help:
-              '关掉后保留剪藏时的原文件名：AI 只补摘要和标签，不生成标题、也不改名。' +
-              '已经改过名的笔记不受影响，要还原得手动改回去。',
+              t('关掉后保留剪藏时的原文件名：AI 只补摘要和标签，不生成标题、也不改名。') +
+              t('已经改过名的笔记不受影响，要还原得手动改回去。'),
             binding: { key: AUTO_SUMMARY_KEYS.titleRename },
             visibleWhen: (s: any) => s[AUTO_SUMMARY_KEYS.enabled] === true, isChild: true,
           },
-          { type: 'select', name: '摘要时机', desc: '生成剪藏摘要的时机',
+          { type: 'select', name: t('摘要时机'), desc: t('生成剪藏摘要的时机'),
             help:
-              'immediate＝保存后立刻跑摘要；lazy＝懒触发，打开文章时才跑。' +
-              '前者进库即消耗一次 LLM 调用（批量导入就是 N 次），后者推迟到真正打开时。',
+              t('immediate＝保存后立刻跑摘要；lazy＝懒触发，打开文章时才跑。') +
+              t('前者进库即消耗一次 LLM 调用（批量导入就是 N 次），后者推迟到真正打开时。'),
             binding: { key: AUTO_SUMMARY_KEYS.timing }, options: [
-            { value: 'immediate', label: '保存后立刻' },
-            { value: 'lazy', label: '懒触发（打开时）' },
+            { value: 'immediate', label: t('保存后立刻') },
+            { value: 'lazy', label: t('懒触发（打开时）') },
           ], visibleWhen: (s: any) => s[AUTO_SUMMARY_KEYS.enabled] === true, isChild: true,
           // 时机变更即时生效：重注册监听（lazy↔immediate 切换无需重启；对齐上方自动摘要开关）
           onChange: () => {
@@ -2745,18 +2746,18 @@ export function clipbookSettingsSchema(dataSource: DataSourceState): SettingsSch
           {
             // ADR-0290：摘要卡的落点开关。独立于「自动摘要」总开关常显——手动重跑摘要
             // 也会写卡，总开关关掉时这一项仍要能改
-            type: 'toggle', name: '笔记内摘要卡', desc: 'AI 摘要写回后在笔记正文顶部生成摘要卡',
+            type: 'toggle', name: t('笔记内摘要卡'), desc: t('AI 摘要写回后在笔记正文顶部生成摘要卡'),
             help:
-              '摘要卡是 Obsidian 原生的提示块（不是插件渲染），打开笔记一眼能看到摘要和标签，不依赖任何插件。' +
-              '关掉之后摘要只留在笔记属性里，正文保持纯正文。' +
-              '只有 AI 摘要真正生成出来才写——AI 没配好或生成失败，正文不会留一张空卡。',
+              t('摘要卡是 Obsidian 原生的提示块（不是插件渲染），打开笔记一眼能看到摘要和标签，不依赖任何插件。') +
+              t('关掉之后摘要只留在笔记属性里，正文保持纯正文。') +
+              t('只有 AI 摘要真正生成出来才写——AI 没配好或生成失败，正文不会留一张空卡。'),
             binding: { key: SUMMARY_CARD_KEY },
           },
         ],
       },
       {
         icon: 'radio',
-        name: '数据源',
+        name: t('数据源'),
         rows: dataSourceGroupRows(dataSource),
       },
     ],
@@ -2770,7 +2771,7 @@ export async function openSettings(app: any): Promise<void> {
   const schema = clipbookSettingsSchema(dataSource);
   // 适配 core/settings-modal 签名（title/maxWidth/schema/onClose）
   openSettingsModal({
-    title: '剪藏本设置',
+    title: t('剪藏本设置'),
     maxWidth: 560,
     schema,
     onClose: () => {

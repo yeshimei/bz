@@ -14,6 +14,7 @@
  * 'encrypt:unlock-changed'(unlocked=false) 后本模块自清明文缓存（深审新-2：单源收口，UI 层不必再清）。
  */
 import { emitDomainEvent, onDomainEvent } from '../core/domain-bus';
+import { t } from '../i18n/strings';
 // 协议常量单源（深审新-3）：encrypt:changed / encrypt:unlock-changed 一律引 encrypt/data.ts 导出，
 // 不再本地重声明字面量（改名/改值漂移即静默断链）；pv→encrypt 运行时边已存在，无环（encrypt/data 不回引本域）。
 import { ENCRYPT_CHANGED_CHANNEL, ENCRYPT_UNLOCK_CHANGED_CHANNEL, type SafeManager } from '../encrypt/data';
@@ -113,7 +114,7 @@ export class PasswordVaultDataManager {
 
   async load() {
     if (!this.safe.unlocked) {
-      throw new Error('未解锁，无法加载数据');
+      throw new Error(t('未解锁，无法加载数据'));
     }
     const note = this.vaultNote;
     if (!note) {
@@ -126,12 +127,12 @@ export class PasswordVaultDataManager {
       return;
     }
     const plain = await this.safe.decryptNoteBody(note);
-    if (plain === null) throw new Error('密码本数据解密失败');
+    if (plain === null) throw new Error(t('密码本数据解密失败'));
     let parsed: unknown;
     try {
       parsed = JSON.parse(plain);
     } catch (e) {
-      throw new Error('密码本数据损坏');
+      throw new Error(t('密码本数据损坏'));
     }
     // 脏数据防御（P2，与旧密码本同款）：过滤非对象元素 + 归一化补齐字段
     this.pwData = Array.isArray(parsed)
@@ -154,7 +155,7 @@ export class PasswordVaultDataManager {
 
   async save() {
     if (!this.safe.unlocked) {
-      throw new Error('未解锁，无法保存数据');
+      throw new Error(t('未解锁，无法保存数据'));
     }
     this.saving = true;
     try {

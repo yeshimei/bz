@@ -13,6 +13,7 @@
  * 调用方：UI 保存动作（doAct save）。成功后由调用方触发重渲染 + 目录刷新。
  */
 import { TFile } from 'obsidian';
+import { t } from '../i18n/strings';
 import { getApp } from '../core/app';
 import { tryGetSettings } from '../core/settings-provider';
 import { notice, notify, notifySaveError, type NoticeHandle } from '../core/notice';
@@ -71,14 +72,14 @@ export function clipFilePathOf(title: unknown): string {
 export async function writeClipNote(raw: any): Promise<boolean> {
   // 未配置剪藏文件夹 → 不落盘，直接把人送去设置（否则会静默写进老的「归档/网页剪藏」）
   if (needsFolderSetup('clipbook')) {
-    notice('先定一下剪藏文件夹，剪下来的笔记才有地方放', 'warning');
+    notice(t('先定一下剪藏文件夹，剪下来的笔记才有地方放'), 'warning');
     openFolderSettings('clipbook');
     return false;
   }
   const app = getApp();
   const cleanTitle = cleanClipTitleOf(raw && raw.title);
   if (!cleanTitle) {
-    notice('标题为空', 'error');
+    notice(t('标题为空'), 'error');
     return false;
   }
   let filePath = clipFilePathOf(cleanTitle);
@@ -135,10 +136,10 @@ ${body}`;
     else await app.vault.create(filePath, md);
     // 保存成功通知挂动作（效率#3 半）：给「打开笔记」出口——openLinkText 实际写盘路径
     // （另存分支为 ` · N` 新路径，打开的正是刚写出的那篇）
-    notify(`已保存：${cleanTitle}`, {
+    notify(t('已保存：{title}', { title: cleanTitle }), {
       type: 'success',
       action: {
-        label: '打开笔记',
+        label: t('打开笔记'),
         onClick: () => void getApp().workspace.openLinkText(filePath, ''),
       },
     });
@@ -147,7 +148,7 @@ ${body}`;
     return true;
   } catch (e) {
     console.error('[剪藏本] 保存剪藏失败', e);
-    notifySaveError(e, '剪藏');
+    notifySaveError(e, t('剪藏'));
     return false;
   }
 }
@@ -164,23 +165,23 @@ async function localizeImagesForSave(body: string, existing: ClipSavedImage[]): 
   const total = extractImageUrls(body).length;
   if (!total) return existing;
   // 多张才开进度框（单张瞬时完成不值得占一条常驻通知）
-  const ph: NoticeHandle | null = total > 1 ? notify(`正在保存图片 1/${total}…`, { type: 'progress' }) : null;
+  const ph: NoticeHandle | null = total > 1 ? notify(t('正在保存图片 1/{total}…', { total }), { type: 'progress' }) : null;
   try {
     const res = await localizeArticleImages({
       body,
       existing,
-      onProgress: (done, t) => ph?.setMessage(`正在保存图片 ${done}/${t}…`),
+      onProgress: (done, totalCount) => ph?.setMessage(t('正在保存图片 {done}/{total}…', { done, total: totalCount })),
     });
-    const partial = res.failed > 0 ? `，${res.failed} 张失败保留外链` : '';
+    const partial = res.failed > 0 ? t('，{n} 张失败保留外链', { n: res.failed }) : '';
     if (res.swaps.length > 0) {
       // 复用的张数（此前单图已存过）单列，避免「已本地化 N 张」与实际新下载数对不上（issue 333 评审）
       const reused = res.swaps.length - res.localized;
-      const reusedTxt = reused > 0 ? `（复用 ${reused} 张）` : '';
-      const msg = `已本地化 ${res.swaps.length} 张图片${reusedTxt}${partial}`;
+      const reusedTxt = reused > 0 ? t('（复用 {n} 张）', { n: reused }) : '';
+      const msg = t('已本地化 {n} 张图片{reused}{partial}', { n: res.swaps.length, reused: reusedTxt, partial });
       if (ph) { ph.setType('success'); ph.setMessage(msg); }
       else notice(msg, 'success');
     } else {
-      const msg = `${res.failed} 张图片保存失败，正文保留原外链`;
+      const msg = t('{n} 张图片保存失败，正文保留原外链', { n: res.failed });
       if (ph) { ph.setType('warning'); ph.setMessage(msg); }
       else notice(msg, 'warning');
     }
@@ -242,12 +243,12 @@ async function materializeTracking(key: string, clipPath: string, title: string)
 function confirmOverwrite(filePath: string): Promise<'ok' | 'rename' | undefined> {
   return openFlowDialog({
     className: 'bz-clip-dialog-editorial',
-    title: '已存在同名剪藏',
-    message: `「${filePath.split('/').pop() || filePath}」已存在\n将覆盖现有摘要、标签与正文编辑`,
+    title: t('已存在同名剪藏'),
+    message: `${t('「{file}」已存在', { file: filePath.split('/').pop() || filePath })}\n${t('将覆盖现有摘要、标签与正文编辑')}`,
     actions: [
-      { label: '取消', value: 'cancel' },
-      { label: '另存为新剪藏', value: 'rename' },
-      { label: '覆盖更新', value: 'ok', cta: true, danger: true },
+      { label: t('取消'), value: 'cancel' },
+      { label: t('另存为新剪藏'), value: 'rename' },
+      { label: t('覆盖更新'), value: 'ok', cta: true, danger: true },
     ],
   }).then((v) => (v === 'ok' || v === 'rename' ? v : undefined));
 }

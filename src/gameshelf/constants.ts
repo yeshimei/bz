@@ -62,11 +62,8 @@ export const GS_LEGACY_FM = {
   offShelf: 'offShelf',
 } as const;
 
-/**
- * 后台队列连错熔断的人话收尾（S2）：names / backfill 两队列共用同一文案与去重键——
- * 熔断此前只有 console.warn，用户视角是「中文名一直是英文 / 图一直不出」而无一字出口；
+/** 后台队列连错熔断的去重键（S2）：names / backfill 两队列共用同一去重键——
  * 两队列同窗先后熔断时 dedupeKey 原地合并，不刷屏。逐条下载失败不弹（147 张逐条报是灾难），
- * 只在整队熔断这一处出声。
+ * 只在整队熔断这一处出声。文案在调用处经 t() 取词。
  */
-export const QUEUE_HALTED_NOTICE = '网络不畅，游戏库自动补全已暂停，下次打开会继续';
 export const QUEUE_HALTED_DEDUPE_KEY = 'bz-gameshelf-autofill-halt';

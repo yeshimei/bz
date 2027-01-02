@@ -13,6 +13,7 @@
  * （obsidian-adapter 恒发、仅 md）。
  */
 import type { App } from 'obsidian';
+import { t } from '../i18n/strings';
 import { tryGetSettings } from '../core/settings-provider';
 import { createFileSync } from '../core/file-sync';
 import { clipDir } from './save';

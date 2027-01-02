@@ -8,6 +8,7 @@
  * 由 hooks.mobile 显式入参（不读 core isMobileEnv——纯层禁 core 服务）。
  */
 import { esc, iconSpan } from '../../../core/ui/str';
+import { t } from '../../../i18n/strings';
 import { getTags } from '../../config';
 import {
   ICON, VIEW_ALL, VIEW_ARCHIVED, safeTagIcon,
@@ -31,7 +32,7 @@ export interface FavRenderHooks {
 export function panelHtml(mobile: boolean): string {
   const mob = mobile ? ' bz-fav-mob bz-panel-mtop' : '';
   return `<div class="bz-fav-panel bz-main-panel bz-fav-scope${mob}">
-  <div class="bz-fav-head"><h1>收藏本</h1><button class="bz-fav-mob-close bz-touch-target bz-touch-target--xl" data-fav-close title="关闭">${iconSpan(ICON.close, 'bz-ic--xs')}</button></div>
+  <div class="bz-fav-head"><h1>${t('收藏本')}</h1><button class="bz-fav-mob-close bz-touch-target bz-touch-target--xl" data-fav-close title="${t('关闭')}">${iconSpan(ICON.close, 'bz-ic--xs')}</button></div>
   <div class="bz-fav-tags" data-fav-tags></div>
   <div class="bz-fav-board" data-fav-content></div>
 </div>`;
@@ -49,10 +50,10 @@ export function chipsHtml(items: FavoritesItem[], view: FavView, mobile: boolean
   // dataVal = data-fav-tag 契约值（内置贴纸发哨兵），display = 磁贴显示文本（仍为「全部/已归档」）
   const mk = (dataVal: string, display: string, ic: string, cnt: number, active: boolean, grey = false, empty = false) =>
     `<button class="bz-fav-chip${active ? ' bz-fav-on' : ''}${grey ? ' bz-fav-chip--grey' : ''}${empty ? ' bz-fav-chip--empty' : ''}" data-fav-tag="${esc(dataVal)}"${active ? ' aria-pressed="true"' : ' aria-pressed="false"'}>${ic ? iconSpan(ic, 'bz-ic--xs') : ''}<span>${esc(display)} ${cnt}</span></button>`;
-  const add = `<button class="bz-fav-chip-add" data-fav-add title="添加收藏" aria-label="添加收藏">${iconSpan(ICON.add, 'bz-ic--xs')}<span>新收藏</span></button>`;
+  const add = `<button class="bz-fav-chip-add" data-fav-add title="${t('添加收藏')}" aria-label="${t('添加收藏')}">${iconSpan(ICON.add, 'bz-ic--xs')}<span>${t('新收藏')}</span></button>`;
   const chips =
-    mk(VIEW_ALL, '全部', '', visibleItems(items).length, !view.archived && view.tag === null) +
-    mk(VIEW_ARCHIVED, '已归档', 'archive', archivedItems(items).length, view.archived, true) +
+    mk(VIEW_ALL, t('全部'), '', visibleItems(items).length, !view.archived && view.tag === null) +
+    mk(VIEW_ARCHIVED, t('已归档'), 'archive', archivedItems(items).length, view.archived, true) +
     getTags().map((t) => {
       const n = tagCount(items, t.label);
       const active = !view.archived && view.tag === t.label;

@@ -5,6 +5,7 @@
  * issue 477/ADR-0201：emoji→图标映射表删除，迁移只剥前缀、不再补 icon）
  */
 import { notice } from '../core/notice';
+import { t } from '../i18n/strings';
 import { enqueueFileTask, jsonFileStore, storageFile } from '../core/storage';
 import { splitEmojiCategory } from './category';
 import type { BelongingsDatabase } from './types';
@@ -41,7 +42,7 @@ export async function loadDatabase(): Promise<BelongingsDatabase> {
     }
     db = raw as BelongingsDatabase;
   } catch (error) {
-    notice('数据文件结构异常，已按空库继续，原文件未改动', 'warning', 5000);
+    notice(t('数据文件结构异常，已按空库继续，原文件未改动'), 'warning', 5000);
     console.error('数据文件结构异常:', error);
     db = emptyDatabase();
   }

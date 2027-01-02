@@ -17,6 +17,7 @@
  * ①未配置 ②请求失败 ③畸形答案 → 转 LLM 回落；④取消（signal.aborted）→ 抛 AbortError 不回落。
  */
 import { createAI } from '../core/ai';
+import { t } from '../i18n/strings';
 import { askJev, isJevConfigured, type JevResult } from '../core/jev';
 import {
   loadCategoryTable,
@@ -35,7 +36,7 @@ const SENTINEL_LABEL = '以上都不合适';
 
 /** 取消异常（AbortError 语义；与 core/jev.ts / core/jev-fallback.ts 同义，各模块各持一份） */
 function abortError(): Error {
-  const e = new Error('归类请求已取消');
+  const e = new Error(t('归类请求已取消'));
   e.name = 'AbortError';
   return e;
 }
@@ -108,13 +109,13 @@ async function llmFallback(
     if (fence) text = fence[1].trim();
     obj = JSON.parse(text);
   } catch (e) {
-    throw new Error('LLM 回落返回的归类结果无法解析（不是合法 JSON）');
+    throw new Error(t('LLM 回落返回的归类结果无法解析（不是合法 JSON）'));
   }
   const category = String(obj?.category ?? '').trim();
   const hit = candidates.find((c) => c.category === category);
   if (!hit) {
     throw new Error(
-      `LLM 回落给出的分类「${category}」不在分类表候选集内，已拒绝（有表时绝不造表外分类）`,
+      t('LLM 回落给出的分类「{category}」不在分类表候选集内，已拒绝（有表时绝不造表外分类）', { category }),
     );
   }
   // 图标以表为准，避免模型抄错图标名导致 setIcon 静默失败

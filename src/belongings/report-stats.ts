@@ -10,6 +10,7 @@
  *   - 陪伴天数 = 购入日 →（出离日 | 截止日）的日历日；无效/倒挂日期 = 0 天不参与。
  */
 import type { BelongingsItem } from './types';
+import { t } from '../i18n/strings';
 import { catNameOf, parseLocalDay, exitDayTsOf, recoveredOf, exitedStatus } from './shared';
 
 // trimDailyNum（日均数值文本展示单源）已随 recoveredOf 下沉同刀平移至 shared.ts，
@@ -20,7 +21,7 @@ export const COMPANION_TOP_N = 5;
 
 /** 月份固定档标签（走势图 12 列共用） */
 export function monthLabel(m: number): string {
-  return `${m}月`;
+  return t('{m}月', { m });
 }
 
 // ---------- 日期解析（func P3-5/深审批A：单源收编 shared.parseLocalDay——

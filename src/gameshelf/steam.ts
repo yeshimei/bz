@@ -20,6 +20,7 @@
  */
 import { requestUrl } from 'obsidian';
 import { withTimeout } from '../core/http';
+import { t } from '../i18n/strings';
 import { pad2 } from '../core/ui/str';
 
 const API_BASE = 'https://api.steampowered.com';
@@ -123,10 +124,10 @@ class SteamHttpError extends Error {
 /** 拉整库 + 近两周（recent 失败可容忍：库同步不因最近在玩接口抖动而整体失败） */
 export async function fetchSteamLibrary(steamId: string, apiKey: string): Promise<SteamFetchResult> {
   if (!isValidSteamId(steamId)) {
-    return { ok: false, reason: 'config', message: 'SteamID64 未填写或格式不对（应为 17 位数字）' };
+    return { ok: false, reason: 'config', message: t('SteamID64 未填写或格式不对（应为 17 位数字）') };
   }
   if (!apiKey.trim()) {
-    return { ok: false, reason: 'config', message: 'Web API 密钥未填写，请在设置面板游戏库页填入' };
+    return { ok: false, reason: 'config', message: t('Web API 密钥未填写，请在设置面板游戏库页填入') };
   }
   const id = steamId.trim();
   const key = apiKey.trim();
@@ -139,12 +140,12 @@ export async function fetchSteamLibrary(steamId: string, apiKey: string): Promis
   } catch (e) {
     const err = e as SteamHttpError;
     if (err.reason === 'auth') {
-      return { ok: false, reason: 'auth', message: 'Web API 密钥无效或已被吊销，请去 Steam 开发者页重新生成' };
+      return { ok: false, reason: 'auth', message: t('Web API 密钥无效或已被吊销，请去 Steam 开发者页重新生成') };
     }
     if (err.reason === 'http') {
-      return { ok: false, reason: 'http', message: `Steam 接口返回异常（${err.status}），稍后重试` };
+      return { ok: false, reason: 'http', message: t('Steam 接口返回异常（{status}），稍后重试', { status: err.status ?? '' }) };
     }
-    return { ok: false, reason: 'network', message: '连不上 Steam 接口：请检查网络，国内网络需系统代理开启后再同步' };
+    return { ok: false, reason: 'network', message: t('连不上 Steam 接口：请检查网络，国内网络需系统代理开启后再同步') };
   }
   let recentRaw: unknown = null;
   try {
@@ -423,9 +424,9 @@ export function achRowFromText(text: string): {
 function achievementFailure(e: unknown): DetailFetchResult<never> {
   const err = e as SteamHttpError;
   if (err instanceof SteamHttpError && err.reason === 'http' && (err.status === 400 || err.status === 403)) {
-    return { ok: false, reason: 'none', message: '这款游戏没有公开成就，或成就页不可见' };
+    return { ok: false, reason: 'none', message: t('这款游戏没有公开成就，或成就页不可见') };
   }
-  return { ok: false, reason: 'network', message: '成就拉取失败：请检查网络与系统代理' };
+  return { ok: false, reason: 'network', message: t('成就拉取失败：请检查网络与系统代理') };
 }
 
 /** 拉成就明细（Schema + Player + 全局解锁率；全局接口失败可容忍） */
@@ -443,7 +444,7 @@ export async function fetchAchievementDetail(steamId: string, apiKey: string, ap
       global = null; // 容忍：回落 Schema 内嵌 globalAchievement
     }
     const detail = parseAchievementRows(schema, player, global);
-    if (!detail) return { ok: false, reason: 'none', message: '这款游戏没有公开成就，或成就页不可见' };
+    if (!detail) return { ok: false, reason: 'none', message: t('这款游戏没有公开成就，或成就页不可见') };
     return { ok: true, data: detail };
   } catch (e) {
     return achievementFailure(e) as DetailFetchResult<AchievementDetail>;
@@ -592,8 +593,8 @@ export async function fetchStoreMeta(appid: number): Promise<DetailFetchResult<S
         ok: false,
         reason: 'parse',
         message: denied
-          ? 'Steam 没有返回这款游戏的商店数据（可能已下架或地区限制）'
-          : '商店数据拉到了但解析不出（可能已下架）',
+          ? t('Steam 没有返回这款游戏的商店数据（可能已下架或地区限制）')
+          : t('商店数据拉到了但解析不出（可能已下架）'),
       };
     }
     let reviews: ReturnType<typeof parseReviews> = { reviewDesc: null, reviewsTotal: null, reviewsPositive: null, reviewsNegative: null };
@@ -605,7 +606,7 @@ export async function fetchStoreMeta(appid: number): Promise<DetailFetchResult<S
     return { ok: true, data: { ...meta, ...reviews } };
   } catch (e) {
     const err = e as SteamHttpError;
-    return { ok: false, reason: err.reason === 'auth' ? 'parse' : 'network', message: '商店数据拉取失败：请检查网络' };
+    return { ok: false, reason: err.reason === 'auth' ? 'parse' : 'network', message: t('商店数据拉取失败：请检查网络') };
   }
 }
 
@@ -626,10 +627,10 @@ export async function fetchZhName(appid: number): Promise<DetailFetchResult<stri
   try {
     const raw = await getJson(`${STORE_BASE}/api/appdetails?appids=${appid}&l=schinese&filters=basic`);
     const name = parseZhName(raw, appid);
-    if (!name) return { ok: false, reason: 'parse', message: '商店没有给出这款游戏的名字' };
+    if (!name) return { ok: false, reason: 'parse', message: t('商店没有给出这款游戏的名字') };
     return { ok: true, data: name };
   } catch (e) {
     const err = e as SteamHttpError;
-    return { ok: false, reason: err.reason === 'auth' ? 'parse' : 'network', message: '中文名拉取失败：请检查网络' };
+    return { ok: false, reason: err.reason === 'auth' ? 'parse' : 'network', message: t('中文名拉取失败：请检查网络') };
   }
 }

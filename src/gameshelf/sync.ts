@@ -5,6 +5,7 @@
 import type { App } from 'obsidian';
 import { tryGetSettings } from '../core/settings-provider';
 import { notice } from '../core/notice';
+import { t } from '../i18n/strings';
 import { emitDomainEvent } from '../core/domain-bus';
 import { pad2 } from '../core/ui/str';
 import { M, resolveGameshelfFolderPath, readSteamConfig } from './state';
@@ -28,8 +29,8 @@ export interface SyncSummary {
 export function lastSyncedAt(syncedAts: string[]): number {
   let max = 0;
   for (const s of syncedAts) {
-    const t = Date.parse(s);
-    if (Number.isFinite(t) && t > max) max = t;
+    const ts = Date.parse(s);
+    if (Number.isFinite(ts) && ts > max) max = ts;
   }
   return max;
 }
@@ -54,16 +55,16 @@ export async function runSync(app: App, opts?: { force?: boolean; silent?: boole
     .map((it) => it.syncedAt || '')
     .filter(Boolean);
   if (!opts?.force && !isSyncDue(syncedAts)) {
-    if (!quiet) M.statusMsg = `游戏库已是最新（${fmtTime(new Date(lastSyncedAt(syncedAts)))}同步）`;
+    if (!quiet) M.statusMsg = t('游戏库已是最新（{time}同步）', { time: fmtTime(new Date(lastSyncedAt(syncedAts))) });
     return { ok: true, added: 0, updated: 0, offShelf: 0 };
   }
   const { steamId, apiKey } = readSteamConfig();
   if (!steamId.trim() || !apiKey.trim()) {
-    return { ok: false, added: 0, updated: 0, offShelf: 0, reason: 'config', message: '尚未配置 SteamID64 与 Web API 密钥' };
+    return { ok: false, added: 0, updated: 0, offShelf: 0, reason: 'config', message: t('尚未配置 SteamID64 与 Web API 密钥') };
   }
   M.syncing = true;
   if (!quiet) {
-    M.statusMsg = '正在从 Steam 拉取游戏库…';
+    M.statusMsg = t('正在从 Steam 拉取游戏库…');
     M.renderFn?.();
   }
   try {
@@ -71,7 +72,7 @@ export async function runSync(app: App, opts?: { force?: boolean; silent?: boole
     if (!result.ok) {
       if (!quiet) {
         M.statusMsg = result.message;
-        notice(`游戏库同步失败：${result.message}`, 'error');
+        notice(t('游戏库同步失败：{msg}', { msg: result.message }), 'error');
       } else {
         console.warn('bz 游戏库：启动静默同步失败:', result.reason, result.message);
       }
@@ -80,15 +81,15 @@ export async function runSync(app: App, opts?: { force?: boolean; silent?: boole
     const r = await applySyncPlan(app, folder, result.owned, new Date().toISOString());
     rebuildItems(app);
     const parts: string[] = [];
-    if (r.added > 0) parts.push(`新增 ${r.added}`);
-    if (r.updated > 0) parts.push(`更新 ${r.updated}`);
-    if (r.offShelf > 0) parts.push(`下架标记 ${r.offShelf}`);
+    if (r.added > 0) parts.push(t('新增 {n}', { n: r.added }));
+    if (r.updated > 0) parts.push(t('更新 {n}', { n: r.updated }));
+    if (r.offShelf > 0) parts.push(t('下架标记 {n}', { n: r.offShelf }));
     // 库内无变化 → 状态行留空（用户 2026-09-17：「同步完成：库内无变化」是噪音，
     // 每次点立即同步都挂一行「什么都没发生」；真有事才说话）
     if (!quiet) {
-      M.statusMsg = parts.length > 0 ? `同步完成：${parts.join('，')}` : '';
+      M.statusMsg = parts.length > 0 ? t('同步完成：{parts}', { parts: parts.join('，') }) : '';
       if (parts.length > 0) {
-        notice(`游戏库已同步：${parts.join('，')}`, 'success');
+        notice(t('游戏库已同步：{parts}', { parts: parts.join('，') }), 'success');
       }
     }
     // 行为流观察事件（emit-and-forget，零成本）：当前全仓无订阅方——原注释「smartcat 消费」
@@ -98,8 +99,8 @@ export async function runSync(app: App, opts?: { force?: boolean; silent?: boole
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     if (!quiet) {
-      M.statusMsg = `同步失败：${msg}`;
-      notice(`游戏库同步失败：${msg}`, 'error');
+      M.statusMsg = t('同步失败：{msg}', { msg });
+      notice(t('游戏库同步失败：{msg}', { msg }), 'error');
     } else {
       console.warn('bz 游戏库：启动静默同步异常:', msg);
     }

@@ -15,6 +15,7 @@
  * 地址（远端源 + 本地路径），图本体走文件系统。
  */
 import type { App, TFile } from 'obsidian';
+import { t } from '../i18n/strings';
 import { readDetailFm, upsertDetail } from './notes';
 import { ensureShots } from './posters';
 import { readSteamConfig } from './state';
@@ -241,15 +242,15 @@ export function fmToAchSummary(fm: Record<string, unknown>): { total: number; un
  */
 export function achRefreshDue(fm: Record<string, unknown>, now = Date.now()): boolean {
   if (!fmToAchDetail(fm)) return true;
-  const t = Date.parse(String(fm['成就更新'] ?? ''));
-  return !Number.isFinite(t) || now - t > ACH_STALE_MS;
+  const ts = Date.parse(String(fm['成就更新'] ?? ''));
+  return !Number.isFinite(ts) || now - ts > ACH_STALE_MS;
 }
 
 /** 商店资料是否该刷新（没有标量或 `详情时间` 过老） */
 export function storeRefreshDue(fm: Record<string, unknown>, now = Date.now()): boolean {
   if (!hasStoreFm(fm)) return true;
-  const t = Date.parse(String(fm['详情时间'] ?? ''));
-  return !Number.isFinite(t) || now - t > STORE_STALE_MS;
+  const ts = Date.parse(String(fm['详情时间'] ?? ''));
+  return !Number.isFinite(ts) || now - ts > STORE_STALE_MS;
 }
 
 /** 安全读 frontmatter（文件已被外部删除/缓存未就绪 → 空对象，不抛） */
@@ -301,7 +302,7 @@ export async function loadAchievements(app: App, item: GameItem, cached: Record<
   if (hit) return { detail: hit, summary: fmToAchSummary(cached), error: null, fromCache: false };
   const fromFm = achSectionFromFm(cached);
   if (fromFm) return fromFm;
-  if (!item.hasAch) return { detail: null, summary: null, error: '这款游戏没有成就页', fromCache: false };
+  if (!item.hasAch) return { detail: null, summary: null, error: t('这款游戏没有成就页'), fromCache: false };
   return refreshAchievements(app, item);
 }
 
@@ -328,10 +329,10 @@ export async function refreshStore(app: App, item: GameItem): Promise<StoreSecti
 export async function refreshAchievements(app: App, item: GameItem): Promise<AchSection> {
   const cached = safeDetailFm(app, item.file);
   const summary = fmToAchSummary(cached);
-  if (!item.hasAch) return { detail: fmToAchDetail(cached), summary, error: '这款游戏没有成就页', fromCache: !!summary };
+  if (!item.hasAch) return { detail: fmToAchDetail(cached), summary, error: t('这款游戏没有成就页'), fromCache: !!summary };
   const { steamId, apiKey } = readSteamConfig();
   if (!steamId.trim() || !apiKey.trim()) {
-    return { detail: fmToAchDetail(cached), summary, error: '未配置 Steam，无法拉取成就', fromCache: !!summary };
+    return { detail: fmToAchDetail(cached), summary, error: t('未配置 Steam，无法拉取成就'), fromCache: !!summary };
   }
   const r = await fetchAchievementDetail(steamId, apiKey, item.appid);
   if (r.ok) {

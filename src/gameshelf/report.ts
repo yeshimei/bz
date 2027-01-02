@@ -6,6 +6,7 @@
  * 零 IO、零 DOM、无 obsidian 依赖——node 环境可测。
  */
 import { pad2 } from '../core/ui/str';
+import { t } from '../i18n/strings';
 import { displayNameOf, type GameItem, type GameshelfBucket } from './state';
 
 /** 时长档位（游戏墙筛选与统计面板分布共用同一份口径——单源，禁止两处各写一套） */
@@ -65,9 +66,10 @@ export interface GameshelfReport {
   months: Array<{ month: string; count: number }>;
 }
 
-/** 报告口径注记（面板数据统计页原文展示；诚实说明数据边界） */
-export const REPORT_CAVEAT =
-  'Steam 只提供累计时长和最后游玩日期，没有逐日游玩时长，所以这里没有每日曲线；年份分布按最后游玩日期归年，不代表当年新增。';
+/** 报告口径注记（面板数据统计页原文展示；诚实说明数据边界；渲染时取词） */
+export function reportCaveat(): string {
+  return t('Steam 只提供累计时长和最后游玩日期，没有逐日游玩时长，所以这里没有每日曲线；年份分布按最后游玩日期归年，不代表当年新增。');
+}
 
 const RECENT_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 const TOP_N = 10;
